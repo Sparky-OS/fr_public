@@ -9,6 +9,11 @@
 //!   wz draw FILE.k NAME OUT [options]  draw one texture
 //!   wz drawall FILE.k DIR [options]    draw every named texture into DIR, with DIR/index.tsv
 //!   wz drawgraph GRAPH OUT [options]   draw typed text or a packed graph
+//!   wz stereo FILE.k OUT [options]     draw a stereo document's two eyes, side by side, the left eye first
+//!   wz stereograph GRAPH OUT [options] the same for a graph with the stereo texture module's lines (lit, height, depth, edge)
+//!                                      (--eye-width N: the width of the eye the picture is shown in; --png: OUT is a
+//!                                      stereo PNG with sTER; otherwise the eye's width and the height, then RGBA)
+//!   wz pnscheck FILE.pns               read a stereo PNG's chunks back: checksums, the mark in its place, each eye's size
 //!   wz convert GRAPH OUT               typed text to a packed graph, or a packed graph to typed text
 //!   wz portable FILE.k                 every named texture through both portable forms and back
 //!   wz manifest FILE.k [options]       every named texture's checksum as this build draws it (standard output)
@@ -34,6 +39,7 @@ const journal = @import("journal.zig");
 const graph = @import("graph.zig");
 const stg = @import("stg.zig");
 const render = @import("render.zig");
+const stereo = @import("stereo.zig");
 const table = @import("table.zig");
 const capi = @import("capi.zig");
 
@@ -164,6 +170,7 @@ const Opts = struct {
     all: bool = false,
     labels: bool = false,
     control: bool = false,
+    eye_width: u32 = 0,
     rest: [8][]const u8 = undefined,
     n: usize = 0,
 };
@@ -186,6 +193,16 @@ fn options(args: []const []const u8) ?Opts {
                 };
             } else o.lim.seconds = std.fmt.parseFloat(f64, args[i]) catch {
                 err("--seconds {s}: not a number", .{args[i]});
+                return null;
+            };
+        } else if (std.mem.eql(u8, a, "--eye-width")) {
+            if (i + 1 >= args.len) {
+                err("{s} needs a number", .{a});
+                return null;
+            }
+            i += 1;
+            o.eye_width = std.fmt.parseInt(u32, args[i], 10) catch {
+                err("--eye-width {s}: not a whole number", .{args[i]});
                 return null;
             };
         } else if (std.mem.eql(u8, a, "--apart")) {
@@ -586,7 +603,7 @@ fn partnersCommand(args: []const []const u8) u8 {
 }
 
 fn usage() u8 {
-    err("usage: wz info|roundtrip|text|pack|textures|graph|draw|drawall|drawgraph|convert|portable|manifest|verify|classes|messages|edits|partners ... (see the head of src/wz.zig)", .{});
+    err("usage: wz info|roundtrip|text|pack|textures|graph|draw|drawall|drawgraph|stereo|stereograph|pnscheck|convert|portable|manifest|verify|classes|messages|edits|partners ... (see the head of src/wz.zig)", .{});
     return 2;
 }
 
@@ -1001,6 +1018,56 @@ fn run(args: []const []const u8) u8 {
         defer pic.deinit();
         if (!savePicture(a[1], &pic, o.as_png)) return 1;
         said(&pic, a[0]);
+        return 0;
+    }
+    if (is(cmd, "stereo") or is(cmd, "stereograph")) {
+        if (a.len != 2) return usage();
+        var job: []u8 = undefined;
+        if (is(cmd, "stereo")) {
+            var d = load(a[0]) orelse return 1;
+            defer d.deinit();
+            var net = graph.connect(&d) catch return refused();
+            defer net.deinit();
+            job = stereo.jobOfDoc(alloc, &d, &net, o.eye_width) catch return refused();
+        } else {
+            const b = readFile(a[0]) orelse {
+                err("cannot read {s}", .{a[0]});
+                return 1;
+            };
+            var f = stg.parse(alloc, b) catch return refused();
+            defer f.deinit();
+            job = stereo.jobOfGraph(alloc, &f, o.eye_width) catch return refused();
+        }
+        defer alloc.free(job);
+        var pr = stereo.drawJob(alloc, job, o.lim, o.apart) catch return refused();
+        defer pr.deinit();
+        // --png: the stereo picture for viewing (sTER). Otherwise the two eyes side by side as they are: the
+        // eye's width and the height as two 32-bit numbers, then RGBA.
+        var data: []u8 = undefined;
+        if (o.as_png) {
+            data = stereo.pns(alloc, pr.eye_w, pr.h, pr.rgba) catch return refused();
+        } else {
+            data = alloc.alloc(u8, 8 + pr.rgba.len) catch return 1;
+            std.mem.writeInt(u32, data[0..4], pr.eye_w, .little);
+            std.mem.writeInt(u32, data[4..8], pr.h, .little);
+            @memcpy(data[8..], pr.rgba);
+        }
+        defer alloc.free(data);
+        if (!writeFile(a[1], data)) {
+            err("cannot write {s}", .{a[1]});
+            return 1;
+        }
+        out("drew the two eyes of {s}: full side by side, the left eye first, each eye {d}x{d}; {d} operators; parallax {d:.2} px behind and {d:.2} px in front; {d} columns cut from each side", .{ a[0], pr.eye_w, pr.h, pr.ops, pr.sunk_px, pr.pop_px, pr.cut });
+        return 0;
+    }
+    if (is(cmd, "pnscheck")) {
+        if (a.len != 1) return usage();
+        const b = readFile(a[0]) orelse {
+            err("cannot read {s}", .{a[0]});
+            return 1;
+        };
+        const i = stereo.pnsCheck(b) catch return refused();
+        out("{s}: a PNG with the stereo mark sTER, mode {d} ({s}), each eye {d}x{d}, every chunk's checksum right", .{ a[0], i.mode, if (i.mode == 1) "the left eye's picture on the left" else "the right eye's picture on the left", i.eye_w, i.h });
         return 0;
     }
     if (is(cmd, "edits")) {

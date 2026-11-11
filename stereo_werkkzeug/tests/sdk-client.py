@@ -135,8 +135,8 @@ async def session(connect, way, tmp, ref, file_sha):
                 check("%s: tools are the only capability it declares" % tag, set(rec["capabilities"]) == {"tools"}, rec["capabilities"])
             tools = (await c.list_tools()).tools
             rec["tools"] = len(tools)
-            check("%s: tools/list passes the SDK's validation, 24 tools, each with a schema" % tag,
-                  len(tools) == 24 and all(t.input_schema.get("type") == "object" for t in tools), len(tools))
+            check("%s: tools/list passes the SDK's validation, 27 tools, each with a schema" % tag,
+                  len(tools) == 27 and all(t.input_schema.get("type") == "object" for t in tools), len(tools))
             info = data(await c.call_tool("project_info", {}))
             check("%s: project_info gives the file's own SHA-256" % tag, info.get("sha256_as_it_would_be_written") == file_sha, info.get("sha256"))
             tex, hscb = await find_hscb(c)

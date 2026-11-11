@@ -230,8 +230,8 @@ check("2025-11-25: a notification gets no answer (the next line is the ping's)",
 r = s.rpc("tools/list")
 tools = r.get("result", {}).get("tools", [])
 names = [t["name"] for t in tools]
-check("tools/list: 24 tools, every name within the specification's characters, every input schema an object",
-      len(tools) == 24 and len(set(names)) == 24 and all(re.fullmatch(r"[A-Za-z0-9_.-]{1,128}", n) for n in names) and all(t["inputSchema"].get("type") == "object" and isinstance(t.get("description"), str) for t in tools), " ".join(names))
+check("tools/list: 27 tools, every name within the specification's characters, every input schema an object",
+      len(tools) == 27 and len(set(names)) == 27 and all(re.fullmatch(r"[A-Za-z0-9_.-]{1,128}", n) for n in names) and all(t["inputSchema"].get("type") == "object" and isinstance(t.get("description"), str) for t in tools), " ".join(names))
 check("tools/list: no tool saves, chooses the partner mode, or answers a suggestion",
       not any(re.search(r"save|mode|take|drop|accept|redo", n) for n in names))
 classes_wz = [l.split(" ", 1)[1].split(":")[0] for l in wz("classes").stdout.decode("latin-1").splitlines()[1:] if re.match(r"0x[0-9a-f]+ ", l)]
@@ -294,7 +294,7 @@ check("2026-07-28: server/discover without any initialize: versions, capabilitie
       res.get("resultType") == "complete" and res.get("supportedVersions") == [MODERN] and res.get("capabilities") == {"tools": {"listChanged": False}} and res.get("_meta", {}).get(SI, {}).get("name") == "stereo-werkkzeug" and isinstance(res.get("ttlMs"), int) and res.get("cacheScope") in ("public", "private"), res.get("supportedVersions"))
 r = m.rpc("tools/list", modern=meta)
 res = r.get("result", {})
-check("2026-07-28: tools/list is the same 24 tools, a complete result with cache hints",
+check("2026-07-28: tools/list is the same 27 tools, a complete result with cache hints",
       res.get("resultType") == "complete" and [t["name"] for t in res.get("tools", [])] == names and isinstance(res.get("ttlMs"), int) and res.get("cacheScope") == "private")
 r = m.rpc("tools/list", modern={PV: "1900-01-01", CC: {}})
 e = r.get("error", {})

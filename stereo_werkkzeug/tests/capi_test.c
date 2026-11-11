@@ -469,6 +469,195 @@ int main(int argc, char **argv)
     swz_close(n);
   }
 
+  /* ---- stereo: the three ways, the file's stereo part, the mapping against its prediction ---- */
+  {
+    static const char text[] =
+      "stereo-werkkzeug text 1\n"
+      "file nova=1 version=14 oldanims=0 reserved=0,0,0,0\n"
+      "page \"p\" owner=\"\" next=\"\" scroll=0,0 fake=0 owners=0 scratch=0 show=0 tree=0x0\n"
+      "op Perlin id=0x22 page=0 at=0,0,3 conv=0x0600000b name=\"pic\"\n"
+      "  = Width=8 Height=8 Frequency=4 Octaves=5 Fadeoff=0.8 Seed=11 Mode=0 Amplfy=1.0 Gamma=1.0 Color_0=#ff202020 Color_1=#ffffffff\n"
+      "op Perlin id=0x22 page=0 at=4,0,3 conv=0x0600000b name=\"deep\"\n"
+      "  = Width=8 Height=8 Frequency=4 Octaves=5 Fadeoff=0.8 Seed=11 Mode=0 Amplfy=1.0 Gamma=1.0 Color_0=#ff000000 Color_1=#ff000000\n"
+      "op Perlin id=0x22 page=0 at=8,0,3 conv=0x0600000b name=\"other\"\n"
+      "  = Width=8 Height=8 Frequency=4 Octaves=5 Fadeoff=0.8 Seed=5 Mode=0 Amplfy=1.0 Gamma=1.0 Color_0=#ff202020 Color_1=#ffffffff\n"
+      "op Perlin id=0x22 page=0 at=12,0,3 conv=0x0600000b name=\"small\"\n"
+      "  = Width=7 Height=7 Frequency=4 Octaves=5 Fadeoff=0.8 Seed=5 Mode=0 Amplfy=1.0 Gamma=1.0 Color_0=#ff202020 Color_1=#ffffffff\n"
+      "demo words=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 name=\"\" song=\"\" sample=\"\"\n"
+      "end\n";
+    swz_doc *s = swz_open_text(text, sizeof text - 1);
+    CHECK(s != NULL);
+    if (!s) return 1;
+    uint32_t pic_id = 0, deep_id = 0, other_id = 0, small_id = 0;
+    for (uint32_t i = 0; i < 4; i++) {
+      swz_op_info_t oi;
+      CHECK(swz_op_at(s, i, &oi) == 0);
+      if (oi.name_len == 3) pic_id = oi.id; else if (oi.name_len == 4) deep_id = oi.id; else if (oi.name[0] == 'o') other_id = oi.id; else small_id = oi.id;
+    }
+    uint8_t *plain = NULL; size_t plain_len = 0;
+    CHECK(swz_write_k(s, &plain, &plain_len) == 0);
+    swz_stereo_t st, got;
+    swz_stereo(s, &st);
+    CHECK(st.kind == SWZ_STEREO_NONE && st.behind == 10.0f && st.front == 0.0f && st.deepest == 0 && st.surface == 255 && st.highest == 255);
+    swz_pair_t pr;
+    CHECK(swz_draw_stereo(s, 0, &lim, &pr) == 1 && SAYS("is not stereo"));
+    /* a change outside a step is refused, as every change is */
+    st.kind = SWZ_STEREO_RELIEF; st.first = pic_id; st.second = deep_id;
+    CHECK(swz_set_stereo(s, &st) == 1 && SAYS("open step"));
+    uint32_t r = 0;
+    CHECK(swz_begin(s, SWZ_PERSON, "the test", "stereo from a relief") == 0 && swz_set_stereo(s, &st) == 0 && swz_commit(s, &r) == 0 && r == SWZ_COMMIT_APPLIED);
+    /* the file: what werkkzeug3 reads is byte for byte the plain file; the stereo part follows it */
+    uint8_t *with = NULL; size_t with_len = 0;
+    CHECK(swz_write_k(s, &with, &with_len) == 0);
+    CHECK(with_len == plain_len + 64 && memcmp(with, plain, plain_len) == 0 && memcmp(with + plain_len, "SWZS", 4) == 0 && memcmp(with + with_len - 4, "SZWS", 4) == 0);
+    swz_doc *again = swz_open_k(with, with_len);
+    CHECK(again != NULL);
+    if (again) {
+      swz_stereo(again, &got);
+      swz_op_info_t a0, a1;
+      CHECK(swz_op_at(again, 0, &a0) == 0 && swz_op_at(again, 1, &a1) == 0);
+      CHECK(got.kind == SWZ_STEREO_RELIEF && got.first == a0.id && got.second == a1.id && got.luma == 0 && got.edge_cut == 0 && got.behind == 10.0f && got.surface == 255);
+      CHECK(same_file(again, with, with_len));
+      /* through the text form and back: the same bytes */
+      char *tx = NULL; size_t tl = 0;
+      CHECK(swz_write_text(again, 1, &tx, &tl) == 0 && strstr(tx, "stereo kind=relief first=0 second=1") != NULL);
+      swz_doc *third = swz_open_text(tx, tl);
+      CHECK(third != NULL && same_file(third, with, with_len));
+      swz_close(third); swz_free(tx);
+      swz_close(again);
+    }
+    /* a damaged stereo part is said, never read as something else */
+    with[plain_len + 20] ^= 1;
+    CHECK(swz_open_k(with, with_len) == NULL && SAYS("checksum differs"));
+    with[plain_len + 20] ^= 1;
+    /* undo gives the plain file, redo the stereo one */
+    CHECK(swz_undo(s) == 0 && same_file(s, plain, plain_len));
+    CHECK(swz_redo(s) == 0 && same_file(s, with, with_len));
+
+    /* the mapping against its prediction. The relief is black all over: every point lies at the deepest
+       level, `behind` pixels of parallax for an eye 1920 wide. Shown in an eye 1920 wide that is 10 pixels:
+       the left eye sees the picture 5 columns to one side, the right eye 5 to the other, so the right eye is
+       the left eye moved by 10 columns, the picture wrapping. In an eye 960 wide it is 5 columns. */
+    swz_picture_t flat;
+    CHECK(swz_draw(s, pic_id, &lim, &flat) == 0 && flat.width == 256 && flat.height == 256);
+    for (int pass = 0; pass < 2; pass++) {
+      uint32_t ew = pass ? 960 : 1920, shift = pass ? 5 : 10;
+      CHECK(swz_draw_stereo(s, ew, &lim, &pr) == 0 && pr.eye_width == 256 && pr.pair.width == 512 && pr.pair.height == 256 && pr.cut == 0 && pr.behind_px == (float) shift && pr.front_px == 0.0f);
+      long off = 0, off_wrong = 0, off_left = 0;
+      for (uint32_t y = 0; y < 256; y++) for (uint32_t x = 0; x < 256; x++) {
+        const uint8_t *right = pr.pair.rgba + (y * 512 + 256 + x) * 4;
+        const uint8_t *left = pr.pair.rgba + (y * 512 + (x + 256 - shift) % 256) * 4;
+        const uint8_t *left_wrong = pr.pair.rgba + (y * 512 + (x + 256 - shift + 1) % 256) * 4;
+        if (memcmp(right, left, 4) != 0) off++;
+        if (memcmp(right, left_wrong, 4) != 0) off_wrong++;
+        if (!pass && memcmp(pr.pair.rgba + (y * 512 + x) * 4, flat.rgba + (y * 256 + (x + 5) % 256) * 4, 3) != 0) off_left++;
+      }
+      CHECK(off == 0);            /* the predicted shift, every pixel */
+      CHECK(off_wrong > 30000);   /* the control: one column beside the prediction does not fit */
+      CHECK(off_left == 0);       /* and the left eye is the picture seen 5 columns to the side */
+      printf("stereo: a relief at the deepest level, eye %u wide: predicted shift %u px, %ld of 65536 pixels differ (one column beside it: %ld differ)\n", ew, shift, off, off_wrong);
+      if (pass) swz_free(pr.pair.rgba);
+    }
+    /* the edge cut: the same columns cut from both sides of both eyes, half the parallax each, nothing filled */
+    swz_pair_t whole = pr;   /* the 1920 drawing was freed above only for pass 1: draw it again */
+    CHECK(swz_draw_stereo(s, 1920, &lim, &whole) == 0);
+    st.edge_cut = 1;
+    CHECK(swz_begin(s, SWZ_PERSON, "the test", "cut the edges") == 0 && swz_set_stereo(s, &st) == 0 && swz_commit(s, &r) == 0);
+    CHECK(swz_draw_stereo(s, 1920, &lim, &pr) == 0 && pr.eye_width == 246 && pr.cut == 5 && pr.pair.width == 492);
+    long cut_off = 0;
+    for (uint32_t y = 0; y < 256; y++) for (uint32_t e = 0; e < 2; e++)
+      if (memcmp(pr.pair.rgba + (y * 492 + e * 246) * 4, whole.pair.rgba + (y * 512 + e * 256 + 5) * 4, 246 * 4) != 0) cut_off++;
+    CHECK(cut_off == 0);
+    /* the stereo picture for viewing: sTER right after the header, the padding the specification asks for */
+    uint8_t *pns = NULL; size_t pns_len = 0; uint32_t pe = 0, ph = 0, pm = 9;
+    CHECK(swz_pns(pr.pair.rgba, pr.eye_width, pr.pair.height, &pns, &pns_len) == 0);
+    CHECK(swz_pns_check(pns, pns_len, &pe, &ph, &pm) == 0 && pe == 246 && ph == 256 && pm == 1);
+    CHECK(memcmp(pns + 8 + 25, "\0\0\0\1sTER\1", 9) == 0);            /* the chunk after IHDR */
+    CHECK((pns[16] << 24 | pns[17] << 16 | pns[18] << 8 | pns[19]) == 2 * 246 + 2);   /* 246 = 8 * 30 + 6: two columns between the eyes */
+    pns[60] ^= 1;
+    CHECK(swz_pns_check(pns, pns_len, &pe, &ph, &pm) == 1 && SAYS("checksum"));
+    pns[60] ^= 1;
+    memcpy(pns + 8 + 25 + 4, "sTEx", 4);   /* a file without the mark is one picture, and said to be */
+    CHECK(swz_pns_check(pns, pns_len, &pe, &ph, &pm) == 1);
+    swz_free(pns); swz_free(pr.pair.rgba); swz_free(whole.pair.rgba);
+    /* no depth: both eyes are the picture */
+    st.edge_cut = 0; st.behind = 0;
+    CHECK(swz_begin(s, SWZ_PERSON, "the test", "no depth") == 0 && swz_set_stereo(s, &st) == 0 && swz_commit(s, &r) == 0);
+    CHECK(swz_draw_stereo(s, 0, &lim, &pr) == 0);
+    long same_off = 0;
+    for (uint32_t y = 0; y < 256; y++) for (uint32_t e = 0; e < 2; e++)
+      if (memcmp(pr.pair.rgba + (y * 512 + e * 256) * 4, flat.rgba + y * 256 * 4, 256 * 4) != 0) same_off++;
+    CHECK(same_off == 0);
+    swz_free(pr.pair.rgba);
+    /* values that the mapping refuses are refused when they are set */
+    st.behind = 65;
+    CHECK(swz_begin(s, SWZ_PERSON, "the test", "too deep") == 0 && swz_set_stereo(s, &st) == 1 && SAYS("0 to 64") && swz_cancel(s) == 0);
+    st.behind = 10; st.surface = 0;
+    CHECK(swz_begin(s, SWZ_PERSON, "the test", "levels") == 0 && swz_set_stereo(s, &st) == 1 && SAYS("must be below") && swz_cancel(s) == 0);
+    st.surface = 255; st.first = 4000;
+    CHECK(swz_begin(s, SWZ_PERSON, "the test", "nobody") == 0 && swz_set_stereo(s, &st) == 1 && SAYS("no operator 4000") && swz_cancel(s) == 0);
+
+    /* two procedures: each eye is its own operator's picture, the left one first */
+    swz_stereo_t pair = { SWZ_STEREO_PAIR, pic_id, other_id, 0, 0, 10, 0, 0, 255, 255, NULL, 0 };
+    CHECK(swz_begin(s, SWZ_PERSON, "the test", "two procedures") == 0 && swz_set_stereo(s, &pair) == 0 && swz_commit(s, &r) == 0);
+    swz_picture_t other;
+    CHECK(swz_draw(s, other_id, &lim, &other) == 0);
+    CHECK(swz_draw_stereo(s, 0, &lim, &pr) == 0 && pr.eye_width == 256);
+    long l_off = 0, r_off = 0, swapped_same = 0;
+    for (uint32_t y = 0; y < 256; y++) {
+      if (memcmp(pr.pair.rgba + y * 512 * 4, flat.rgba + y * 256 * 4, 256 * 4) != 0) l_off++;
+      if (memcmp(pr.pair.rgba + (y * 512 + 256) * 4, other.rgba + y * 256 * 4, 256 * 4) != 0) r_off++;
+      if (memcmp(pr.pair.rgba + y * 512 * 4, other.rgba + y * 256 * 4, 256 * 4) == 0) swapped_same++;
+    }
+    CHECK(l_off == 0 && r_off == 0);   /* left eye first */
+    CHECK(swapped_same == 0);          /* the control: the eyes differ, and the other order does not fit */
+    swz_free(pr.pair.rgba); swz_free(other.rgba);
+    /* the same through a drawing process's two halves */
+    uint8_t *job = NULL; size_t job_len = 0;
+    CHECK(swz_stereo_job(s, 0, &job, &job_len) == 0 && swz_is_stereo_job(job, job_len) == 1 && swz_is_stereo_job(plain, plain_len) == 0);
+    CHECK(swz_draw_stereo_job(job, job_len, &lim, &pr) == 0 && pr.pair.width == 512);
+    swz_free(pr.pair.rgba);
+    CHECK(swz_draw_stereo_job(job, job_len - 3, &lim, &pr) == 1);
+    swz_free(job);
+    /* eyes of two sizes are refused: nothing is resized */
+    pair.second = small_id;
+    CHECK(swz_begin(s, SWZ_PERSON, "the test", "a smaller right eye") == 0 && swz_set_stereo(s, &pair) == 0 && swz_commit(s, &r) == 0);
+    CHECK(swz_draw_stereo(s, 0, &lim, &pr) == 1 && SAYS("256x256") && SAYS("128x128") && SAYS("nothing is resized"));
+    /* an eye that is not named yet, and an eye whose operator was removed: said */
+    pair.second = 0;
+    CHECK(swz_begin(s, SWZ_PERSON, "the test", "no right eye yet") == 0 && swz_set_stereo(s, &pair) == 0 && swz_commit(s, &r) == 0);
+    CHECK(swz_draw_stereo(s, 0, &lim, &pr) == 1 && SAYS("not complete") && SAYS("right eye"));
+    CHECK(swz_begin(s, SWZ_PERSON, "the test", "remove the left eye") == 0 && swz_remove_op(s, pic_id) == 0 && swz_commit(s, &r) == 0);
+    CHECK(swz_draw_stereo(s, 0, &lim, &pr) == 1 && SAYS("not complete") && SAYS("left eye"));
+    CHECK(swz_undo(s) == 0);
+    /* a stereo photograph as the source: its file's name is the document's; the eyes' procedures come later */
+    swz_stereo_t photo = { SWZ_STEREO_PHOTOGRAPH, 0, 0, 0, 0, 10, 0, 0, 255, 255, NULL, 0 };
+    CHECK(swz_begin(s, SWZ_PERSON, "the test", "a photograph without a file") == 0 && swz_set_stereo(s, &photo) == 1 && SAYS("file name") && swz_cancel(s) == 0);
+    photo.source = "/pictures/bark wall.jps"; photo.source_len = 23;
+    CHECK(swz_begin(s, SWZ_PERSON, "the test", "a stereo photograph as the source") == 0 && swz_set_stereo(s, &photo) == 0 && swz_commit(s, &r) == 0);
+    uint8_t *ph_k = NULL; size_t ph_len = 0;
+    CHECK(swz_write_k(s, &ph_k, &ph_len) == 0 && ph_len == plain_len + 64 + 24 && memcmp(ph_k, plain, plain_len) == 0);
+    swz_doc *ph_doc = swz_open_k(ph_k, ph_len);
+    CHECK(ph_doc != NULL);
+    if (ph_doc) {
+      swz_stereo(ph_doc, &got);
+      CHECK(got.kind == SWZ_STEREO_PHOTOGRAPH && got.first == 0 && got.second == 0 && got.source_len == 23 && memcmp(got.source, "/pictures/bark wall.jps", 23) == 0);
+      char *tx = NULL; size_t tl = 0;
+      CHECK(swz_write_text(ph_doc, 0, &tx, &tl) == 0 && strstr(tx, "source=\"/pictures/bark wall.jps\"") != NULL);
+      swz_doc *third = swz_open_text(tx, tl);
+      CHECK(third != NULL && same_file(third, ph_k, ph_len));
+      swz_close(third); swz_free(tx); swz_close(ph_doc);
+    }
+    CHECK(swz_draw_stereo(s, 0, &lim, &pr) == 1 && SAYS("not complete"));
+    /* not stereo any more: the plain file again, byte for byte; and every step undone gives it too */
+    swz_stereo_t none = { 0 };
+    CHECK(swz_begin(s, SWZ_PERSON, "the test", "not stereo") == 0 && swz_set_stereo(s, &none) == 0 && swz_commit(s, &r) == 0 && same_file(s, plain, plain_len));
+    while (swz_undo(s) == 0) { }
+    CHECK(same_file(s, plain, plain_len));
+    swz_free(ph_k); swz_free(with); swz_free(plain); swz_free(flat.rgba);
+    swz_close(s);
+  }
+
   free(k);
   printf("%d checks, %d failed\n", checks, failed);
   return failed ? 1 : 0;

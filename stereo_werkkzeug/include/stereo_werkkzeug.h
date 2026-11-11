@@ -238,6 +238,52 @@ int swz_draw_graph(const uint8_t *graph, size_t len, const swz_limits_t *limits,
 /* Typed text to a packed graph (to_text == 0) or a packed graph to typed text (to_text != 0). */
 int swz_graph_convert(const uint8_t *graph, size_t len, int to_text, uint8_t **out, size_t *out_len);
 
+/* ---- stereo ------------------------------------------------------------------------------------------------------------ */
+
+/* Three ways make a document stereo, and nothing else. A document that is not stereo is a file as werkkzeug3
+ * writes it; the stereo values stand after the last byte werkkzeug3 reads, which it never looks at. */
+enum {
+  SWZ_STEREO_NONE = 0,
+  SWZ_STEREO_RELIEF = 1,      /* one operator is the picture; a relief gives each eye its picture */
+  SWZ_STEREO_PAIR = 2,        /* two operators: the left eye's procedure and the right eye's */
+  SWZ_STEREO_PHOTOGRAPH = 3   /* a stereo photograph is the source; its eyes are the targets of two procedures */
+};
+typedef struct {
+  uint32_t kind;
+  uint32_t first;        /* relief: the picture. pair, photograph: the left eye. 0: not named yet */
+  uint32_t second;       /* relief: the operator whose picture is the relief. pair, photograph: the right eye */
+  uint32_t luma;         /* relief: the relief is the picture's own brightness, and `second` is not used */
+  uint32_t edge_cut;     /* relief: 0 the picture tiles and each eye keeps its size; 1 the same columns are cut
+                            from both sides of both eyes */
+  float behind, front;   /* relief: pixels of parallax behind and in front of the surface, for an eye 1920 wide */
+  uint32_t deepest, surface, highest;  /* relief: the heights, 0 to 255, of those three levels */
+  const char *source;    /* photograph: the photograph's file, as the person named it; not zero-terminated */
+  uint32_t source_len;
+} swz_stereo_t;
+void swz_stereo(swz_doc *doc, swz_stereo_t *out);
+/* Inside a step: the values as a whole. A new relief starts from behind 10, front 0, deepest 0, surface 255,
+ * highest 255 (the stereo texture module's own start). */
+int swz_set_stereo(swz_doc *doc, const swz_stereo_t *values);
+
+typedef struct {
+  swz_picture_t pair;    /* full side by side: 2 * eye_width by height, the left eye first; free pair.rgba */
+  uint32_t eye_width;
+  uint32_t cut;          /* relief with edge_cut: the columns cut from each side of each eye */
+  float behind_px, front_px;  /* relief: the parallax of the deepest and the highest point, in the picture's pixels */
+} swz_pair_t;
+/* Draw the document's two eyes. eye_width is the width, in the picture's own pixels, of the eye the picture is
+ * shown in (the relief's pixels are for an eye 1920 wide and scale with it); 0 is the picture's own width. */
+int swz_draw_stereo(swz_doc *doc, uint32_t eye_width, const swz_limits_t *limits, swz_pair_t *out);
+/* The same in two halves, for a drawing process: what it needs, and the drawing of that. */
+int swz_stereo_job(swz_doc *doc, uint32_t eye_width, uint8_t **bytes, size_t *len);
+int swz_draw_stereo_job(const uint8_t *job, size_t len, const swz_limits_t *limits, swz_pair_t *out);
+int swz_is_stereo_job(const uint8_t *bytes, size_t len);
+/* A stereo picture for viewing: a PNG with the registered chunk sTER, mode 1, right after the header (Extensions
+ * to the PNG 1.2 Specification 1.4.0, 3.6); the file's name ends in .pns. rgba is 2 * eye_width by height. */
+int swz_pns(const uint8_t *rgba, uint32_t eye_width, uint32_t height, uint8_t **bytes, size_t *len);
+/* Read such a file back as a reader must: every chunk's checksum, the mark in its place, each eye's size. */
+int swz_pns_check(const uint8_t *bytes, size_t len, uint32_t *eye_width, uint32_t *height, uint32_t *mode);
+
 #ifdef __cplusplus
 }
 #endif

@@ -257,6 +257,22 @@ pub fn print(d: *const kfile.Doc, opt: Options) Refused![]u8 {
     o.str(d.sample_name);
     o.raw("\n");
     o.hexBytes("tail ", d.tail);
+    if (d.stereo.kind != .none) {
+        const st = d.stereo;
+        o.f("stereo kind={s} first=", .{@tagName(st.kind)});
+        if (d.indexOfId(st.first)) |i| o.f("{d}", .{i}) else o.raw("-");
+        o.raw(" second=");
+        if (d.indexOfId(st.second)) |i| o.f("{d}", .{i}) else o.raw("-");
+        o.f(" luma={d} edge={s} depth={d},{d},{d},{d},{d} source=\"", .{ @intFromBool(st.luma), if (st.edge_cut) "cut" else "wrap", st.depth[0], st.depth[1], st.depth[2], st.depth[3], st.depth[4] });
+        for (st.source) |c| {
+            if (c == '"' or c == '\\') {
+                o.f("\\{c}", .{c});
+            } else if (c >= 0x20 and c < 0x7f) {
+                o.raw(&[_]u8{c});
+            } else o.f("\\x{x:0>2}", .{c});
+        }
+        o.raw("\"\n");
+    }
     o.raw("end\n");
     if (o.failed) return msg.oom("the text");
     return o.list.toOwnedSlice(d.a) catch return msg.oom("the text");
@@ -618,6 +634,38 @@ pub fn parse(a: Alloc, text: []const u8) Refused!kfile.Doc {
         } else if (is(k, "tail")) {
             if (l.n != 2) return msg.refuse("line {d}: a tail line holds one run of hexadecimal digits", .{l.no});
             try hexBytes(a, &l, l.tok[1], &tail);
+        } else if (is(k, "stereo")) {
+            if (d.stereo.kind != .none) return msg.refuse("line {d}: one stereo line", .{l.no});
+            var st: kfile.Stereo = .{};
+            const kind = try l.need(1, "kind");
+            st.kind = std.meta.stringToEnum(kfile.StereoKind, kind) orelse .none;
+            if (st.kind == .none) return msg.refuse("line {d}: stereo kind is relief, pair or photograph, not {s}", .{ l.no, kind });
+            inline for (.{ "first", "second" }) |f| {
+                const tk = try l.need(1, f);
+                if (!std.mem.eql(u8, tk, "-")) {
+                    const i = try num(&l, tk);
+                    if (i >= d.ops.items.len) return msg.refuse("line {d}: stereo names operator {d}; the text has {d}", .{ l.no, i, d.ops.items.len });
+                    @field(st, f) = d.ops.items[i].id;
+                }
+            }
+            st.luma = (try num(&l, try l.need(1, "luma"))) != 0;
+            const edge = try l.need(1, "edge");
+            st.edge_cut = std.mem.eql(u8, edge, "cut");
+            if (!st.edge_cut and !std.mem.eql(u8, edge, "wrap")) return msg.refuse("line {d}: edge is wrap or cut, not {s}", .{ l.no, edge });
+            var parts = std.mem.splitScalar(u8, try l.need(1, "depth"), ',');
+            var n: usize = 0;
+            while (parts.next()) |pt| : (n += 1) {
+                if (n == 5) return msg.refuse("line {d}: depth takes five numbers: sunk and pop in pixels for an eye 1920 wide, then the heights of black, surface and white", .{l.no});
+                const v = std.fmt.parseFloat(f32, pt) catch return msg.refuse("line {d}: depth: \"{s}\" is not a number", .{ l.no, pt });
+                st.depth[n] = v;
+            }
+            if (n != 5) return msg.refuse("line {d}: depth takes five numbers: sunk and pop in pixels for an eye 1920 wide, then the heights of black, surface and white", .{l.no});
+            @import("journal.zig").checkDepth(st.depth) catch |e| return e;
+            var src = try strToken(a, &l, try l.need(1, "source"));
+            defer src.free(a);
+            if (src.text().len > kfile.source_max) return msg.refuse("the photograph's file name has {d} bytes; at most {d} are kept", .{ src.text().len, kfile.source_max });
+            if (src.text().len != 0) st.source = a.dupe(u8, src.text()) catch return msg.oom("the stereo values");
+            d.stereo = st;
         } else if (is(k, "end")) {
             try flushBlob(&d, &blob, cur_op, l.no);
             cur_op = null;

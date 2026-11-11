@@ -64,6 +64,8 @@ const Change = union(enum) {
     page_insert: struct { index: usize, page: Page },
     page_remove: struct { index: usize, page: Page },
     page_replace: struct { index: usize, before: Page, after: Page },
+    /// The document's stereo values as a whole, before and after.
+    stereo: struct { before: kfile.Stereo, after: kfile.Stereo },
 
     fn free(c: *Change, a: Alloc) void {
         switch (c.*) {
@@ -76,6 +78,10 @@ const Change = union(enum) {
             .page_insert => |*x| x.page.free(a),
             .page_remove => |*x| x.page.free(a),
             .page_replace => |*x| {
+                x.before.free(a);
+                x.after.free(a);
+            },
+            .stereo => |*x| {
                 x.before.free(a);
                 x.after.free(a);
             },
@@ -379,6 +385,46 @@ pub const Session = struct {
         }.f);
     }
 
+    /// Say what makes the document stereo, or with kind `.none` that it is not. The values are taken as a whole;
+    /// an operator they name must be in the document (0 names none yet). One recorded change.
+    pub fn setStereo(s: *Session, v: kfile.Stereo) Refused!void {
+        try s.needOpen();
+        const a = s.doc.a;
+        inline for (.{ "first", "second" }) |f| {
+            const id = @field(v, f);
+            if (id != 0 and s.doc.indexOfId(id) == null) return msg.refuse("there is no operator {d}", .{id});
+        }
+        try checkDepth(v.depth);
+        if (v.source.len > kfile.source_max) return msg.refuse("the photograph's file name has {d} bytes; at most {d} are kept", .{ v.source.len, kfile.source_max });
+        if (std.mem.indexOfScalar(u8, v.source, 0) != null) return msg.refuse("the photograph's file name holds a zero byte", .{});
+        var after: kfile.Stereo = if (v.kind == .none) .{} else try v.clone(a);
+        errdefer after.free(a);
+        // each way keeps only its own values
+        switch (after.kind) {
+            .none => {},
+            .relief => {
+                if (after.luma) after.second = 0;
+                if (after.source.len != 0) a.free(after.source);
+                after.source = &.{};
+            },
+            .pair, .photograph => {
+                after.luma = false;
+                after.edge_cut = false;
+                after.depth = (kfile.Stereo{}).depth;
+                if (after.kind == .pair) {
+                    if (after.source.len != 0) a.free(after.source);
+                    after.source = &.{};
+                } else if (after.source.len == 0) return msg.refuse("a stereo photograph as the source needs the photograph's file name", .{});
+            },
+        }
+        if (after.eql(s.doc.stereo)) {
+            after.free(a);
+            return;
+        }
+        try s.record(.{ .stereo = .{ .before = s.doc.stereo, .after = .{} } });
+        s.doc.stereo = after;
+    }
+
     pub const NewOp = struct {
         class: u32,
         conv: u32,
@@ -493,6 +539,16 @@ pub const Session = struct {
     }
 };
 
+/// The relief's depth, by the stereo texture module's own rules (ORDER 503b).
+pub fn checkDepth(d: [5]f32) Refused!void {
+    if (!(d[0] >= 0 and d[0] <= 64 and d[1] >= 0 and d[1] <= 64)) return msg.refuse("the depth behind ({d}) and in front ({d}) must be 0 to 64 pixels (for an eye 1920 wide)", .{ d[0], d[1] });
+    for (d[2..]) |l| {
+        if (!(l >= 0 and l <= 255) or l != @floor(l)) return msg.refuse("the heights of the deepest point, the surface and the highest point are whole numbers 0 to 255, not {d}", .{l});
+    }
+    if (d[0] > 0 and !(d[2] < d[3])) return msg.refuse("the deepest height ({d}) must be below the surface's ({d}) when something lies behind", .{ d[2], d[3] });
+    if (d[1] > 0 and !(d[3] < d[4])) return msg.refuse("the surface's height ({d}) must be below the highest ({d}) when something stands in front", .{ d[3], d[4] });
+}
+
 fn emptyStrs(a: Alloc, n: usize) Refused![]kfile.Str {
     const out = a.alloc(kfile.Str, n) catch return msg.oom("an operator");
     for (out) |*x| x.* = .{};
@@ -546,6 +602,11 @@ fn revert(d: *Doc, changes: []Change) void {
             d.pages.items[c.index] = c.before;
             c.before = .{};
         },
+        .stereo => |*c| {
+            c.after = d.stereo;
+            d.stereo = c.before;
+            c.before = .{};
+        },
     };
 }
 
@@ -575,6 +636,11 @@ fn replay(d: *Doc, changes: []Change) void {
         .page_replace => |*c| {
             c.before = d.pages.items[c.index];
             d.pages.items[c.index] = c.after;
+            c.after = .{};
+        },
+        .stereo => |*c| {
+            c.before = d.stereo;
+            d.stereo = c.after;
             c.after = .{};
         },
     };

@@ -12,11 +12,12 @@ const graph = @import("graph.zig");
 const stg = @import("stg.zig");
 const render = @import("render.zig");
 const table = @import("table.zig");
+const stereo = @import("stereo.zig");
 
 const alloc = std.heap.c_allocator;
 extern "c" fn free(p: ?*anyopaque) void;
 
-pub const version_text = "Stereo Werkkzeug core 0.5 (operators by Farbrausch)";
+pub const version_text = "Stereo Werkkzeug core 0.6 (operators by Farbrausch)";
 
 pub const Handle = struct {
     s: journal.Session,
@@ -846,5 +847,124 @@ export fn swz_graph_convert(bytes: [*]const u8, len: usize, to_text: c_int, out:
     defer f.deinit();
     const t = (if (to_text != 0) stg.printText(&f) else stg.pack(&f)) catch return 1;
     give(t, out, out_len);
+    return 0;
+}
+
+// ---- stereo ---------------------------------------------------------------------------------------------------------------
+
+pub const StereoValues = extern struct {
+    kind: u32,
+    first: u32,
+    second: u32,
+    luma: u32,
+    edge_cut: u32,
+    behind: f32,
+    front: f32,
+    deepest: u32,
+    surface: u32,
+    highest: u32,
+    source: ?[*]const u8,
+    source_len: u32,
+};
+
+/// What makes the document stereo; kind 0 when it is not. `source` is good until the next change.
+export fn swz_stereo(h: *Handle, out: *StereoValues) void {
+    const st = h.s.doc.stereo;
+    out.* = .{
+        .kind = @intFromEnum(st.kind),
+        .first = st.first,
+        .second = st.second,
+        .luma = @intFromBool(st.luma),
+        .edge_cut = @intFromBool(st.edge_cut),
+        .behind = st.depth[0],
+        .front = st.depth[1],
+        .deepest = @intFromFloat(st.depth[2]),
+        .surface = @intFromFloat(st.depth[3]),
+        .highest = @intFromFloat(st.depth[4]),
+        .source = if (st.source.len != 0) st.source.ptr else null,
+        .source_len = @intCast(st.source.len),
+    };
+}
+
+/// Inside a step: say what makes the document stereo, as a whole. Kind 0 makes it a document as werkkzeug3 knows it.
+export fn swz_set_stereo(h: *Handle, v: *const StereoValues) c_int {
+    if (v.kind > 3) return ok(msg.refuse("the stereo kind is 0 (none), 1 (relief), 2 (pair) or 3 (photograph), not {d}", .{v.kind}));
+    if (v.deepest > 255 or v.surface > 255 or v.highest > 255) return ok(journal.checkDepth(.{ 0, 0, 256, 256, 256 }));
+    const st: kfile.Stereo = .{
+        .kind = @enumFromInt(v.kind),
+        .first = v.first,
+        .second = v.second,
+        .luma = v.luma != 0,
+        .edge_cut = v.edge_cut != 0,
+        .depth = .{ v.behind, v.front, @floatFromInt(v.deepest), @floatFromInt(v.surface), @floatFromInt(v.highest) },
+        .source = if (v.source) |p| @constCast(p[0..v.source_len]) else &.{},
+    };
+    return ok(h.s.setStereo(st));
+}
+
+fn jobOf(h: *Handle, eye_width: u32) msg.Refused![]u8 {
+    const net = try h.connected();
+    return stereo.jobOfDoc(alloc, &h.s.doc, net, eye_width);
+}
+
+/// What a drawing process needs to draw the document's two eyes (swz_draw_stereo_job, swz-draw). eye_width is the
+/// width, in the picture's own pixels, of the eye the picture is shown in; 0 is the picture's own width.
+export fn swz_stereo_job(h: *Handle, eye_width: u32, out: *?[*]u8, len: *usize) c_int {
+    const j = jobOf(h, eye_width) catch return 1;
+    give(j, out, len);
+    return 0;
+}
+
+pub const PairOut = extern struct {
+    pair: Picture, // full side by side: 2 * eye_width by height, the left eye first
+    eye_width: u32,
+    cut: u32,
+    behind_px: f32,
+    front_px: f32,
+};
+
+fn givePair(p: *stereo.Pair, out: *PairOut) void {
+    out.* = .{
+        .pair = .{ .width = 2 * p.eye_w, .height = p.h, .rgba = p.rgba.ptr, .ops = p.ops, .text_handed_on = p.text_handed_on, .seconds = p.seconds, .peak_bytes = p.peak_bytes },
+        .eye_width = p.eye_w,
+        .cut = p.cut,
+        .behind_px = p.sunk_px,
+        .front_px = p.pop_px,
+    };
+    p.rgba = &.{};
+}
+
+export fn swz_draw_stereo_job(bytes: [*]const u8, len: usize, l: *const Limits, out: *PairOut) c_int {
+    const lim = limits(l) catch return 1;
+    var p = stereo.drawJob(alloc, bytes[0..len], lim, l.apart != 0) catch return 1;
+    givePair(&p, out);
+    return 0;
+}
+
+/// Draw the document's two eyes. The caller frees out->pair.rgba with swz_free.
+export fn swz_draw_stereo(h: *Handle, eye_width: u32, l: *const Limits, out: *PairOut) c_int {
+    const j = jobOf(h, eye_width) catch return 1;
+    defer alloc.free(j);
+    return swz_draw_stereo_job(j.ptr, j.len, l, out);
+}
+
+/// 1 when the bytes are a stereo job (what swz_stereo_job gives), 0 for anything else.
+export fn swz_is_stereo_job(bytes: [*]const u8, len: usize) c_int {
+    return @intFromBool(stereo.isJob(bytes[0..len]));
+}
+
+/// A stereo picture for viewing: a PNG with the registered chunk sTER (the file name ends in .pns).
+export fn swz_pns(rgba: [*]const u8, eye_width: u32, height: u32, out: *?[*]u8, len: *usize) c_int {
+    const b = stereo.pns(alloc, eye_width, height, rgba[0 .. @as(usize, eye_width) * 2 * height * 4]) catch return 1;
+    give(b, out, len);
+    return 0;
+}
+
+/// Read a written stereo picture back as a reader must: every chunk's checksum, sTER right after the header.
+export fn swz_pns_check(bytes: [*]const u8, len: usize, eye_width: *u32, height: *u32, mode: *u32) c_int {
+    const i = stereo.pnsCheck(bytes[0..len]) catch return 1;
+    eye_width.* = i.eye_w;
+    height.* = i.h;
+    mode.* = i.mode;
     return 0;
 }

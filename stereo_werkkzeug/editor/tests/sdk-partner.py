@@ -74,7 +74,7 @@ async def main():
     async with Client(params, mode="auto", client_info=mcp.Implementation(name="sdk-partner", version="1"), read_timeout_seconds=120) as c:
         record["protocol_version"] = c.protocol_version
         tools = (await c.list_tools()).tools
-        check("24 tools through the attached server", len(tools) == 24, len(tools))
+        check("27 tools through the attached server", len(tools) == 27, len(tools))
         info = data(await c.call_tool("project_info", {}))
         check("the project is the one the person has open, unchanged so far", info.get("sha256_as_it_would_be_written") == record["file_sha256"], info)
         record["partner_mode_at_start"] = info.get("partner_mode")

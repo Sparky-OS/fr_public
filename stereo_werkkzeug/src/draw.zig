@@ -2,7 +2,8 @@
 //!
 //!   swz-draw [--mb N] [--seconds S] [--text-hands-on]
 //!
-//! Reads one graph from standard input (the packed form, or typed text) and writes one answer to standard
+//! Reads one graph from standard input (the packed form, or typed text), or one stereo job (swz_stereo_job: the
+//! answer's picture is then the two eyes side by side, the left eye first), and writes one answer to standard
 //! output. The front end starts it for each picture it wants and may end it at any moment: a newer picture is
 //! wanted, or the time is up while an operator still runs. A crash of the operator code ends this process and
 //! harms nobody.
@@ -92,6 +93,12 @@ pub fn main(init: std.process.Init.Minimal) u8 {
         };
     }
     var pic: c.swz_picture_t = undefined;
+    if (c.swz_is_stereo_job(graph.items.ptr, graph.items.len) != 0) {
+        // a stereo job: the answer's picture is the pair, full side by side, the left eye first
+        var pair: c.swz_pair_t = undefined;
+        if (c.swz_draw_stereo_job(graph.items.ptr, graph.items.len, &limits, &pair) != 0) return refusedByCore();
+        pic = pair.pair;
+    } else
     // a limit the core refuses, an empty graph, a graph that does not read: each comes back as the core's sentence
     if (c.swz_draw_graph(graph.items.ptr, graph.items.len, &limits, &pic) != 0) return refusedByCore();
     writeAll("SWZP");

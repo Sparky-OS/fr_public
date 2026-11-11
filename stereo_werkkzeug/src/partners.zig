@@ -830,6 +830,131 @@ fn png(a: Alloc, w: u32, h: u32, rgba: []const u8) ?[]u8 {
     return o.items;
 }
 
+// ---- stereo -----------------------------------------------------------------------------------------------------------------
+
+const stereo_kinds = [_][]const u8{ "none", "relief", "pair", "photograph" };
+
+fn writeStereo(o: *Out) void {
+    var v: c.swz_stereo_t = undefined;
+    c.swz_stereo(st.doc, &v);
+    o.raw("{\"kind\":");
+    o.str(stereo_kinds[v.kind]);
+    switch (v.kind) {
+        c.SWZ_STEREO_RELIEF => {
+            o.print(",\"picture\":{d},\"relief_is_brightness\":{},", .{ v.first, v.luma != 0 });
+            if (v.luma == 0) o.print("\"relief\":{d},", .{v.second});
+            o.print("\"edge\":\"{s}\",\"behind\":{d},\"front\":{d},\"deepest\":{d},\"surface\":{d},\"highest\":{d}", .{ if (v.edge_cut != 0) "cut" else "wrap", v.behind, v.front, v.deepest, v.surface, v.highest });
+            o.raw(",\"said\":\"One picture and its relief: the relief's brightness is the height. The height `surface` lies in the picture's plane, `deepest` lies `behind` pixels of parallax behind it and `highest` lies `front` pixels in front, for an eye 1920 pixels wide; the pixels scale with the eye's width. An operator id 0 is not named yet.\"");
+        },
+        c.SWZ_STEREO_PAIR, c.SWZ_STEREO_PHOTOGRAPH => {
+            o.print(",\"left\":{d},\"right\":{d}", .{ v.first, v.second });
+            if (v.kind == c.SWZ_STEREO_PHOTOGRAPH) {
+                o.raw(",\"source\":");
+                o.str(v.source[0..v.source_len]);
+                o.raw(",\"said\":\"A stereo photograph is the source: its two eyes are the targets of two procedures, one for each eye. Only the person names the photograph. An operator id 0 is not named yet.\"");
+            } else o.raw(",\"said\":\"Two procedures, one for each eye, each drawn as any texture. An operator id 0 is not named yet.\"");
+        },
+        else => o.raw(",\"said\":\"The project is not stereo: its file is a file as werkkzeug3 writes it.\""),
+    }
+    o.raw("}");
+}
+
+fn toolReadStereo(cx: *Ctx, g: Args) Refusal!void {
+    try g.only(&.{});
+    writeStereo(&cx.out);
+}
+
+fn numberOr(g: Args, name: []const u8, default: f32) Refusal!f32 {
+    const v = g.get(name) orelse return default;
+    return switch (v) {
+        .integer => |i| @floatFromInt(i),
+        .float => |f| @floatCast(f),
+        else => g.cx.fail("\"{s}\" must be a number", .{name}),
+    };
+}
+
+fn toolSetStereo(cx: *Ctx, g: Args) Refusal!void {
+    try g.only(&.{ "kind", "picture", "relief", "relief_is_brightness", "left", "right", "edge", "behind", "front", "deepest", "surface", "highest", "why" });
+    var v: c.swz_stereo_t = undefined;
+    c.swz_stereo(st.doc, &v);
+    const kind_text = try g.text("kind");
+    var kind: u32 = 99;
+    for (stereo_kinds, 0..) |k, i| {
+        if (std.mem.eql(u8, k, kind_text)) kind = @intCast(i);
+    }
+    if (kind == 99) return cx.fail("\"kind\" is \"none\", \"relief\", \"pair\" or \"photograph\", not \"{s}\"", .{kind_text});
+    if (kind == c.SWZ_STEREO_PHOTOGRAPH and v.kind != c.SWZ_STEREO_PHOTOGRAPH)
+        return cx.fail("only the person names a stereo photograph as the source (it is a file of theirs); once it is named, set_stereo with kind \"photograph\" names the two eyes' procedures", .{});
+    const relief_only = [_][]const u8{ "picture", "relief", "relief_is_brightness", "edge", "behind", "front", "deepest", "surface", "highest" };
+    const eyes_only = [_][]const u8{ "left", "right" };
+    for (relief_only) |n| {
+        if (kind != c.SWZ_STEREO_RELIEF and g.get(n) != null) return cx.fail("\"{s}\" belongs to the kind \"relief\"", .{n});
+    }
+    for (eyes_only) |n| {
+        if (kind != c.SWZ_STEREO_PAIR and kind != c.SWZ_STEREO_PHOTOGRAPH and g.get(n) != null) return cx.fail("\"{s}\" belongs to the kinds \"pair\" and \"photograph\"", .{n});
+    }
+    const eyes_before = v.kind == c.SWZ_STEREO_PAIR or v.kind == c.SWZ_STEREO_PHOTOGRAPH;
+    const eyes_after = kind == c.SWZ_STEREO_PAIR or kind == c.SWZ_STEREO_PHOTOGRAPH;
+    if (kind != v.kind and !(eyes_before and eyes_after)) {
+        // another way: its values start as a new document's
+        v.first = 0;
+        v.second = 0;
+        v.luma = 0;
+        v.edge_cut = 0;
+        v.behind = 10;
+        v.front = 0;
+        v.deepest = 0;
+        v.surface = 255;
+        v.highest = 255;
+    }
+    v.kind = kind;
+    if (kind == c.SWZ_STEREO_RELIEF) {
+        if (g.get("picture") != null) v.first = (try opById(cx, try g.int("picture", 1, 0xffffffff))).id;
+        if (g.get("relief") != null) {
+            v.second = (try opById(cx, try g.int("relief", 1, 0xffffffff))).id;
+            v.luma = 0;
+        }
+        if (g.get("relief_is_brightness") != null) v.luma = @intFromBool(try g.flag("relief_is_brightness"));
+        const edge = try g.textOr("edge", if (v.edge_cut != 0) "cut" else "wrap");
+        if (std.mem.eql(u8, edge, "cut")) v.edge_cut = 1 else if (std.mem.eql(u8, edge, "wrap")) v.edge_cut = 0 else return cx.fail("\"edge\" is \"wrap\" (the picture tiles) or \"cut\"", .{});
+        v.behind = try numberOr(g, "behind", v.behind);
+        v.front = try numberOr(g, "front", v.front);
+        v.deepest = @intCast(try g.intOr("deepest", 0, 255, v.deepest));
+        v.surface = @intCast(try g.intOr("surface", 0, 255, v.surface));
+        v.highest = @intCast(try g.intOr("highest", 0, 255, v.highest));
+    } else if (eyes_after) {
+        if (g.get("left") != null) v.first = (try opById(cx, try g.int("left", 1, 0xffffffff))).id;
+        if (g.get("right") != null) v.second = (try opById(cx, try g.int("right", 1, 0xffffffff))).id;
+    }
+    const mode = try begin(cx, g, "stereo: {s}", .{kind_text});
+    try simpleChange(cx, g, mode, c.swz_set_stereo(st.doc, &v));
+}
+
+fn toolDrawStereo(cx: *Ctx, g: Args) Refusal!void {
+    try g.only(&.{ "eye_width", "picture", "text_hands_on" });
+    const want = try g.textOr("picture", "png");
+    const as_png = std.mem.eql(u8, want, "png");
+    if (!as_png and !std.mem.eql(u8, want, "none")) return cx.fail("\"picture\" is \"png\" (the picture is sent) or \"none\" (only its size and checksum)", .{});
+    var lim = st.limits;
+    lim.text_rule = if (try g.flagOr("text_hands_on", false)) 1 else 0;
+    var pr: c.swz_pair_t = undefined;
+    if (c.swz_draw_stereo(st.doc, @intCast(try g.intOr("eye_width", 0, 16384, 0)), &lim, &pr) != 0) return cx.core();
+    defer c.swz_free(pr.pair.rgba);
+    const n = @as(usize, pr.pair.width) * pr.pair.height * 4;
+    const hex = sha256Hex(pr.pair.rgba[0..n]);
+    const o = &cx.out;
+    o.print("{{\"eye_width\":{d},\"eye_height\":{d},\"layout\":\"full side by side, the left eye first: the left eye is columns 0 to {d}, the right eye the columns after it\",\"cut_columns_each_side\":{d},\"parallax_behind_px\":{d},\"parallax_front_px\":{d},\"operators\":{d},\"sha256\":\"{s}\",\"sha256_covers\":\"red, green, blue and alpha of every pixel of the two eyes side by side\"", .{ pr.eye_width, pr.pair.height, pr.eye_width - 1, pr.cut, pr.behind_px, pr.front_px, pr.pair.ops, hex });
+    if (as_png) {
+        var b: [*c]u8 = null;
+        var len: usize = 0;
+        if (c.swz_pns(pr.pair.rgba, pr.eye_width, pr.pair.height, &b, &len) != 0) return cx.core();
+        defer c.swz_free(b);
+        cx.image = cx.a.dupe(u8, b[0..len]) catch return cx.fail("out of memory for the picture", .{});
+        o.raw(",\"picture\":\"a PNG with the stereo mark sTER (mode 1, the left eye on the left); clear columns stand between the eyes where the mark's padding rule asks for them\"");
+    }
+    o.raw("}");
+}
+
 fn textureId(cx: *Ctx, g: Args) Refusal!u32 {
     const v = g.get("texture") orelse return cx.fail("{s} needs the argument \"texture\": a texture's name, or its id", .{g.tool});
     var ids: [*c]u32 = null;
@@ -1260,6 +1385,9 @@ pub const tools = [_]Tool{
     .{ .name = "add_page", .title = "Add a page", .description = "Add an empty page. One journalled step.", .properties = "\"name\":{\"type\":\"string\"}" ++ why_prop, .required = "\"name\"", .changes = true, .call = toolAddPage },
     .{ .name = "rename_page", .title = "Name a page", .description = "Give a page another name. One journalled step.", .properties = "\"page\":{\"type\":\"integer\",\"minimum\":0},\"name\":{\"type\":\"string\"}" ++ why_prop, .required = "\"page\",\"name\"", .changes = true, .call = toolRenamePage },
     .{ .name = "remove_page", .title = "Remove a page", .description = "Take a page out of the project. One journalled step; undo brings it back.", .properties = "\"page\":{\"type\":\"integer\",\"minimum\":0}" ++ why_prop, .required = "\"page\"", .changes = true, .call = toolRemovePage },
+    .{ .name = "read_stereo", .title = "What makes the project stereo", .description = "The project's stereo values: not stereo, one picture with its relief, two procedures (one for each eye), or a stereo photograph as the source of two procedures.", .properties = "", .call = toolReadStereo },
+    .{ .name = "draw_stereo", .title = "Draw the two eyes", .description = "Draw the project's stereo picture: both eyes side by side, the left eye first, each at the picture's own size. Returns a PNG with the stereo mark sTER and the checksum of the two eyes, or with picture \"none\" only the checksum.", .properties = "\"eye_width\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":16384,\"description\":\"The width, in the picture's own pixels, of the eye the picture is shown in; a relief's pixels are for an eye 1920 wide and scale with it. 0, the default: the picture's own width.\"},\"picture\":{\"type\":\"string\",\"enum\":[\"png\",\"none\"]},\"text_hands_on\":{\"type\":\"boolean\"}", .call = toolDrawStereo },
+    .{ .name = "set_stereo", .title = "Say what makes the project stereo", .description = "Set the project's stereo values; values you leave out stay as they are. kind \"relief\": picture and relief are operator ids, or relief_is_brightness for the picture's own brightness; behind and front are pixels of parallax for an eye 1920 wide; deepest, surface and highest are heights 0 to 255. kinds \"pair\" and \"photograph\": left and right are the operator ids of the two eyes' procedures. kind \"none\": not stereo. One journalled step.", .properties = "\"kind\":{\"type\":\"string\",\"enum\":[\"none\",\"relief\",\"pair\",\"photograph\"]},\"picture\":{\"type\":\"integer\",\"minimum\":1},\"relief\":{\"type\":\"integer\",\"minimum\":1},\"relief_is_brightness\":{\"type\":\"boolean\"},\"left\":{\"type\":\"integer\",\"minimum\":1},\"right\":{\"type\":\"integer\",\"minimum\":1},\"edge\":{\"type\":\"string\",\"enum\":[\"wrap\",\"cut\"]},\"behind\":{\"type\":\"number\",\"minimum\":0,\"maximum\":64},\"front\":{\"type\":\"number\",\"minimum\":0,\"maximum\":64},\"deepest\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":255},\"surface\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":255},\"highest\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":255}" ++ why_prop, .required = "\"kind\"", .changes = true, .call = toolSetStereo },
     .{ .name = "undo", .title = "Take back your last step", .description = "Take back the journal's last step when it is a partner's and the person chose \"apply and show\". In the other ways of working, and for a person's step, only the person undoes.", .properties = "", .changes = true, .call = toolUndo },
 };
 

@@ -302,6 +302,137 @@ pub const Event = struct {
     }
 };
 
+
+/// What makes a document stereo. There are three ways and nothing else (Daniel Campos Ramos, 10 and 11 November
+/// 2026): a picture whose relief gives each eye its picture; two procedures, one for each eye; a stereo
+/// photograph as the source, whose two eyes are the targets of two procedures.
+pub const StereoKind = enum(u32) { none = 0, relief = 1, pair = 2, photograph = 3 };
+
+/// The document's stereo values. A document that is not stereo has none, and its file is as werkkzeug3 writes it.
+/// In the file they are a part of their own after everything werkkzeug3 reads (see `stereo_mark`).
+pub const Stereo = struct {
+    kind: StereoKind = .none,
+    /// relief: the operator that is the picture. pair and photograph: the left eye's procedure. 0: not named.
+    first: u32 = 0,
+    /// relief: the operator whose picture is the relief (unless `luma`). pair and photograph: the right eye's.
+    second: u32 = 0,
+    /// relief: the relief is the picture's own brightness.
+    luma: bool = false,
+    /// relief: a picture that does not tile has the same columns cut from both sides of both eyes.
+    edge_cut: bool = false,
+    /// relief: pixels behind and in front of the surface for an eye 1920 wide, then the heights (0 to 255) that
+    /// are the deepest point, the surface and the highest point. The start is the stereo texture module's own
+    /// (ORDER 503b): 10 behind, nothing in front, black the deepest, white the surface.
+    depth: [5]f32 = .{ 10, 0, 0, 255, 255 },
+    /// photograph: the stereo photograph's file, as the person named it.
+    source: []u8 = &.{},
+
+    pub fn free(s: *Stereo, a: Alloc) void {
+        if (s.source.len != 0) a.free(s.source);
+        s.* = .{};
+    }
+    pub fn clone(s: Stereo, a: Alloc) Refused!Stereo {
+        var c = s;
+        c.source = if (s.source.len != 0) (a.dupe(u8, s.source) catch return msg.oom("the stereo values")) else &.{};
+        return c;
+    }
+    pub fn eql(x: Stereo, y: Stereo) bool {
+        return x.kind == y.kind and x.first == y.first and x.second == y.second and x.luma == y.luma and x.edge_cut == y.edge_cut and
+            std.mem.eql(u8, std.mem.asBytes(&x.depth), std.mem.asBytes(&y.depth)) and std.mem.eql(u8, x.source, y.source);
+    }
+};
+
+/// The stereo part of a file: "SWZS", its version, the length of what follows in bytes, the values, the
+/// checksum of the values (FNV-1a), the length of the whole part, "SZWS". It stands after the last byte
+/// werkkzeug3 reads; werkkzeug3 never looks there, and a file it saves has no such part.
+pub const stereo_mark: u32 = 0x535a5753; // "SWZS"
+pub const stereo_mark_end: u32 = 0x53575a53; // "SZWS"
+pub const stereo_version: u32 = 1;
+pub const source_max = 4096;
+
+fn fnv1a(b: []const u8) u32 {
+    var h: u32 = 0x811c9dc5;
+    for (b) |c| h = (h ^ c) *% 0x01000193;
+    return h;
+}
+
+/// Take the stereo part off the end of what follows the document, when there is one.
+fn takeStereo(d: *Doc, a: Alloc) Refused!void {
+    const t = d.tail;
+    if (t.len < 24 or std.mem.readInt(u32, t[t.len - 4 ..][0..4], .little) != stereo_mark_end) return;
+    const total: usize = std.mem.readInt(u32, t[t.len - 8 ..][0..4], .little);
+    if (total < 24 or total > t.len or total % 4 != 0) return;
+    const c = t[t.len - total ..];
+    if (std.mem.readInt(u32, c[0..4], .little) != stereo_mark) return;
+    const v = std.mem.readInt(u32, c[4..8], .little);
+    if (v != stereo_version) return msg.refuse("the file's stereo values are written in form {d}; this program reads form {d}", .{ v, stereo_version });
+    const n: usize = std.mem.readInt(u32, c[8..12], .little);
+    if (n != total - 24 or n < 40) return msg.refuse("the file's stereo values are damaged: their length does not fit", .{});
+    const p = c[12 .. 12 + n];
+    if (std.mem.readInt(u32, c[12 + n ..][0..4], .little) != fnv1a(p)) return msg.refuse("the file's stereo values are damaged: their checksum differs", .{});
+    const W = struct {
+        fn at(b: []const u8, k: usize) u32 {
+            return std.mem.readInt(u32, b[4 * k ..][0..4], .little);
+        }
+    };
+    const kind = W.at(p, 0);
+    const src_len: usize = W.at(p, 9);
+    if (kind < 1 or kind > 3 or src_len > source_max or 40 + (src_len + 3) / 4 * 4 != n)
+        return msg.refuse("the file's stereo values are damaged: their length does not fit", .{});
+    var st: Stereo = .{ .kind = @enumFromInt(kind) };
+    inline for (.{ 1, 2 }, .{ "first", "second" }) |k, f| {
+        const i = W.at(p, k);
+        @field(st, f) = if (i < d.ops.items.len) d.ops.items[i].id else 0;
+    }
+    st.luma = W.at(p, 3) & 1 != 0;
+    st.edge_cut = W.at(p, 3) & 2 != 0;
+    st.depth = .{ @bitCast(W.at(p, 4)), @bitCast(W.at(p, 5)), @floatFromInt(W.at(p, 6) & 0xff), @floatFromInt(W.at(p, 7) & 0xff), @floatFromInt(W.at(p, 8) & 0xff) };
+    if (!std.math.isFinite(st.depth[0]) or !std.math.isFinite(st.depth[1])) return msg.refuse("the file's stereo values are damaged: their length does not fit", .{});
+    if (src_len != 0) st.source = a.dupe(u8, p[40 .. 40 + src_len]) catch return msg.oom("the stereo values");
+    errdefer st.free(a);
+    const rest = a.dupe(u8, t[0 .. t.len - total]) catch return msg.oom("the rest of the file");
+    a.free(d.tail);
+    d.tail = if (rest.len == 0) blk: {
+        a.free(rest);
+        break :blk &.{};
+    } else rest;
+    d.stereo = st;
+}
+
+/// The stereo part as bytes; nothing for a document that is not stereo.
+fn putStereo(d: *const Doc, out: *std.ArrayList(u8), a: Alloc) Refused!void {
+    const st = d.stereo;
+    if (st.kind == .none) return;
+    const n = 40 + (st.source.len + 3) / 4 * 4;
+    const start = out.items.len;
+    out.resize(a, start + 24 + n) catch return msg.oom("the file");
+    const c = out.items[start..];
+    @memset(c, 0);
+    const P = struct {
+        fn put(b: []u8, k: usize, v: u32) void {
+            std.mem.writeInt(u32, b[4 * k ..][0..4], v, .little);
+        }
+    };
+    P.put(c, 0, stereo_mark);
+    P.put(c, 1, stereo_version);
+    P.put(c, 2, @intCast(n));
+    const p = c[12 .. 12 + n];
+    P.put(p, 0, @intFromEnum(st.kind));
+    P.put(p, 1, if (d.indexOfId(st.first)) |i| @intCast(i) else 0xffffffff);
+    P.put(p, 2, if (d.indexOfId(st.second)) |i| @intCast(i) else 0xffffffff);
+    P.put(p, 3, @as(u32, @intFromBool(st.luma)) | (@as(u32, @intFromBool(st.edge_cut)) << 1));
+    P.put(p, 4, @bitCast(st.depth[0]));
+    P.put(p, 5, @bitCast(st.depth[1]));
+    P.put(p, 6, @intFromFloat(st.depth[2]));
+    P.put(p, 7, @intFromFloat(st.depth[3]));
+    P.put(p, 8, @intFromFloat(st.depth[4]));
+    P.put(p, 9, @intCast(st.source.len));
+    @memcpy(p[40 .. 40 + st.source.len], st.source);
+    P.put(c, 3 + n / 4, fnv1a(p));
+    P.put(c, 4 + n / 4, @intCast(24 + n));
+    P.put(c, 5 + n / 4, stereo_mark_end);
+}
+
 pub const Doc = struct {
     a: Alloc,
     outer_nova: bool = false,
@@ -319,6 +450,8 @@ pub const Doc = struct {
     sample_name: Str = .{}, // version 11
     /// What follows the document in the file: the nova player's document, or nothing. Kept as read.
     tail: []u8 = &.{},
+    /// What makes the document stereo; `.none` for a document as werkkzeug3 knows it.
+    stereo: Stereo = .{},
     /// The id the next new operator gets. Ids start at 1, so that 0 can stand for "no operator" in every front end.
     next_id: u32 = 1,
 
@@ -335,6 +468,7 @@ pub const Doc = struct {
         d.song_name.free(a);
         d.sample_name.free(a);
         if (d.tail.len != 0) a.free(d.tail);
+        d.stereo.free(a);
         d.* = .{ .a = a };
     }
 
@@ -602,7 +736,8 @@ pub fn read(a: Alloc, bytes: []const u8) Refused!Doc {
 
     if (r.p != end_at) return msg.refuse("the document's parts end at byte {d} and its header says byte {d}", .{ r.p, end_at });
     r.p += 4;
-    d.tail = a.dupe(u8, bytes[r.p..]) catch return msg.oom("the rest of the file");
+    if (r.p < bytes.len) d.tail = a.dupe(u8, bytes[r.p..]) catch return msg.oom("the rest of the file");
+    try takeStereo(&d, a);
 
     // the page's count word is written from the operators, unless the file held something else
     for (d.pages.items, 0..) |*p, i| {
@@ -745,6 +880,7 @@ pub fn write(d: *const Doc) Refused![]u8 {
     std.mem.writeInt(u32, w.out.items[size_at..][0..4], @intCast(size_words), .little);
     try w.word(magic_end);
     w.out.appendSlice(a, d.tail) catch return msg.oom("the file");
+    try putStereo(d, &w.out, a);
     return w.out.toOwnedSlice(a) catch return msg.oom("the file");
 }
 
@@ -764,6 +900,10 @@ pub fn remarks(d: *const Doc, out: []u8) struct { count: usize, len: usize } {
             n += 1;
             add(out, &len, "page {d} ({s}): the file counts {d} shown operators and holds {d}; the file's number is kept", .{ i, p.name.text(), c, d.shownCount(i) });
         }
+    }
+    if (d.stereo.kind != .none) {
+        n += 1;
+        add(out, &len, "the file is stereo: its stereo values stand after the part werkkzeug3 reads; werkkzeug3 does not look there, and a file it saves has none", .{});
     }
     var dangling: usize = 0;
     for (d.events.items) |e| switch (e.target) {
