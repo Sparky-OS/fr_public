@@ -1062,6 +1062,14 @@ bool clickWidget(QWidget *widget)
     if (!widget || !widget->isVisible()) {
         return false;
     }
+    // a button below the fold of a scroll area is scrolled to first, as a person does
+    for (QWidget *p = widget->parentWidget(); p; p = p->parentWidget()) {
+        if (auto *area = qobject_cast<QScrollArea *>(p)) {
+            area->ensureWidgetVisible(widget, 4, 4);
+            QTest::qWait(120);
+            break;
+        }
+    }
     const QPoint p = widget->mapToGlobal(widget->rect().center());
     return runInput([&](RealInput &in) {
         in.click(p);

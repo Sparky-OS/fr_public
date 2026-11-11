@@ -90,6 +90,7 @@ PartnersHub::PartnersHub(Document *doc, QWidget *window)
     m_activity = new QListWidget(m_panel);
     m_activity->setObjectName(QStringLiteral("partnersActivity"));
     m_activity->setAccessibleName(i18nc("@info accessible name", "What partners did"));
+    m_activity->setMinimumHeight(48);
     layout->addWidget(m_activity, 1);
 
     connect(m_server, &QLocalServer::newConnection, this, &PartnersHub::accept);

@@ -80,11 +80,25 @@ MainWindow::MainWindow(QWidget *parent)
     m_journal = new JournalView(m_doc, this);
     QDockWidget *journalDock = dock(QStringLiteral("journal"), i18nc("@title:window every change with its author", "Journal"), m_journal, Qt::BottomDockWidgetArea);
     m_hub = new PartnersHub(m_doc, this);
-    QDockWidget *partnersDock = dock(QStringLiteral("partners"), i18nc("@title:window what AI partners do in this project", "AI Partners"), m_hub->panel(), Qt::BottomDockWidgetArea);
+    // in a scroll area, like the second preview: a waiting suggestion adds its own lines, and the dock keeps
+    // the height the person gave it instead of pushing the page and the pictures away
+    auto *partnersScroll = new QScrollArea(this);
+    partnersScroll->setObjectName(QStringLiteral("partnersScroll"));
+    partnersScroll->setWidgetResizable(true);
+    partnersScroll->setFrameShape(QFrame::NoFrame);
+    partnersScroll->setWidget(m_hub->panel());
+    QDockWidget *partnersDock = dock(QStringLiteral("partners"), i18nc("@title:window what AI partners do in this project", "AI Partners"), partnersScroll, Qt::BottomDockWidgetArea);
     splitDockWidget(journalDock, partnersDock, Qt::Horizontal);
     m_hub->setPreview(m_preview);
     m_compare = new CompareView(m_doc, m_preview, true, this);
-    m_compareDock = dock(QStringLiteral("compare"), i18nc("@title:window the picture before and after a step", "Before and After"), m_compare, Qt::RightDockWidgetArea);
+    // in a scroll area: in a small dock its parts keep their own room and a scroll bar appears, instead of
+    // the pictures lying over the words
+    auto *compareScroll = new QScrollArea(this);
+    compareScroll->setObjectName(QStringLiteral("compareScroll"));
+    compareScroll->setWidgetResizable(true);
+    compareScroll->setFrameShape(QFrame::NoFrame);
+    compareScroll->setWidget(m_compare);
+    m_compareDock = dock(QStringLiteral("compare"), i18nc("@title:window the picture before and after a step", "Before and After"), compareScroll, Qt::RightDockWidgetArea);
     tabifyDockWidget(parametersDock, m_compareDock); // one place, two tabs: the parameters, or the two sides of a step
     parametersDock->raise();
 
@@ -169,7 +183,7 @@ MainWindow::MainWindow(QWidget *parent)
     setupActions();
     // the first sizes; the person's own arrangement is kept and restored from then on
     resizeDocks({pagesDock, previewDock}, {200, 340}, Qt::Horizontal);
-    resizeDocks({previewDock, parametersDock, journalDock}, {330, 260, 150}, Qt::Vertical);
+    resizeDocks({previewDock, parametersDock, journalDock}, {300, 330, 130}, Qt::Vertical);
     resizeDocks({pagesDock, operatorsDock}, {150, 320}, Qt::Vertical);
     setupGUI(QSize(1200, 760), Default, QStringLiteral(":/kxmlgui5/stereowerkkzeug/stereowerkkzeugui.rc"));
     applyLimits();
