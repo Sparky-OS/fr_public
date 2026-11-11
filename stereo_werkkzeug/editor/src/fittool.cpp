@@ -52,6 +52,10 @@ FitTool::FitTool(Document *doc, QWidget *parent)
     m_state = new QLabel(this);
     m_state->setObjectName(QStringLiteral("fitState"));
     m_state->setWordWrap(true);
+    // Room for five lines from the start: the sentence at a fit's end is longer than the one while it runs, and
+    // the buttons below must not move under the pointer at that moment (a real click was lost there, measured).
+    m_state->setAlignment(Qt::AlignLeft | Qt::AlignTop);
+    m_state->setMinimumHeight(5 * m_state->fontMetrics().lineSpacing());
     layout->addWidget(m_state);
     // what stands below keeps its place while the fit runs: the bar's room is kept when it is hidden
     QSizePolicy keep = QSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
