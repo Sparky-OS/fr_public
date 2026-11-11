@@ -38,14 +38,15 @@ int main(int argc, char **argv)
 {
   if (argc < 2) { fprintf(stderr, "usage: front_test KKRIEGER.k\n"); return 2; }
 
-  /* HSCB: Edit_Bitmap_HSCB has four lines, each one decimal word; Brightness is 0 to 64 in steps of 0.01 */
+  /* HSCB: Edit_Bitmap_HSCB has four lines, each one decimal word; Brightness is 0 to 64 in steps of 0.001
+     (werkops.cpp: EditFloat("Brightness",3,1,1.00f,0,64,0.001f)) */
   int hscb = class_named("HSCB", 1);
   CHECK(hscb >= 0 && swz_class_index(0x2b) == hscb && swz_class_index(0xffff) == -1);
   CHECK(swz_panel_lines((uint32_t) hscb) == 4);
   swz_panel_line_t line;
   swz_field_t f;
   CHECK(line_named(hscb, "Brightness", &line) == 3 && line.field_count == 1 && swz_panel_field((uint32_t) hscb, line.first_field, &f) == 0);
-  CHECK(f.kind == SWZ_FIELD_DECIMAL && f.word == 3 && f.min == 0 && f.max == 64 && fabs(f.step - 0.01) < 1e-9);
+  CHECK(f.kind == SWZ_FIELD_DECIMAL && f.word == 3 && f.min == 0 && f.max == 64 && fabs(f.step - 0.001) < 1e-9);
   CHECK(line_named(hscb, "Hue", &line) == 0 && line_named(hscb, "Saturation", &line) == 1 && line_named(hscb, "Contrast", &line) == 2);
 
   /* Flat: two sizes as choices of twelve (1 .. 2048, werkkzeug3 stores the exponent) and a colour */
