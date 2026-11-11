@@ -1171,6 +1171,14 @@ int look(MainWindow *w, const QString &fr)
     auto *brightness = w->panel()->widget()->findChild<QDoubleSpinBox *>(QStringLiteral("field_Brightness_0"));
     const double oldValue = brightness ? brightness->value() : 0;
     if (brightness) {
+        // a field below the fold of the panel is scrolled to first, as a person does
+        for (QWidget *up = brightness->parentWidget(); up; up = up->parentWidget()) {
+            if (auto *area = qobject_cast<QScrollArea *>(up)) {
+                area->ensureWidgetVisible(brightness, 4, 4);
+                QTest::qWait(120);
+                break;
+            }
+        }
         const QPoint p = brightness->mapToGlobal(QPoint(20, brightness->height() / 2));
         const QString typed = QLocale::c().toString(oldValue * 0.5, 'f', 3);
         runInput([&](RealInput &in) {

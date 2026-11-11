@@ -38,7 +38,9 @@ FitTool::FitTool(Document *doc, QWidget *parent)
     m_start = new QPushButton(QIcon::fromTheme(QStringLiteral("media-playback-start")), i18nc("@action:button", "Fit the Picture"), this);
     m_start->setObjectName(QStringLiteral("fitStart"));
     m_start->setToolTip(i18nc("@info:tooltip", "Starts the fitter on the chosen picture. It reads the picture's pixels and finds operators that draw a picture like it; what it finds is laid on a new page, where you can change every operator."));
-    layout->addWidget(m_start);
+    auto *startRow = new QHBoxLayout;
+    startRow->addWidget(m_start, 1);
+    layout->addLayout(startRow);
     m_usePhoto = new QPushButton(QIcon::fromTheme(QStringLiteral("view-preview")), i18nc("@action:button", "Fit the Stereo Photograph"), this);
     m_usePhoto->setObjectName(QStringLiteral("fitPhotograph"));
     m_usePhoto->setToolTip(i18nc("@info:tooltip", "Starts the fitter on the project's stereo photograph: once for the left eye's picture and once for the right eye's, each the regular way. The two procedures become the project's left and right procedures."));
@@ -46,7 +48,7 @@ FitTool::FitTool(Document *doc, QWidget *parent)
     m_stop = new QPushButton(QIcon::fromTheme(QStringLiteral("media-playback-stop")), i18nc("@action:button", "Stop"), this);
     m_stop->setObjectName(QStringLiteral("fitStop"));
     m_stop->setToolTip(i18nc("@info:tooltip", "Ends the fit that is running. Nothing is placed."));
-    layout->addWidget(m_stop);
+    startRow->addWidget(m_stop);
     m_state = new QLabel(this);
     m_state->setObjectName(QStringLiteral("fitState"));
     m_state->setWordWrap(true);
@@ -61,30 +63,6 @@ FitTool::FitTool(Document *doc, QWidget *parent)
     m_bar->setSizePolicy(keep);
     m_bar->hide();
     layout->addWidget(m_bar);
-    m_steps = new QListWidget(this);
-    m_steps->setObjectName(QStringLiteral("fitSteps"));
-    m_steps->setAccessibleName(i18nc("@info accessible name", "The steps the fitter kept"));
-    m_steps->setWordWrap(true);
-    m_steps->setMaximumHeight(120);
-    m_steps->setToolTip(i18nc("@info:tooltip", "Each step the fitter kept, with the size of the procedure so far. Each is one step in the journal: Undo walks back to the simpler procedure."));
-    layout->addWidget(m_steps);
-    m_showNotes = new QToolButton(this);
-    m_showNotes->setObjectName(QStringLiteral("fitShowNotes"));
-    m_showNotes->setCheckable(true);
-    m_showNotes->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-    m_showNotes->setArrowType(Qt::RightArrow);
-    m_showNotes->setText(i18nc("@option:check", "What the Fitter Reads"));
-    m_showNotes->setToolTip(i18nc("@info:tooltip", "The fitter's own notes on what it measures in the picture and what it tries, as it writes them, in English."));
-    layout->addWidget(m_showNotes);
-    m_notes = new QPlainTextEdit(this);
-    m_notes->setObjectName(QStringLiteral("fitNotes"));
-    m_notes->setReadOnly(true);
-    m_notes->setMaximumBlockCount(4000);
-    m_notes->setLineWrapMode(QPlainTextEdit::NoWrap);
-    m_notes->setMaximumHeight(140);
-    m_notes->hide();
-    layout->addWidget(m_notes);
-
     // the picture beside the procedure
     auto *row = new QHBoxLayout;
     m_eye = new QComboBox(this);
@@ -123,7 +101,7 @@ FitTool::FitTool(Document *doc, QWidget *parent)
         box->addWidget(label);
         auto *view = new PictureView(this);
         view->setObjectName(QLatin1String(name));
-        view->setMinimumHeight(120);
+        view->setMinimumHeight(110);
         box->addWidget(view, 1);
         views->addLayout(box, 1);
         return view;
@@ -131,6 +109,31 @@ FitTool::FitTool(Document *doc, QWidget *parent)
     m_pictureView = column(i18nc("@label the picture the fitter read", "The picture"), "fitPictureView");
     m_procedureView = column(i18nc("@label the picture the found procedure draws", "The procedure"), "fitProcedureView");
     layout->addLayout(views, 1);
+    // under the pictures: each step the fitter kept, and its own notes
+    m_steps = new QListWidget(this);
+    m_steps->setObjectName(QStringLiteral("fitSteps"));
+    m_steps->setAccessibleName(i18nc("@info accessible name", "The steps the fitter kept"));
+    m_steps->setWordWrap(true);
+    m_steps->setMaximumHeight(120);
+    m_steps->setToolTip(i18nc("@info:tooltip", "Each step the fitter kept, with the size of the procedure so far. Each is one step in the journal: Undo walks back to the simpler procedure."));
+    layout->addWidget(m_steps);
+    m_showNotes = new QToolButton(this);
+    m_showNotes->setObjectName(QStringLiteral("fitShowNotes"));
+    m_showNotes->setCheckable(true);
+    m_showNotes->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    m_showNotes->setArrowType(Qt::RightArrow);
+    m_showNotes->setText(i18nc("@option:check", "What the Fitter Reads"));
+    m_showNotes->setToolTip(i18nc("@info:tooltip", "The fitter's own notes on what it measures in the picture and what it tries, as it writes them, in English."));
+    layout->addWidget(m_showNotes);
+    m_notes = new QPlainTextEdit(this);
+    m_notes->setObjectName(QStringLiteral("fitNotes"));
+    m_notes->setReadOnly(true);
+    m_notes->setMaximumBlockCount(4000);
+    m_notes->setLineWrapMode(QPlainTextEdit::NoWrap);
+    m_notes->setMaximumHeight(140);
+    m_notes->hide();
+    layout->addWidget(m_notes);
+
 
     connect(m_choose, &QPushButton::clicked, this, &FitTool::chooseAsked);
     connect(m_start, &QPushButton::clicked, this, [this] {

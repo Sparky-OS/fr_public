@@ -676,21 +676,21 @@ int fitReal(MainWindow *w, const QString &)
         QElapsedTimer wall;
         wall.start();
         check(QStringLiteral("%1: Fit the Stereo Photograph, by a click").arg(file), clickWidget(fit->photographButton()) && waitFor([&] { return fit->busy(); }, 5000));
-        // meanwhile the person works in the window: real clicks on the page's operators and on the docks' tabs
+        // meanwhile the person works in the window: real clicks that open and close the fitter's notes, each of
+        // which must land
         int clicks = 0, landed = 0;
+        QToolButton *toggle = fit->findChild<QToolButton *>(QStringLiteral("fitShowNotes"));
         while (fit->busy() && clicks < 2000) {
-            const QList<OpView> ops = doc->pageOps(w->canvas()->page());
-            if (!ops.isEmpty()) {
-                const OpView &op = ops[clicks % ops.size()];
-                clickOp(w, op.id);
-                landed += w->canvas()->selected() == op.id;
-                ++clicks;
-            } else {
-                QTest::qWait(200);
-            }
+            const bool before = fit->notes()->isVisible();
+            clickWidget(toggle);
+            landed += waitFor([&] { return fit->notes()->isVisible() != before; }, 1000);
+            ++clicks;
             if (clicks == 3) {
                 capture(QStringLiteral("d-%1-running").arg(base));
             }
+        }
+        if (fit->notes()->isVisible()) {
+            toggle->click();
         }
         check(QStringLiteral("%1: both eyes are fitted and placed").arg(file), waitFor([&] { return !fit->busy(); }, 900000) && fit->placedFirst() != 0 && fit->placedSecond() != 0, fit->stateLabel()->text());
         heart.timer.stop();
@@ -703,7 +703,7 @@ int fitReal(MainWindow *w, const QString &)
         for (int i = 0; i < fit->stepList()->count(); ++i) {
             out << "   " << fit->stepList()->item(i)->text() << "\n";
         }
-        check(QStringLiteral("%1: while the fitter ran (%2 s) the window never stood still for a quarter of a second, and the person's clicks landed").arg(file).arg(wallMs / 1000), heart.longest < 250 && heart.during > 5000 && (clicks == 0 || landed == clicks),
+        check(QStringLiteral("%1: while the fitter ran (%2 s) the window never stood still for a quarter of a second, and the person's clicks landed").arg(file).arg(wallMs / 1000), heart.longest < 250 && heart.during > 5000 && clicks > 5 && landed == clicks,
               QStringLiteral("%1 ms; %2 of %3 clicks").arg(heart.longest).arg(landed).arg(clicks));
         // the pair as the preview shows it, exported as a stereo PNG
         check(QStringLiteral("%1: the left eye's procedure is selected and the preview has the two eyes, each at the photograph's size").arg(file),
