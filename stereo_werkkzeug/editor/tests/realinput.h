@@ -51,7 +51,8 @@ private:
 };
 
 /// Runs `steps` in a thread of its own while this thread, the window's, keeps its event loop turning; returns
-/// when the steps are done. False when they took longer than `seconds`.
+/// when the steps are done. False when the compositor does not take fake input (nothing was sent), or when
+/// the steps took longer than `seconds`.
 bool runInput(const std::function<void(RealInput &)> &steps, int seconds = 120);
 /// From inside the steps: run `f` in the window's thread and wait for it (to read what the window shows now).
 void onWindow(const std::function<void()> &f);

@@ -166,15 +166,18 @@ void RealInput::text(const QString &text)
 namespace
 {
 std::atomic<bool> inputDone{false};
+std::atomic<bool> inputSent{false};
 }
 
 bool runInput(const std::function<void(RealInput &)> &steps, int seconds)
 {
     inputDone = false;
+    inputSent = false;
     std::thread worker([&] {
         RealInput input;
-        if (input.connected()) {
+        if (input.connected()) { // without the compositor's leave nothing can be sent, and the caller is told
             steps(input);
+            inputSent = true;
         }
         inputDone = true;
     });
@@ -190,7 +193,7 @@ bool runInput(const std::function<void(RealInput &)> &steps, int seconds)
         return false;
     }
     worker.join();
-    return true;
+    return inputSent;
 }
 
 void onWindow(const std::function<void()> &f)
