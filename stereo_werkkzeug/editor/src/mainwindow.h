@@ -14,6 +14,8 @@ class JournalView;
 class PartnersHub;
 class OpPalette;
 class CompareView;
+class StereoPanel;
+class KSelectAction;
 class QDockWidget;
 class KMessageWidget;
 class KRecentFilesAction;
@@ -56,6 +58,16 @@ public:
     QScrollArea *canvasScroll() const { return m_scroll; }
     KMessageWidget *messageWidget() const { return m_message; }
     QListWidget *pageList() const { return m_pages; }
+    StereoPanel *stereoPanel() const { return m_stereo; }
+    /// The three 3D options, and nothing else: show in 3D, the render resolution per eye, Display Settings.
+    KToggleAction *show3DAction() const { return m_show3D; }
+    KSelectAction *resolutionAction() const { return m_resolution; }
+    QAction *displaySettingsAction() const { return m_displaySettings; }
+    /// Writes the two eyes the preview shows as a stereo PNG (sTER) to a new file and reads it back. False with
+    /// the reason in `said`.
+    bool exportStereoTo(const QString &path, QString *said);
+    /// The widest eye for each entry of the resolution's list; 0 is the picture's own size.
+    static QList<int> eyeWidths();
     QUrl url() const { return m_url; }
     bool modified() const;
 
@@ -68,12 +80,16 @@ public Q_SLOTS:
     void addPage();
     void renamePage();
     void removePage();
+    void exportStereo();
+    void choosePhotograph();
+    void openDisplaySettings();
 
 protected:
     bool queryClose() override;
 
 private:
     void setupActions();
+    void setupStereo();
     void projectChanged();
     void reloadPages();
     void say(const QString &sentence, bool isRefusal);
@@ -93,6 +109,11 @@ private:
     OpPalette *m_palette;
     CompareView *m_compare;
     QDockWidget *m_compareDock = nullptr;
+    StereoPanel *m_stereo = nullptr;
+    KToggleAction *m_show3D = nullptr;
+    KSelectAction *m_resolution = nullptr;
+    QAction *m_displaySettings = nullptr;
+    QAction *m_exportStereo = nullptr;
     QString m_shownName; // what the title says for a project without a file
     QString m_messageState; // the journal's state when the window's message was said
     KMessageWidget *m_message;

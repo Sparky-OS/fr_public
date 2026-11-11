@@ -451,3 +451,59 @@ void Document::changedOutside()
 {
     Q_EMIT changed();
 }
+
+StereoView Document::stereo() const
+{
+    StereoView v;
+    if (!m_doc) {
+        return v;
+    }
+    swz_stereo_t st;
+    swz_stereo(m_doc, &st);
+    v.kind = int(st.kind);
+    v.first = st.first;
+    v.second = st.second;
+    v.luma = st.luma != 0;
+    v.edgeCut = st.edge_cut != 0;
+    v.behind = double(st.behind);
+    v.front = double(st.front);
+    v.deepest = int(st.deepest);
+    v.surface = int(st.surface);
+    v.highest = int(st.highest);
+    v.source = QString::fromUtf8(st.source, qsizetype(st.source_len));
+    return v;
+}
+
+bool Document::setStereo(const StereoView &v, const QString &label)
+{
+    const QByteArray source = v.source.toUtf8();
+    return change(label, [&](swz_doc *d) {
+        swz_stereo_t st{};
+        st.kind = quint32(v.kind);
+        st.first = v.first;
+        st.second = v.second;
+        st.luma = v.luma;
+        st.edge_cut = v.edgeCut;
+        st.behind = float(v.behind);
+        st.front = float(v.front);
+        st.deepest = quint32(v.deepest);
+        st.surface = quint32(v.surface);
+        st.highest = quint32(v.highest);
+        st.source = source.constData();
+        st.source_len = quint32(source.size());
+        return swz_set_stereo(d, &st) == 0;
+    });
+}
+
+bool Document::stereoJob(quint32 eyeWidth, QByteArray *job, QString *refusal) const
+{
+    uint8_t *bytes = nullptr;
+    size_t len = 0;
+    if (!m_doc || swz_stereo_job(m_doc, eyeWidth, &bytes, &len) != 0) {
+        *refusal = Core::said();
+        return false;
+    }
+    *job = QByteArray(reinterpret_cast<const char *>(bytes), qsizetype(len));
+    swz_free(bytes);
+    return true;
+}

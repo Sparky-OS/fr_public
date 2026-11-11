@@ -5,8 +5,10 @@
 
 #include <QImage>
 #include <QScrollArea>
+#include <QTimer>
 
 class PictureCanvas;
+class StereoArea;
 
 class PictureView : public QScrollArea
 {
@@ -30,15 +32,43 @@ public:
     /// The place of tile (column, row) inside this view's viewport, for a look from outside.
     QRect tileRect(int column, int row) const;
 
+    /// The picture's two eyes, each a whole picture of one size, or two null images for a picture that has one
+    /// view. With two eyes the view shows them in 3D where the desktop takes a stereo declaration: one surface
+    /// below the window, both eyes side by side in it, each at the resolution it has, the left eye first. The
+    /// compositor resizes them, once. Fitting, the chosen size and three by three work as for one picture.
+    void setEyes(const QImage &left, const QImage &right);
+    bool hasEyes() const { return !m_left.isNull(); }
+    /// True while the two eyes are in their declared surface: what the person sees there is 3D.
+    bool shownInStereo() const { return m_stereoShown; }
+    /// The widest eye handed to the compositor, in pixels; 0 for the picture's own size (the first setting). A
+    /// wider eye is made smaller by a whole factor, each pixel the mean of its block.
+    void setLargestEye(int pixels);
+    /// The size of each eye in the surface now, and the rectangle of this view's viewport it is shown at; empty
+    /// while nothing is shown in 3D.
+    QSize eyeSizeShown() const { return m_eyeShown; }
+    QRect stereoRect() const { return m_stereoRect; }
+    /// Why the two eyes are not shown in 3D although they should be: the declaration's failure in the system's
+    /// words, or the size that cannot be handed over. Empty when nothing failed.
+    QString stereoFailure() const { return m_stereoFailure; }
+    /// 1: the declaration failed. 2: the two eyes are larger than a surface can hold.
+    int stereoFailureKind() const { return m_stereoFailureKind; }
+
 Q_SIGNALS:
     void zoomChanged();
+    /// The 3D area came, went, or failed.
+    void stereoChanged();
 
 protected:
     void resizeEvent(QResizeEvent *event) override;
     void wheelEvent(QWheelEvent *event) override;
+    void showEvent(QShowEvent *event) override;
+    void hideEvent(QHideEvent *event) override;
+    void scrollContentsBy(int dx, int dy) override;
 
 private:
     void layoutPicture();
+    void updateStereo();
+    const QImage &base() const { return m_left.isNull() ? m_image : m_left; }
 
     PictureCanvas *m_canvas;
     QImage m_image;
@@ -46,4 +76,15 @@ private:
     bool m_tiled = false;
     bool m_showAlpha = false;
     double m_zoom = 1.0;
+    QImage m_left, m_right;
+    StereoArea *m_area;
+    QTimer m_follow; // the area's place in the window is looked at again: a dock moved, a window was covered
+    bool m_stereoShown = false;
+    int m_largestEye = 0;
+    QSize m_eyeShown;
+    QRect m_stereoRect;
+    QString m_stereoFailure;
+    int m_stereoFailureKind = 0;
+    quint64 m_serial = 0;      // another number for every new pair of eyes
+    QByteArray m_composedKey;  // what the surface holds now
 };

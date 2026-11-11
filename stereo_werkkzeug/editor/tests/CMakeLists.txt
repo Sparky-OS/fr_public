@@ -2,10 +2,6 @@ find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Test DBus)
 
 # the window's proof: opens kkrieger.k, changes, undoes, saves, and lets a partner work under each way
 # real input for the proof: KWin's fake input protocol, as the edition's proof rig speaks it
-enable_language(C)
-find_package(PkgConfig REQUIRED)
-pkg_check_modules(WaylandClient REQUIRED IMPORTED_TARGET wayland-client)
-find_program(WAYLAND_SCANNER wayland-scanner REQUIRED)
 add_custom_command(OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/fake-input-client-protocol.h ${CMAKE_CURRENT_BINARY_DIR}/fake-input-protocol.c
     COMMAND ${WAYLAND_SCANNER} client-header ${CMAKE_CURRENT_SOURCE_DIR}/fake-input.xml ${CMAKE_CURRENT_BINARY_DIR}/fake-input-client-protocol.h
     COMMAND ${WAYLAND_SCANNER} private-code ${CMAKE_CURRENT_SOURCE_DIR}/fake-input.xml ${CMAKE_CURRENT_BINARY_DIR}/fake-input-protocol.c

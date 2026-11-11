@@ -50,6 +50,17 @@ struct Touched {
     int kind = 0;
 };
 
+/// What makes the project stereo (swz_stereo_t); kind 0 when it is not.
+struct StereoView {
+    int kind = 0;
+    quint32 first = 0, second = 0; // relief: the picture and its relief. pair, photograph: the left and the right eye
+    bool luma = false, edgeCut = false;
+    double behind = 10, front = 0;
+    int deepest = 0, surface = 255, highest = 255;
+    QString source; // photograph: the photograph's file
+    bool operator==(const StereoView &o) const = default;
+};
+
 class Document : public QObject
 {
     Q_OBJECT
@@ -105,6 +116,12 @@ public:
     int comparedStep() const;
     /// The operators a step touches, with what it does to each.
     QList<Touched> stepOps(int step) const;
+
+    StereoView stereo() const;
+    /// One step of the person's that sets the stereo values as a whole.
+    bool setStereo(const StereoView &values, const QString &label);
+    /// What the drawing process needs to draw the project's two eyes (side by side, the left eye first).
+    bool stereoJob(quint32 eyeWidth, QByteArray *job, QString *refusal) const;
 
     /// Tries a place without taking it: for the operator `id`, or with id 0 for a new one of `opClass` on `page`.
     PlaceTrial tryPlace(quint32 id, quint32 opClass, int page, int x, int y, int width) const;

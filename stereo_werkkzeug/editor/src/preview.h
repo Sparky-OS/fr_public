@@ -39,7 +39,7 @@ public:
     /// checksum `wz manifest` prints), or empty while there is none.
     QString checksum() const { return m_checksum; }
     QString refusal() const { return m_refusal; }
-    bool busy() const { return m_drawing.busy() || m_soon.isActive(); }
+    bool busy() const { return m_drawing.busy() || m_eyesDrawing.busy() || m_soon.isActive(); }
     QImage image() const { return m_image; }
     /// What the last drawing took, as the drawing process measured it; 0 while there is no picture.
     double drawSeconds() const { return m_seconds_taken; }
@@ -53,6 +53,26 @@ public:
     QAction *zoomInAction() const { return m_zoomIn; }
     QAction *zoomOutAction() const { return m_zoomOut; }
     QAction *tiledAction() const { return m_tiled; }
+    QAction *photographAction() const { return m_photo; }
+
+    /// 3D: the preview shows the project's stereo picture with its two eyes, where the desktop takes a stereo
+    /// declaration. Off is the first setting. A picture that is not the project's stereo picture has one view and is
+    /// shown as it always was: the same in both eyes, at the screen.
+    void set3D(bool on);
+    bool is3D() const { return m_3d; }
+    /// The widest eye handed to the desktop, in pixels; 0 for the picture's own size.
+    void setLargestEye(int pixels);
+    /// The two eyes of the project's stereo photograph, as its reader gave them (null images when there is none).
+    void setPhotograph(const QImage &left, const QImage &right);
+    /// True while what the preview shows is in 3D.
+    bool shownInStereo() const;
+    /// The two eyes the preview shows or would show in 3D, as they were drawn; null when the picture has one view.
+    QImage leftEye() const { return m_left; }
+    QImage rightEye() const { return m_right; }
+    /// What the preview says about 3D (why it stays 2D), or empty.
+    QString stereoSaid() const { return m_stereoSaid; }
+    /// Whether the picture shown is the project's stereo picture (it has two eyes to show or to export).
+    bool showsStereoPicture() const;
 
 Q_SIGNALS:
     /// A drawing ended: with a picture, or with a sentence.
@@ -64,6 +84,10 @@ private:
     void finished(const Drawn &result);
     void say(const QString &sentence);
     void showFacts();
+    void startEyes();
+    void eyesFinished(const Drawn &result);
+    void showEyes();
+    void sayStereo();
 
     Document *m_doc;
     quint32 m_id = 0;
@@ -90,4 +114,12 @@ private:
     QAction *m_zoomIn;
     QAction *m_zoomOut;
     QAction *m_tiled;
+    QAction *m_photo;
+    KMessageWidget *m_stereoMessage;
+    Drawing m_eyesDrawing;
+    bool m_3d = false;
+    QImage m_left, m_right;         // the two eyes as the core drew them
+    QImage m_photoLeft, m_photoRight;
+    QString m_eyesRefusal;
+    QString m_stereoSaid;
 };

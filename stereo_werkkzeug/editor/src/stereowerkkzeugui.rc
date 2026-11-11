@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<gui name="stereowerkkzeug" version="5" xmlns="http://www.kde.org/standards/kxmlgui/1.0"
+<gui name="stereowerkkzeug" version="6" xmlns="http://www.kde.org/standards/kxmlgui/1.0"
      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
      xsi:schemaLocation="http://www.kde.org/standards/kxmlgui/1.0 http://www.kde.org/standards/kxmlgui/1.0/kxmlgui.xsd">
   <MenuBar>
     <Menu name="file">
       <Action name="file_new_example" append="new_merge"/>
+      <Action name="file_export_stereo" append="save_merge"/>
     </Menu>
     <Menu name="edit">
       <Separator/>
@@ -27,6 +28,7 @@
       <Action name="view_journal"/>
       <Action name="view_partners"/>
       <Action name="view_compare"/>
+      <Action name="view_stereo"/>
       <Separator/>
       <Action name="preview_pin"/>
       <Action name="preview_fit"/>
@@ -34,9 +36,15 @@
       <Action name="preview_larger"/>
       <Action name="preview_smaller"/>
       <Action name="preview_tiled"/>
+      <Action name="preview_photograph"/>
       <Separator/>
       <Action name="view_text_hands_on"/>
       <Action name="view_show_alpha"/>
+    </Menu>
+    <Menu name="stereo"><text>&amp;3D</text>
+      <Action name="stereo_enable"/>
+      <Action name="stereo_resolution"/>
+      <Action name="stereo_display_settings"/>
     </Menu>
   </MenuBar>
   <ToolBar name="mainToolBar">

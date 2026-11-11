@@ -238,7 +238,7 @@ classes_wz = [l.split(" ", 1)[1].split(":")[0] for l in wz("classes").stdout.dec
 enum = [t for t in tools if t["name"] == "add_operator"][0]["inputSchema"]["properties"]["class"]["enum"]
 check("tools/list: add_operator's class list is the operator table (218 names, the ones `wz classes` prints)", len(enum) == 218 and enum == classes_wz, "%d and %d" % (len(enum), len(classes_wz)))
 check("tools/list: reading tools are marked read-only, changing tools are not",
-      all(t["annotations"]["readOnlyHint"] == (t["name"] in ("project_info", "list_pages", "list_operators", "read_operator", "list_textures", "list_classes", "describe_class", "draw_texture", "export_texture", "export_project_text", "journal")) for t in tools))
+      all(t["annotations"]["readOnlyHint"] == (t["name"] in ("project_info", "list_pages", "list_operators", "read_operator", "list_textures", "list_classes", "describe_class", "draw_texture", "export_texture", "export_project_text", "journal", "read_stereo", "draw_stereo")) for t in tools))
 r = s.rpc("tools/list", {"cursor": "abc"})
 check("tools/list: a cursor that was never given is refused, -32602", r.get("error", {}).get("code") == -32602)
 s2 = Server(settings())

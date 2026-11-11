@@ -1,5 +1,7 @@
 // Licence: BSD 2-clause, see ../../LICENSE.txt. The operators are Farbrausch's.
 #include "mainwindow.h"
+#include "stereoarea.h"
+#include "stereopanel.h"
 #include "compareview.h"
 #include "core.h"
 #include "oppalette.h"
@@ -42,6 +44,9 @@ MainWindow::MainWindow(QWidget *parent)
     : KXmlGuiWindow(parent)
     , m_doc(new Document(this))
 {
+    // before the window exists: where the desktop takes a stereo declaration, the window gets the alpha buffer
+    // its 3D area's hole needs. Elsewhere it is the window it always was.
+    StereoArea::prepareWindow(this);
     auto *centre = new QWidget(this);
     auto *layout = new QVBoxLayout(centre);
     layout->setContentsMargins(0, 0, 0, 0);
@@ -89,6 +94,14 @@ MainWindow::MainWindow(QWidget *parent)
     partnersScroll->setWidget(m_hub->panel());
     QDockWidget *partnersDock = dock(QStringLiteral("partners"), i18nc("@title:window what AI partners do in this project", "AI Partners"), partnersScroll, Qt::BottomDockWidgetArea);
     splitDockWidget(journalDock, partnersDock, Qt::Horizontal);
+    m_stereo = new StereoPanel(m_doc, this);
+    auto *stereoScroll = new QScrollArea(this);
+    stereoScroll->setWidget(m_stereo);
+    stereoScroll->setWidgetResizable(true);
+    stereoScroll->setFrameShape(QFrame::NoFrame);
+    QDockWidget *stereoDock = dock(QStringLiteral("stereo"), i18nc("@title:window what makes the project stereo", "Stereo"), stereoScroll, Qt::RightDockWidgetArea);
+    tabifyDockWidget(parametersDock, stereoDock);
+    parametersDock->raise();
     m_hub->setPreview(m_preview);
     m_compare = new CompareView(m_doc, m_preview, true, this);
     // in a scroll area: in a small dock its parts keep their own room and a scroll bar appears, instead of
@@ -153,6 +166,7 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_canvas, &PageCanvas::selectionChanged, this, [this](quint32 id) {
         m_panel->setOperator(id);
         m_preview->setOperator(id);
+        m_stereo->setSelected(id);
         for (QAction *a : std::as_const(m_operatorActions)) {
             a->setEnabled(id != 0);
         }
@@ -274,6 +288,7 @@ void MainWindow::setupActions()
         m_preview->setShowAlpha(on);
     });
     m_preview->setShowAlpha(m_showAlpha->isChecked());
+    setupStereo();
 }
 
 void MainWindow::applyLimits()

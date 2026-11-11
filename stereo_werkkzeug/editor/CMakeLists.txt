@@ -7,7 +7,7 @@
 #
 # Licence: BSD 2-clause, see ../LICENSE.txt. The operators are Farbrausch's.
 cmake_minimum_required(VERSION 3.22)
-project(stereowerkkzeug VERSION 0.5 LANGUAGES CXX)
+project(stereowerkkzeug VERSION 0.6 LANGUAGES CXX)
 
 set(QT_MIN_VERSION "6.8.0")
 set(KF_MIN_VERSION "6.10.0")
@@ -23,6 +23,23 @@ include(FeatureSummary)
 
 find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Widgets Network Svg)
 find_package(SharedMimeInfo 1.3 REQUIRED)
+# The 3D area: a surface of its own below the window, declared to the compositor through the edition's
+# declaration library (libstereo-declare, MIT). Qt's private header gives the window's wl_surface.
+find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS GuiPrivate)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(StereoDeclare REQUIRED IMPORTED_TARGET stereo-declare>=1.8.0)
+pkg_check_modules(WaylandClient REQUIRED IMPORTED_TARGET wayland-client)
+pkg_get_variable(WAYLAND_PROTOCOLS_DIR wayland-protocols pkgdatadir)
+find_program(WAYLAND_SCANNER wayland-scanner REQUIRED)
+enable_language(C)
+set(VIEWPORTER_XML ${WAYLAND_PROTOCOLS_DIR}/stable/viewporter/viewporter.xml)
+add_custom_command(OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/wayland-viewporter-client-protocol.h ${CMAKE_CURRENT_BINARY_DIR}/wayland-viewporter-protocol.c
+    COMMAND ${WAYLAND_SCANNER} client-header ${VIEWPORTER_XML} ${CMAKE_CURRENT_BINARY_DIR}/wayland-viewporter-client-protocol.h
+    COMMAND ${WAYLAND_SCANNER} private-code ${VIEWPORTER_XML} ${CMAKE_CURRENT_BINARY_DIR}/wayland-viewporter-protocol.c
+    DEPENDS ${VIEWPORTER_XML} VERBATIM)
+# A project's stereo photograph is read by the edition's shared readers (stereo-layer, GPL-2.0-or-later): every
+# packing the specifications list, one policy for every program.
+find_package(StereoLayer 1.17 REQUIRED)
 find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS CoreAddons Config ConfigWidgets I18n KIO WidgetsAddons XmlGui)
 
 set(SWZ_CORE_DIR "" CACHE PATH "The folder the core's build.sh wrote: libstereo_werkkzeug.a, libswz_front.a, their headers, swz-draw, swz-mcp, wz")
@@ -46,6 +63,12 @@ add_library(swzeditor STATIC
     src/drawing.cpp
     src/journalview.cpp
     src/mainwindow.cpp
+    src/mainwindow_stereo.cpp
+    src/photograph.cpp
+    src/stereoarea.cpp
+    src/stereopanel.cpp
+    ${CMAKE_CURRENT_BINARY_DIR}/wayland-viewporter-protocol.c
+    ${CMAKE_CURRENT_BINARY_DIR}/wayland-viewporter-client-protocol.h
     src/oppalette.cpp
     src/pagecanvas.cpp
     src/parampanel.cpp
@@ -74,6 +97,7 @@ target_compile_definitions(swzeditor PUBLIC TRANSLATION_DOMAIN="stereowerkkzeug"
 target_link_libraries(swzeditor PUBLIC
     Qt6::Widgets Qt6::Network Qt6::Svg
     KF6::CoreAddons KF6::ConfigCore KF6::ConfigGui KF6::ConfigWidgets KF6::I18n KF6::KIOCore KF6::WidgetsAddons KF6::XmlGui
+    Qt6::GuiPrivate PkgConfig::StereoDeclare PkgConfig::WaylandClient Stereo::Layer
     swz_front swz_core)
 
 # libcpp-abort.cpp goes into each program itself: the core's archive asks for it after the editor's own archive was read
