@@ -401,13 +401,13 @@ void Preview::sayStereo()
         if (desk == StereoArea::Desktop::NotWayland || desk == StereoArea::Desktop::NoProtocol) {
             said = i18nc("@info", "This desktop takes no stereo declaration, so the preview stays 2D. 3D needs a desktop that shows each eye its own picture, as the Stereo KWin desktop does; there, Display Settings turn a screen's 3D on.");
         } else if (desk == StereoArea::Desktop::LibraryFailed) {
-            said = i18nc("@info %1 is the system's reason", "The desktop offers stereo, and declaring to it failed (%1), so the preview stays 2D. Start the program again; if it fails again, the desktop's stereo support needs repair.", StereoArea::detail());
+            said = i18nc("@info %1 is the system's reason", "The desktop offers stereo, and declaring this picture to it failed (%1), so the preview stays 2D. Turn 3D off and on again, or start the program again; if it fails again, the desktop's stereo support needs repair.", StereoArea::detail());
         } else if (!StereoArea::isPrepared(window())) {
             said = i18nc("@info", "The preview is in a window of its own, where it cannot show 3D. Put it back into the main window to see the picture in 3D.");
         } else if (!m_eyesRefusal.isEmpty() && showsStereoPicture()) {
             said = m_eyesRefusal;
         } else if (m_view->stereoFailureKind() == 1) {
-            said = i18nc("@info %1 is the system's reason", "The desktop did not take the stereo declaration of this picture (%1), so the preview stays 2D. Turn 3D off and on again; if it fails again, the desktop's stereo support needs repair.", m_view->stereoFailure());
+            said = i18nc("@info %1 is the system's reason", "The desktop offers stereo, and declaring this picture to it failed (%1), so the preview stays 2D. Turn 3D off and on again, or start the program again; if it fails again, the desktop's stereo support needs repair.", m_view->stereoFailure());
         } else if (m_view->stereoFailureKind() == 2) {
             said = i18nc("@info %1 is a size such as 6144 x 3072", "In this view each eye would be %1 pixels, more than one surface holds, so the preview stays 2D. Choose a smaller render resolution per eye in the 3D menu, or show the picture once instead of three by three.", m_view->stereoFailure());
         }

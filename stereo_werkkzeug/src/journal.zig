@@ -395,8 +395,8 @@ pub const Session = struct {
             if (id != 0 and s.doc.indexOfId(id) == null) return msg.refuse("there is no operator {d}", .{id});
         }
         try checkDepth(v.depth);
-        if (v.source.len > kfile.source_max) return msg.refuse("the photograph's file name has {d} bytes; at most {d} are kept", .{ v.source.len, kfile.source_max });
-        if (std.mem.indexOfScalar(u8, v.source, 0) != null) return msg.refuse("the photograph's file name holds a zero byte", .{});
+        if (v.source.len > kfile.source_max or std.mem.indexOfScalar(u8, v.source, 0) != null)
+            return msg.refuse("the photograph's file name is longer than {d} bytes, or holds a zero byte", .{kfile.source_max});
         var after: kfile.Stereo = if (v.kind == .none) .{} else try v.clone(a);
         errdefer after.free(a);
         // each way keeps only its own values

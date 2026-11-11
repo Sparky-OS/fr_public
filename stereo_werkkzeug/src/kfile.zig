@@ -333,7 +333,7 @@ pub const Stereo = struct {
     }
     pub fn clone(s: Stereo, a: Alloc) Refused!Stereo {
         var c = s;
-        c.source = if (s.source.len != 0) (a.dupe(u8, s.source) catch return msg.oom("the stereo values")) else &.{};
+        c.source = if (s.source.len != 0) (a.dupe(u8, s.source) catch return msg.oom("the file")) else &.{};
         return c;
     }
     pub fn eql(x: Stereo, y: Stereo) bool {
@@ -367,9 +367,9 @@ fn takeStereo(d: *Doc, a: Alloc) Refused!void {
     const v = std.mem.readInt(u32, c[4..8], .little);
     if (v != stereo_version) return msg.refuse("the file's stereo values are written in form {d}; this program reads form {d}", .{ v, stereo_version });
     const n: usize = std.mem.readInt(u32, c[8..12], .little);
-    if (n != total - 24 or n < 40) return msg.refuse("the file's stereo values are damaged: their length does not fit", .{});
+    if (n != total - 24 or n < 40) return msg.refuse("the file's stereo values are damaged", .{});
     const p = c[12 .. 12 + n];
-    if (std.mem.readInt(u32, c[12 + n ..][0..4], .little) != fnv1a(p)) return msg.refuse("the file's stereo values are damaged: their checksum differs", .{});
+    if (std.mem.readInt(u32, c[12 + n ..][0..4], .little) != fnv1a(p)) return msg.refuse("the file's stereo values are damaged", .{});
     const W = struct {
         fn at(b: []const u8, k: usize) u32 {
             return std.mem.readInt(u32, b[4 * k ..][0..4], .little);
@@ -378,7 +378,7 @@ fn takeStereo(d: *Doc, a: Alloc) Refused!void {
     const kind = W.at(p, 0);
     const src_len: usize = W.at(p, 9);
     if (kind < 1 or kind > 3 or src_len > source_max or 40 + (src_len + 3) / 4 * 4 != n)
-        return msg.refuse("the file's stereo values are damaged: their length does not fit", .{});
+        return msg.refuse("the file's stereo values are damaged", .{});
     var st: Stereo = .{ .kind = @enumFromInt(kind) };
     inline for (.{ 1, 2 }, .{ "first", "second" }) |k, f| {
         const i = W.at(p, k);
@@ -387,8 +387,8 @@ fn takeStereo(d: *Doc, a: Alloc) Refused!void {
     st.luma = W.at(p, 3) & 1 != 0;
     st.edge_cut = W.at(p, 3) & 2 != 0;
     st.depth = .{ @bitCast(W.at(p, 4)), @bitCast(W.at(p, 5)), @floatFromInt(W.at(p, 6) & 0xff), @floatFromInt(W.at(p, 7) & 0xff), @floatFromInt(W.at(p, 8) & 0xff) };
-    if (!std.math.isFinite(st.depth[0]) or !std.math.isFinite(st.depth[1])) return msg.refuse("the file's stereo values are damaged: their length does not fit", .{});
-    if (src_len != 0) st.source = a.dupe(u8, p[40 .. 40 + src_len]) catch return msg.oom("the stereo values");
+    if (!std.math.isFinite(st.depth[0]) or !std.math.isFinite(st.depth[1])) return msg.refuse("the file's stereo values are damaged", .{});
+    if (src_len != 0) st.source = a.dupe(u8, p[40 .. 40 + src_len]) catch return msg.oom("the file");
     errdefer st.free(a);
     const rest = a.dupe(u8, t[0 .. t.len - total]) catch return msg.oom("the rest of the file");
     a.free(d.tail);

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: stereowerkkzeug\n"
 "Report-Msgid-Bugs-To: https://github.com/Sparky-OS/sparky-stereo-os/issues\n"
-"POT-Creation-Date: 2026-11-11 13:24+0000\n"
+"POT-Creation-Date: 2026-11-11 15:23+0000\n"
 "PO-Revision-Date: 2026-11-11 12:00+0000\n"
 "Last-Translator: Daniel Campos Ramos\n"
 "Language-Team: Sparky Stereo OS\n"
@@ -272,6 +272,13 @@ msgid "0x%1 is not a class of werkkzeug3"
 msgstr "0x%1 no es una clase de werkkzeug3"
 
 #, kde-format
+msgctxt ""
+"@info added to the line that says the size the picture is shown at; %1 "
+"width, %2 height"
+msgid "; in 3D, each eye %1 × %2"
+msgstr "; en 3D, cada ojo %1 × %2"
+
+#, kde-format
 msgctxt "@action:inmenu a small starting project"
 msgid "A Brick Wall"
 msgstr "Una pared de ladrillos"
@@ -331,6 +338,16 @@ msgid ""
 msgstr ""
 "El cambio de un compañero se guarda como sugerencia. El proyecto sigue como "
 "está hasta que usted la acepte."
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "A picture and its relief"
+msgstr "Una imagen y su relieve"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "A stereo photograph and two procedures"
+msgstr "Una fotografía estéreo y dos procedimientos"
 
 #, kde-format
 msgctxt "@title:group"
@@ -400,6 +417,21 @@ msgstr ""
 "en sus proyectos?"
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "Anaglyph, amber and blue"
+msgstr "Anaglifo, ámbar y azul"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Anaglyph, green and magenta"
+msgstr "Anaglifo, verde y magenta"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Anaglyph, red and cyan"
+msgstr "Anaglifo, rojo y cian"
+
+#, kde-format
 msgctxt "@info %1 is a path"
 msgid ""
 "Another Stereo Werkkzeug window holds the partners' socket (%1). AI partners "
@@ -419,9 +451,19 @@ msgid "Apply and show"
 msgstr "Aplicar y mostrar"
 
 #, kde-format
+msgctxt "@item:inlistbox read the photograph's packing from the file itself"
+msgid "As the file says"
+msgstr "Como dice el archivo"
+
+#, kde-format
 msgctxt "@option:radio a way AI partners work"
 msgid "Ask each time"
 msgstr "Preguntar cada vez"
+
+#, kde-format
+msgctxt "@item:inmenu render resolution per eye; %1 is a number of pixels"
+msgid "At Most %1 Pixels Wide"
+msgstr "Como máximo %1 píxeles de ancho"
 
 #, kde-format
 msgctxt "@title the picture before a step"
@@ -432,6 +474,26 @@ msgstr "Antes"
 msgctxt "@title:window the picture before and after a step"
 msgid "Before and After"
 msgstr "Antes y después"
+
+#, kde-format
+msgctxt "@label:spinbox"
+msgid "Behind the surface:"
+msgstr "Detrás de la superficie:"
+
+#, kde-format
+msgctxt "@label:spinbox a brightness of the relief, 0 to 255"
+msgid "Brightness of the deepest point:"
+msgstr "Brillo del punto más profundo:"
+
+#, kde-format
+msgctxt "@label:spinbox"
+msgid "Brightness of the highest point:"
+msgstr "Brillo del punto más alto:"
+
+#, kde-format
+msgctxt "@label:spinbox"
+msgid "Brightness of the surface:"
+msgstr "Brillo de la superficie:"
 
 #, kde-format
 msgctxt "@title:column who made the step"
@@ -469,9 +531,24 @@ msgid "Changed by %1: %2"
 msgstr "Cambiado por %1: %2"
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "Checkerboard"
+msgstr "Tablero de ajedrez"
+
+#, kde-format
 msgctxt "@info accessible name"
 msgid "Checksum of the picture"
 msgstr "Suma de comprobación de la imagen"
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Choose a Stereo Photograph"
+msgstr "Elegir una fotografía estéreo"
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Choose a Stereo Photograph…"
+msgstr "Elegir una fotografía estéreo…"
 
 #, kde-format
 msgctxt "@info accessible name, %1 a parameter"
@@ -482,6 +559,11 @@ msgstr "Elegir el operador para %1"
 msgctxt "@action:button"
 msgid "Choose…"
 msgstr "Elegir…"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Columns, alternating"
+msgstr "Columnas alternas"
 
 #, kde-format
 msgctxt "@title:window"
@@ -502,6 +584,18 @@ msgstr "Daniel Campos Ramos"
 msgctxt "@action:button leave the suggestion waiting"
 msgid "Decide Later"
 msgstr "Decidir más tarde"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Display Settings could not be opened: the program kcmshell6 was not found or "
+"did not start. Open System Settings and choose Display & Monitor there."
+msgstr "No se pudo abrir la Configuración de pantalla: el programa kcmshell6 no se encontró o no se inició. Abra Preferencias del sistema y elija Pantalla y monitor."
+
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Display Settings…"
+msgstr "Configuración de pantalla…"
 
 #, kde-format
 msgctxt "@info:tooltip"
@@ -528,6 +622,23 @@ msgid "Drop"
 msgstr "Descartar"
 
 #, kde-format
+msgctxt "@title:window"
+msgid "Export the Stereo Picture"
+msgstr "Exportar la imagen estéreo"
+
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Export the Stereo Picture…"
+msgstr "Exportar la imagen estéreo…"
+
+#, kde-format
+msgctxt "@info %1 is a file, %2 and %3 a size"
+msgid ""
+"Exported “%1”: a stereo PNG, the left eye first, each eye %2 × %3 pixels. It "
+"was read back and its stereo mark is in place."
+msgstr "Se exportó «%1»: un PNG estéreo, el ojo izquierdo primero, cada ojo de %2 × %3 píxeles. Se volvió a leer y su marca estéreo está en su sitio."
+
+#, kde-format
 msgctxt "@info:credit"
 msgid "Farbrausch"
 msgstr "Farbrausch"
@@ -536,6 +647,14 @@ msgstr "Farbrausch"
 msgctxt "@option:check show the picture as large as its room allows"
 msgid "Fit the Picture"
 msgstr "Ajustar la imagen"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"For a photograph whose eyes are the wrong way round. Kept for this one file "
+"in this program; the file itself is not changed. The procedures the program "
+"draws have no swap: each is drawn for its own eye."
+msgstr "Para una fotografía con los ojos al revés. Se guarda solo para este archivo, en este programa; el archivo en sí no se modifica. Los procedimientos que dibuja el programa no tienen intercambio: cada uno se dibuja para su propio ojo."
 
 msgid "GeloetTex is not built yet"
 msgstr "GeloetTex aún no está incluido"
@@ -561,6 +680,22 @@ msgid "How AI Partners Work"
 msgstr "Cómo trabajan los compañeros de IA"
 
 #, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"How far the deepest point lies behind the picture's surface: pixels between "
+"the two eyes' pictures, for an eye 1920 pixels wide. It scales with the "
+"width of the eye the picture is shown in."
+msgstr "Cuánto queda el punto más profundo detrás de la superficie de la imagen: píxeles entre las imágenes de los dos ojos, para un ojo de 1920 píxeles de ancho. Se escala con el ancho del ojo en el que se muestra la imagen."
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"How far the highest point stands in front of the picture's surface, in the "
+"same pixels. A texture lies mostly behind its surface; keep this to a few "
+"pixels."
+msgstr "Cuánto sobresale el punto más alto por delante de la superficie de la imagen, en los mismos píxeles. Una textura queda casi toda detrás de su superficie; mantenga este valor en unos pocos píxeles."
+
+#, kde-format
 msgctxt "@info %1 is the way of working"
 msgid "How partners work: %1"
 msgstr "Cómo trabajan los compañeros: %1"
@@ -571,6 +706,13 @@ msgid "How should AI partners work on your projects?"
 msgstr "¿Cómo deben trabajar los compañeros de IA en sus proyectos?"
 
 #, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"How this file packs its two eyes. Kept for this one file in this program, "
+"beside its other settings; the file itself is not changed."
+msgstr "Cómo empaqueta este archivo sus dos ojos. Se guarda solo para este archivo, en este programa, junto a sus demás ajustes; el archivo en sí no se modifica."
+
+#, kde-format
 msgctxt ""
 "@item a group of operator classes, as werkkzeug3 names it: image post-"
 "processing"
@@ -579,6 +721,24 @@ msgstr "IPP"
 
 msgid "Import reads an image file, which is not built yet"
 msgstr "Import lee un archivo de imagen, lo que aún no está incluido"
+
+#, kde-format
+msgctxt "@label:spinbox"
+msgid "In front of the surface:"
+msgstr "Delante de la superficie:"
+
+#, kde-format
+msgctxt "@info %1 is a size such as 6144 x 3072"
+msgid ""
+"In this view each eye would be %1 pixels, more than one surface holds, so "
+"the preview stays 2D. Choose a smaller render resolution per eye in the 3D "
+"menu, or show the picture once instead of three by three."
+msgstr "En esta vista cada ojo tendría %1 píxeles, más de lo que cabe en una superficie, así que la vista previa se queda en 2D. Elija una resolución de renderizado por ojo menor en el menú 3D, o muestre la imagen una vez en lugar de tres por tres."
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Input packing:"
+msgstr "Empaquetado de entrada:"
 
 #, kde-format
 msgctxt "@title:window every change with its author"
@@ -596,6 +756,11 @@ msgid "Larger"
 msgstr "Más grande"
 
 #, kde-format
+msgctxt "@label"
+msgid "Left eye:"
+msgstr "Ojo izquierdo:"
+
+#, kde-format
 msgctxt ""
 "a step in the journal: parameter, operator, the linked operator's name"
 msgid "Link %1 of %2 to “%3”"
@@ -610,6 +775,28 @@ msgstr "Enlazar con un operador con nombre del proyecto"
 msgctxt "@title:window"
 msgid "Link to an Operator"
 msgstr "Enlazar con un operador"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Marked, the picture repeats at its edges and each eye keeps the picture's "
+"size. Unmarked, the same few columns are cut from both sides of both eyes, "
+"so that no strip shows in one eye only."
+msgstr "Marcado, la imagen se repite en sus bordes y cada ojo conserva el tamaño de la imagen. Sin marcar, se cortan las mismas pocas columnas de ambos lados de ambos ojos, para que ninguna franja se vea en un solo ojo."
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Marked, the preview shows a stereo project's picture with a picture for each "
+"eye, inside this window. Everything else in the window stays as it is."
+msgstr "Marcado, la vista previa muestra la imagen de un proyecto estéreo con una imagen para cada ojo, dentro de esta ventana. Todo lo demás de la ventana queda como está."
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Marked, the preview shows the stereo photograph the project works from, with "
+"the two procedures beside it once both eyes have one."
+msgstr "Marcado, la vista previa muestra la fotografía estéreo de la que parte el proyecto, con los dos procedimientos al lado cuando ambos ojos tengan el suyo."
 
 #, kde-format
 msgctxt "@info:tooltip"
@@ -791,9 +978,21 @@ msgstr ""
 "No existe en este operador: se guardó con menos palabras de parámetros."
 
 #, kde-format
+msgctxt "@item:inlistbox what makes the project stereo"
+msgid "Not stereo"
+msgstr "No estéreo"
+
+#, kde-format
 msgctxt "@title:window"
 msgid "Open a werkkzeug3 Project"
 msgstr "Abrir un proyecto de werkkzeug3"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Opens the desktop's Display Settings, where each screen's 3D is turned on "
+"and its format, eye order and depth are set."
+msgstr "Abre la Configuración de pantalla del escritorio, donde se activa el 3D de cada pantalla y se ajustan su formato, el orden de los ojos y la profundidad."
 
 #, kde-format
 msgctxt "@info accessible name"
@@ -841,6 +1040,11 @@ msgid "Picture of the operator"
 msgstr "Imagen del operador"
 
 #, kde-format
+msgctxt "@label"
+msgid "Picture:"
+msgstr "Imagen:"
+
+#, kde-format
 msgctxt "@option:check keep the preview on one operator"
 msgid "Pin the Preview"
 msgstr "Fijar la vista previa"
@@ -866,6 +1070,21 @@ msgid "Procedural textures, built by people and AI partners together"
 msgstr "Texturas procedurales, hechas por personas y compañeros de IA juntos"
 
 #, kde-format
+msgctxt "@info %1 a packing, %2 an order"
+msgid "Read as the file says: %1, %2."
+msgstr "Leído como dice el archivo: %1, %2."
+
+#, kde-format
+msgctxt "@info %1 a packing, %2 an order"
+msgid "Read as you chose: %1, %2."
+msgstr "Leído como usted eligió: %1, %2."
+
+#, kde-format
+msgctxt "@label"
+msgid "Relief:"
+msgstr "Relieve:"
+
+#, kde-format
 msgctxt "a step in the journal: an operator"
 msgid "Remove %1"
 msgstr "Quitar %1"
@@ -886,6 +1105,21 @@ msgid "Remove the page “%1”"
 msgstr "Quitar la página «%1»"
 
 #, kde-format
+msgctxt "@title:menu"
+msgid "Render Resolution per Eye"
+msgstr "Resolución de renderizado por ojo"
+
+#, kde-format
+msgctxt "@label"
+msgid "Right eye:"
+msgstr "Ojo derecho:"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Rows, alternating"
+msgstr "Filas alternas"
+
+#, kde-format
 msgctxt "@info:tooltip"
 msgid ""
 "SHA-256 of the picture: its width and height, then every byte. The same "
@@ -893,6 +1127,11 @@ msgid ""
 msgstr ""
 "SHA-256 de la imagen: su anchura y su altura, luego cada byte. El mismo "
 "procedimiento da la misma suma de comprobación en cualquier sistema."
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Save the Correction to the File…"
+msgstr "Guardar la corrección en el archivo…"
 
 #, kde-format
 msgctxt "@title:window"
@@ -926,6 +1165,16 @@ msgstr "Volver a mostrar %1"
 
 #, kde-format
 msgctxt "@option:check"
+msgid "Show in 3D"
+msgstr "Mostrar en 3D"
+
+#, kde-format
+msgctxt "@option:check show the stereo photograph the project works from"
+msgid "Show the Photograph"
+msgstr "Mostrar la fotografía"
+
+#, kde-format
+msgctxt "@option:check"
 msgid "Show the Picture Through Its Alpha"
 msgstr "Mostrar la imagen a través de su alfa"
 
@@ -937,6 +1186,16 @@ msgid ""
 msgstr ""
 "Muestra la imagen tres por tres, una junto a otra, para que se vea una "
 "costura entre sus bordes."
+
+#, kde-format
+msgctxt "@item:inlistbox how a file packs a stereo picture's two eyes"
+msgid "Side by side"
+msgstr "Lado a lado"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Side by side, quincunx"
+msgstr "Lado a lado, quincunce"
 
 #, kde-format
 msgctxt "@action"
@@ -960,6 +1219,16 @@ msgid "Step"
 msgstr "Paso"
 
 #, kde-format
+msgctxt "@title:window what makes the project stereo"
+msgid "Stereo"
+msgstr "Estéreo"
+
+#, kde-format
+msgctxt "file dialog filter; keep the pattern in parentheses"
+msgid "Stereo PNG pictures (*.pns)"
+msgstr "Imágenes PNG estéreo (*.pns)"
+
+#, kde-format
 msgctxt "@info:credit"
 msgid "Stereo Werkkzeug"
 msgstr "Stereo Werkkzeug"
@@ -981,6 +1250,48 @@ msgstr ""
 "son el código propio de Farbrausch, sin cambios."
 
 #, kde-format
+msgctxt "file dialog filters; keep the patterns in parentheses"
+msgid ""
+"Stereo pictures (*.jps *.mpo *.pns *.png *.jpg *.jpeg *.tif *.tiff *.heic "
+"*.avif);;All files (*)"
+msgstr "Imágenes estéreo (*.jps *.mpo *.pns *.png *.jpg *.jpeg *.tif *.tiff *.heic *.avif);;Todos los archivos (*)"
+
+#, kde-format
+msgctxt "a step in the journal"
+msgid "Stereo: %1"
+msgstr "Estéreo: %1"
+
+#, kde-format
+msgctxt "a step in the journal; %1 is an operator"
+msgid "Stereo: the left eye is %1"
+msgstr "Estéreo: el ojo izquierdo es %1"
+
+#, kde-format
+msgctxt "a step in the journal; %1 is a file's name"
+msgid "Stereo: the photograph %1 is the source"
+msgstr "Estéreo: la fotografía %1 es el origen"
+
+#, kde-format
+msgctxt "a step in the journal; %1 is an operator"
+msgid "Stereo: the picture is %1"
+msgstr "Estéreo: la imagen es %1"
+
+#, kde-format
+msgctxt "a step in the journal; %1 is an operator"
+msgid "Stereo: the relief is %1"
+msgstr "Estéreo: el relieve es %1"
+
+#, kde-format
+msgctxt "a step in the journal"
+msgid "Stereo: the relief's depth"
+msgstr "Estéreo: la profundidad del relieve"
+
+#, kde-format
+msgctxt "a step in the journal; %1 is an operator"
+msgid "Stereo: the right eye is %1"
+msgstr "Estéreo: el ojo derecho es %1"
+
+#, kde-format
 msgctxt "a step in the journal: an operator"
 msgid "Stop bypassing %1"
 msgstr "Sacar %1 del bypass"
@@ -994,6 +1305,11 @@ msgstr "Solo sugerir"
 msgctxt "@item a step's state"
 msgid "Suggestion, waits for you"
 msgstr "Sugerencia, le espera"
+
+#, kde-format
+msgctxt "@option:check"
+msgid "Swap left and right eyes"
+msgstr "Intercambiar los ojos izquierdo y derecho"
 
 #, kde-format
 msgctxt "@action:button take a partner's suggestion into the project"
@@ -1061,6 +1377,16 @@ msgid "Texture"
 msgstr "Textura"
 
 #, kde-format
+msgctxt "@info"
+msgid "That is the project's own file. Choose another name for the picture."
+msgstr "Ese es el archivo del propio proyecto. Elija otro nombre para la imagen."
+
+#, kde-format
+msgctxt "@item:inmenu render resolution per eye"
+msgid "The Picture's Own Size"
+msgstr "El tamaño de la propia imagen"
+
+#, kde-format
 msgctxt "@info:tooltip"
 msgid ""
 "The Text operator comes with a later version. Unmarked, a texture that has "
@@ -1070,6 +1396,23 @@ msgstr ""
 "El operador Text llega en una versión posterior. Sin marcar, una textura que "
 "tenga uno no se dibuja, y eso se dice. Marcado, un operador Text pasa su "
 "entrada sin dibujar, y la vista previa dice cuántos lo hicieron."
+
+#, kde-format
+msgctxt "@info %1 is a file"
+msgid ""
+"The correction for “%1” was not written into the file: this version writes "
+"PNG's own stereo mark only, which holds two eyes side by side whose width is "
+"a multiple of 8. The file is untouched, and your correction stays kept for "
+"it in this program."
+msgstr "La corrección de «%1» no se escribió en el archivo: esta versión solo escribe la marca estéreo propia de PNG, que admite dos ojos lado a lado cuyo ancho sea múltiplo de 8. El archivo está intacto, y su corrección sigue guardada para él en este programa."
+
+#, kde-format
+msgctxt "@info %1 is the system's reason"
+msgid ""
+"The desktop offers stereo, and declaring this picture to it failed (%1), so "
+"the preview stays 2D. Turn 3D off and on again, or start the program again; "
+"if it fails again, the desktop's stereo support needs repair."
+msgstr "El escritorio ofrece estéreo, y declararle esta imagen falló (%1), así que la vista previa se queda en 2D. Desactive y active el 3D, o inicie el programa de nuevo; si vuelve a fallar, el soporte estéreo del escritorio necesita reparación."
 
 #, kde-format
 msgctxt "@info"
@@ -1128,6 +1471,16 @@ msgid "The example “%1” was not opened: %2."
 msgstr "El ejemplo «%1» no se abrió: %2."
 
 #, kde-format
+msgctxt "@info"
+msgid "The eyes are swapped, as you chose."
+msgstr "Los ojos están intercambiados, como usted eligió."
+
+#, kde-format
+msgctxt "@info %1 a packing, %2 an order"
+msgid "The file does not say; by its shape it was read as: %1, %2."
+msgstr "El archivo no lo dice; por su forma se leyó como: %1, %2."
+
+#, kde-format
 msgctxt "@info:credit"
 msgid ""
 "The maths the operators draw with: Rich Felker and the musl contributors"
@@ -1178,6 +1531,18 @@ msgstr ""
 "no alcanzan esta ventana."
 
 #, kde-format
+msgctxt "@option:check"
+msgid "The picture tiles"
+msgstr "La imagen se repite en mosaico"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The preview is in a window of its own, where it cannot show 3D. Put it back "
+"into the main window to see the picture in 3D."
+msgstr "La vista previa está en una ventana propia, donde no puede mostrar 3D. Devuélvala a la ventana principal para ver la imagen en 3D."
+
+#, kde-format
 msgctxt "@info"
 msgid ""
 "The preview shows no operator, so there is nothing to pin it to. Select an "
@@ -1185,6 +1550,13 @@ msgid ""
 msgstr ""
 "La vista previa no muestra ningún operador, así que no hay en qué fijarla. "
 "Seleccione un operador primero."
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The preview shows no stereo picture to export. Select the project's stereo "
+"picture (the Stereo panel names it) and try again."
+msgstr "La vista previa no muestra ninguna imagen estéreo que exportar. Seleccione la imagen estéreo del proyecto (el panel Estéreo dice cuál es) e inténtelo de nuevo."
 
 #, kde-format
 msgctxt "@info"
@@ -1197,9 +1569,52 @@ msgid "The project was not saved: %1."
 msgstr "El proyecto no se guardó: %1."
 
 #, kde-format
+msgctxt "@option:check"
+msgid "The relief is the picture's own brightness"
+msgstr "El relieve es el brillo de la propia imagen"
+
+#, kde-format
+msgctxt "@title:group"
+msgid "The relief's depth"
+msgstr "La profundidad del relieve"
+
+#, kde-format
 msgctxt "@info %1 is the rules' reason"
 msgid "The rules would not draw it here: %1."
 msgstr "Las reglas no lo dibujarían aquí: %1."
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The size of each eye's picture as it is handed to the desktop. The picture's "
+"own size hands over every pixel as it was drawn; a smaller size makes large "
+"pictures lighter to show."
+msgstr "El tamaño de la imagen de cada ojo tal como se entrega al escritorio. El tamaño de la propia imagen entrega cada píxel como se dibujó; un tamaño menor hace que las imágenes grandes sean más ligeras de mostrar."
+
+#, kde-format
+msgctxt "@info %1 is a file"
+msgid ""
+"The stereo mark was written into “%1”, and read back the file did not give "
+"the same two eyes, so the file was put back as it was. Your correction stays "
+"kept for it in this program."
+msgstr "La marca estéreo se escribió en «%1» y, al volver a leerlo, el archivo no dio los mismos dos ojos, así que el archivo se dejó como estaba. Su corrección sigue guardada para él en este programa."
+
+#, kde-format
+msgctxt "@info what the preview shows"
+msgid "The stereo photograph"
+msgstr "La fotografía estéreo"
+
+#, kde-format
+msgctxt "@title:group"
+msgid "The stereo photograph"
+msgstr "La fotografía estéreo"
+
+#, kde-format
+msgctxt "@info %1 is a file"
+msgid ""
+"The stereo photograph “%1” cannot be read: the file is not there, or may not "
+"be read. The project keeps its name; choose the photograph again."
+msgstr "No se puede leer la fotografía estéreo «%1»: el archivo no está o no se permite leerlo. El proyecto conserva su nombre; elija la fotografía de nuevo."
 
 #, kde-format
 msgctxt "@info"
@@ -1209,6 +1624,21 @@ msgid ""
 msgstr ""
 "El texto contiene el carácter «%1». Un proyecto de werkkzeug3 guarda el "
 "texto en bytes únicos (Latin-1), que no pueden contenerlo."
+
+#, kde-format
+msgctxt "@info %1 is a file"
+msgid ""
+"The two eyes of “%1” have two sizes; a pair needs eyes of one size, and "
+"nothing is resized."
+msgstr "Los dos ojos de «%1» tienen tamaños distintos; un par necesita ojos de un mismo tamaño, y no se cambia el tamaño de nada."
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"This desktop takes no stereo declaration, so the preview stays 2D. 3D needs "
+"a desktop that shows each eye its own picture, as the Stereo KWin desktop "
+"does; there, Display Settings turn a screen's 3D on."
+msgstr "Este escritorio no acepta ninguna declaración estéreo, así que la vista previa se queda en 2D. El 3D necesita un escritorio que muestre a cada ojo su propia imagen, como hace el escritorio Stereo KWin; en él, la Configuración de pantalla activa el 3D de una pantalla."
 
 #, kde-format
 msgctxt "@info"
@@ -1262,6 +1692,21 @@ msgid "Time one drawing may take:"
 msgstr "Tiempo que puede durar un dibujo:"
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "Top and bottom"
+msgstr "Arriba y abajo"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Two pictures in one file"
+msgstr "Dos imágenes en un archivo"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Two procedures, one for each eye"
+msgstr "Dos procedimientos, uno para cada ojo"
+
+#, kde-format
 msgctxt "@action:button undo the step that is compared"
 msgid "Undo This Step"
 msgstr "Deshacer este paso"
@@ -1301,6 +1746,11 @@ msgctxt "@title the name shown for a project that has no file yet"
 msgid "Untitled"
 msgstr "Sin título"
 
+#, kde-format
+msgctxt "@action:button"
+msgid "Use the Selected Operator"
+msgstr "Usar el operador seleccionado"
+
 msgid "VectorPath is not built yet"
 msgstr "VectorPath aún no está incluido"
 
@@ -1312,6 +1762,13 @@ msgstr ""
 msgctxt "@title:column what the step does"
 msgid "What"
 msgstr "Qué"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"What makes this project stereo. It is a value of the project: changed by a "
+"step you can undo, and saved when you save."
+msgstr "Lo que hace estéreo este proyecto. Es un valor del proyecto: se cambia con un paso que puede deshacer, y se guarda cuando usted guarda."
 
 #, kde-format
 msgctxt "@info accessible name"
@@ -1327,6 +1784,21 @@ msgstr "Sobrescribir"
 msgctxt "@title:window"
 msgid "Write Over the Opened File?"
 msgstr "¿Sobrescribir el archivo abierto?"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Writes the packing and the eye order into the photograph itself, as its "
+"format's own stereo mark, so that every program reads it right. The file is "
+"changed only when you press this."
+msgstr "Escribe el empaquetado y el orden de los ojos en la propia fotografía, como la marca estéreo de su formato, para que cualquier programa la lea bien. El archivo solo se modifica cuando usted pulsa este botón."
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Writes the two eyes the preview shows to a new file you name: a stereo PNG "
+"(.pns), the left eye first, marked so that stereo viewers show it in 3D."
+msgstr "Escribe los dos ojos que muestra la vista previa en un archivo nuevo al que usted da nombre: un PNG estéreo (.pns), el ojo izquierdo primero, marcado para que los visores estéreo lo muestren en 3D."
 
 #, kde-format
 msgctxt "@info"
@@ -1393,6 +1865,11 @@ msgid "a link holds a zero byte, which would end it in werkkzeug3"
 msgstr "un enlace contiene un byte cero, que lo terminaría en werkkzeug3"
 
 #, kde-format
+msgctxt "@info a stereo picture's packing this program has no name for"
+msgid "a packing of the reader's own"
+msgstr "un empaquetado propio del lector"
+
+#, kde-format
 msgid "a page counts %1 splines, more than the file can hold"
 msgstr "una página cuenta %1 splines, más de las que caben en el archivo"
 
@@ -1447,12 +1924,20 @@ msgstr "un paso necesita una etiqueta que diga lo que hace"
 msgid "a step needs its author's name"
 msgstr "un paso necesita el nombre de su autor"
 
+msgid "a stereo photograph as the source needs the photograph's file name"
+msgstr "una fotografía estéreo como origen necesita el nombre del archivo de la fotografía"
+
 #, kde-format
 msgid ""
 "a version %1 document keeps strings in an old form that cannot be added to"
 msgstr ""
 "un documento de la versión %1 guarda las cadenas en una forma antigua a la "
 "que no se puede añadir"
+
+#, kde-format
+msgctxt "@info"
+msgid "an anaglyph"
+msgstr "un anaglifo"
 
 #, kde-format
 msgid "an author is a person (0) or a partner (1), not %1"
@@ -1502,6 +1987,11 @@ msgstr "la clase número %1 no tiene la línea de parámetro %2"
 #, kde-format
 msgid "colour mode %1 is outside 0..5"
 msgstr "el modo de color %1 está fuera de 0..5"
+
+#, kde-format
+msgctxt "@info %1 width, %2 height"
+msgid "each eye %1 × %2 pixels, as the photograph has them"
+msgstr "cada ojo de %1 × %2 píxeles, tal como los tiene la fotografía"
 
 #, kde-format
 msgid "frequency %1 and octaves %2 are outside 0..16"
@@ -1903,6 +2393,10 @@ msgid "line %1: one oldanimwords line with one run of words"
 msgstr "línea %1: una sola línea oldanimwords con una serie de palabras"
 
 #, kde-format
+msgid "line %1: one stereo line"
+msgstr "línea %1: una sola línea stereo"
+
+#, kde-format
 msgid "line %1: operator on page %2; the text has %3 pages"
 msgstr "línea %1: operador en la página %2; el texto tiene %3 páginas"
 
@@ -1913,6 +2407,14 @@ msgstr "línea %1: las páginas van antes que los operadores"
 #, kde-format
 msgid "line %1: spline on page %2; the text has %3 pages"
 msgstr "línea %1: spline en la página %2; el texto tiene %3 páginas"
+
+#, kde-format
+msgid "line %1: stereo kind is relief, pair or photograph, not %2"
+msgstr "línea %1: el tipo de estéreo es relief, pair o photograph, no %2"
+
+#, kde-format
+msgid "line %1: stereo names operator %2; the text has %3"
+msgstr "línea %1: stereo nombra el operador %2; el texto tiene %3"
 
 #, kde-format
 msgid "line %1: text after the end line"
@@ -1941,6 +2443,10 @@ msgstr ""
 #, kde-format
 msgid "line %1: the outer form has version 1 only, not %2"
 msgstr "línea %1: la forma externa solo tiene la versión 1, no %2"
+
+#, kde-format
+msgid "line %1: the stereo line lacks %2="
+msgstr "línea %1: a la línea stereo le falta %2="
 
 #, kde-format
 msgid "line %1: the text does not start with \"%2\""
@@ -1989,6 +2495,11 @@ msgstr "no hay ningún paso abierto"
 
 msgid "no suggestion is waiting"
 msgstr "no hay ninguna sugerencia esperando"
+
+#, kde-format
+msgctxt "@info no operator is named for this yet"
+msgid "not named yet"
+msgstr "aún sin nombrar"
 
 msgid "nothing is wrong with it"
 msgstr "no tiene nada mal"
@@ -2296,6 +2807,13 @@ msgstr "recibe al menos una entrada y no tiene ninguna"
 msgid "takes no input and has %1"
 msgstr "no recibe entrada y tiene %1"
 
+msgid "the PNG has no stereo mark (sTER): it is one picture, not a pair"
+msgstr "el PNG no tiene marca estéreo (sTER): es una sola imagen, no un par"
+
+msgid ""
+"the PNG's stereo mark (sTER) or its width is not as the specification asks"
+msgstr "la marca estéreo (sTER) del PNG o su ancho no son como pide la especificación"
+
 msgid "the bytes are neither typed text nor a packed graph (STG2)"
 msgstr "los bytes no son ni texto tipado ni un grafo empaquetado (STG2)"
 
@@ -2309,6 +2827,23 @@ msgstr "el bloque es del tipo 0x%1, un documento de werkkzeug3 es 0x%2"
 #, kde-format
 msgid "the convention 0x%1 has %2 parameter words, %3 were given"
 msgstr "la convención 0x%1 tiene %2 palabras de parámetros, se dieron %3"
+
+#, kde-format
+msgid ""
+"the deepest height (%1) must be below the surface's (%2) when something lies "
+"behind"
+msgstr "la altura más profunda (%1) debe estar por debajo de la de la superficie (%2) cuando algo queda detrás"
+
+#, kde-format
+msgid ""
+"the depth behind (%1) and in front (%2) must be 0 to 64 pixels (for an eye "
+"1920 wide)"
+msgstr "la profundidad detrás (%1) y delante (%2) debe ser de 0 a 64 píxeles (para un ojo de 1920 de ancho)"
+
+msgid ""
+"the document is not stereo: it names no picture with a relief and no pair of "
+"eyes"
+msgstr "el documento no es estéreo: no nombra ninguna imagen con relieve ni ningún par de ojos"
 
 #, kde-format
 msgid "the document is version %1; werkkzeug3 reads %2 to %3"
@@ -2352,6 +2887,16 @@ msgstr "el proceso de dibujo terminó sin respuesta (código de salida %1)"
 
 msgid "the drawing's process sent an answer that cannot be read"
 msgstr "el proceso de dibujo envió una respuesta que no puede leerse"
+
+#, kde-format
+msgid ""
+"the edge cut of %1 columns on each side leaves nothing of a %2 pixel wide "
+"texture"
+msgstr "el corte de borde de %1 columnas a cada lado no deja nada de una textura de %2 píxeles de ancho"
+
+#, kde-format
+msgid "the eye width %1 is outside 8..16384"
+msgstr "el ancho de ojo %1 está fuera de 8..16384"
 
 #, kde-format
 msgid "the file ends inside a page (at byte %1)"
@@ -2545,6 +3090,18 @@ msgstr ""
 msgid "the file ends inside the outer header (at byte %1)"
 msgstr "el archivo termina en medio de: la cabecera externa (en el byte %1)"
 
+msgid ""
+"the file is not a whole PNG: a part of it is missing, damaged or out of place"
+msgstr "el archivo no es un PNG entero: una parte falta, está dañada o está fuera de lugar"
+
+msgid "the file's stereo values are damaged"
+msgstr "los valores estéreo del archivo están dañados"
+
+#, kde-format
+msgid ""
+"the file's stereo values are written in form %1; this program reads form %2"
+msgstr "los valores estéreo del archivo están escritos en la forma %1; este programa lee la forma %2"
+
 msgid "the font renderer (the Text operator) is not built into this version"
 msgstr ""
 "el renderizador de fuentes (el operador Text) no está incluido en esta "
@@ -2556,6 +3113,10 @@ msgstr "el grafo tiene %1 operadores; las formas portables admiten %2"
 
 msgid "the graph has no operator"
 msgstr "el grafo no tiene ningún operador"
+
+msgid ""
+"the graph names no height picture, so there is no relief to give each eye"
+msgstr "el grafo no nombra ninguna imagen de altura, así que no hay relieve que dar a cada ojo"
 
 #, kde-format
 msgid "the graph's result is operator %1; it has %2"
@@ -2573,8 +3134,19 @@ msgstr ""
 "caben en el archivo"
 
 #, kde-format
+msgid ""
+"the heights of the deepest point, the surface and the highest point are "
+"whole numbers 0 to 255, not %1"
+msgstr "las alturas del punto más profundo, de la superficie y del punto más alto son números enteros de 0 a 255, no %1"
+
+#, kde-format
 msgid "the journal has %1 steps; step %2 does not exist"
 msgstr "el diario tiene %1 pasos; el paso %2 no existe"
+
+#, kde-format
+msgctxt "@info the order of a stereo file's eyes"
+msgid "the left eye first"
+msgstr "el ojo izquierdo primero"
 
 #, kde-format
 msgid "the loads and stores from %1 lead back to themselves"
@@ -2687,6 +3259,16 @@ msgstr ""
 
 #, kde-format
 msgid ""
+"the photograph's file name is longer than %1 bytes, or holds a zero byte"
+msgstr "el nombre del archivo de la fotografía tiene más de %1 bytes o contiene un byte cero"
+
+#, kde-format
+msgctxt "@info"
+msgid "the picture's own brightness"
+msgstr "el brillo de la propia imagen"
+
+#, kde-format
+msgid ""
 "the place at column %1, row %2, %3 wide, is outside the page: a page has %4 "
 "columns and %5 rows"
 msgstr ""
@@ -2702,11 +3284,40 @@ msgstr ""
 "la columna %5, con %6 de ancho"
 
 #, kde-format
+msgctxt "@info the order of a stereo file's eyes"
+msgid "the right eye first"
+msgstr "el ojo derecho primero"
+
+msgid "the stereo drawing was asked for with values that do not fit"
+msgstr "el dibujo estéreo se pidió con valores que no encajan"
+
+#, kde-format
+msgid ""
+"the stereo kind is 0 (none), 1 (relief), 2 (pair) or 3 (photograph), not %1"
+msgstr "el tipo de estéreo es 0 (ninguno), 1 (relieve), 2 (par) o 3 (fotografía), no %1"
+
+msgid ""
+"the stereo picture is not complete: no operator of the document is named as "
+"the picture or as the left eye"
+msgstr "la imagen estéreo no está completa: ningún operador del documento está nombrado como la imagen o como el ojo izquierdo"
+
+msgid ""
+"the stereo picture is not complete: no operator of the document is named as "
+"the relief or as the right eye"
+msgstr "la imagen estéreo no está completa: ningún operador del documento está nombrado como el relieve o como el ojo derecho"
+
+#, kde-format
 msgid "the string has %1 bytes; werkkzeug3 reads at most %2"
 msgstr "la cadena tiene %1 bytes; werkkzeug3 lee como máximo %2"
 
 msgid "the string holds a zero byte, which would end it in werkkzeug3"
 msgstr "la cadena contiene un byte cero, que la terminaría en werkkzeug3"
+
+#, kde-format
+msgid ""
+"the surface's height (%1) must be below the highest (%2) when something "
+"stands in front"
+msgstr "la altura de la superficie (%1) debe estar por debajo de la más alta (%2) cuando algo queda delante"
 
 msgid "the text has no end line: it was cut short"
 msgstr "el texto no tiene línea end: quedó cortado"
@@ -2723,6 +3334,11 @@ msgid "the time limit is %1 seconds; it must be above 0 and at most a day"
 msgstr ""
 "el límite de tiempo es de %1 segundos; debe ser mayor que 0 y como máximo un "
 "día"
+
+#, kde-format
+msgid ""
+"the two pictures are %1x%2 and %3x%4; they must match, nothing is resized"
+msgstr "las dos imágenes son de %1x%2 y %3x%4; deben coincidir, no se cambia el tamaño de nada"
 
 #, kde-format
 msgid "the wavelet needs even sides, the picture is %1x%2"
@@ -2811,14 +3427,29 @@ msgid "© 2026 Daniel Campos Ramos. The operators: © 2002–2012 Farbrausch"
 msgstr "© 2026 Daniel Campos Ramos. Los operadores: © 2002–2012 Farbrausch"
 
 #, kde-format
+msgctxt "@info %1 is a file"
+msgid "“%1” cannot be read, so nothing was written."
+msgstr "«%1» no se puede leer, así que no se escribió nada."
+
+#, kde-format
 msgctxt "@info %1 file name, %2 the system's reason"
 msgid "“%1” could not be read: %2"
 msgstr "«%1» no pudo leerse: %2"
 
 #, kde-format
+msgctxt "@info %1 is a file, %2 the system's reason"
+msgid "“%1” could not be written (%2). Nothing was changed."
+msgstr "No se pudo escribir «%1» (%2). No se cambió nada."
+
+#, kde-format
 msgctxt "@info %1 file name, %2 the system's reason"
 msgid "“%1” could not be written: %2"
 msgstr "«%1» no pudo escribirse: %2"
+
+#, kde-format
+msgctxt "@info %1 is a file"
+msgid "“%1” is not a picture this desktop's readers can open."
+msgstr "«%1» no es una imagen que los lectores de este escritorio puedan abrir."
 
 #, kde-format
 msgctxt "@info %1 file name"
@@ -2830,9 +3461,31 @@ msgstr ""
 "El archivo tal como estaba deja de existir."
 
 #, kde-format
+msgctxt "@info %1 is a file"
+msgid ""
+"“%1” now carries its stereo mark itself, and read back it gives the same two "
+"eyes. The correction kept for it in this program is no longer needed and was "
+"forgotten."
+msgstr "«%1» lleva ahora su propia marca estéreo y, al volver a leerlo, da los mismos dos ojos. La corrección guardada para él en este programa ya no hace falta y se olvidó."
+
+#, kde-format
 msgctxt "@info %1 file name, %2 the reason, a sentence"
 msgid "“%1” was not opened: %2."
 msgstr "«%1» no se abrió: %2."
+
+#, kde-format
+msgctxt "@info %1 is a file"
+msgid ""
+"“%1” was read as one picture, not as a pair: the file does not say how its "
+"two eyes are packed. Choose its packing under “Input packing”."
+msgstr "«%1» se leyó como una sola imagen, no como un par: el archivo no dice cómo están empaquetados sus dos ojos. Elija su empaquetado en «Empaquetado de entrada»."
+
+#, kde-format
+msgctxt "@info %1 is a file"
+msgid ""
+"“%1” was written, and read back it is not the stereo picture that was "
+"exported. Do not rely on that file; export again."
+msgstr "«%1» se escribió y, al volver a leerlo, no es la imagen estéreo que se exportó. No se fíe de ese archivo; exporte de nuevo."
 
 #, kde-format
 #~ msgctxt "@info"

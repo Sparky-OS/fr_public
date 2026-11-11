@@ -161,7 +161,7 @@ bool MainWindow::exportStereoTo(const QString &path, QString *said)
     const bool written = file.open(QIODevice::WriteOnly) && file.write(reinterpret_cast<const char *>(bytes), qint64(len)) == qint64(len) && file.commit();
     swz_free(bytes);
     if (!written) {
-        *said = i18nc("@info %1 is a file, %2 the system's reason", "“%1” could not be written (%2). Nothing was exported.", path, file.errorString());
+        *said = i18nc("@info %1 is a file, %2 the system's reason", "“%1” could not be written (%2). Nothing was changed.", path, file.errorString());
         return false;
     }
     // read back as any reader would: every part's checksum, the stereo mark in its place, each eye's size

@@ -150,16 +150,16 @@ pub fn fromRelief(a: Alloc, w: u32, h: u32, lit: []const u8, relief: ?[]const u8
     const hu: usize = h;
     const cut: usize = if (edge_cut) @intFromFloat(@ceil(@max(sunk, pop) / 2)) else 0;
     if (wu <= 2 * cut + 1) return msg.refuse("the edge cut of {d} columns on each side leaves nothing of a {d} pixel wide texture", .{ cut, w });
-    const height = a.alloc(u8, wu * hu) catch return msg.oom("the depth");
+    const height = a.alloc(u8, wu * hu) catch return msg.oom("the picture");
     defer a.free(height);
     const src = relief orelse lit;
     for (0..wu * hu) |i| height[i] = luma(src[4 * i], src[4 * i + 1], src[4 * i + 2]);
-    const par = a.alloc(f32, wu * hu) catch return msg.oom("the depth");
+    const par = a.alloc(f32, wu * hu) catch return msg.oom("the picture");
     defer a.free(par);
     parallaxMap(height, d, sunk, pop, par);
     const e = wu - 2 * cut;
     var p: Pair = .{ .a = a };
-    p.rgba = a.alloc(u8, e * 2 * hu * 4) catch return msg.oom("the stereo picture");
+    p.rgba = a.alloc(u8, e * 2 * hu * 4) catch return msg.oom("the picture");
     p.eye_w = @intCast(e);
     p.h = h;
     p.sunk_px = sunk;
@@ -172,10 +172,10 @@ pub fn fromRelief(a: Alloc, w: u32, h: u32, lit: []const u8, relief: ?[]const u8
 
 /// Two pictures of one size side by side, the left eye first. Nothing is resized: eyes of two sizes are refused.
 pub fn sideBySide(a: Alloc, lw: u32, lh: u32, left: []const u8, rw: u32, rh: u32, right: []const u8) Refused!Pair {
-    if (lw != rw or lh != rh) return msg.refuse("the left eye's picture is {d}x{d} and the right eye's {d}x{d}; they must match, nothing is resized", .{ lw, lh, rw, rh });
+    if (lw != rw or lh != rh) return msg.refuse("the two pictures are {d}x{d} and {d}x{d}; they must match, nothing is resized", .{ lw, lh, rw, rh });
     const w: usize = lw;
     var p: Pair = .{ .a = a, .eye_w = lw, .h = lh };
-    p.rgba = a.alloc(u8, w * 2 * lh * 4) catch return msg.oom("the stereo picture");
+    p.rgba = a.alloc(u8, w * 2 * lh * 4) catch return msg.oom("the picture");
     for (0..lh) |y| {
         @memcpy(p.rgba[y * 2 * w * 4 ..][0 .. w * 4], left[y * w * 4 ..][0 .. w * 4]);
         @memcpy(p.rgba[(y * 2 * w + w) * 4 ..][0 .. w * 4], right[y * w * 4 ..][0 .. w * 4]);
@@ -199,7 +199,7 @@ pub const Job = struct {
 };
 
 pub fn packJob(a: Alloc, j: Job, first: []const u8, second: []const u8) Refused![]u8 {
-    const out = a.alloc(u8, job_head + first.len + second.len) catch return msg.oom("the stereo picture");
+    const out = a.alloc(u8, job_head + first.len + second.len) catch return msg.oom("the picture");
     @memcpy(out[0..4], job_magic);
     const put = struct {
         fn f(b: []u8, k: usize, v: u32) void {
@@ -280,7 +280,7 @@ fn drawOne(a: Alloc, bytes: []const u8, lim: render.Limits, apart: bool) Refused
 
 /// Draw a job's pair.
 pub fn drawJob(a: Alloc, b: []const u8, lim: render.Limits, apart: bool) Refused!Pair {
-    const bad = "the stereo job is damaged: its length does not fit";
+    const bad = "the stereo drawing was asked for with values that do not fit";
     if (!isJob(b) or b.len < job_head) return msg.refuse(bad, .{});
     const get = struct {
         fn f(x: []const u8, k: usize) u32 {
@@ -305,7 +305,7 @@ pub fn drawJob(a: Alloc, b: []const u8, lim: render.Limits, apart: bool) Refused
         const d: Depth = .{ .sunk = @bitCast(get(b, 3)), .pop = @bitCast(get(b, 4)), .black = @floatFromInt(get(b, 5) & 0xff), .surface = @floatFromInt(get(b, 6) & 0xff), .white = @floatFromInt(get(b, 7) & 0xff) };
         try @import("journal.zig").checkDepth(.{ d.sunk, d.pop, d.black, d.surface, d.white });
         if (two.rgba.len != 0 and (two.w != one.w or two.h != one.h))
-            return msg.refuse("the relief's picture is {d}x{d} and the picture {d}x{d}; they must match, nothing is resized", .{ two.w, two.h, one.w, one.h });
+            return msg.refuse("the two pictures are {d}x{d} and {d}x{d}; they must match, nothing is resized", .{ one.w, one.h, two.w, two.h });
         p = try fromRelief(a, one.w, one.h, one.rgba, if (two.rgba.len != 0) two.rgba else null, d, get(b, 2) & 2 != 0, get(b, 8));
     }
     p.ops = one.ops + two.ops;
@@ -325,7 +325,7 @@ fn chunk(list: *std.ArrayList(u8), a: Alloc, kind: *const [4]u8, data: []const u
     crc.update(data);
     var cb: [4]u8 = undefined;
     std.mem.writeInt(u32, &cb, crc.final(), .big);
-    list.ensureUnusedCapacity(a, data.len + 12) catch return msg.oom("the stereo picture");
+    list.ensureUnusedCapacity(a, data.len + 12) catch return msg.oom("the picture");
     list.appendSliceAssumeCapacity(&b);
     list.appendSliceAssumeCapacity(kind);
     list.appendSliceAssumeCapacity(data);
@@ -342,12 +342,12 @@ pub fn pnsPadding(eye_w: u32) u32 {
 /// eye's picture on the left). `sbs` is 2 * eye_w by h, RGBA. The data is stored, not compressed: every byte of
 /// the picture, readable everywhere.
 pub fn pns(a: Alloc, eye_w: u32, h: u32, sbs: []const u8) Refused![]u8 {
-    if (eye_w == 0 or h == 0 or sbs.len != @as(usize, eye_w) * 2 * h * 4) return msg.refuse("the stereo picture's size does not fit its bytes", .{});
+    if (eye_w == 0 or h == 0 or sbs.len != @as(usize, eye_w) * 2 * h * 4) return msg.refuse("the stereo drawing was asked for with values that do not fit", .{});
     const pad: usize = pnsPadding(eye_w);
     const e: usize = eye_w;
     const w = 2 * e + pad;
     const row = w * 4 + 1;
-    const raw = a.alloc(u8, row * h) catch return msg.oom("the stereo picture");
+    const raw = a.alloc(u8, row * h) catch return msg.oom("the picture");
     defer a.free(raw);
     @memset(raw, 0);
     for (0..h) |y| {
@@ -356,7 +356,7 @@ pub fn pns(a: Alloc, eye_w: u32, h: u32, sbs: []const u8) Refused![]u8 {
     }
     var o: std.ArrayList(u8) = .empty;
     errdefer o.deinit(a);
-    o.appendSlice(a, "\x89PNG\r\n\x1a\n") catch return msg.oom("the stereo picture");
+    o.appendSlice(a, "\x89PNG\r\n\x1a\n") catch return msg.oom("the picture");
     var ihdr: [13]u8 = undefined;
     std.mem.writeInt(u32, ihdr[0..4], @intCast(w), .big);
     std.mem.writeInt(u32, ihdr[4..8], h, .big);
@@ -369,7 +369,7 @@ pub fn pns(a: Alloc, eye_w: u32, h: u32, sbs: []const u8) Refused![]u8 {
     try chunk(&o, a, "sTER", &[_]u8{1});
     var z: std.ArrayList(u8) = .empty;
     defer z.deinit(a);
-    z.ensureTotalCapacity(a, raw.len + raw.len / 65535 * 5 + 16) catch return msg.oom("the stereo picture");
+    z.ensureTotalCapacity(a, raw.len + raw.len / 65535 * 5 + 16) catch return msg.oom("the picture");
     z.appendSliceAssumeCapacity(&.{ 0x78, 0x01 });
     var pos: usize = 0;
     while (pos < raw.len) {
@@ -387,7 +387,7 @@ pub fn pns(a: Alloc, eye_w: u32, h: u32, sbs: []const u8) Refused![]u8 {
     z.appendSliceAssumeCapacity(&ad);
     try chunk(&o, a, "IDAT", z.items);
     try chunk(&o, a, "IEND", "");
-    return o.toOwnedSlice(a) catch return msg.oom("the stereo picture");
+    return o.toOwnedSlice(a) catch return msg.oom("the picture");
 }
 
 pub const PnsInfo = struct { eye_w: u32, h: u32, mode: u8 };
@@ -395,7 +395,7 @@ pub const PnsInfo = struct { eye_w: u32, h: u32, mode: u8 };
 /// Read a PNG's chunks as a file's reader must: the signature, every chunk's checksum, IHDR first, sTER right
 /// after it and before the picture's data, IEND last. Says what the mark says: the mode and each eye's size.
 pub fn pnsCheck(b: []const u8) Refused!PnsInfo {
-    if (b.len < 8 or !std.mem.eql(u8, b[0..8], "\x89PNG\r\n\x1a\n")) return msg.refuse("the file is not a PNG", .{});
+    if (b.len < 8 or !std.mem.eql(u8, b[0..8], "\x89PNG\r\n\x1a\n")) return msg.refuse("the file is not a whole PNG: a part of it is missing, damaged or out of place", .{});
     var p: usize = 8;
     var n: usize = 0;
     var w: u32 = 0;
@@ -404,32 +404,32 @@ pub fn pnsCheck(b: []const u8) Refused!PnsInfo {
     var seen_data = false;
     var ended = false;
     while (p < b.len) : (n += 1) {
-        if (ended or b.len - p < 12) return msg.refuse("the PNG is damaged: a chunk is cut short or follows the end", .{});
+        if (ended or b.len - p < 12) return msg.refuse("the file is not a whole PNG: a part of it is missing, damaged or out of place", .{});
         const len: usize = std.mem.readInt(u32, b[p..][0..4], .big);
-        if (len > b.len - p - 12) return msg.refuse("the PNG is damaged: a chunk is cut short or follows the end", .{});
+        if (len > b.len - p - 12) return msg.refuse("the file is not a whole PNG: a part of it is missing, damaged or out of place", .{});
         const kind = b[p + 4 ..][0..4];
         const data = b[p + 8 ..][0..len];
         var crc = std.hash.Crc32.init();
         crc.update(kind);
         crc.update(data);
-        if (crc.final() != std.mem.readInt(u32, b[p + 8 + len ..][0..4], .big)) return msg.refuse("the PNG is damaged: the checksum of its chunk {s} differs", .{kind});
+        if (crc.final() != std.mem.readInt(u32, b[p + 8 + len ..][0..4], .big)) return msg.refuse("the file is not a whole PNG: a part of it is missing, damaged or out of place", .{});
         if (n == 0) {
-            if (!std.mem.eql(u8, kind, "IHDR") or len != 13) return msg.refuse("the PNG is damaged: it does not begin with its header", .{});
+            if (!std.mem.eql(u8, kind, "IHDR") or len != 13) return msg.refuse("the file is not a whole PNG: a part of it is missing, damaged or out of place", .{});
             w = std.mem.readInt(u32, data[0..4], .big);
             h = std.mem.readInt(u32, data[4..8], .big);
         } else if (std.mem.eql(u8, kind, "sTER")) {
-            if (seen_data or len != 1 or data[0] > 1 or mode != null) return msg.refuse("the PNG's stereo mark (sTER) is not as the specification asks: one byte, 0 or 1, once, before the picture's data", .{});
+            if (seen_data or len != 1 or data[0] > 1 or mode != null) return msg.refuse("the PNG's stereo mark (sTER) or its width is not as the specification asks", .{});
             mode = data[0];
         } else if (std.mem.eql(u8, kind, "IDAT")) {
             seen_data = true;
         } else if (std.mem.eql(u8, kind, "IEND")) ended = true;
         p += 12 + len;
     }
-    if (!ended or !seen_data) return msg.refuse("the PNG is damaged: a chunk is cut short or follows the end", .{});
+    if (!ended or !seen_data) return msg.refuse("the file is not a whole PNG: a part of it is missing, damaged or out of place", .{});
     const m = mode orelse return msg.refuse("the PNG has no stereo mark (sTER): it is one picture, not a pair", .{});
     // the two eyes and the padding between them: width = 2 * eye + (7 - ((eye - 1) mod 8))
     var e: u32 = (w + 1) / 2;
     while (e > 0 and 2 * e + pnsPadding(e) > w) e -= 1;
-    if (e == 0 or 2 * e + pnsPadding(e) != w) return msg.refuse("the PNG's width {d} is not two eyes and the padding its stereo mark asks for", .{w});
+    if (e == 0 or 2 * e + pnsPadding(e) != w) return msg.refuse("the PNG's stereo mark (sTER) or its width is not as the specification asks", .{});
     return .{ .eye_w = e, .h = h, .mode = m };
 }

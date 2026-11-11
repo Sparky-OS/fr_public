@@ -439,6 +439,10 @@ fn appendOne(comptime T: type, a: Alloc, list: *[]T, item: T) Refused!void {
 }
 
 /// Text to a document. Every line that is not understood is refused with its number.
+fn stereoKey(l: *const Line, key: []const u8) Refused![]const u8 {
+    return l.get(1, key) orelse msg.refuse("line {d}: the stereo line lacks {s}=", .{ l.no, key });
+}
+
 pub fn parse(a: Alloc, text: []const u8) Refused!kfile.Doc {
     var d: kfile.Doc = .{ .a = a };
     errdefer d.deinit();
@@ -637,22 +641,22 @@ pub fn parse(a: Alloc, text: []const u8) Refused!kfile.Doc {
         } else if (is(k, "stereo")) {
             if (d.stereo.kind != .none) return msg.refuse("line {d}: one stereo line", .{l.no});
             var st: kfile.Stereo = .{};
-            const kind = try l.need(1, "kind");
+            const kind = try stereoKey(&l, "kind");
             st.kind = std.meta.stringToEnum(kfile.StereoKind, kind) orelse .none;
             if (st.kind == .none) return msg.refuse("line {d}: stereo kind is relief, pair or photograph, not {s}", .{ l.no, kind });
             inline for (.{ "first", "second" }) |f| {
-                const tk = try l.need(1, f);
+                const tk = try stereoKey(&l, f);
                 if (!std.mem.eql(u8, tk, "-")) {
                     const i = try num(&l, tk);
                     if (i >= d.ops.items.len) return msg.refuse("line {d}: stereo names operator {d}; the text has {d}", .{ l.no, i, d.ops.items.len });
                     @field(st, f) = d.ops.items[i].id;
                 }
             }
-            st.luma = (try num(&l, try l.need(1, "luma"))) != 0;
-            const edge = try l.need(1, "edge");
+            st.luma = (try num(&l, try stereoKey(&l, "luma"))) != 0;
+            const edge = try stereoKey(&l, "edge");
             st.edge_cut = std.mem.eql(u8, edge, "cut");
             if (!st.edge_cut and !std.mem.eql(u8, edge, "wrap")) return msg.refuse("line {d}: edge is wrap or cut, not {s}", .{ l.no, edge });
-            var parts = std.mem.splitScalar(u8, try l.need(1, "depth"), ',');
+            var parts = std.mem.splitScalar(u8, try stereoKey(&l, "depth"), ',');
             var n: usize = 0;
             while (parts.next()) |pt| : (n += 1) {
                 if (n == 5) return msg.refuse("line {d}: depth takes five numbers: sunk and pop in pixels for an eye 1920 wide, then the heights of black, surface and white", .{l.no});
@@ -661,10 +665,10 @@ pub fn parse(a: Alloc, text: []const u8) Refused!kfile.Doc {
             }
             if (n != 5) return msg.refuse("line {d}: depth takes five numbers: sunk and pop in pixels for an eye 1920 wide, then the heights of black, surface and white", .{l.no});
             @import("journal.zig").checkDepth(st.depth) catch |e| return e;
-            var src = try strToken(a, &l, try l.need(1, "source"));
+            var src = try strToken(a, &l, try stereoKey(&l, "source"));
             defer src.free(a);
-            if (src.text().len > kfile.source_max) return msg.refuse("the photograph's file name has {d} bytes; at most {d} are kept", .{ src.text().len, kfile.source_max });
-            if (src.text().len != 0) st.source = a.dupe(u8, src.text()) catch return msg.oom("the stereo values");
+            if (src.text().len > kfile.source_max) return msg.refuse("the photograph's file name is longer than {d} bytes, or holds a zero byte", .{kfile.source_max});
+            if (src.text().len != 0) st.source = a.dupe(u8, src.text()) catch return msg.oom("the file");
             d.stereo = st;
         } else if (is(k, "end")) {
             try flushBlob(&d, &blob, cur_op, l.no);

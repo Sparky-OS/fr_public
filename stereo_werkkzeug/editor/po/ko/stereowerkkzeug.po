@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: stereowerkkzeug\n"
 "Report-Msgid-Bugs-To: https://github.com/Sparky-OS/sparky-stereo-os/issues\n"
-"POT-Creation-Date: 2026-11-11 13:24+0000\n"
+"POT-Creation-Date: 2026-11-11 15:23+0000\n"
 "PO-Revision-Date: 2026-11-11 12:00+0000\n"
 "Last-Translator: Daniel Campos Ramos\n"
 "Language-Team: Sparky Stereo OS\n"
@@ -266,6 +266,13 @@ msgid "0x%1 is not a class of werkkzeug3"
 msgstr "0x%1은(는) werkkzeug3의 클래스가 아닙니다"
 
 #, kde-format
+msgctxt ""
+"@info added to the line that says the size the picture is shown at; %1 "
+"width, %2 height"
+msgid "; in 3D, each eye %1 × %2"
+msgstr ", 3D에서는 한쪽 눈 %1 × %2"
+
+#, kde-format
 msgctxt "@action:inmenu a small starting project"
 msgid "A Brick Wall"
 msgstr "벽돌 벽"
@@ -324,6 +331,16 @@ msgid ""
 "you take it."
 msgstr ""
 "파트너의 변경은 제안으로 보관됩니다. 수락하기 전까지 프로젝트는 그대로입니다."
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "A picture and its relief"
+msgstr "그림과 그 릴리프"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "A stereo photograph and two procedures"
+msgstr "스테레오 사진과 프로시저 두 개"
 
 #, kde-format
 msgctxt "@title:group"
@@ -393,6 +410,21 @@ msgstr ""
 "까?"
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "Anaglyph, amber and blue"
+msgstr "애너글리프, 호박색과 파랑"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Anaglyph, green and magenta"
+msgstr "애너글리프, 초록과 마젠타"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Anaglyph, red and cyan"
+msgstr "애너글리프, 빨강과 시안"
+
+#, kde-format
 msgctxt "@info %1 is a path"
 msgid ""
 "Another Stereo Werkkzeug window holds the partners' socket (%1). AI partners "
@@ -412,9 +444,19 @@ msgid "Apply and show"
 msgstr "적용하고 표시"
 
 #, kde-format
+msgctxt "@item:inlistbox read the photograph's packing from the file itself"
+msgid "As the file says"
+msgstr "파일에 적힌 대로"
+
+#, kde-format
 msgctxt "@option:radio a way AI partners work"
 msgid "Ask each time"
 msgstr "매번 묻기"
+
+#, kde-format
+msgctxt "@item:inmenu render resolution per eye; %1 is a number of pixels"
+msgid "At Most %1 Pixels Wide"
+msgstr "너비 최대 %1픽셀"
 
 #, kde-format
 msgctxt "@title the picture before a step"
@@ -425,6 +467,26 @@ msgstr "이전"
 msgctxt "@title:window the picture before and after a step"
 msgid "Before and After"
 msgstr "이전과 이후"
+
+#, kde-format
+msgctxt "@label:spinbox"
+msgid "Behind the surface:"
+msgstr "표면 뒤:"
+
+#, kde-format
+msgctxt "@label:spinbox a brightness of the relief, 0 to 255"
+msgid "Brightness of the deepest point:"
+msgstr "가장 깊은 점의 밝기:"
+
+#, kde-format
+msgctxt "@label:spinbox"
+msgid "Brightness of the highest point:"
+msgstr "가장 높은 점의 밝기:"
+
+#, kde-format
+msgctxt "@label:spinbox"
+msgid "Brightness of the surface:"
+msgstr "표면의 밝기:"
 
 #, kde-format
 msgctxt "@title:column who made the step"
@@ -462,9 +524,24 @@ msgid "Changed by %1: %2"
 msgstr "%1이(가) 변경함: %2"
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "Checkerboard"
+msgstr "체커보드"
+
+#, kde-format
 msgctxt "@info accessible name"
 msgid "Checksum of the picture"
 msgstr "그림의 체크섬"
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Choose a Stereo Photograph"
+msgstr "스테레오 사진 선택"
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Choose a Stereo Photograph…"
+msgstr "스테레오 사진 선택…"
 
 #, kde-format
 msgctxt "@info accessible name, %1 a parameter"
@@ -475,6 +552,11 @@ msgstr "%1에 쓸 연산자 선택"
 msgctxt "@action:button"
 msgid "Choose…"
 msgstr "선택…"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Columns, alternating"
+msgstr "열 교대"
 
 #, kde-format
 msgctxt "@title:window"
@@ -495,6 +577,18 @@ msgstr "Daniel Campos Ramos"
 msgctxt "@action:button leave the suggestion waiting"
 msgid "Decide Later"
 msgstr "나중에 결정"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Display Settings could not be opened: the program kcmshell6 was not found or "
+"did not start. Open System Settings and choose Display & Monitor there."
+msgstr "디스플레이 설정을 열 수 없습니다. kcmshell6 프로그램을 찾을 수 없거나 시작되지 않았습니다. 시스템 설정을 열고 디스플레이 및 모니터를 선택하십시오."
+
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Display Settings…"
+msgstr "디스플레이 설정…"
 
 #, kde-format
 msgctxt "@info:tooltip"
@@ -521,6 +615,23 @@ msgid "Drop"
 msgstr "버리기"
 
 #, kde-format
+msgctxt "@title:window"
+msgid "Export the Stereo Picture"
+msgstr "스테레오 그림 내보내기"
+
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Export the Stereo Picture…"
+msgstr "스테레오 그림 내보내기…"
+
+#, kde-format
+msgctxt "@info %1 is a file, %2 and %3 a size"
+msgid ""
+"Exported “%1”: a stereo PNG, the left eye first, each eye %2 × %3 pixels. It "
+"was read back and its stereo mark is in place."
+msgstr "“%1”을(를) 내보냈습니다. 스테레오 PNG이며 왼쪽 눈이 먼저이고, 한쪽 눈은 %2 × %3픽셀입니다. 다시 읽어서 스테레오 표시가 제자리에 있음을 확인했습니다."
+
+#, kde-format
 msgctxt "@info:credit"
 msgid "Farbrausch"
 msgstr "Farbrausch"
@@ -529,6 +640,14 @@ msgstr "Farbrausch"
 msgctxt "@option:check show the picture as large as its room allows"
 msgid "Fit the Picture"
 msgstr "그림 맞추기"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"For a photograph whose eyes are the wrong way round. Kept for this one file "
+"in this program; the file itself is not changed. The procedures the program "
+"draws have no swap: each is drawn for its own eye."
+msgstr "두 눈이 뒤바뀐 사진을 위한 설정입니다. 이 파일 하나에 대해서만 이 프로그램 안에 보관되며, 파일 자체는 바뀌지 않습니다. 프로그램이 그리는 프로시저에는 바꾸기가 없습니다. 각각 자기 눈을 위해 그려집니다."
 
 msgid "GeloetTex is not built yet"
 msgstr "GeloetTex는 아직 들어 있지 않습니다"
@@ -554,6 +673,22 @@ msgid "How AI Partners Work"
 msgstr "AI 파트너의 작업 방식"
 
 #, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"How far the deepest point lies behind the picture's surface: pixels between "
+"the two eyes' pictures, for an eye 1920 pixels wide. It scales with the "
+"width of the eye the picture is shown in."
+msgstr "가장 깊은 점이 그림의 표면에서 얼마나 뒤에 있는지입니다. 너비 1920픽셀인 눈을 기준으로 한, 두 눈의 그림 사이의 픽셀 수입니다. 그림이 표시되는 눈의 너비에 따라 조정됩니다."
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"How far the highest point stands in front of the picture's surface, in the "
+"same pixels. A texture lies mostly behind its surface; keep this to a few "
+"pixels."
+msgstr "가장 높은 점이 그림의 표면에서 얼마나 앞에 있는지를 같은 픽셀 단위로 나타냅니다. 텍스처는 대부분 표면 뒤에 있으므로, 이 값은 몇 픽셀로 유지하십시오."
+
+#, kde-format
 msgctxt "@info %1 is the way of working"
 msgid "How partners work: %1"
 msgstr "파트너의 작업 방식: %1"
@@ -564,6 +699,13 @@ msgid "How should AI partners work on your projects?"
 msgstr "AI 파트너가 프로젝트에서 어떻게 작업해야 합니까?"
 
 #, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"How this file packs its two eyes. Kept for this one file in this program, "
+"beside its other settings; the file itself is not changed."
+msgstr "이 파일이 두 눈을 어떻게 담고 있는지입니다. 이 파일 하나에 대해서만 다른 설정과 함께 이 프로그램 안에 보관되며, 파일 자체는 바뀌지 않습니다."
+
+#, kde-format
 msgctxt ""
 "@item a group of operator classes, as werkkzeug3 names it: image post-"
 "processing"
@@ -572,6 +714,24 @@ msgstr "IPP"
 
 msgid "Import reads an image file, which is not built yet"
 msgstr "Import는 이미지 파일을 읽는데, 아직 들어 있지 않습니다"
+
+#, kde-format
+msgctxt "@label:spinbox"
+msgid "In front of the surface:"
+msgstr "표면 앞:"
+
+#, kde-format
+msgctxt "@info %1 is a size such as 6144 x 3072"
+msgid ""
+"In this view each eye would be %1 pixels, more than one surface holds, so "
+"the preview stays 2D. Choose a smaller render resolution per eye in the 3D "
+"menu, or show the picture once instead of three by three."
+msgstr "이 보기에서는 한쪽 눈이 %1픽셀이 되어 한 서피스에 담을 수 없으므로, 미리 보기는 2D로 남습니다. 3D 메뉴에서 눈마다의 렌더링 해상도를 더 작게 고르거나, 3 × 3 대신 그림을 한 번만 표시하십시오."
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Input packing:"
+msgstr "입력 패킹:"
 
 #, kde-format
 msgctxt "@title:window every change with its author"
@@ -589,6 +749,11 @@ msgid "Larger"
 msgstr "크게"
 
 #, kde-format
+msgctxt "@label"
+msgid "Left eye:"
+msgstr "왼쪽 눈:"
+
+#, kde-format
 msgctxt ""
 "a step in the journal: parameter, operator, the linked operator's name"
 msgid "Link %1 of %2 to “%3”"
@@ -603,6 +768,28 @@ msgstr "프로젝트의 이름 있는 연산자에 연결"
 msgctxt "@title:window"
 msgid "Link to an Operator"
 msgstr "연산자에 연결"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Marked, the picture repeats at its edges and each eye keeps the picture's "
+"size. Unmarked, the same few columns are cut from both sides of both eyes, "
+"so that no strip shows in one eye only."
+msgstr "선택하면 그림이 가장자리에서 반복되고 각 눈이 그림의 크기를 유지합니다. 선택하지 않으면 두 눈의 양쪽에서 같은 몇 개의 열을 잘라 내어, 한쪽 눈에만 띠가 보이지 않게 합니다."
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Marked, the preview shows a stereo project's picture with a picture for each "
+"eye, inside this window. Everything else in the window stays as it is."
+msgstr "선택하면 미리 보기가 이 창 안에서 스테레오 프로젝트의 그림을 눈마다 하나씩의 그림으로 표시합니다. 창의 나머지는 그대로입니다."
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Marked, the preview shows the stereo photograph the project works from, with "
+"the two procedures beside it once both eyes have one."
+msgstr "선택하면 미리 보기가 프로젝트의 바탕이 되는 스테레오 사진을 표시하고, 두 눈에 모두 프로시저가 있으면 두 프로시저를 그 옆에 놓습니다."
 
 #, kde-format
 msgctxt "@info:tooltip"
@@ -780,9 +967,21 @@ msgid "Not in this operator: it was saved with fewer parameter words."
 msgstr "이 연산자에는 없습니다. 더 적은 매개변수 워드로 저장되었습니다."
 
 #, kde-format
+msgctxt "@item:inlistbox what makes the project stereo"
+msgid "Not stereo"
+msgstr "스테레오 아님"
+
+#, kde-format
 msgctxt "@title:window"
 msgid "Open a werkkzeug3 Project"
 msgstr "werkkzeug3 프로젝트 열기"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Opens the desktop's Display Settings, where each screen's 3D is turned on "
+"and its format, eye order and depth are set."
+msgstr "데스크톱의 디스플레이 설정을 엽니다. 거기에서 각 화면의 3D를 켜고 형식, 눈의 순서, 깊이를 설정합니다."
 
 #, kde-format
 msgctxt "@info accessible name"
@@ -830,6 +1029,11 @@ msgid "Picture of the operator"
 msgstr "연산자의 그림"
 
 #, kde-format
+msgctxt "@label"
+msgid "Picture:"
+msgstr "그림:"
+
+#, kde-format
 msgctxt "@option:check keep the preview on one operator"
 msgid "Pin the Preview"
 msgstr "미리 보기 고정"
@@ -855,6 +1059,21 @@ msgid "Procedural textures, built by people and AI partners together"
 msgstr "사람과 AI 파트너가 함께 만드는 절차적 텍스처"
 
 #, kde-format
+msgctxt "@info %1 a packing, %2 an order"
+msgid "Read as the file says: %1, %2."
+msgstr "파일에 적힌 대로 읽었습니다: %1, %2."
+
+#, kde-format
+msgctxt "@info %1 a packing, %2 an order"
+msgid "Read as you chose: %1, %2."
+msgstr "선택하신 대로 읽었습니다: %1, %2."
+
+#, kde-format
+msgctxt "@label"
+msgid "Relief:"
+msgstr "릴리프:"
+
+#, kde-format
 msgctxt "a step in the journal: an operator"
 msgid "Remove %1"
 msgstr "%1 삭제"
@@ -875,6 +1094,21 @@ msgid "Remove the page “%1”"
 msgstr "페이지 “%1” 삭제"
 
 #, kde-format
+msgctxt "@title:menu"
+msgid "Render Resolution per Eye"
+msgstr "눈마다의 렌더링 해상도"
+
+#, kde-format
+msgctxt "@label"
+msgid "Right eye:"
+msgstr "오른쪽 눈:"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Rows, alternating"
+msgstr "행 교대"
+
+#, kde-format
 msgctxt "@info:tooltip"
 msgid ""
 "SHA-256 of the picture: its width and height, then every byte. The same "
@@ -882,6 +1116,11 @@ msgid ""
 msgstr ""
 "그림의 SHA-256: 너비와 높이, 그다음 모든 바이트. 같은 절차는 어느 시스템에서"
 "나 같은 체크섬을 냅니다."
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Save the Correction to the File…"
+msgstr "보정을 파일에 저장…"
 
 #, kde-format
 msgctxt "@title:window"
@@ -915,6 +1154,16 @@ msgstr "%1 다시 표시"
 
 #, kde-format
 msgctxt "@option:check"
+msgid "Show in 3D"
+msgstr "3D로 표시"
+
+#, kde-format
+msgctxt "@option:check show the stereo photograph the project works from"
+msgid "Show the Photograph"
+msgstr "사진 표시"
+
+#, kde-format
+msgctxt "@option:check"
 msgid "Show the Picture Through Its Alpha"
 msgstr "알파를 통해 그림 표시"
 
@@ -925,6 +1174,16 @@ msgid ""
 "edges can be seen."
 msgstr ""
 "그림을 3 × 3으로 나란히 보여 주어 가장자리 사이의 이음매를 볼 수 있게 합니다."
+
+#, kde-format
+msgctxt "@item:inlistbox how a file packs a stereo picture's two eyes"
+msgid "Side by side"
+msgstr "좌우 나란히"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Side by side, quincunx"
+msgstr "좌우 나란히, 오점형"
 
 #, kde-format
 msgctxt "@action"
@@ -945,6 +1204,16 @@ msgstr "상태"
 msgctxt "@title:column the step's number"
 msgid "Step"
 msgstr "단계"
+
+#, kde-format
+msgctxt "@title:window what makes the project stereo"
+msgid "Stereo"
+msgstr "스테레오"
+
+#, kde-format
+msgctxt "file dialog filter; keep the pattern in parentheses"
+msgid "Stereo PNG pictures (*.pns)"
+msgstr "스테레오 PNG 그림 (*.pns)"
 
 #, kde-format
 msgctxt "@info:credit"
@@ -968,6 +1237,48 @@ msgstr ""
 "이며 변경하지 않았습니다."
 
 #, kde-format
+msgctxt "file dialog filters; keep the patterns in parentheses"
+msgid ""
+"Stereo pictures (*.jps *.mpo *.pns *.png *.jpg *.jpeg *.tif *.tiff *.heic "
+"*.avif);;All files (*)"
+msgstr "스테레오 그림 (*.jps *.mpo *.pns *.png *.jpg *.jpeg *.tif *.tiff *.heic *.avif);;모든 파일 (*)"
+
+#, kde-format
+msgctxt "a step in the journal"
+msgid "Stereo: %1"
+msgstr "스테레오: %1"
+
+#, kde-format
+msgctxt "a step in the journal; %1 is an operator"
+msgid "Stereo: the left eye is %1"
+msgstr "스테레오: 왼쪽 눈은 %1"
+
+#, kde-format
+msgctxt "a step in the journal; %1 is a file's name"
+msgid "Stereo: the photograph %1 is the source"
+msgstr "스테레오: 사진 %1이(가) 원본"
+
+#, kde-format
+msgctxt "a step in the journal; %1 is an operator"
+msgid "Stereo: the picture is %1"
+msgstr "스테레오: 그림은 %1"
+
+#, kde-format
+msgctxt "a step in the journal; %1 is an operator"
+msgid "Stereo: the relief is %1"
+msgstr "스테레오: 릴리프는 %1"
+
+#, kde-format
+msgctxt "a step in the journal"
+msgid "Stereo: the relief's depth"
+msgstr "스테레오: 릴리프의 깊이"
+
+#, kde-format
+msgctxt "a step in the journal; %1 is an operator"
+msgid "Stereo: the right eye is %1"
+msgstr "스테레오: 오른쪽 눈은 %1"
+
+#, kde-format
 msgctxt "a step in the journal: an operator"
 msgid "Stop bypassing %1"
 msgstr "%1의 바이패스 해제"
@@ -981,6 +1292,11 @@ msgstr "제안만"
 msgctxt "@item a step's state"
 msgid "Suggestion, waits for you"
 msgstr "제안, 사용자를 기다림"
+
+#, kde-format
+msgctxt "@option:check"
+msgid "Swap left and right eyes"
+msgstr "왼쪽 눈과 오른쪽 눈 바꾸기"
 
 #, kde-format
 msgctxt "@action:button take a partner's suggestion into the project"
@@ -1045,6 +1361,16 @@ msgid "Texture"
 msgstr "텍스처"
 
 #, kde-format
+msgctxt "@info"
+msgid "That is the project's own file. Choose another name for the picture."
+msgstr "그것은 프로젝트 자체의 파일입니다. 그림에는 다른 이름을 고르십시오."
+
+#, kde-format
+msgctxt "@item:inmenu render resolution per eye"
+msgid "The Picture's Own Size"
+msgstr "그림 자체의 크기"
+
+#, kde-format
 msgctxt "@info:tooltip"
 msgid ""
 "The Text operator comes with a later version. Unmarked, a texture that has "
@@ -1054,6 +1380,23 @@ msgstr ""
 "Text 연산자는 이후 버전에서 지원됩니다. 선택하지 않으면 Text가 있는 텍스처는 "
 "그려지지 않고 그 사실을 알립니다. 선택하면 Text 연산자가 입력을 그리지 않고 "
 "넘기며, 미리 보기에 그 수가 표시됩니다."
+
+#, kde-format
+msgctxt "@info %1 is a file"
+msgid ""
+"The correction for “%1” was not written into the file: this version writes "
+"PNG's own stereo mark only, which holds two eyes side by side whose width is "
+"a multiple of 8. The file is untouched, and your correction stays kept for "
+"it in this program."
+msgstr "“%1”의 보정을 파일에 쓰지 않았습니다. 이 버전은 PNG 자체의 스테레오 표시만 쓰며, 이 표시는 너비가 8의 배수인 두 눈을 좌우로 나란히 담습니다. 파일은 그대로이고, 보정은 이 프로그램 안에 계속 보관됩니다."
+
+#, kde-format
+msgctxt "@info %1 is the system's reason"
+msgid ""
+"The desktop offers stereo, and declaring this picture to it failed (%1), so "
+"the preview stays 2D. Turn 3D off and on again, or start the program again; "
+"if it fails again, the desktop's stereo support needs repair."
+msgstr "데스크톱이 스테레오를 제공하지만 이 그림을 선언하지 못했습니다(%1). 그래서 미리 보기는 2D로 남습니다. 3D를 껐다가 다시 켜거나 프로그램을 다시 시작하십시오. 또 실패하면 데스크톱의 스테레오 지원을 고쳐야 합니다."
 
 #, kde-format
 msgctxt "@info"
@@ -1109,6 +1452,16 @@ msgid "The example “%1” was not opened: %2."
 msgstr "예제 “%1”을(를) 열지 못했습니다: %2."
 
 #, kde-format
+msgctxt "@info"
+msgid "The eyes are swapped, as you chose."
+msgstr "선택하신 대로 두 눈을 바꾸었습니다."
+
+#, kde-format
+msgctxt "@info %1 a packing, %2 an order"
+msgid "The file does not say; by its shape it was read as: %1, %2."
+msgstr "파일에는 적혀 있지 않습니다. 모양에 따라 다음과 같이 읽었습니다: %1, %2."
+
+#, kde-format
 msgctxt "@info:credit"
 msgid ""
 "The maths the operators draw with: Rich Felker and the musl contributors"
@@ -1156,6 +1509,18 @@ msgstr ""
 "다."
 
 #, kde-format
+msgctxt "@option:check"
+msgid "The picture tiles"
+msgstr "그림이 타일처럼 반복됨"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The preview is in a window of its own, where it cannot show 3D. Put it back "
+"into the main window to see the picture in 3D."
+msgstr "미리 보기가 별도의 창에 있어서 3D를 표시할 수 없습니다. 그림을 3D로 보려면 기본 창으로 되돌려 놓으십시오."
+
+#, kde-format
 msgctxt "@info"
 msgid ""
 "The preview shows no operator, so there is nothing to pin it to. Select an "
@@ -1163,6 +1528,13 @@ msgid ""
 msgstr ""
 "미리 보기에 연산자가 없어서 고정할 대상이 없습니다. 먼저 연산자를 선택하십시"
 "오."
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The preview shows no stereo picture to export. Select the project's stereo "
+"picture (the Stereo panel names it) and try again."
+msgstr "미리 보기에 내보낼 스테레오 그림이 없습니다. 프로젝트의 스테레오 그림(스테레오 패널에 표시됨)을 선택하고 다시 시도하십시오."
 
 #, kde-format
 msgctxt "@info"
@@ -1175,9 +1547,52 @@ msgid "The project was not saved: %1."
 msgstr "프로젝트를 저장하지 못했습니다: %1."
 
 #, kde-format
+msgctxt "@option:check"
+msgid "The relief is the picture's own brightness"
+msgstr "릴리프는 그림 자체의 밝기"
+
+#, kde-format
+msgctxt "@title:group"
+msgid "The relief's depth"
+msgstr "릴리프의 깊이"
+
+#, kde-format
 msgctxt "@info %1 is the rules' reason"
 msgid "The rules would not draw it here: %1."
 msgstr "규칙에 따라 여기에서는 그려지지 않습니다: %1."
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The size of each eye's picture as it is handed to the desktop. The picture's "
+"own size hands over every pixel as it was drawn; a smaller size makes large "
+"pictures lighter to show."
+msgstr "데스크톱에 넘길 때의 한쪽 눈 그림의 크기입니다. 그림 자체의 크기는 모든 픽셀을 그려진 그대로 넘깁니다. 더 작은 크기는 큰 그림을 더 가볍게 표시합니다."
+
+#, kde-format
+msgctxt "@info %1 is a file"
+msgid ""
+"The stereo mark was written into “%1”, and read back the file did not give "
+"the same two eyes, so the file was put back as it was. Your correction stays "
+"kept for it in this program."
+msgstr "스테레오 표시를 “%1”에 썼으나, 다시 읽으니 같은 두 눈이 나오지 않아 파일을 원래대로 되돌렸습니다. 보정은 이 프로그램 안에 계속 보관됩니다."
+
+#, kde-format
+msgctxt "@info what the preview shows"
+msgid "The stereo photograph"
+msgstr "스테레오 사진"
+
+#, kde-format
+msgctxt "@title:group"
+msgid "The stereo photograph"
+msgstr "스테레오 사진"
+
+#, kde-format
+msgctxt "@info %1 is a file"
+msgid ""
+"The stereo photograph “%1” cannot be read: the file is not there, or may not "
+"be read. The project keeps its name; choose the photograph again."
+msgstr "스테레오 사진 “%1”을(를) 읽을 수 없습니다. 파일이 없거나 읽기가 허용되지 않습니다. 프로젝트는 그 이름을 유지합니다. 사진을 다시 선택하십시오."
 
 #, kde-format
 msgctxt "@info"
@@ -1187,6 +1602,21 @@ msgid ""
 msgstr ""
 "텍스트에 “%1” 문자가 있습니다. werkkzeug3 프로젝트는 텍스트를 1바이트 문자"
 "(Latin-1)로 보관하므로 이 문자를 담을 수 없습니다."
+
+#, kde-format
+msgctxt "@info %1 is a file"
+msgid ""
+"The two eyes of “%1” have two sizes; a pair needs eyes of one size, and "
+"nothing is resized."
+msgstr "“%1”의 두 눈은 크기가 서로 다릅니다. 한 쌍에는 같은 크기의 눈이 필요하며, 크기는 조정하지 않습니다."
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"This desktop takes no stereo declaration, so the preview stays 2D. 3D needs "
+"a desktop that shows each eye its own picture, as the Stereo KWin desktop "
+"does; there, Display Settings turn a screen's 3D on."
+msgstr "이 데스크톱은 스테레오 선언을 받지 않으므로 미리 보기는 2D로 남습니다. 3D에는 Stereo KWin 데스크톱처럼 눈마다 자기 그림을 보여 주는 데스크톱이 필요합니다. 거기에서는 디스플레이 설정이 화면의 3D를 켭니다."
 
 #, kde-format
 msgctxt "@info"
@@ -1237,6 +1667,21 @@ msgid "Time one drawing may take:"
 msgstr "그리기 한 번에 걸릴 수 있는 시간:"
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "Top and bottom"
+msgstr "위아래"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Two pictures in one file"
+msgstr "한 파일에 그림 두 장"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Two procedures, one for each eye"
+msgstr "프로시저 두 개, 눈마다 하나씩"
+
+#, kde-format
 msgctxt "@action:button undo the step that is compared"
 msgid "Undo This Step"
 msgstr "이 단계 실행 취소"
@@ -1276,6 +1721,11 @@ msgctxt "@title the name shown for a project that has no file yet"
 msgid "Untitled"
 msgstr "제목 없음"
 
+#, kde-format
+msgctxt "@action:button"
+msgid "Use the Selected Operator"
+msgstr "선택한 연산자 사용"
+
 msgid "VectorPath is not built yet"
 msgstr "VectorPath는 아직 들어 있지 않습니다"
 
@@ -1286,6 +1736,13 @@ msgstr "Werkkzeug4의 벡터 래스터라이저는 이 버전에 들어 있지 �
 msgctxt "@title:column what the step does"
 msgid "What"
 msgstr "내용"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"What makes this project stereo. It is a value of the project: changed by a "
+"step you can undo, and saved when you save."
+msgstr "이 프로젝트를 스테레오로 만드는 것입니다. 프로젝트의 값이며, 실행 취소할 수 있는 단계로 바뀌고 저장할 때 저장됩니다."
 
 #, kde-format
 msgctxt "@info accessible name"
@@ -1301,6 +1758,21 @@ msgstr "덮어쓰기"
 msgctxt "@title:window"
 msgid "Write Over the Opened File?"
 msgstr "연 파일을 덮어쓰시겠습니까?"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Writes the packing and the eye order into the photograph itself, as its "
+"format's own stereo mark, so that every program reads it right. The file is "
+"changed only when you press this."
+msgstr "패킹과 눈의 순서를 사진 형식 자체의 스테레오 표시로 사진에 직접 써서, 어떤 프로그램이든 올바르게 읽게 합니다. 파일은 이 단추를 누를 때에만 바뀝니다."
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Writes the two eyes the preview shows to a new file you name: a stereo PNG "
+"(.pns), the left eye first, marked so that stereo viewers show it in 3D."
+msgstr "미리 보기가 표시하는 두 눈을 이름을 지정한 새 파일에 씁니다. 스테레오 PNG(.pns)이며 왼쪽 눈이 먼저이고, 스테레오 뷰어가 3D로 표시하도록 표시됩니다."
 
 #, kde-format
 msgctxt "@info"
@@ -1363,6 +1835,11 @@ msgid "a link holds a zero byte, which would end it in werkkzeug3"
 msgstr "링크에 0 바이트가 있습니다. werkkzeug3에서는 거기서 끝나 버립니다"
 
 #, kde-format
+msgctxt "@info a stereo picture's packing this program has no name for"
+msgid "a packing of the reader's own"
+msgstr "리더 고유의 패킹"
+
+#, kde-format
 msgid "a page counts %1 splines, more than the file can hold"
 msgstr "페이지의 스플라인 수가 %1로, 파일에 담을 수 있는 수를 넘습니다"
 
@@ -1413,10 +1890,18 @@ msgstr "단계에는 무엇을 하는지 알려 주는 레이블이 필요합니
 msgid "a step needs its author's name"
 msgstr "단계에는 작성자의 이름이 필요합니다"
 
+msgid "a stereo photograph as the source needs the photograph's file name"
+msgstr "스테레오 사진을 원본으로 하려면 사진의 파일 이름이 필요합니다"
+
 #, kde-format
 msgid ""
 "a version %1 document keeps strings in an old form that cannot be added to"
 msgstr "버전 %1 문서는 문자열을 옛 형식으로 보관하므로 추가할 수 없습니다"
+
+#, kde-format
+msgctxt "@info"
+msgid "an anaglyph"
+msgstr "애너글리프"
 
 #, kde-format
 msgid "an author is a person (0) or a partner (1), not %1"
@@ -1464,6 +1949,11 @@ msgstr "클래스 번호 %1에는 매개변수 행 %2이(가) 없습니다"
 #, kde-format
 msgid "colour mode %1 is outside 0..5"
 msgstr "색상 모드 %1이(가) 0..5 범위를 벗어났습니다"
+
+#, kde-format
+msgctxt "@info %1 width, %2 height"
+msgid "each eye %1 × %2 pixels, as the photograph has them"
+msgstr "한쪽 눈 %1 × %2픽셀, 사진에 있는 그대로"
 
 #, kde-format
 msgid "frequency %1 and octaves %2 are outside 0..16"
@@ -1859,6 +2349,10 @@ msgid "line %1: one oldanimwords line with one run of words"
 msgstr "%1행: oldanimwords 행은 하나이며 워드열 하나를 담습니다"
 
 #, kde-format
+msgid "line %1: one stereo line"
+msgstr "%1번 줄: stereo 줄은 하나만 있어야 합니다"
+
+#, kde-format
 msgid "line %1: operator on page %2; the text has %3 pages"
 msgstr "%1행: 페이지 %2의 연산자인데, 텍스트에는 페이지가 %3개입니다"
 
@@ -1869,6 +2363,14 @@ msgstr "%1행: 페이지는 연산자보다 앞에 옵니다"
 #, kde-format
 msgid "line %1: spline on page %2; the text has %3 pages"
 msgstr "%1행: 페이지 %2의 스플라인인데, 텍스트에는 페이지가 %3개입니다"
+
+#, kde-format
+msgid "line %1: stereo kind is relief, pair or photograph, not %2"
+msgstr "%1번 줄: 스테레오 종류는 relief, pair, photograph 중 하나이며 %2이(가) 아닙니다"
+
+#, kde-format
+msgid "line %1: stereo names operator %2; the text has %3"
+msgstr "%1번 줄: stereo가 연산자 %2을(를) 가리키지만 텍스트에는 %3개가 있습니다"
 
 #, kde-format
 msgid "line %1: text after the end line"
@@ -1897,6 +2399,10 @@ msgstr ""
 #, kde-format
 msgid "line %1: the outer form has version 1 only, not %2"
 msgstr "%1행: 바깥 형식은 버전 1뿐이며, %2이(가) 아닙니다"
+
+#, kde-format
+msgid "line %1: the stereo line lacks %2="
+msgstr "%1번 줄: stereo 줄에 %2=이(가) 없습니다"
 
 #, kde-format
 msgid "line %1: the text does not start with \"%2\""
@@ -1945,6 +2451,11 @@ msgstr "열린 단계가 없습니다"
 
 msgid "no suggestion is waiting"
 msgstr "기다리는 제안이 없습니다"
+
+#, kde-format
+msgctxt "@info no operator is named for this yet"
+msgid "not named yet"
+msgstr "아직 지정되지 않음"
 
 msgid "nothing is wrong with it"
 msgstr "아무 문제가 없습니다"
@@ -2247,6 +2758,13 @@ msgstr "입력을 하나 이상 받는데 하나도 없습니다"
 msgid "takes no input and has %1"
 msgstr "입력을 받지 않는데 %1개가 있습니다"
 
+msgid "the PNG has no stereo mark (sTER): it is one picture, not a pair"
+msgstr "PNG에 스테레오 표시(sTER)가 없습니다. 그림 한 장이며 한 쌍이 아닙니다"
+
+msgid ""
+"the PNG's stereo mark (sTER) or its width is not as the specification asks"
+msgstr "PNG의 스테레오 표시(sTER) 또는 너비가 사양이 요구하는 대로가 아닙니다"
+
 msgid "the bytes are neither typed text nor a packed graph (STG2)"
 msgstr "이 바이트는 형식 있는 텍스트도 압축된 그래프(STG2)도 아닙니다"
 
@@ -2260,6 +2778,23 @@ msgstr "청크의 종류는 0x%1인데, werkkzeug3 문서는 0x%2입니다"
 #, kde-format
 msgid "the convention 0x%1 has %2 parameter words, %3 were given"
 msgstr "규약 0x%1의 매개변수 워드는 %2개인데 %3개가 주어졌습니다"
+
+#, kde-format
+msgid ""
+"the deepest height (%1) must be below the surface's (%2) when something lies "
+"behind"
+msgstr "뒤에 놓이는 것이 있을 때 가장 깊은 높이(%1)는 표면의 높이(%2)보다 낮아야 합니다"
+
+#, kde-format
+msgid ""
+"the depth behind (%1) and in front (%2) must be 0 to 64 pixels (for an eye "
+"1920 wide)"
+msgstr "뒤(%1)와 앞(%2)의 깊이는 0에서 64픽셀이어야 합니다(너비 1920인 눈 기준)"
+
+msgid ""
+"the document is not stereo: it names no picture with a relief and no pair of "
+"eyes"
+msgstr "문서가 스테레오가 아닙니다. 릴리프가 있는 그림도, 두 눈의 쌍도 지정하지 않았습니다"
 
 #, kde-format
 msgid "the document is version %1; werkkzeug3 reads %2 to %3"
@@ -2298,6 +2833,16 @@ msgstr "그리기 프로세스가 응답 없이 끝났습니다(종료 상태 %1
 
 msgid "the drawing's process sent an answer that cannot be read"
 msgstr "그리기 프로세스가 읽을 수 없는 응답을 보냈습니다"
+
+#, kde-format
+msgid ""
+"the edge cut of %1 columns on each side leaves nothing of a %2 pixel wide "
+"texture"
+msgstr "양쪽에서 %1열씩 가장자리를 자르면 너비 %2픽셀인 텍스처에 남는 것이 없습니다"
+
+#, kde-format
+msgid "the eye width %1 is outside 8..16384"
+msgstr "눈의 너비 %1이(가) 8..16384 범위를 벗어났습니다"
 
 #, kde-format
 msgid "the file ends inside a page (at byte %1)"
@@ -2467,6 +3012,18 @@ msgstr "파일이 중간에서 끝납니다: 이전 애니메이션 (바이트 %
 msgid "the file ends inside the outer header (at byte %1)"
 msgstr "파일이 중간에서 끝납니다: 바깥 헤더 (바이트 %1)"
 
+msgid ""
+"the file is not a whole PNG: a part of it is missing, damaged or out of place"
+msgstr "파일이 온전한 PNG가 아닙니다. 일부가 없거나 손상되었거나 제자리에 있지 않습니다"
+
+msgid "the file's stereo values are damaged"
+msgstr "파일의 스테레오 값이 손상되었습니다"
+
+#, kde-format
+msgid ""
+"the file's stereo values are written in form %1; this program reads form %2"
+msgstr "파일의 스테레오 값은 형식 %1(으)로 쓰여 있습니다. 이 프로그램은 형식 %2을(를) 읽습니다"
+
 msgid "the font renderer (the Text operator) is not built into this version"
 msgstr "글꼴 렌더러(Text 연산자)는 이 버전에 들어 있지 않습니다"
 
@@ -2476,6 +3033,10 @@ msgstr "그래프의 연산자는 %1개입니다. 이식 가능한 형식은 %2�
 
 msgid "the graph has no operator"
 msgstr "그래프에 연산자가 없습니다"
+
+msgid ""
+"the graph names no height picture, so there is no relief to give each eye"
+msgstr "그래프가 높이 그림을 지정하지 않아 각 눈에 줄 릴리프가 없습니다"
 
 #, kde-format
 msgid "the graph's result is operator %1; it has %2"
@@ -2493,8 +3054,19 @@ msgstr ""
 "수를 넘습니다"
 
 #, kde-format
+msgid ""
+"the heights of the deepest point, the surface and the highest point are "
+"whole numbers 0 to 255, not %1"
+msgstr "가장 깊은 점, 표면, 가장 높은 점의 높이는 0에서 255까지의 정수이며 %1이(가) 아닙니다"
+
+#, kde-format
 msgid "the journal has %1 steps; step %2 does not exist"
 msgstr "저널에는 %1단계가 있습니다. 단계 %2은(는) 없습니다"
+
+#, kde-format
+msgctxt "@info the order of a stereo file's eyes"
+msgid "the left eye first"
+msgstr "왼쪽 눈이 먼저"
 
 #, kde-format
 msgid "the loads and stores from %1 lead back to themselves"
@@ -2598,6 +3170,16 @@ msgstr ""
 
 #, kde-format
 msgid ""
+"the photograph's file name is longer than %1 bytes, or holds a zero byte"
+msgstr "사진의 파일 이름이 %1바이트보다 길거나 0 바이트를 포함합니다"
+
+#, kde-format
+msgctxt "@info"
+msgid "the picture's own brightness"
+msgstr "그림 자체의 밝기"
+
+#, kde-format
+msgid ""
 "the place at column %1, row %2, %3 wide, is outside the page: a page has %4 "
 "columns and %5 rows"
 msgstr ""
@@ -2612,11 +3194,40 @@ msgstr ""
 "습니다"
 
 #, kde-format
+msgctxt "@info the order of a stereo file's eyes"
+msgid "the right eye first"
+msgstr "오른쪽 눈이 먼저"
+
+msgid "the stereo drawing was asked for with values that do not fit"
+msgstr "스테레오 그리기가 서로 맞지 않는 값으로 요청되었습니다"
+
+#, kde-format
+msgid ""
+"the stereo kind is 0 (none), 1 (relief), 2 (pair) or 3 (photograph), not %1"
+msgstr "스테레오 종류는 0(없음), 1(릴리프), 2(쌍), 3(사진) 중 하나이며 %1이(가) 아닙니다"
+
+msgid ""
+"the stereo picture is not complete: no operator of the document is named as "
+"the picture or as the left eye"
+msgstr "스테레오 그림이 완성되지 않았습니다. 문서의 어떤 연산자도 그림이나 왼쪽 눈으로 지정되지 않았습니다"
+
+msgid ""
+"the stereo picture is not complete: no operator of the document is named as "
+"the relief or as the right eye"
+msgstr "스테레오 그림이 완성되지 않았습니다. 문서의 어떤 연산자도 릴리프나 오른쪽 눈으로 지정되지 않았습니다"
+
+#, kde-format
 msgid "the string has %1 bytes; werkkzeug3 reads at most %2"
 msgstr "문자열은 %1바이트입니다. werkkzeug3는 최대 %2바이트를 읽습니다"
 
 msgid "the string holds a zero byte, which would end it in werkkzeug3"
 msgstr "문자열에 0 바이트가 있습니다. werkkzeug3에서는 거기서 끝나 버립니다"
+
+#, kde-format
+msgid ""
+"the surface's height (%1) must be below the highest (%2) when something "
+"stands in front"
+msgstr "앞에 놓이는 것이 있을 때 표면의 높이(%1)는 가장 높은 높이(%2)보다 낮아야 합니다"
 
 msgid "the text has no end line: it was cut short"
 msgstr "텍스트에 end 행이 없습니다. 중간에 잘렸습니다"
@@ -2631,6 +3242,11 @@ msgstr "텍스트 규칙은 0(거부) 또는 1(넘기기)이며, %1이(가) 아�
 #, kde-format
 msgid "the time limit is %1 seconds; it must be above 0 and at most a day"
 msgstr "시간 제한은 %1초입니다. 0보다 크고 최대 하루여야 합니다"
+
+#, kde-format
+msgid ""
+"the two pictures are %1x%2 and %3x%4; they must match, nothing is resized"
+msgstr "두 그림은 %1x%2와(과) %3x%4입니다. 크기가 같아야 하며, 크기는 조정하지 않습니다"
 
 #, kde-format
 msgid "the wavelet needs even sides, the picture is %1x%2"
@@ -2714,14 +3330,29 @@ msgid "© 2026 Daniel Campos Ramos. The operators: © 2002–2012 Farbrausch"
 msgstr "© 2026 Daniel Campos Ramos. 연산자: © 2002–2012 Farbrausch"
 
 #, kde-format
+msgctxt "@info %1 is a file"
+msgid "“%1” cannot be read, so nothing was written."
+msgstr "“%1”을(를) 읽을 수 없어서 아무것도 쓰지 않았습니다."
+
+#, kde-format
 msgctxt "@info %1 file name, %2 the system's reason"
 msgid "“%1” could not be read: %2"
 msgstr "“%1”을(를) 읽을 수 없습니다: %2"
 
 #, kde-format
+msgctxt "@info %1 is a file, %2 the system's reason"
+msgid "“%1” could not be written (%2). Nothing was changed."
+msgstr "“%1”을(를) 쓸 수 없습니다(%2). 아무것도 바뀌지 않았습니다."
+
+#, kde-format
 msgctxt "@info %1 file name, %2 the system's reason"
 msgid "“%1” could not be written: %2"
 msgstr "“%1”을(를) 쓸 수 없습니다: %2"
+
+#, kde-format
+msgctxt "@info %1 is a file"
+msgid "“%1” is not a picture this desktop's readers can open."
+msgstr "“%1”은(는) 이 데스크톱의 리더가 열 수 있는 그림이 아닙니다."
 
 #, kde-format
 msgctxt "@info %1 file name"
@@ -2733,9 +3364,31 @@ msgstr ""
 "파일은 사라집니다."
 
 #, kde-format
+msgctxt "@info %1 is a file"
+msgid ""
+"“%1” now carries its stereo mark itself, and read back it gives the same two "
+"eyes. The correction kept for it in this program is no longer needed and was "
+"forgotten."
+msgstr "“%1”이(가) 이제 스테레오 표시를 직접 지니며, 다시 읽으면 같은 두 눈이 나옵니다. 이 프로그램 안에 보관하던 보정은 더 필요하지 않아 지웠습니다."
+
+#, kde-format
 msgctxt "@info %1 file name, %2 the reason, a sentence"
 msgid "“%1” was not opened: %2."
 msgstr "“%1”을(를) 열지 않았습니다: %2."
+
+#, kde-format
+msgctxt "@info %1 is a file"
+msgid ""
+"“%1” was read as one picture, not as a pair: the file does not say how its "
+"two eyes are packed. Choose its packing under “Input packing”."
+msgstr "“%1”을(를) 한 쌍이 아니라 그림 한 장으로 읽었습니다. 파일에 두 눈을 어떻게 담았는지 적혀 있지 않습니다. “입력 패킹”에서 패킹을 고르십시오."
+
+#, kde-format
+msgctxt "@info %1 is a file"
+msgid ""
+"“%1” was written, and read back it is not the stereo picture that was "
+"exported. Do not rely on that file; export again."
+msgstr "“%1”을(를) 썼으나, 다시 읽으니 내보낸 스테레오 그림이 아닙니다. 이 파일을 믿지 말고 다시 내보내십시오."
 
 #, kde-format
 #~ msgctxt "@info"

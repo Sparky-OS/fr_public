@@ -15,17 +15,22 @@
 142935718	a step is open; commit or cancel it before the document is written
 147509450	line %1: operator on page %2; the text has %3 pages
 184678339	line %1: the name %2 is longer than %3 letters
+187393824	line %1: stereo names operator %2; the text has %3
 224819275	line %1: %2: "%3" does not fit 32 bits
 237819483	the graph's result was not drawn
 239387225	out of memory for the old animations
 274029941	the packed graph has no operator
 310434779	a step needs a label that says what it does
 311150213	line %1: a tail line holds one run of hexadecimal digits
+347182251	the file's stereo values are damaged
 410914384	this operator draws a 3D scene into the texture, which is not built yet
+431722992	the file's stereo values are written in form %1; this program reads form %2
 437834991	there is no class number %1; the table has %2
 443368687	merge mode %1 is outside 0..10
 446338464	these bytes are a packed graph of another version (%1); this reads STG2
 478068542	%1 is not drawn: %2
+498140203	the document is not stereo: it names no picture with a relief and no pair of eyes
+500349893	the heights of the deepest point, the surface and the highest point are whole numbers 0 to 255, not %1
 500900729	the file ends inside the old animations (at byte %1, %2 words wanted)
 505787268	the file ends inside an operator's string (at byte %1, %2 words wanted)
 514915846	Altona's image class is not built into this version
@@ -80,6 +85,7 @@
 972461716	line %1: "%2" is not a word in hexadecimal
 979884647	the packed graph has flags this version does not know (0x%1)
 993138405	out of memory for the drawing
+1000185275	line %1: stereo kind is relief, pair or photograph, not %2
 1010428893	operator %1 (%2) hands on one input and has %3
 1026671991	line %1: a second line of parameter words
 1059755813	line %1: %2 line without owners=
@@ -91,6 +97,7 @@
 1133148101	line %1: a %2 line outside an operator
 1138594753	out of memory for the journal; the step was taken back
 1176812895	an author is a person (0) or a partner (1), not %1
+1182413501	the deepest height (%1) must be below the surface's (%2) when something lies behind
 1187591356	line %1: %2 numbers wanted in "%3"
 1197505373	the string holds a zero byte, which would end it in werkkzeug3
 1213151932	an operator is at least one cell wide, not %1
@@ -110,6 +117,7 @@
 1353661275	the drawing's process could not be started (fork failed)
 1364977139	line %1: version %2; werkkzeug3 has %3 to %4
 1369266627	the file ends inside the outer header (at byte %1)
+1423112871	the PNG's stereo mark (sTER) or its width is not as the specification asks
 1427725494	the operator code crashed while drawing (signal %1); it ran in a process of its own, so nothing else was harmed
 1434539058	out of memory for strings
 1439045524	out of memory for an operator's string
@@ -119,6 +127,7 @@
 1469044707	out of memory for the file
 1479340804	out of memory for a spline
 1480430069	line %1: \x wants two hexadecimal digits
+1488375014	the graph names no height picture, so there is no relief to give each eye
 1531785587	line %1: %2: "%3" is not a whole number
 1539373280	page %1: a channel says %2 keys and holds %3 words
 1546190455	line %1: %2 line without extra=
@@ -128,6 +137,7 @@
 1566736602	page %1: a spline says %2 channels and has %3 chan lines
 1578080768	a document keeps at least one page
 1578146068	no step is open
+1591163515	line %1: one stereo line
 1593489916	line %1: %2 words wanted, %3 given
 1605134938	line %1: more than %2 words
 1612413826	line %1: the operator before this line says blobsize=%2 and has %3 blob bytes (%4 wanted, padded to whole words)
@@ -153,6 +163,7 @@
 1794248191	line %1: %2 line without conv=
 1804408606	line %1: "%2" is not a hexadecimal digit
 1805463098	the file ends inside a spline's keys (at byte %1, %2 words wanted)
+1817266575	the stereo kind is 0 (none), 1 (relief), 2 (pair) or 3 (photograph), not %1
 1824890982	line %1: %2 line without oldanims=
 1830979507	the packed graph ends inside operator #%1
 1857720516	the file ends inside a spline: a string of %1 bytes starts at byte %2
@@ -186,22 +197,27 @@
 2231009804	line %1: %2: there is no operator %3
 2234204533	line %1: edge is wrap or cut, not %2
 2242658557	operator %1: version %2 wants an oldstring line exactly when the convention has a string
+2246836729	the edge cut of %1 columns on each side leaves nothing of a %2 pixel wide texture
 2256552078	class number %1 has no parameter line %2
 2256706911	line %1: %2 %3: takes at least one input
+2257035280	the photograph's file name is longer than %1 bytes, or holds a zero byte
 2267973514	Werkkzeug4's vector rasteriser is not built into this version
 2287119535	%1 has nothing above it
 2306167658	the header counts %1 pages, %2 operators and %3 events, more than the file can hold
+2339901144	the stereo picture is not complete: no operator of the document is named as the relief or as the right eye
 2354137050	a %1x%2 picture needs about %3 MB while it is made and the drawing already holds %4 MB; the limit is %5 MB
 2360741089	takes at least one input
 2399916165	line %1: depth: the levels black, surface and white are whole numbers 0 to 255, not %2
 2402989351	the operator its link names is marked as an error
 2409041576	the bytes are neither typed text nor a packed graph (STG2)
 2422179500	%1 bytes follow the packed graph
+2424908690	line %1: the stereo line lacks %2=
 2430418529	operator #%1 (%2): bad input list
 2448460636	it is hidden
 2450279312	line %1: list=%2 on a page without a scratch list
 2453804997	operator %1 of %2 (%3): %4
 2471123394	the place at column %1, row %2, %3 wide, is taken: %4 stands at column %5, %6 wide
+2475267218	the file is not a whole PNG: a part of it is missing, damaged or out of place
 2491326347	line %1: after the string, ~ and its %2 padding bytes are wanted, not "%3"
 2508465341	out of memory for the splines
 2515553987	line %1: one oldanimwords line with one run of words
@@ -231,10 +247,12 @@
 2837659635	operator %1 (%2) has %3 inputs; the portable forms hold %4
 2865116656	the file ends inside a page's splines (at byte %1)
 2880193398	a page's name has at most %1 bytes in werkkzeug3; "%2" has %3
+2887150719	the PNG has no stereo mark (sTER): it is one picture, not a pair
 2925665482	line %1: a second file line
 2934593278	the operator code reported no fatal error where one was expected: the operator file changed
 2941879132	line %1: %2 line without a=
 2948388049	the place at column %1, row %2, %3 wide, is outside the page: a page has %4 columns and %5 rows
+2954155570	the stereo drawing was asked for with values that do not fit
 2970303343	line %1: bad padding
 2980699253	Import reads an image file, which is not built yet
 2991386772	operator %1 has %2 links; link %3 does not exist
@@ -247,11 +265,13 @@
 3045223355	a change needs an open step, so that it has an author and can be undone
 3061533407	out of memory for the rest of the file
 3064461888	the document says it is %1 words long, and no ">>>>" stands there
+3069952859	the surface's height (%1) must be below the highest (%2) when something stands in front
 3078342223	merge of pictures of different sizes (%1x%2 and %3x%4)
 3095275302	the file ends inside an operator's string (at byte %1)
 3095733127	a partner's suggestion waits for the person's answer; take it or drop it first
 3111391643	a spline counts %1 channels, more than the file can hold
 3113405261	mask mode %1 is outside 0..3
+3137432387	the depth behind (%1) and in front (%2) must be 0 to 64 pixels (for an eye 1920 wide)
 3146150284	line %1: an empty value in "%2"
 3149000531	line %1: the file line must come first
 3163689308	new size %1, %2 is outside 0..14
@@ -266,6 +286,7 @@
 3280452325	Text is not built yet: it needs the font renderer that comes with a later version
 3299554104	line %1: "%2" is not a colour (#aarrggbb)
 3330425865	operators with a binary object cannot be added yet
+3366582352	the stereo picture is not complete: no operator of the document is named as the picture or as the left eye
 3372394326	it is bypassed and has a name
 3372528823	the file ends inside an event: a string of %1 bytes starts at byte %2
 3386274247	line %1: %2: "%3" is not a decimal number
@@ -286,11 +307,13 @@
 3577056034	nothing is wrong with it
 3595249996	line %1: %2 %3: %4 values, the operator takes %5
 3600928956	operator #%1 (%2): input %3 is not defined above it
+3626537522	the eye width %1 is outside 8..16384
 3644537697	the person has not yet chosen how partners work here; ask once, offering all three ways (apply and show, suggest only, ask each time), and keep the answer
 3646342547	the file ends inside the old animations (at byte %1)
 3686729368	line %1: %2 does not fit 32 bits
 3702986190	operator #%1: the number %2 is not an operator
 3715998251	the file ends inside an operator's splines (at byte %1)
+3716715221	a stereo photograph as the source needs the photograph's file name
 3750147175	out of memory for the graph
 3778263158	line %1: %2 line without words=
 3789102207	line %1: depth: black (%2) must be below surface (%3) when something sinks
@@ -301,6 +324,7 @@
 3847961390	out of memory for a page
 3850511303	the file ends inside an animation operator: a string of %1 bytes starts at byte %2
 3858661543	line %1: depth: surface (%2) must be below white (%3) when something pops
+3865544278	the two pictures are %1x%2 and %3x%4; they must match, nothing is resized
 3867358165	operator %1 takes operator %2, which is not before it
 3882143224	the text is empty
 3890299590	out of memory for a spline's keys

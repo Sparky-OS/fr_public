@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: stereowerkkzeug\n"
 "Report-Msgid-Bugs-To: https://github.com/Sparky-OS/sparky-stereo-os/issues\n"
-"POT-Creation-Date: 2026-11-11 13:24+0000\n"
+"POT-Creation-Date: 2026-11-11 15:23+0000\n"
 "PO-Revision-Date: 2026-11-11 12:00+0000\n"
 "Last-Translator: Daniel Campos Ramos\n"
 "Language-Team: Sparky Stereo OS\n"
@@ -262,6 +262,13 @@ msgid "0x%1 is not a class of werkkzeug3"
 msgstr "0x%1 不是 werkkzeug3 的类"
 
 #, kde-format
+msgctxt ""
+"@info added to the line that says the size the picture is shown at; %1 "
+"width, %2 height"
+msgid "; in 3D, each eye %1 × %2"
+msgstr "；3D 中每只眼 %1 × %2"
+
+#, kde-format
 msgctxt "@action:inmenu a small starting project"
 msgid "A Brick Wall"
 msgstr "砖墙"
@@ -316,6 +323,16 @@ msgid ""
 "A partner's change is kept as a suggestion. The project stays as it is until "
 "you take it."
 msgstr "伙伴的更改会作为建议保留。在您采纳之前，项目保持不变。"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "A picture and its relief"
+msgstr "一幅图像及其浮雕"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "A stereo photograph and two procedures"
+msgstr "一张立体照片和两个过程"
 
 #, kde-format
 msgctxt "@title:group"
@@ -383,6 +400,21 @@ msgid ""
 msgstr "有 AI 伙伴已连接：%1。AI 伙伴应如何在您的项目上工作？"
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "Anaglyph, amber and blue"
+msgstr "互补色立体图，琥珀色与蓝色"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Anaglyph, green and magenta"
+msgstr "互补色立体图，绿色与品红"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Anaglyph, red and cyan"
+msgstr "互补色立体图，红色与青色"
+
+#, kde-format
 msgctxt "@info %1 is a path"
 msgid ""
 "Another Stereo Werkkzeug window holds the partners' socket (%1). AI partners "
@@ -402,9 +434,19 @@ msgid "Apply and show"
 msgstr "应用并显示"
 
 #, kde-format
+msgctxt "@item:inlistbox read the photograph's packing from the file itself"
+msgid "As the file says"
+msgstr "按文件所述"
+
+#, kde-format
 msgctxt "@option:radio a way AI partners work"
 msgid "Ask each time"
 msgstr "每次询问"
+
+#, kde-format
+msgctxt "@item:inmenu render resolution per eye; %1 is a number of pixels"
+msgid "At Most %1 Pixels Wide"
+msgstr "最宽 %1 像素"
 
 #, kde-format
 msgctxt "@title the picture before a step"
@@ -415,6 +457,26 @@ msgstr "之前"
 msgctxt "@title:window the picture before and after a step"
 msgid "Before and After"
 msgstr "之前和之后"
+
+#, kde-format
+msgctxt "@label:spinbox"
+msgid "Behind the surface:"
+msgstr "表面之后："
+
+#, kde-format
+msgctxt "@label:spinbox a brightness of the relief, 0 to 255"
+msgid "Brightness of the deepest point:"
+msgstr "最深点的亮度："
+
+#, kde-format
+msgctxt "@label:spinbox"
+msgid "Brightness of the highest point:"
+msgstr "最高点的亮度："
+
+#, kde-format
+msgctxt "@label:spinbox"
+msgid "Brightness of the surface:"
+msgstr "表面的亮度："
 
 #, kde-format
 msgctxt "@title:column who made the step"
@@ -452,9 +514,24 @@ msgid "Changed by %1: %2"
 msgstr "由 %1 更改：%2"
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "Checkerboard"
+msgstr "棋盘格"
+
+#, kde-format
 msgctxt "@info accessible name"
 msgid "Checksum of the picture"
 msgstr "图像的校验和"
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Choose a Stereo Photograph"
+msgstr "选择立体照片"
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Choose a Stereo Photograph…"
+msgstr "选择立体照片…"
 
 #, kde-format
 msgctxt "@info accessible name, %1 a parameter"
@@ -465,6 +542,11 @@ msgstr "为 %1 选择操作符"
 msgctxt "@action:button"
 msgid "Choose…"
 msgstr "选择…"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Columns, alternating"
+msgstr "隔列交替"
 
 #, kde-format
 msgctxt "@title:window"
@@ -485,6 +567,18 @@ msgstr "Daniel Campos Ramos"
 msgctxt "@action:button leave the suggestion waiting"
 msgid "Decide Later"
 msgstr "稍后决定"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Display Settings could not be opened: the program kcmshell6 was not found or "
+"did not start. Open System Settings and choose Display & Monitor there."
+msgstr "无法打开显示设置：未找到程序 kcmshell6，或它未能启动。请打开系统设置，在其中选择“显示和监视器”。"
+
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Display Settings…"
+msgstr "显示设置…"
 
 #, kde-format
 msgctxt "@info:tooltip"
@@ -510,6 +604,23 @@ msgid "Drop"
 msgstr "放弃"
 
 #, kde-format
+msgctxt "@title:window"
+msgid "Export the Stereo Picture"
+msgstr "导出立体图像"
+
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Export the Stereo Picture…"
+msgstr "导出立体图像…"
+
+#, kde-format
+msgctxt "@info %1 is a file, %2 and %3 a size"
+msgid ""
+"Exported “%1”: a stereo PNG, the left eye first, each eye %2 × %3 pixels. It "
+"was read back and its stereo mark is in place."
+msgstr "已导出“%1”：一幅立体 PNG，左眼在前，每只眼 %2 × %3 像素。已重新读回，其立体标记位置正确。"
+
+#, kde-format
 msgctxt "@info:credit"
 msgid "Farbrausch"
 msgstr "Farbrausch"
@@ -518,6 +629,14 @@ msgstr "Farbrausch"
 msgctxt "@option:check show the picture as large as its room allows"
 msgid "Fit the Picture"
 msgstr "适合图片"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"For a photograph whose eyes are the wrong way round. Kept for this one file "
+"in this program; the file itself is not changed. The procedures the program "
+"draws have no swap: each is drawn for its own eye."
+msgstr "用于左右眼颠倒的照片。只为这一个文件保存在本程序中；文件本身不会被更改。程序绘制的过程没有交换：每个过程都是为它自己的那只眼绘制的。"
 
 msgid "GeloetTex is not built yet"
 msgstr "GeloetTex 尚未包含"
@@ -543,6 +662,22 @@ msgid "How AI Partners Work"
 msgstr "AI 伙伴的工作方式"
 
 #, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"How far the deepest point lies behind the picture's surface: pixels between "
+"the two eyes' pictures, for an eye 1920 pixels wide. It scales with the "
+"width of the eye the picture is shown in."
+msgstr "最深点位于图像表面之后多远：两眼图像之间的像素数，按 1920 像素宽的一只眼计算。它随显示该图像的那只眼的宽度缩放。"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"How far the highest point stands in front of the picture's surface, in the "
+"same pixels. A texture lies mostly behind its surface; keep this to a few "
+"pixels."
+msgstr "最高点位于图像表面之前多远，单位是同样的像素。纹理大部分位于其表面之后；请将此值保持在几个像素以内。"
+
+#, kde-format
 msgctxt "@info %1 is the way of working"
 msgid "How partners work: %1"
 msgstr "伙伴的工作方式：%1"
@@ -553,6 +688,13 @@ msgid "How should AI partners work on your projects?"
 msgstr "AI 伙伴应如何在您的项目上工作？"
 
 #, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"How this file packs its two eyes. Kept for this one file in this program, "
+"beside its other settings; the file itself is not changed."
+msgstr "此文件如何排列它的两只眼。只为这一个文件保存在本程序中，与它的其他设置放在一起；文件本身不会被更改。"
+
+#, kde-format
 msgctxt ""
 "@item a group of operator classes, as werkkzeug3 names it: image post-"
 "processing"
@@ -561,6 +703,24 @@ msgstr "IPP"
 
 msgid "Import reads an image file, which is not built yet"
 msgstr "Import 读取图像文件，此功能尚未包含"
+
+#, kde-format
+msgctxt "@label:spinbox"
+msgid "In front of the surface:"
+msgstr "表面之前："
+
+#, kde-format
+msgctxt "@info %1 is a size such as 6144 x 3072"
+msgid ""
+"In this view each eye would be %1 pixels, more than one surface holds, so "
+"the preview stays 2D. Choose a smaller render resolution per eye in the 3D "
+"menu, or show the picture once instead of three by three."
+msgstr "在此视图中每只眼将有 %1 像素，超出了一个表面所能容纳的大小，因此预览保持 2D。请在 3D 菜单中选择较小的每眼渲染分辨率，或者只显示一幅图像而不是三乘三。"
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Input packing:"
+msgstr "输入排列："
 
 #, kde-format
 msgctxt "@title:window every change with its author"
@@ -578,6 +738,11 @@ msgid "Larger"
 msgstr "放大"
 
 #, kde-format
+msgctxt "@label"
+msgid "Left eye:"
+msgstr "左眼："
+
+#, kde-format
 msgctxt ""
 "a step in the journal: parameter, operator, the linked operator's name"
 msgid "Link %1 of %2 to “%3”"
@@ -592,6 +757,28 @@ msgstr "链接到项目中有名称的操作符"
 msgctxt "@title:window"
 msgid "Link to an Operator"
 msgstr "链接到操作符"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Marked, the picture repeats at its edges and each eye keeps the picture's "
+"size. Unmarked, the same few columns are cut from both sides of both eyes, "
+"so that no strip shows in one eye only."
+msgstr "选中时，图像在边缘处重复，每只眼保持图像的大小。未选中时，从两只眼的两侧各裁去相同的几列，使任何条带都不会只出现在一只眼中。"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Marked, the preview shows a stereo project's picture with a picture for each "
+"eye, inside this window. Everything else in the window stays as it is."
+msgstr "选中时，预览在此窗口内以每只眼各一幅图像的方式显示立体项目的图像。窗口中的其他部分保持原样。"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Marked, the preview shows the stereo photograph the project works from, with "
+"the two procedures beside it once both eyes have one."
+msgstr "选中时，预览显示项目所依据的立体照片；当两只眼都有过程后，两个过程会显示在它旁边。"
 
 #, kde-format
 msgctxt "@info:tooltip"
@@ -764,9 +951,21 @@ msgid "Not in this operator: it was saved with fewer parameter words."
 msgstr "此操作符中没有：它保存时的参数字较少。"
 
 #, kde-format
+msgctxt "@item:inlistbox what makes the project stereo"
+msgid "Not stereo"
+msgstr "非立体"
+
+#, kde-format
 msgctxt "@title:window"
 msgid "Open a werkkzeug3 Project"
 msgstr "打开 werkkzeug3 项目"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Opens the desktop's Display Settings, where each screen's 3D is turned on "
+"and its format, eye order and depth are set."
+msgstr "打开桌面的显示设置，在那里开启每个屏幕的 3D，并设置其格式、左右眼顺序和深度。"
 
 #, kde-format
 msgctxt "@info accessible name"
@@ -814,6 +1013,11 @@ msgid "Picture of the operator"
 msgstr "操作符的图片"
 
 #, kde-format
+msgctxt "@label"
+msgid "Picture:"
+msgstr "图像："
+
+#, kde-format
 msgctxt "@option:check keep the preview on one operator"
 msgid "Pin the Preview"
 msgstr "固定预览"
@@ -839,6 +1043,21 @@ msgid "Procedural textures, built by people and AI partners together"
 msgstr "由人和 AI 伙伴共同构建的程序化纹理"
 
 #, kde-format
+msgctxt "@info %1 a packing, %2 an order"
+msgid "Read as the file says: %1, %2."
+msgstr "按文件所述读取：%1，%2。"
+
+#, kde-format
+msgctxt "@info %1 a packing, %2 an order"
+msgid "Read as you chose: %1, %2."
+msgstr "按您的选择读取：%1，%2。"
+
+#, kde-format
+msgctxt "@label"
+msgid "Relief:"
+msgstr "浮雕："
+
+#, kde-format
 msgctxt "a step in the journal: an operator"
 msgid "Remove %1"
 msgstr "移除 %1"
@@ -859,6 +1078,21 @@ msgid "Remove the page “%1”"
 msgstr "移除页面“%1”"
 
 #, kde-format
+msgctxt "@title:menu"
+msgid "Render Resolution per Eye"
+msgstr "每眼渲染分辨率"
+
+#, kde-format
+msgctxt "@label"
+msgid "Right eye:"
+msgstr "右眼："
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Rows, alternating"
+msgstr "隔行交替"
+
+#, kde-format
 msgctxt "@info:tooltip"
 msgid ""
 "SHA-256 of the picture: its width and height, then every byte. The same "
@@ -866,6 +1100,11 @@ msgid ""
 msgstr ""
 "图像的 SHA-256：先是宽度和高度，然后是每个字节。相同的过程在任何系统上都得到"
 "相同的校验和。"
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Save the Correction to the File…"
+msgstr "将校正保存到文件…"
 
 #, kde-format
 msgctxt "@title:window"
@@ -899,6 +1138,16 @@ msgstr "重新显示 %1"
 
 #, kde-format
 msgctxt "@option:check"
+msgid "Show in 3D"
+msgstr "以 3D 显示"
+
+#, kde-format
+msgctxt "@option:check show the stereo photograph the project works from"
+msgid "Show the Photograph"
+msgstr "显示照片"
+
+#, kde-format
+msgctxt "@option:check"
 msgid "Show the Picture Through Its Alpha"
 msgstr "透过 Alpha 显示图像"
 
@@ -908,6 +1157,16 @@ msgid ""
 "Shows the picture three by three, side by side, so that a seam between its "
 "edges can be seen."
 msgstr "把图片按三乘三并排显示，以便看出其边缘之间的接缝。"
+
+#, kde-format
+msgctxt "@item:inlistbox how a file packs a stereo picture's two eyes"
+msgid "Side by side"
+msgstr "左右并排"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Side by side, quincunx"
+msgstr "左右并排，梅花形采样"
 
 #, kde-format
 msgctxt "@action"
@@ -928,6 +1187,16 @@ msgstr "状态"
 msgctxt "@title:column the step's number"
 msgid "Step"
 msgstr "步骤"
+
+#, kde-format
+msgctxt "@title:window what makes the project stereo"
+msgid "Stereo"
+msgstr "立体"
+
+#, kde-format
+msgctxt "file dialog filter; keep the pattern in parentheses"
+msgid "Stereo PNG pictures (*.pns)"
+msgstr "立体 PNG 图像 (*.pns)"
 
 #, kde-format
 msgctxt "@info:credit"
@@ -951,6 +1220,48 @@ msgstr ""
 "动。"
 
 #, kde-format
+msgctxt "file dialog filters; keep the patterns in parentheses"
+msgid ""
+"Stereo pictures (*.jps *.mpo *.pns *.png *.jpg *.jpeg *.tif *.tiff *.heic "
+"*.avif);;All files (*)"
+msgstr "立体图像 (*.jps *.mpo *.pns *.png *.jpg *.jpeg *.tif *.tiff *.heic *.avif);;所有文件 (*)"
+
+#, kde-format
+msgctxt "a step in the journal"
+msgid "Stereo: %1"
+msgstr "立体：%1"
+
+#, kde-format
+msgctxt "a step in the journal; %1 is an operator"
+msgid "Stereo: the left eye is %1"
+msgstr "立体：左眼是 %1"
+
+#, kde-format
+msgctxt "a step in the journal; %1 is a file's name"
+msgid "Stereo: the photograph %1 is the source"
+msgstr "立体：照片 %1 是来源"
+
+#, kde-format
+msgctxt "a step in the journal; %1 is an operator"
+msgid "Stereo: the picture is %1"
+msgstr "立体：图像是 %1"
+
+#, kde-format
+msgctxt "a step in the journal; %1 is an operator"
+msgid "Stereo: the relief is %1"
+msgstr "立体：浮雕是 %1"
+
+#, kde-format
+msgctxt "a step in the journal"
+msgid "Stereo: the relief's depth"
+msgstr "立体：浮雕的深度"
+
+#, kde-format
+msgctxt "a step in the journal; %1 is an operator"
+msgid "Stereo: the right eye is %1"
+msgstr "立体：右眼是 %1"
+
+#, kde-format
 msgctxt "a step in the journal: an operator"
 msgid "Stop bypassing %1"
 msgstr "取消旁路 %1"
@@ -964,6 +1275,11 @@ msgstr "仅建议"
 msgctxt "@item a step's state"
 msgid "Suggestion, waits for you"
 msgstr "建议，等待您答复"
+
+#, kde-format
+msgctxt "@option:check"
+msgid "Swap left and right eyes"
+msgstr "交换左右眼"
 
 #, kde-format
 msgctxt "@action:button take a partner's suggestion into the project"
@@ -1025,6 +1341,16 @@ msgid "Texture"
 msgstr "纹理"
 
 #, kde-format
+msgctxt "@info"
+msgid "That is the project's own file. Choose another name for the picture."
+msgstr "那是项目自己的文件。请为图像另选一个名称。"
+
+#, kde-format
+msgctxt "@item:inmenu render resolution per eye"
+msgid "The Picture's Own Size"
+msgstr "图像自身的大小"
+
+#, kde-format
 msgctxt "@info:tooltip"
 msgid ""
 "The Text operator comes with a later version. Unmarked, a texture that has "
@@ -1033,6 +1359,23 @@ msgid ""
 msgstr ""
 "Text 操作符将在以后的版本中提供。未勾选时，含有它的纹理不会绘制，并会说明原"
 "因。勾选时，Text 操作符不绘制而直接传递输入，预览会显示有多少个这样做。"
+
+#, kde-format
+msgctxt "@info %1 is a file"
+msgid ""
+"The correction for “%1” was not written into the file: this version writes "
+"PNG's own stereo mark only, which holds two eyes side by side whose width is "
+"a multiple of 8. The file is untouched, and your correction stays kept for "
+"it in this program."
+msgstr "“%1”的校正没有写入文件：此版本只写入 PNG 自身的立体标记，它容纳左右并排、宽度为 8 的倍数的两只眼。文件未被改动，您的校正仍为它保存在本程序中。"
+
+#, kde-format
+msgctxt "@info %1 is the system's reason"
+msgid ""
+"The desktop offers stereo, and declaring this picture to it failed (%1), so "
+"the preview stays 2D. Turn 3D off and on again, or start the program again; "
+"if it fails again, the desktop's stereo support needs repair."
+msgstr "桌面提供立体功能，但向它声明此图像失败（%1），因此预览保持 2D。请关闭再开启 3D，或者重新启动程序；如果仍然失败，则需要修复桌面的立体支持。"
 
 #, kde-format
 msgctxt "@info"
@@ -1084,6 +1427,16 @@ msgid "The example “%1” was not opened: %2."
 msgstr "未打开示例“%1”：%2。"
 
 #, kde-format
+msgctxt "@info"
+msgid "The eyes are swapped, as you chose."
+msgstr "已按您的选择交换左右眼。"
+
+#, kde-format
+msgctxt "@info %1 a packing, %2 an order"
+msgid "The file does not say; by its shape it was read as: %1, %2."
+msgstr "文件没有说明；根据其形状读取为：%1，%2。"
+
+#, kde-format
 msgctxt "@info:credit"
 msgid ""
 "The maths the operators draw with: Rich Felker and the musl contributors"
@@ -1123,11 +1476,30 @@ msgid ""
 msgstr "无法在 %1 创建伙伴套接字：%2。AI 伙伴无法访问此窗口。"
 
 #, kde-format
+msgctxt "@option:check"
+msgid "The picture tiles"
+msgstr "图像可平铺"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The preview is in a window of its own, where it cannot show 3D. Put it back "
+"into the main window to see the picture in 3D."
+msgstr "预览位于它自己的窗口中，在那里无法显示 3D。请将它放回主窗口，以 3D 查看图像。"
+
+#, kde-format
 msgctxt "@info"
 msgid ""
 "The preview shows no operator, so there is nothing to pin it to. Select an "
 "operator first."
 msgstr "预览没有显示任何操作符，因此没有可固定的对象。请先选择一个操作符。"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The preview shows no stereo picture to export. Select the project's stereo "
+"picture (the Stereo panel names it) and try again."
+msgstr "预览没有显示可导出的立体图像。请选择项目的立体图像（“立体”面板指明了它），然后重试。"
 
 #, kde-format
 msgctxt "@info"
@@ -1140,9 +1512,52 @@ msgid "The project was not saved: %1."
 msgstr "项目未保存：%1。"
 
 #, kde-format
+msgctxt "@option:check"
+msgid "The relief is the picture's own brightness"
+msgstr "浮雕是图像自身的亮度"
+
+#, kde-format
+msgctxt "@title:group"
+msgid "The relief's depth"
+msgstr "浮雕的深度"
+
+#, kde-format
 msgctxt "@info %1 is the rules' reason"
 msgid "The rules would not draw it here: %1."
 msgstr "按规则在这里不会绘制它：%1。"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The size of each eye's picture as it is handed to the desktop. The picture's "
+"own size hands over every pixel as it was drawn; a smaller size makes large "
+"pictures lighter to show."
+msgstr "每只眼的图像交给桌面时的大小。图像自身的大小会按绘制时的原样交出每个像素；较小的大小可让大图像显示起来更轻快。"
+
+#, kde-format
+msgctxt "@info %1 is a file"
+msgid ""
+"The stereo mark was written into “%1”, and read back the file did not give "
+"the same two eyes, so the file was put back as it was. Your correction stays "
+"kept for it in this program."
+msgstr "立体标记已写入“%1”，但重新读回时文件没有给出同样的两只眼，因此已将文件恢复原状。您的校正仍为它保存在本程序中。"
+
+#, kde-format
+msgctxt "@info what the preview shows"
+msgid "The stereo photograph"
+msgstr "立体照片"
+
+#, kde-format
+msgctxt "@title:group"
+msgid "The stereo photograph"
+msgstr "立体照片"
+
+#, kde-format
+msgctxt "@info %1 is a file"
+msgid ""
+"The stereo photograph “%1” cannot be read: the file is not there, or may not "
+"be read. The project keeps its name; choose the photograph again."
+msgstr "无法读取立体照片“%1”：文件不存在，或不允许读取。项目保留它的名称；请重新选择照片。"
 
 #, kde-format
 msgctxt "@info"
@@ -1152,6 +1567,21 @@ msgid ""
 msgstr ""
 "文本含有字符“%1”。werkkzeug3 项目以单字节 (Latin-1) 保存文本，无法容纳该字"
 "符。"
+
+#, kde-format
+msgctxt "@info %1 is a file"
+msgid ""
+"The two eyes of “%1” have two sizes; a pair needs eyes of one size, and "
+"nothing is resized."
+msgstr "“%1”的两只眼大小不同；一对图像需要大小相同的两只眼，并且不会调整任何大小。"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"This desktop takes no stereo declaration, so the preview stays 2D. 3D needs "
+"a desktop that shows each eye its own picture, as the Stereo KWin desktop "
+"does; there, Display Settings turn a screen's 3D on."
+msgstr "此桌面不接受立体声明，因此预览保持 2D。3D 需要一个能向每只眼显示各自图像的桌面，例如 Stereo KWin 桌面；在那里，显示设置可开启屏幕的 3D。"
 
 #, kde-format
 msgctxt "@info"
@@ -1199,6 +1629,21 @@ msgid "Time one drawing may take:"
 msgstr "一次绘制可用的时间："
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "Top and bottom"
+msgstr "上下排列"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Two pictures in one file"
+msgstr "一个文件中的两幅图像"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Two procedures, one for each eye"
+msgstr "两个过程，每只眼一个"
+
+#, kde-format
 msgctxt "@action:button undo the step that is compared"
 msgid "Undo This Step"
 msgstr "撤销此步骤"
@@ -1235,6 +1680,11 @@ msgctxt "@title the name shown for a project that has no file yet"
 msgid "Untitled"
 msgstr "未命名"
 
+#, kde-format
+msgctxt "@action:button"
+msgid "Use the Selected Operator"
+msgstr "使用所选操作符"
+
 msgid "VectorPath is not built yet"
 msgstr "VectorPath 尚未包含"
 
@@ -1245,6 +1695,13 @@ msgstr "此版本未包含 Werkkzeug4 的矢量光栅化器"
 msgctxt "@title:column what the step does"
 msgid "What"
 msgstr "内容"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"What makes this project stereo. It is a value of the project: changed by a "
+"step you can undo, and saved when you save."
+msgstr "使此项目成为立体项目的内容。它是项目的一个值：通过可以撤销的步骤更改，并在您保存时保存。"
 
 #, kde-format
 msgctxt "@info accessible name"
@@ -1260,6 +1717,21 @@ msgstr "覆盖"
 msgctxt "@title:window"
 msgid "Write Over the Opened File?"
 msgstr "要覆盖已打开的文件吗？"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Writes the packing and the eye order into the photograph itself, as its "
+"format's own stereo mark, so that every program reads it right. The file is "
+"changed only when you press this."
+msgstr "将排列方式和左右眼顺序作为照片格式自身的立体标记写入照片本身，使每个程序都能正确读取。只有在您按下此按钮时才会更改文件。"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Writes the two eyes the preview shows to a new file you name: a stereo PNG "
+"(.pns), the left eye first, marked so that stereo viewers show it in 3D."
+msgstr "将预览显示的两只眼写入一个由您命名的新文件：一幅立体 PNG（.pns），左眼在前，并带有标记，使立体查看器以 3D 显示它。"
 
 #, kde-format
 msgctxt "@info"
@@ -1318,6 +1790,11 @@ msgid "a link holds a zero byte, which would end it in werkkzeug3"
 msgstr "链接含有零字节，在 werkkzeug3 中会就此结束"
 
 #, kde-format
+msgctxt "@info a stereo picture's packing this program has no name for"
+msgid "a packing of the reader's own"
+msgstr "读取器自有的一种排列"
+
+#, kde-format
 msgid "a page counts %1 splines, more than the file can hold"
 msgstr "页面记有 %1 条样条，超过文件所能容纳的数量"
 
@@ -1365,10 +1842,18 @@ msgstr "步骤需要一个说明其作用的标签"
 msgid "a step needs its author's name"
 msgstr "步骤需要其作者的名称"
 
+msgid "a stereo photograph as the source needs the photograph's file name"
+msgstr "以立体照片为来源时需要照片的文件名"
+
 #, kde-format
 msgid ""
 "a version %1 document keeps strings in an old form that cannot be added to"
 msgstr "版本 %1 的文档以旧形式保存字符串，无法向其添加"
+
+#, kde-format
+msgctxt "@info"
+msgid "an anaglyph"
+msgstr "互补色立体图"
 
 #, kde-format
 msgid "an author is a person (0) or a partner (1), not %1"
@@ -1413,6 +1898,11 @@ msgstr "类编号 %1 没有参数行 %2"
 #, kde-format
 msgid "colour mode %1 is outside 0..5"
 msgstr "颜色模式 %1 超出 0..5"
+
+#, kde-format
+msgctxt "@info %1 width, %2 height"
+msgid "each eye %1 × %2 pixels, as the photograph has them"
+msgstr "每只眼 %1 × %2 像素，与照片中的一致"
 
 #, kde-format
 msgid "frequency %1 and octaves %2 are outside 0..16"
@@ -1802,6 +2292,10 @@ msgid "line %1: one oldanimwords line with one run of words"
 msgstr "第 %1 行：只有一个 oldanimwords 行，包含一串字"
 
 #, kde-format
+msgid "line %1: one stereo line"
+msgstr "第 %1 行：只能有一行 stereo"
+
+#, kde-format
 msgid "line %1: operator on page %2; the text has %3 pages"
 msgstr "第 %1 行：操作符在页面 %2 上；文本有 %3 个页面"
 
@@ -1812,6 +2306,14 @@ msgstr "第 %1 行：页面要写在操作符之前"
 #, kde-format
 msgid "line %1: spline on page %2; the text has %3 pages"
 msgstr "第 %1 行：样条在页面 %2 上；文本有 %3 个页面"
+
+#, kde-format
+msgid "line %1: stereo kind is relief, pair or photograph, not %2"
+msgstr "第 %1 行：立体类型是 relief、pair 或 photograph，不是 %2"
+
+#, kde-format
+msgid "line %1: stereo names operator %2; the text has %3"
+msgstr "第 %1 行：stereo 指定了操作符 %2；文本中只有 %3 个"
 
 #, kde-format
 msgid "line %1: text after the end line"
@@ -1840,6 +2342,10 @@ msgstr ""
 #, kde-format
 msgid "line %1: the outer form has version 1 only, not %2"
 msgstr "第 %1 行：外层形式只有版本 1，而不是 %2"
+
+#, kde-format
+msgid "line %1: the stereo line lacks %2="
+msgstr "第 %1 行：stereo 行缺少 %2="
 
 #, kde-format
 msgid "line %1: the text does not start with \"%2\""
@@ -1888,6 +2394,11 @@ msgstr "没有打开的步骤"
 
 msgid "no suggestion is waiting"
 msgstr "没有建议在等待"
+
+#, kde-format
+msgctxt "@info no operator is named for this yet"
+msgid "not named yet"
+msgstr "尚未指定"
 
 msgid "nothing is wrong with it"
 msgstr "它没有问题"
@@ -2178,6 +2689,13 @@ msgstr "至少接受一个输入，却一个也没有"
 msgid "takes no input and has %1"
 msgstr "不接受输入，却有 %1 个"
 
+msgid "the PNG has no stereo mark (sTER): it is one picture, not a pair"
+msgstr "PNG 没有立体标记（sTER）：它是一幅图像，不是一对"
+
+msgid ""
+"the PNG's stereo mark (sTER) or its width is not as the specification asks"
+msgstr "PNG 的立体标记（sTER）或其宽度不符合规范的要求"
+
 msgid "the bytes are neither typed text nor a packed graph (STG2)"
 msgstr "这些字节既不是类型化文本，也不是打包图 (STG2)"
 
@@ -2191,6 +2709,23 @@ msgstr "块的种类是 0x%1，而 werkkzeug3 文档是 0x%2"
 #, kde-format
 msgid "the convention 0x%1 has %2 parameter words, %3 were given"
 msgstr "约定 0x%1 有 %2 个参数字，给出了 %3 个"
+
+#, kde-format
+msgid ""
+"the deepest height (%1) must be below the surface's (%2) when something lies "
+"behind"
+msgstr "当有内容位于后方时，最深的高度（%1）必须低于表面的高度（%2）"
+
+#, kde-format
+msgid ""
+"the depth behind (%1) and in front (%2) must be 0 to 64 pixels (for an eye "
+"1920 wide)"
+msgstr "后方（%1）和前方（%2）的深度必须为 0 到 64 像素（按 1920 宽的一只眼计算）"
+
+msgid ""
+"the document is not stereo: it names no picture with a relief and no pair of "
+"eyes"
+msgstr "文档不是立体的：它没有指定带浮雕的图像，也没有指定一对眼"
 
 #, kde-format
 msgid "the document is version %1; werkkzeug3 reads %2 to %3"
@@ -2228,6 +2763,16 @@ msgstr "绘制进程未给出答复就结束了（退出状态 %1）"
 
 msgid "the drawing's process sent an answer that cannot be read"
 msgstr "绘制进程发来了无法读取的答复"
+
+#, kde-format
+msgid ""
+"the edge cut of %1 columns on each side leaves nothing of a %2 pixel wide "
+"texture"
+msgstr "每侧裁去 %1 列的边缘裁剪会使 %2 像素宽的纹理什么也不剩"
+
+#, kde-format
+msgid "the eye width %1 is outside 8..16384"
+msgstr "眼的宽度 %1 超出了 8..16384 的范围"
 
 #, kde-format
 msgid "the file ends inside a page (at byte %1)"
@@ -2381,6 +2926,18 @@ msgstr "文件在中途结束：旧动画（字节 %1，需要 %2 个字）"
 msgid "the file ends inside the outer header (at byte %1)"
 msgstr "文件在中途结束：外层头（字节 %1）"
 
+msgid ""
+"the file is not a whole PNG: a part of it is missing, damaged or out of place"
+msgstr "文件不是完整的 PNG：其中一部分缺失、损坏或位置不对"
+
+msgid "the file's stereo values are damaged"
+msgstr "文件的立体值已损坏"
+
+#, kde-format
+msgid ""
+"the file's stereo values are written in form %1; this program reads form %2"
+msgstr "文件的立体值以形式 %1 写成；本程序读取形式 %2"
+
 msgid "the font renderer (the Text operator) is not built into this version"
 msgstr "此版本未包含字体渲染器（Text 操作符）"
 
@@ -2390,6 +2947,10 @@ msgstr "图有 %1 个操作符；可移植形式可容纳 %2 个"
 
 msgid "the graph has no operator"
 msgstr "图中没有操作符"
+
+msgid ""
+"the graph names no height picture, so there is no relief to give each eye"
+msgstr "图中没有指定高度图像，因此没有可分给每只眼的浮雕"
 
 #, kde-format
 msgid "the graph's result is operator %1; it has %2"
@@ -2405,8 +2966,19 @@ msgid ""
 msgstr "头部记有 %1 个页面、%2 个操作符和 %3 个事件，超过文件所能容纳的数量"
 
 #, kde-format
+msgid ""
+"the heights of the deepest point, the surface and the highest point are "
+"whole numbers 0 to 255, not %1"
+msgstr "最深点、表面和最高点的高度是 0 到 255 的整数，不是 %1"
+
+#, kde-format
 msgid "the journal has %1 steps; step %2 does not exist"
 msgstr "日志有 %1 个步骤；步骤 %2 不存在"
+
+#, kde-format
+msgctxt "@info the order of a stereo file's eyes"
+msgid "the left eye first"
+msgstr "左眼在前"
 
 #, kde-format
 msgid "the loads and stores from %1 lead back to themselves"
@@ -2505,6 +3077,16 @@ msgstr ""
 
 #, kde-format
 msgid ""
+"the photograph's file name is longer than %1 bytes, or holds a zero byte"
+msgstr "照片的文件名超过 %1 字节，或包含零字节"
+
+#, kde-format
+msgctxt "@info"
+msgid "the picture's own brightness"
+msgstr "图像自身的亮度"
+
+#, kde-format
+msgid ""
 "the place at column %1, row %2, %3 wide, is outside the page: a page has %4 "
 "columns and %5 rows"
 msgstr "第 %1 列、第 %2 行、宽 %3 的位置在页面之外：页面有 %4 列 %5 行"
@@ -2516,11 +3098,40 @@ msgid ""
 msgstr "第 %1 列、第 %2 行、宽 %3 的位置已被占用：%4 位于第 %5 列，宽 %6"
 
 #, kde-format
+msgctxt "@info the order of a stereo file's eyes"
+msgid "the right eye first"
+msgstr "右眼在前"
+
+msgid "the stereo drawing was asked for with values that do not fit"
+msgstr "请求立体绘制时使用的值互不相符"
+
+#, kde-format
+msgid ""
+"the stereo kind is 0 (none), 1 (relief), 2 (pair) or 3 (photograph), not %1"
+msgstr "立体类型是 0（无）、1（浮雕）、2（一对）或 3（照片），不是 %1"
+
+msgid ""
+"the stereo picture is not complete: no operator of the document is named as "
+"the picture or as the left eye"
+msgstr "立体图像不完整：文档中没有操作符被指定为图像或左眼"
+
+msgid ""
+"the stereo picture is not complete: no operator of the document is named as "
+"the relief or as the right eye"
+msgstr "立体图像不完整：文档中没有操作符被指定为浮雕或右眼"
+
+#, kde-format
 msgid "the string has %1 bytes; werkkzeug3 reads at most %2"
 msgstr "字符串有 %1 字节；werkkzeug3 最多读取 %2 字节"
 
 msgid "the string holds a zero byte, which would end it in werkkzeug3"
 msgstr "字符串含有零字节，在 werkkzeug3 中会就此结束"
+
+#, kde-format
+msgid ""
+"the surface's height (%1) must be below the highest (%2) when something "
+"stands in front"
+msgstr "当有内容位于前方时，表面的高度（%1）必须低于最高的高度（%2）"
 
 msgid "the text has no end line: it was cut short"
 msgstr "文本没有 end 行：它被截断了"
@@ -2535,6 +3146,11 @@ msgstr "文本规则是 0（拒绝）或 1（传递），而不是 %1"
 #, kde-format
 msgid "the time limit is %1 seconds; it must be above 0 and at most a day"
 msgstr "时间限制为 %1 秒；必须大于 0 且不超过一天"
+
+#, kde-format
+msgid ""
+"the two pictures are %1x%2 and %3x%4; they must match, nothing is resized"
+msgstr "两幅图像分别是 %1x%2 和 %3x%4；它们必须一致，不会调整任何大小"
 
 #, kde-format
 msgid "the wavelet needs even sides, the picture is %1x%2"
@@ -2614,14 +3230,29 @@ msgid "© 2026 Daniel Campos Ramos. The operators: © 2002–2012 Farbrausch"
 msgstr "© 2026 Daniel Campos Ramos。操作符：© 2002–2012 Farbrausch"
 
 #, kde-format
+msgctxt "@info %1 is a file"
+msgid "“%1” cannot be read, so nothing was written."
+msgstr "无法读取“%1”，因此没有写入任何内容。"
+
+#, kde-format
 msgctxt "@info %1 file name, %2 the system's reason"
 msgid "“%1” could not be read: %2"
 msgstr "无法读取“%1”：%2"
 
 #, kde-format
+msgctxt "@info %1 is a file, %2 the system's reason"
+msgid "“%1” could not be written (%2). Nothing was changed."
+msgstr "无法写入“%1”（%2）。没有更改任何内容。"
+
+#, kde-format
 msgctxt "@info %1 file name, %2 the system's reason"
 msgid "“%1” could not be written: %2"
 msgstr "无法写入“%1”：%2"
+
+#, kde-format
+msgctxt "@info %1 is a file"
+msgid "“%1” is not a picture this desktop's readers can open."
+msgstr "“%1”不是此桌面的读取器能够打开的图像。"
 
 #, kde-format
 msgctxt "@info %1 file name"
@@ -2631,9 +3262,31 @@ msgid ""
 msgstr "“%1”是您打开的文件。要用更改后的项目覆盖它吗？原来的文件将不复存在。"
 
 #, kde-format
+msgctxt "@info %1 is a file"
+msgid ""
+"“%1” now carries its stereo mark itself, and read back it gives the same two "
+"eyes. The correction kept for it in this program is no longer needed and was "
+"forgotten."
+msgstr "“%1”现在自身带有立体标记，重新读回时给出同样的两只眼。本程序中为它保存的校正已不再需要，已被清除。"
+
+#, kde-format
 msgctxt "@info %1 file name, %2 the reason, a sentence"
 msgid "“%1” was not opened: %2."
 msgstr "未打开“%1”：%2。"
+
+#, kde-format
+msgctxt "@info %1 is a file"
+msgid ""
+"“%1” was read as one picture, not as a pair: the file does not say how its "
+"two eyes are packed. Choose its packing under “Input packing”."
+msgstr "“%1”被读取为一幅图像，而不是一对：文件没有说明它的两只眼如何排列。请在“输入排列”下选择它的排列方式。"
+
+#, kde-format
+msgctxt "@info %1 is a file"
+msgid ""
+"“%1” was written, and read back it is not the stereo picture that was "
+"exported. Do not rely on that file; export again."
+msgstr "“%1”已写入，但重新读回时它不是所导出的立体图像。请不要依赖该文件；请重新导出。"
 
 #, kde-format
 #~ msgctxt "@info"

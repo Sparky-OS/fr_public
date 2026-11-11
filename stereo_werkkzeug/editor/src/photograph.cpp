@@ -149,14 +149,14 @@ bool Photograph::saveToFile(const QString &path, const PhotoCorrection &c, QStri
     const QByteArray bytes = in.readAll();
     in.close();
     if (!bytes.startsWith("\x89PNG\r\n\x1a\n") || bytes.size() < 33 || bytes.mid(12, 4) != "IHDR") {
-        *said = i18nc("@info %1 is a file", "The correction for “%1” was not written into the file: this version writes the stereo mark of PNG pictures only. The file is untouched, and your correction stays kept for it in this program.", path);
+        *said = i18nc("@info %1 is a file", "The correction for “%1” was not written into the file: this version writes PNG's own stereo mark only, which holds two eyes side by side whose width is a multiple of 8. The file is untouched, and your correction stays kept for it in this program.", path);
         return false;
     }
     const PhotoRead now = read(path, c);
     const quint32 width = qFromBigEndian<quint32>(bytes.constData() + 16);
     const bool sideBySide = c.packing == int(Picture::Layout::SideBySide) || (c.packing == 0 && now.ok && quint32(now.left.width()) * 2 == width);
     if (!now.ok || !sideBySide || width % 16 != 0) {
-        *said = i18nc("@info %1 is a file", "The correction for “%1” was not written into the file: PNG's stereo mark holds two eyes side by side whose width is a multiple of 8, and this picture read this way is not that. The file is untouched, and your correction stays kept for it in this program.", path);
+        *said = i18nc("@info %1 is a file", "The correction for “%1” was not written into the file: this version writes PNG's own stereo mark only, which holds two eyes side by side whose width is a multiple of 8. The file is untouched, and your correction stays kept for it in this program.", path);
         return false;
     }
     // which eye stands on the left of the file once the correction is applied: read plainly, as packed pixels
@@ -177,7 +177,7 @@ bool Photograph::saveToFile(const QString &path, const PhotoCorrection &c, QStri
         const quint32 len = qFromBigEndian<quint32>(bytes.constData() + at);
         const qsizetype whole = qsizetype(len) + 12;
         if (at + whole > bytes.size()) {
-            *said = i18nc("@info %1 is a file", "“%1” is damaged (a part of it is cut short), so nothing was written.", path);
+            *said = i18nc("@info %1 is a file", "“%1” cannot be read, so nothing was written.", path);
             return false;
         }
         if (bytes.mid(at + 4, 4) != "sTER") {
@@ -187,7 +187,7 @@ bool Photograph::saveToFile(const QString &path, const PhotoCorrection &c, QStri
     }
     QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly) || file.write(out) != out.size() || !file.commit()) {
-        *said = i18nc("@info %1 is a file, %2 the system's reason", "“%1” could not be written (%2). The file is as it was.", path, file.errorString());
+        *said = i18nc("@info %1 is a file, %2 the system's reason", "“%1” could not be written (%2). Nothing was changed.", path, file.errorString());
         return false;
     }
     // read back with nothing chosen: the file itself must now give the eyes the correction gave

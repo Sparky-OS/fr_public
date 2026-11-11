@@ -51,6 +51,12 @@ step "control: a change behind the journal's back is found" 1 "$B/wz" edits "$K"
 # 3. the C interface, used from C
 step "the C interface" 0 "$B/capi_test" "$K" "$T/made.k"
 step "the project the C test built reads back" 0 "$B/wz" roundtrip "$T/made.k"
+# stereo: a graph with the stereo texture module's lines drawn as two eyes, written as a stereo PNG, read back
+step "a stereo graph's two eyes as a stereo PNG" 0 "$B/wz" stereograph "$HERE/stereo-graph.txt" "$T/stereo.pns" --png --eye-width 1920
+step "the stereo PNG under the chunk reader: sTER in its place, every checksum right" 0 "$B/wz" pnscheck "$T/stereo.pns"
+says "a PNG without the stereo mark is one picture" "no stereo mark" sh -c "'$B/wz' drawgraph '$HERE/stereo-graph.txt' '$T/plain.png' --png >/dev/null && '$B/wz' pnscheck '$T/plain.png'"
+says "a graph without a relief has no two eyes" "no height picture" sh -c "grep -v '^height\|^depth' '$HERE/stereo-graph.txt' > '$T/flat-graph.txt' && '$B/wz' stereograph '$T/flat-graph.txt' '$T/none.pns' --png"
+says "a project that is not stereo" "is not stereo" "$B/wz" stereo "$K" "$T/none.pns" --png
 step "the front library: the panel as fields, a partner's call on a held document" 0 "$B/front_test" "$K"
 # the catalogue of the core's sentences, read out of the program: one line per sentence, no number twice
 "$B/wz" messages > "$T/catalogue" 2> "$T/err"; rc=$?

@@ -528,7 +528,7 @@ int main(int argc, char **argv)
     }
     /* a damaged stereo part is said, never read as something else */
     with[plain_len + 20] ^= 1;
-    CHECK(swz_open_k(with, with_len) == NULL && SAYS("checksum differs"));
+    CHECK(swz_open_k(with, with_len) == NULL && SAYS("stereo values are damaged"));
     with[plain_len + 20] ^= 1;
     /* undo gives the plain file, redo the stereo one */
     CHECK(swz_undo(s) == 0 && same_file(s, plain, plain_len));
@@ -575,7 +575,7 @@ int main(int argc, char **argv)
     CHECK(memcmp(pns + 8 + 25, "\0\0\0\1sTER\1", 9) == 0);            /* the chunk after IHDR */
     CHECK((pns[16] << 24 | pns[17] << 16 | pns[18] << 8 | pns[19]) == 2 * 246 + 2);   /* 246 = 8 * 30 + 6: two columns between the eyes */
     pns[60] ^= 1;
-    CHECK(swz_pns_check(pns, pns_len, &pe, &ph, &pm) == 1 && SAYS("checksum"));
+    CHECK(swz_pns_check(pns, pns_len, &pe, &ph, &pm) == 1 && SAYS("not a whole PNG"));
     pns[60] ^= 1;
     memcpy(pns + 8 + 25 + 4, "sTEx", 4);   /* a file without the mark is one picture, and said to be */
     CHECK(swz_pns_check(pns, pns_len, &pe, &ph, &pm) == 1);
