@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: stereowerkkzeug\n"
 "Report-Msgid-Bugs-To: https://github.com/Sparky-OS/sparky-stereo-os/issues\n"
-"POT-Creation-Date: 2026-11-11 18:14+0000\n"
+"POT-Creation-Date: 2026-11-11 18:46+0000\n"
 "PO-Revision-Date: 2026-11-11 12:00+0000\n"
 "Last-Translator: Daniel Campos Ramos\n"
 "Language-Team: Sparky Stereo OS\n"
@@ -497,6 +497,13 @@ msgid ""
 msgstr ""
 "另一個 Stereo Werkkzeug 視窗佔用著夥伴通訊端 (%1)。AI 夥伴在那個視窗中工作；"
 "此視窗收不到它們的要求。"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Another project was opened while the picture was being fitted. Nothing was "
+"placed; start the fit again for this project."
+msgstr "在擬合圖片期間開啟了另一個專案。未放置任何內容；請為此專案重新開始擬合。"
 
 #, kde-format
 msgctxt "@item a step's state"

@@ -203,6 +203,18 @@ int fitTool(MainWindow *w, const QString &)
         qunsetenv("SWZ_FIT");
     }
 
+    // another project opened while a fit runs: its procedure is not put into the other project
+    {
+        qputenv("FAKE_FITTER_SECONDS", "2");
+        const QString kept = outDir + QStringLiteral("/kept.k");
+        check(QStringLiteral("the project is saved, and a fit of two seconds is started"), w->writeTo(QUrl::fromLocalFile(kept)) && clickWidget(fit->startButton()) && waitFor([&] { return fit->busy(); }, 5000));
+        check(QStringLiteral("a new project is started while the fitter runs; when the fit ends nothing is placed in it, and that is said"),
+              w->newProject() && waitFor([&] { return !fit->busy(); }, 30000) && doc->pageCount() == 1 && doc->journal().isEmpty() && fit->stateLabel()->text().contains(QStringLiteral("Another project was opened")) && fit->placedFirst() == 0,
+              fit->stateLabel()->text());
+        check(QStringLiteral("the saved project is opened again"), w->openUrl(QUrl::fromLocalFile(kept)) && pageNamed(doc, QStringLiteral("wall")) == 1);
+        qputenv("FAKE_FITTER_SECONDS", "0");
+    }
+
     // saved and opened again: the fitted operators are the project's
     const QString saved = outDir + QStringLiteral("/fitted.k");
     check(QStringLiteral("saved and opened again: the pages, the operators and the picture are the same"), w->writeTo(QUrl::fromLocalFile(saved)) && w->openUrl(QUrl::fromLocalFile(saved)) && pageNamed(doc, QStringLiteral("wall")) == 1

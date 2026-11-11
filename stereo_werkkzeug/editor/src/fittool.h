@@ -116,6 +116,8 @@ private:
     QString m_name, m_wish;
     quint32 m_placed[2] = {0, 0};
     QStringList m_pages;
+    quint32 m_generation = 0;   // the project the placed operators belong to
+    quint32 m_fitGeneration = 0; // the project the running fit was started for
     QList<QImage> m_shownTargets; // the squares of the last finished fit, for the comparison
     int m_noteCount = 0;
     double m_fitSeconds = 0;

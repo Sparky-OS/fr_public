@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: stereowerkkzeug\n"
 "Report-Msgid-Bugs-To: https://github.com/Sparky-OS/sparky-stereo-os/issues\n"
-"POT-Creation-Date: 2026-11-11 18:14+0000\n"
+"POT-Creation-Date: 2026-11-11 18:46+0000\n"
 "PO-Revision-Date: 2026-11-11 12:00+0000\n"
 "Last-Translator: Daniel Campos Ramos\n"
 "Language-Team: Sparky Stereo OS\n"
@@ -520,6 +520,13 @@ msgstr ""
 "Une autre fenêtre de Stereo Werkkzeug tient le socket des partenaires (%1). "
 "Les partenaires IA travaillent dans cette fenêtre-là ; celle-ci ne les "
 "entend pas."
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Another project was opened while the picture was being fitted. Nothing was "
+"placed; start the fit again for this project."
+msgstr "Un autre projet a été ouvert pendant l’ajustement de l’image. Rien n’a été placé ; relancez l’ajustement pour ce projet."
 
 #, kde-format
 msgctxt "@item a step's state"

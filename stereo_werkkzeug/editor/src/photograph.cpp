@@ -283,11 +283,12 @@ bool saveMpo(const QString &path, const QByteArray &bytes, const PhotoCorrection
     return writeAndReadBack(path, bytes, out, now, said);
 }
 
-// JPS: a JPEG file with both eyes in one picture. Its own mark is a block "_JPSJPS_" in an APP3 segment (JPS,
-// the stereoscopic JPEG file format, version 0.4): a descriptor of four bytes, the most significant first:
-// flags, layout, type. Type 1 is a stereo picture; layout 1 is rows, 2 side by side, 3 over and under; flag 4
-// says that the left eye's picture comes first. The block is put right after the file's first two bytes; the
-// picture's own bytes are not touched, so nothing is compressed again.
+// JPS: a JPEG file with both eyes in one picture. Its own mark is a block "_JPSJPS_" in an APP3 segment: a block
+// length, then a descriptor of four bytes, the most significant first (the descriptor is type | layout << 8 |
+// flags << 16, as the edition's shared reader takes it: written the other way round it is not read). Type 1 is
+// a stereo picture; layout 1 is rows, 2 side by side, 3 one over the other; flag 4 says that the left eye's
+// picture comes first. The block is put right after the file's first two bytes; the picture's own bytes are not
+// touched, so nothing is compressed again, and what was written is proved by reading the file back.
 bool saveJps(const QString &path, const QByteArray &bytes, const PhotoCorrection &c, const PhotoRead &now, QString *said)
 {
     const QString cannot = i18nc("@info %1 is a file", "The correction for “%1” was not written into the file: a JPEG file's own stereo mark holds two eyes side by side, one over the other, or in alternating rows, and this picture is packed another way. The file is untouched, and your correction stays kept for it in this program.", path);

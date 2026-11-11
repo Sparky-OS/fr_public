@@ -195,6 +195,16 @@ FitTool::FitTool(Document *doc, QWidget *parent)
     });
     // the person changes the fitted operators: the comparison follows
     connect(m_doc, &Document::changed, this, [this] {
+        if (m_doc->generation() != m_generation) {
+            // another project was opened: what the last fit placed belongs to the project that was closed
+            m_generation = m_doc->generation();
+            m_placed[0] = m_placed[1] = 0;
+            m_pages.clear();
+            if (!busy()) {
+                m_steps->clear();
+                setState(QString());
+            }
+        }
         OpView op;
         for (quint32 &id : m_placed) {
             if (id != 0 && !m_doc->op(id, &op)) {
@@ -398,6 +408,7 @@ void FitTool::begin(const QList<QImage> &pictures)
     m_noteCount = 0;
     m_fitSeconds = 0;
     m_name = freeName(m_wish);
+    m_fitGeneration = m_doc->generation();
     m_clock.start();
     m_tick.start();
     if (m_forPartner) {
@@ -490,6 +501,14 @@ void FitTool::runFinished(bool ok, const QString &refusal, const QString &englis
             }
         }
         showCompare();
+        Q_EMIT settled();
+        return;
+    }
+    if (m_doc->generation() != m_fitGeneration || !m_doc->isOpen()) {
+        // the fit was started for a project that is no longer the open one: its procedure is not put into another
+        setState(i18nc("@info", "Another project was opened while the picture was being fitted. Nothing was placed; start the fit again for this project."));
+        refreshButtons();
+        Q_EMIT said(m_state->text(), true);
         Q_EMIT settled();
         return;
     }

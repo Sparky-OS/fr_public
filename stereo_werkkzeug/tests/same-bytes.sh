@@ -1,5 +1,6 @@
 #!/bin/sh
-# The same procedure draws the same bytes everywhere: the 854 named textures of kkrieger.k, drawn by the glibc
+# The same procedure draws the same bytes everywhere: the 854 named textures of kkrieger.k (and a fitted
+# procedure of the modern operators), drawn by the glibc
 # build, the musl build and the WebAssembly build, each compared with the others and with the reference table.
 #
 #   tests/same-bytes.sh GLIBC_DIR MUSL_DIR WASM_DIR... [-- FR_PUBLIC_DIR]
@@ -67,6 +68,28 @@ grep '^DIFFERENT' "$T/o.out" | cut -f2 | sort > "$T/differ.txt"
 grep -v '^#' "$REF/glibc-differences.tsv" | cut -f1 | sort > "$T/listed.txt"
 if [ "$rc" = 1 ] && cmp -s "$T/differ.txt" "$T/listed.txt" && [ "$(wc -l < "$T/differ.txt")" = 6 ]; then ok "against glibc's own maths: 848 the same, 6 differ, the six that tests/reference/glibc-differences.tsv lists ($(tr '\n' ' ' < "$T/differ.txt"))"
 else bad "against glibc's own maths: $(tail -n 1 "$T/o.out"); listed and found differ: $(diff "$T/listed.txt" "$T/differ.txt" | tr '\n' ' ')"; fi
+
+# 6. the modern operators draw the same bytes everywhere too: a procedure the fitter found, placed and drawn by
+#    each build, against the checksum of the fitter's own drawing of the same script (tests/reference/fit)
+want=$(cat "$REF/fit/brick.sha256")
+drawn() { # drawn NAME RAW: the SHA-256 of the picture's bytes after its two size words
+  got=$(tail -c +9 "$2" 2>/dev/null | sha256sum | cut -d' ' -f1)
+  if [ "$got" = "$want" ]; then ok "$1: a fitted procedure of modern operators is drawn to the fitter's own bytes ($(echo "$want" | cut -c1-16)...)"; else bad "$1: a fitted procedure is drawn to $got, the fitter drew $want"; fi
+}
+"$GNU/wz" place new "$T/gnu.k" brick="$REF/fit/brick.script" > /dev/null 2>&1 && "$GNU/wz" draw "$T/gnu.k" brick "$T/gnu.raw" > /dev/null 2>&1
+drawn "glibc build" "$T/gnu.raw"
+"$MUSL/wz" place new "$T/musl.k" brick="$REF/fit/brick.script" > /dev/null 2>&1 && "$MUSL/wz" draw "$T/musl.k" brick "$T/musl.raw" > /dev/null 2>&1
+drawn "musl build" "$T/musl.raw"
+cmp -s "$T/gnu.k" "$T/musl.k" && ok "the placed project's bytes are the same from the glibc and the musl build" || bad "the placed project differs between the glibc and the musl build"
+n=0
+for d in $WASMS; do
+  n=$((n+1))
+  "$WT" run --dir="$REF" --dir="$T" "$d/wz.wasm" place new "$T/wasm$n.k" brick="$REF/fit/brick.script" > /dev/null 2>&1 && "$WT" run --dir="$T" "$d/wz.wasm" draw "$T/wasm$n.k" brick "$T/wasm$n.raw" > /dev/null 2>&1
+  drawn "WebAssembly build $n ($(basename "$d"))" "$T/wasm$n.raw"
+done
+head -c 8 "$T/gnu.raw" > "$T/flipped.raw"; tail -c +9 "$T/gnu.raw" | tr '\000' '\001' >> "$T/flipped.raw"
+got=$(tail -c +9 "$T/flipped.raw" | sha256sum | cut -d' ' -f1)
+[ "$got" != "$want" ] && ok "control: a changed picture does not have the reference's checksum" || bad "control: a changed picture passed"
 
 echo "$pass steps passed, $fail failed"
 [ "$fail" = 0 ]

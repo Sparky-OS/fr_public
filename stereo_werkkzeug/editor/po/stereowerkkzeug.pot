@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: stereowerkkzeug\n"
 "Report-Msgid-Bugs-To: https://github.com/Sparky-OS/sparky-stereo-os/issues\n"
-"POT-Creation-Date: 2026-11-11 18:14+0000\n"
+"POT-Creation-Date: 2026-11-11 18:46+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -489,6 +489,13 @@ msgctxt "@info %1 is a path"
 msgid ""
 "Another Stereo Werkkzeug window holds the partners' socket (%1). AI partners "
 "work in that window; this one does not hear them."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Another project was opened while the picture was being fitted. Nothing was "
+"placed; start the fit again for this project."
 msgstr ""
 
 #, kde-format
