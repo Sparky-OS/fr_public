@@ -625,6 +625,23 @@ static QString widestParts(QWidget *panel)
     for (int i = 0; i < all.size() && i < 3; ++i) {
         out.append(QStringLiteral("%1 px %2").arg(all[i].first).arg(all[i].second));
     }
+    // and the groups of parts that ask for the most
+    QList<QPair<int, QString>> groups;
+    for (QWidget *c : panel->findChildren<QWidget *>()) {
+        if (c->isVisibleTo(panel) && c->layout()) {
+            QStringList parts;
+            for (QWidget *d : c->findChildren<QWidget *>(QString(), Qt::FindDirectChildrenOnly)) {
+                if (d->isVisibleTo(panel)) {
+                    parts.append(QStringLiteral("%1 %2 at %3").arg(QString::fromLatin1(d->metaObject()->className())).arg(d->minimumSizeHint().width()).arg(d->x()));
+                }
+            }
+            groups.append({c->minimumSizeHint().width(), QStringLiteral("group %1 (%2, %3) asks %4, least %5: %6").arg(QString::fromLatin1(c->metaObject()->className()), QString::fromLatin1(c->layout()->metaObject()->className()), c->property("title").toString()).arg(c->minimumSizeHint().width()).arg(c->minimumWidth()).arg(parts.join(QStringLiteral(", ")))});
+        }
+    }
+    std::sort(groups.begin(), groups.end(), [](const auto &a, const auto &b) { return a.first > b.first; });
+    for (int i = 0; i < groups.size() && i < 4; ++i) {
+        fprintf(stderr, "widest: %s\n", qPrintable(groups[i].second)); // in proof.err: the sentence above is kept short
+    }
     return out.join(QStringLiteral("; "));
 }
 
@@ -664,6 +681,10 @@ int panelFits(MainWindow *w, const QString &)
     }
     panel->setCorrection(c);
     fits(QStringLiteral("a stereo photograph with its depth controls"));
+    scroll->ensureWidgetVisible(panel->depthGroup(), 0, 0);
+    scroll->verticalScrollBar()->setValue(panel->depthGroup()->mapTo(panel, QPoint(0, 0)).y());
+    QTest::qWait(200);
+    check(QStringLiteral("picture: the depth controls in this language"), panel->depthGroup()->isVisible() && capture(QStringLiteral("l02-depth-controls")));
     raiseDock(w->fitDock());
     QScrollArea *fitScroll = w->findChild<QScrollArea *>(QStringLiteral("fitScroll"));
     QTest::qWait(300);

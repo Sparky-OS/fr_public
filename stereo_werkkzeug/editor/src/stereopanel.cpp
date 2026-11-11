@@ -142,6 +142,24 @@ StereoPanel::StereoPanel(Document *doc, QWidget *parent)
         box->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
         box->setMinimumContentsLength(12);
     }
+    // A group box's title is one line and counts in the least width: a title longer than the dock allows
+    // ("Les deux yeux à partir de la carte de profondeur") becomes a heading of several lines inside the group.
+    for (QGroupBox *group : findChildren<QGroupBox *>()) {
+        if (group->fontMetrics().horizontalAdvance(group->title()) <= 250) {
+            continue;
+        }
+        auto *heading = new QLabel(group->title(), group);
+        QFont bold = heading->font();
+        bold.setBold(true);
+        heading->setFont(bold);
+        group->setAccessibleName(group->title());
+        group->setTitle(QString());
+        if (auto *form = qobject_cast<QFormLayout *>(group->layout())) {
+            form->insertRow(0, heading);
+        } else if (auto *box = qobject_cast<QBoxLayout *>(group->layout())) {
+            box->insertWidget(0, heading);
+        }
+    }
     for (QLabel *label : findChildren<QLabel *>()) {
         label->setWordWrap(true);
     }

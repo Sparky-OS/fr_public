@@ -77,6 +77,7 @@
 #include <QMenu>
 #include <QMenuBar>
 #include <QMimeDatabase>
+#include <QLayout>
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QToolButton>
