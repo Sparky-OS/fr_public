@@ -87,7 +87,7 @@ for d in $WASMS; do
   "$WT" run --dir="$REF" --dir="$T" "$d/wz.wasm" place new "$T/wasm$n.k" brick="$REF/fit/brick.script" > /dev/null 2>&1 && "$WT" run --dir="$T" "$d/wz.wasm" draw "$T/wasm$n.k" brick "$T/wasm$n.raw" > /dev/null 2>&1
   drawn "WebAssembly build $n ($(basename "$d"))" "$T/wasm$n.raw"
 done
-head -c 8 "$T/gnu.raw" > "$T/flipped.raw"; tail -c +9 "$T/gnu.raw" | tr '\000' '\001' >> "$T/flipped.raw"
+head -c 8 "$T/gnu.raw" > "$T/flipped.raw"; tail -c +9 "$T/gnu.raw" | tr '\377' '\376' >> "$T/flipped.raw" # every opaque pixel's alpha, one bit
 got=$(tail -c +9 "$T/flipped.raw" | sha256sum | cut -d' ' -f1)
 [ "$got" != "$want" ] && ok "control: a changed picture does not have the reference's checksum" || bad "control: a changed picture passed"
 
