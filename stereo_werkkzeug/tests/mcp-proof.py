@@ -483,6 +483,41 @@ for name, tool, args, fragment in (
     say = s.refusal(tool, args)
     check("refused with a sentence: %s" % name, fragment in say, say)
 check("apply and show: the refused changes left no step and no open step", project_sha(s) == ORIGINAL and s.data("journal")["journal"]["applied"] == 0)
+
+# stereo: the project's stereo values through the same tools, each change a journalled step under the partner's name
+st = s.data("read_stereo")
+check("stereo: the opened project is not stereo, and says what that means for its file", st.get("kind") == "none" and "werkkzeug3" in st.get("said", ""), st)
+say = s.refusal("draw_stereo")
+check("stereo: drawing two eyes of a project that is not stereo is refused with the core's sentence", "is not stereo" in say, say)
+say = s.refusal("set_stereo", {"kind": "photograph"})
+check("stereo: only the person names a photograph", "only the person names a stereo photograph" in say, say)
+say = s.refusal("set_stereo", {"kind": "relief", "left": tex})
+check("stereo: an argument of another kind is said", "belongs to the kinds" in say, say)
+say = s.refusal("set_stereo", {"kind": "relief", "picture": tex, "relief_is_brightness": True, "behind": 65})
+check("stereo: a depth the mapping refuses is refused when it is set, and leaves no step", "0 to 64" in say and project_sha(s) == ORIGINAL, say)
+r = s.data("set_stereo", {"kind": "relief", "picture": tex, "relief_is_brightness": True, "behind": 60, "why": "the bricks' own brightness as their relief"})
+st = s.data("read_stereo")
+j = s.data("journal")["steps"]
+check("stereo: a picture and its own brightness as the relief, one applied step under the partner's name with its reason",
+      r.get("outcome") == "applied" and st.get("kind") == "relief" and st.get("picture") == tex and st.get("relief_is_brightness") is True and st.get("behind") == 60 and st.get("front") == 0
+      and len(j) == 1 and j[0]["author"] == "proof-partner" and "the bricks' own brightness" in j[0]["label"], (r.get("outcome"), st, j[-1:]))
+check("stereo: the project's bytes changed", project_sha(s) != ORIGINAL)
+r = s.call("draw_stereo", {"eye_width": 1920})
+d = r.get("structuredContent", {})
+image = [c for c in r.get("content", []) if c.get("type") == "image"]
+png = base64.b64decode(image[0]["data"]) if image else b""
+check("stereo: the two eyes come back as one PNG with sTER right after its header, the left eye first, with the parallax in pixels",
+      d.get("eye_width", 0) > 0 and d.get("parallax_behind_px") == 60 and png[:8] == b"\x89PNG\r\n\x1a\n" and png[37:41] == b"sTER" and png[41:42] == b"\x01"
+      and "left eye first" in d.get("layout", ""), (d, png[33:42]))
+d2 = s.data("draw_stereo", {"eye_width": 960, "picture": "none"})
+check("stereo: in an eye half as wide the parallax is half, and without a picture only the checksum is sent", d2.get("parallax_behind_px") == d.get("parallax_behind_px") / 2 and d2.get("sha256") != d.get("sha256"), d2)
+r = s.data("set_stereo", {"kind": "pair", "left": tex, "right": tex})
+st = s.data("read_stereo")
+check("stereo: two procedures, the left and the right eye named", r.get("outcome") == "applied" and st.get("kind") == "pair" and st.get("left") == tex and st.get("right") == tex, st)
+d3 = s.data("draw_stereo", {"picture": "none"})
+check("stereo: a pair is each operator's own picture side by side, no parallax worked out", d3.get("parallax_behind_px") == 0 and d3.get("eye_width") == d.get("eye_width"), d3)
+undone = [s.data("undo").get("outcome") for _ in range(2)]
+check("stereo: both steps undone, the project's bytes are the original's and it is not stereo", undone == ["undone"] * 2 and project_sha(s) == ORIGINAL and s.data("read_stereo").get("kind") == "none", undone)
 s.close()
 
 # ---- 6. suggest only ------------------------------------------------------------------------------------------------

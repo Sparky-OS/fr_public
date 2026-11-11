@@ -178,6 +178,34 @@ int main(int argc, char **argv)
     for (int g = 0; g < SWZ_GROUP_COUNT; g++) CHECK(groups[g] > 0);
     printf("classes by werkkzeug3's menus: misc %d, texture %d, mesh %d, scene %d, ipp %d, minmesh %d\n", groups[0], groups[1], groups[2], groups[3], groups[4], groups[5]);
   }
+  /* stereo, through the same tools on the document the front end holds: asked each time, the person takes it */
+  {
+    swz_partner_answer_t sa;
+    swz_stereo_t st;
+    host.mode = SWZ_MODE_ASK_EACH_TIME;
+    asked = 0;
+    const char *sargs = "{\"kind\":\"relief\",\"picture\":\"f.wall.bricks.01\"}";
+    /* a picture is an operator's id: a name is refused with a sentence, nothing guessed */
+    CHECK(swz_partner_call(d, &host, "front-test", "set_stereo", sargs, strlen(sargs), &sa) == 0 && sa.refused == 1 && strstr(sa.text, "whole number") && asked == 0);
+    swz_free(sa.text);
+    uint32_t *ids = NULL, count = 0;
+    CHECK(swz_textures(d, &ids, &count) == 0 && count > 0);
+    char buf[200];
+    int bn = snprintf(buf, sizeof buf, "{\"kind\":\"relief\",\"picture\":%u,\"relief_is_brightness\":true,\"why\":\"its own brightness\"}", ids[0]);
+    CHECK(swz_partner_call(d, &host, "front-test", "set_stereo", buf, (size_t) bn, &sa) == 0 && sa.refused == 0 && strstr(sa.text, "\"outcome\":\"taken\"") && asked == 1);
+    swz_free(sa.text);
+    swz_stereo(d, &st);
+    CHECK(st.kind == SWZ_STEREO_RELIEF && st.first == ids[0] && st.luma == 1 && st.behind == 10.0f);
+    CHECK(swz_partner_call(d, &host, "front-test", "read_stereo", "{}", 2, &sa) == 0 && sa.refused == 0 && strstr(sa.text, "\"kind\":\"relief\"") && swz_partner_tool_changes("read_stereo") == 0
+          && swz_partner_tool_changes("draw_stereo") == 0 && swz_partner_tool_changes("set_stereo") == 1);
+    swz_free(sa.text);
+    CHECK(swz_partner_call(d, &host, "front-test", "draw_stereo", "{}", 2, &sa) == 0 && sa.refused == 0 && sa.png_base64 != NULL && memcmp(sa.png_base64, "iVBOR", 5) == 0 && strstr(sa.text, "left eye first"));
+    swz_free(sa.text); swz_free(sa.png_base64);
+    CHECK(swz_undo(d) == 0);
+    swz_stereo(d, &st);
+    CHECK(st.kind == SWZ_STEREO_NONE);
+    swz_free(ids);
+  }
   swz_close(d);
   free(bytes);
 
