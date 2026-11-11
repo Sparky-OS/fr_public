@@ -63,7 +63,7 @@ add_executable(stereowerkkzeug src/main.cpp src/libcpp-abort.cpp)
 target_link_libraries(stereowerkkzeug PRIVATE swzeditor)
 
 install(TARGETS stereowerkkzeug ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
-install(PROGRAMS data/org.sparkylinux.sparkystereo.werkkzeug.desktop DESTINATION ${KDE_INSTALL_APPDIR})
+install(FILES data/org.sparkylinux.sparkystereo.werkkzeug.desktop DESTINATION ${KDE_INSTALL_APPDIR})
 install(FILES data/org.sparkylinux.sparkystereo.werkkzeug.metainfo.xml DESTINATION ${KDE_INSTALL_METAINFODIR})
 # the drawing process of the preview, found beside the editor's own helpers
 install(PROGRAMS "${SWZ_CORE_DIR}/swz-draw" DESTINATION ${KDE_INSTALL_LIBEXECDIR}/stereowerkkzeug)

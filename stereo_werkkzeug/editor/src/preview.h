@@ -25,6 +25,8 @@ public:
     void setOperator(quint32 id);
     void setLimits(int memoryMb, double seconds);
     void setTextHandsOn(bool on);
+    /// Off (the first setting): the colours as they are. On: the picture over a checked ground, through its alpha.
+    void setShowAlpha(bool on);
     /// The SHA-256 of the picture now shown (width and height as two 32-bit numbers, then the RGBA bytes: the
     /// checksum `wz manifest` prints), or empty while there is none.
     QString checksum() const { return m_checksum; }
@@ -52,6 +54,7 @@ private:
     int m_memoryMb = 256;
     double m_seconds = 30;
     bool m_textHandsOn = false;
+    bool m_showAlpha = false;
     QProcess *m_process = nullptr;
     QTimer m_limit;
     QTimer m_soon;

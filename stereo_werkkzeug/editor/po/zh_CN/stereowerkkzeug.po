@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: stereowerkkzeug\n"
 "Report-Msgid-Bugs-To: https://github.com/Sparky-OS/sparky-stereo-os/issues\n"
-"POT-Creation-Date: 2026-11-11 08:13+0000\n"
+"POT-Creation-Date: 2026-11-11 08:38+0000\n"
 "PO-Revision-Date: 2026-11-11 12:00+0000\n"
 "Last-Translator: Daniel Campos Ramos\n"
 "Language-Team: Sparky Stereo OS\n"
@@ -434,6 +434,11 @@ msgid "Select an operator on the page to see its parameters."
 msgstr "在页面上选择一个操作符以查看其参数。"
 
 #, kde-format
+msgctxt "@option:check"
+msgid "Show the Picture Through Its Alpha"
+msgstr "透过 Alpha 显示图像"
+
+#, kde-format
 msgctxt "@title:column applied, undone or waiting"
 msgid "State"
 msgstr "状态"
@@ -570,6 +575,11 @@ msgstr "一次绘制可用的时间："
 msgctxt "@item a step's state"
 msgid "Undone"
 msgstr "已撤销"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Unmarked, the preview shows the colours as they are: many textures keep nothing in their alpha. Marked, it shows the picture through its alpha, over a checked ground."
+msgstr "未勾选时，预览按原样显示颜色：许多纹理的 Alpha 中没有内容。勾选时，在棋盘格背景上透过 Alpha 显示图像。"
 
 #, kde-format
 msgctxt "@title:window"

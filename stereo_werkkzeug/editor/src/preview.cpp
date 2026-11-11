@@ -10,6 +10,7 @@
 #include <QFileInfo>
 #include <QLabel>
 #include <QLineEdit>
+#include <QPainter>
 #include <QProcess>
 #include <QStandardPaths>
 #include <QVBoxLayout>
@@ -264,17 +265,38 @@ void Preview::finished(int exitCode, bool crashed)
     Q_EMIT settled();
 }
 
+void Preview::setShowAlpha(bool on)
+{
+    m_showAlpha = on;
+    showImage();
+}
+
 void Preview::showImage()
 {
     if (m_image.isNull()) {
         return;
     }
-    // The colours as they are, as werkkzeug3's own view shows a texture: many textures keep nothing in their
-    // alpha, and would show as nothing if it were applied. Whole pixels when the picture is enlarged.
+    // Two ways to look at one picture, the person's choice (View menu). The colours as they are, as werkkzeug3's
+    // own view shows a texture: many textures keep nothing in their alpha and would show as nothing through it.
+    // Or through the alpha, over a checked ground. Whole pixels when the picture is enlarged.
     const QSize room = m_picture->size().boundedTo(QSize(1024, 1024));
     const QSize size = m_image.size().scaled(room, Qt::KeepAspectRatio);
-    const QImage colours = m_image.convertToFormat(QImage::Format_RGBX8888);
-    m_picture->setPixmap(QPixmap::fromImage(colours.scaled(size, Qt::KeepAspectRatio, size.width() < m_image.width() ? Qt::SmoothTransformation : Qt::FastTransformation)));
+    const Qt::TransformationMode mode = size.width() < m_image.width() ? Qt::SmoothTransformation : Qt::FastTransformation;
+    if (!m_showAlpha) {
+        m_picture->setPixmap(QPixmap::fromImage(m_image.convertToFormat(QImage::Format_RGBX8888).scaled(size, Qt::KeepAspectRatio, mode)));
+        return;
+    }
+    QImage shown(size, QImage::Format_RGB32);
+    QPainter p(&shown);
+    const QColor a = palette().color(QPalette::Base), b = palette().color(QPalette::AlternateBase);
+    for (int y = 0; y < size.height(); y += 8) {
+        for (int x = 0; x < size.width(); x += 8) {
+            p.fillRect(x, y, 8, 8, ((x / 8 + y / 8) & 1) ? a : b);
+        }
+    }
+    p.drawImage(QPoint(0, 0), m_image.scaled(size, Qt::KeepAspectRatio, mode));
+    p.end();
+    m_picture->setPixmap(QPixmap::fromImage(shown));
 }
 
 void Preview::resizeEvent(QResizeEvent *event)

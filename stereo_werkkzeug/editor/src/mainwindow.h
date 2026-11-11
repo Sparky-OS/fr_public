@@ -70,6 +70,7 @@ private:
     QLabel *m_facts;
     KRecentFilesAction *m_recent = nullptr;
     KToggleAction *m_textHandsOn = nullptr;
+    KToggleAction *m_showAlpha = nullptr;
     QAction *m_undo = nullptr;
     QAction *m_redo = nullptr;
     QAction *m_save = nullptr;

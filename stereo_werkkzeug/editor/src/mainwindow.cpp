@@ -142,6 +142,18 @@ void MainWindow::setupActions()
         m_preview->setTextHandsOn(on);
     });
     m_preview->setTextHandsOn(m_textHandsOn->isChecked());
+
+    m_showAlpha = new KToggleAction(i18nc("@option:check", "Show the Picture Through Its Alpha"), this);
+    m_showAlpha->setToolTip(i18nc("@info:tooltip", "Unmarked, the preview shows the colours as they are: many textures keep nothing in their alpha. Marked, it shows the picture through its alpha, over a checked ground."));
+    m_showAlpha->setChecked(KSharedConfig::openConfig()->group(QStringLiteral("Drawing")).readEntry("ShowAlpha", false));
+    ac->addAction(QStringLiteral("view_show_alpha"), m_showAlpha);
+    connect(m_showAlpha, &KToggleAction::toggled, this, [this](bool on) {
+        KConfigGroup group = KSharedConfig::openConfig()->group(QStringLiteral("Drawing"));
+        group.writeEntry("ShowAlpha", on);
+        group.sync();
+        m_preview->setShowAlpha(on);
+    });
+    m_preview->setShowAlpha(m_showAlpha->isChecked());
 }
 
 void MainWindow::applyLimits()

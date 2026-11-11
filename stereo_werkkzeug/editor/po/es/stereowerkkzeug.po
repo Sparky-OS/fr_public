@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: stereowerkkzeug\n"
 "Report-Msgid-Bugs-To: https://github.com/Sparky-OS/sparky-stereo-os/issues\n"
-"POT-Creation-Date: 2026-11-11 08:13+0000\n"
+"POT-Creation-Date: 2026-11-11 08:38+0000\n"
 "PO-Revision-Date: 2026-11-11 12:00+0000\n"
 "Last-Translator: Daniel Campos Ramos\n"
 "Language-Team: Sparky Stereo OS\n"
@@ -436,6 +436,11 @@ msgid "Select an operator on the page to see its parameters."
 msgstr "Seleccione un operador en la página para ver sus parámetros."
 
 #, kde-format
+msgctxt "@option:check"
+msgid "Show the Picture Through Its Alpha"
+msgstr "Mostrar la imagen a través de su alfa"
+
+#, kde-format
 msgctxt "@title:column applied, undone or waiting"
 msgid "State"
 msgstr "Estado"
@@ -572,6 +577,11 @@ msgstr "Tiempo que puede durar un dibujo:"
 msgctxt "@item a step's state"
 msgid "Undone"
 msgstr "Deshecho"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Unmarked, the preview shows the colours as they are: many textures keep nothing in their alpha. Marked, it shows the picture through its alpha, over a checked ground."
+msgstr "Sin marcar, la vista previa muestra los colores tal como son: muchas texturas no guardan nada en su alfa. Marcado, muestra la imagen a través de su alfa, sobre un fondo a cuadros."
 
 #, kde-format
 msgctxt "@title:window"

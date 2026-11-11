@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: stereowerkkzeug\n"
 "Report-Msgid-Bugs-To: https://github.com/Sparky-OS/sparky-stereo-os/issues\n"
-"POT-Creation-Date: 2026-11-11 08:13+0000\n"
+"POT-Creation-Date: 2026-11-11 08:38+0000\n"
 "PO-Revision-Date: 2026-11-11 12:00+0000\n"
 "Last-Translator: Daniel Campos Ramos\n"
 "Language-Team: Sparky Stereo OS\n"
@@ -434,6 +434,11 @@ msgid "Select an operator on the page to see its parameters."
 msgstr "페이지에서 연산자를 선택하면 매개변수가 표시됩니다."
 
 #, kde-format
+msgctxt "@option:check"
+msgid "Show the Picture Through Its Alpha"
+msgstr "알파를 통해 그림 표시"
+
+#, kde-format
 msgctxt "@title:column applied, undone or waiting"
 msgid "State"
 msgstr "상태"
@@ -570,6 +575,11 @@ msgstr "그리기 한 번에 걸릴 수 있는 시간:"
 msgctxt "@item a step's state"
 msgid "Undone"
 msgstr "실행 취소됨"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Unmarked, the preview shows the colours as they are: many textures keep nothing in their alpha. Marked, it shows the picture through its alpha, over a checked ground."
+msgstr "선택하지 않으면 미리 보기가 색을 그대로 표시합니다. 많은 텍스처는 알파에 아무것도 담지 않습니다. 선택하면 체크무늬 배경 위에 알파를 통해 그림을 표시합니다."
 
 #, kde-format
 msgctxt "@title:window"
