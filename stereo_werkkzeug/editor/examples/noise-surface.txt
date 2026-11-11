@@ -9,4 +9,5 @@ op Range id=0x35 page=0 at=2,3,3 conv=0x06000103 name=""
   = Flags=0 Color0=#ff2a2018 Color1=#ffd8c8a8
 op Store id=0x2 page=0 at=2,4,3 conv=0x26000100 name="noise surface"
 demo words=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 name="" song="" sample=""
+stereo kind=relief first=3 second=1 luma=0 edge=wrap depth=10,0,0,255,255 source=""
 end

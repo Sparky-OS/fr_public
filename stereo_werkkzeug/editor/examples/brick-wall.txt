@@ -10,5 +10,8 @@ op Merge id=0x24 page=0 at=2,2,6 conv=0x07000001 name=""
 op HSCB id=0x2b page=0 at=2,3,6 conv=0x06000104 name=""
   = Hue=0.0 Saturation=0.9 Contrast=1.1 Brightness=1.2
 op Store id=0x2 page=0 at=2,4,6 conv=0x26000100 name="brick wall"
+op Bricks id=0x3d page=0 at=9,1,3 conv=0x0600000e name="brick relief"
+  = Width=8 Height=8 Color_0=#ffffffff Color_1=#ffffffff Color_Joints=#ff000000 Size_Joints.0=0.12 Size_Joints.1=0.2 Count.0=4 Count.1=8 Seed=3 Single_Width_Stones=60 Flags=6 Side=0.25 Color_Balance=1.0
 demo words=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 name="" song="" sample=""
+stereo kind=relief first=4 second=5 luma=0 edge=wrap depth=10,0,0,255,255 source=""
 end

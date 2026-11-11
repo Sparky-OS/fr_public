@@ -15,4 +15,5 @@ op Merge id=0x24 page=0 at=2,4,6 conv=0x07000001 name=""
   = Mode=2
 op Store id=0x2 page=0 at=2,5,6 conv=0x26000100 name="metal plate"
 demo words=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 name="" song="" sample=""
+stereo kind=relief first=6 second=4 luma=0 edge=wrap depth=10,0,0,255,255 source=""
 end

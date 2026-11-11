@@ -197,7 +197,7 @@ MainWindow::MainWindow(QWidget *parent)
     setupActions();
     // the first sizes; the person's own arrangement is kept and restored from then on
     resizeDocks({pagesDock, previewDock}, {200, 340}, Qt::Horizontal);
-    resizeDocks({previewDock, parametersDock, journalDock}, {300, 330, 130}, Qt::Vertical);
+    resizeDocks({previewDock, parametersDock, journalDock}, {370, 270, 130}, Qt::Vertical);
     resizeDocks({pagesDock, operatorsDock}, {150, 320}, Qt::Vertical);
     setupGUI(QSize(1200, 760), Default, QStringLiteral(":/kxmlgui5/stereowerkkzeug/stereowerkkzeugui.rc"));
     applyLimits();

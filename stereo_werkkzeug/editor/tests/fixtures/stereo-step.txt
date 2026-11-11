@@ -1,0 +1,17 @@
+stereo-werkkzeug text 1
+file nova=1 version=14 oldanims=0 reserved=0,0,0,0
+page "step" owner="" next="" scroll=0,0 fake=0 owners=0 scratch=0 show=0 tree=0x0
+op Perlin id=0x22 page=0 at=2,1,3 conv=0x0600000b name="picture"
+  = Width=8 Height=8 Frequency=5 Octaves=6 Fadeoff=1.0 Seed=11 Mode=0 Amplfy=1.5 Gamma=1.0 Color_0=#ff101010 Color_1=#fff0f0f0
+op Flat id=0x21 page=0 at=6,1,3 conv=0x06000003 name=""
+  = Width=8 Height=8 Color=#ff000000
+op GlowRect id=0x39 page=0 at=6,2,3 conv=0x0600010b name="step"
+  = Center.0=0.5 Center.1=0.5 Radius.0=0.0 Radius.1=0.0 Size.0=0.25 Size.1=0.25 Color=#ffffffff Blend=1.0 Power__hardness_=2.0 Wrap=0 Power_Mode=0
+op Flat id=0x21 page=0 at=10,1,3 conv=0x06000003 name="red"
+  = Width=8 Height=8 Color=#ffe02020
+op Flat id=0x21 page=0 at=14,1,3 conv=0x06000003 name="blue"
+  = Width=8 Height=8 Color=#ff2020e0
+op Flat id=0x21 page=0 at=18,1,3 conv=0x06000003 name="small"
+  = Width=7 Height=7 Color=#ff20e020
+demo words=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 name="" song="" sample=""
+end

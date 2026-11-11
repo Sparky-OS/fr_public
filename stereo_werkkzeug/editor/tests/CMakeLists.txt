@@ -10,7 +10,7 @@ add_custom_command(OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/fake-input-client-protocol
 add_executable(editor-proof editor-proof.cpp realinput.cpp ${CMAKE_CURRENT_BINARY_DIR}/fake-input-protocol.c ${CMAKE_CURRENT_BINARY_DIR}/fake-input-client-protocol.h ../src/libcpp-abort.cpp)
 target_include_directories(editor-proof PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
 target_link_libraries(editor-proof PRIVATE swzeditor Qt6::Test Qt6::DBus PkgConfig::WaylandClient)
-target_compile_definitions(editor-proof PRIVATE SWZ_REFERENCE_TABLE="${CMAKE_SOURCE_DIR}/../tests/reference/kkrieger-854.tsv")
+target_compile_definitions(editor-proof PRIVATE SWZ_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures" SWZ_REFERENCE_TABLE="${CMAKE_SOURCE_DIR}/../tests/reference/kkrieger-854.tsv")
 add_custom_command(TARGET editor-proof POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different "${SWZ_CORE_DIR}/swz-draw" "$<TARGET_FILE_DIR:editor-proof>/swz-draw")
 
 # the editor's catalogue is the one the built core prints

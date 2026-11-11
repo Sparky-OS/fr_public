@@ -121,7 +121,22 @@ void MainWindow::exportStereo()
 
 bool MainWindow::exportStereoTo(const QString &path, QString *said)
 {
-    const QImage left = m_preview->leftEye().convertToFormat(QImage::Format_RGBA8888), right = m_preview->rightEye().convertToFormat(QImage::Format_RGBA8888);
+    QImage left = m_preview->leftEye().convertToFormat(QImage::Format_RGBA8888), right = m_preview->rightEye().convertToFormat(QImage::Format_RGBA8888);
+    if (!left.isNull() && left.size() == right.size() && m_preview->view()->tiled()) {
+        // as the preview shows it: three by three, each eye the nine pictures side by side, copied
+        QImage l(left.size() * 3, left.format()), r(left.size() * 3, left.format());
+        for (int e = 0; e < 2; ++e) {
+            const QImage &one = e ? right : left;
+            QImage &sheet = e ? r : l;
+            for (int y = 0; y < sheet.height(); ++y) {
+                for (int k = 0; k < 3; ++k) {
+                    memcpy(sheet.scanLine(y) + qsizetype(k) * one.width() * 4, one.constScanLine(y % one.height()), size_t(one.width()) * 4);
+                }
+            }
+        }
+        left = l;
+        right = r;
+    }
     if (left.isNull() || right.isNull() || left.size() != right.size()) {
         *said = i18nc("@info", "The preview shows no stereo picture to export. Select the project's stereo picture (the Stereo panel names it) and try again.");
         return false;

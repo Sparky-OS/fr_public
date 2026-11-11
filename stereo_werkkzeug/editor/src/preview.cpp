@@ -435,7 +435,7 @@ void Preview::showFacts()
     QString text = m_facts_text + QLatin1Char('\n') + shown;
     if (m_view->shownInStereo()) {
         const QSize eye = m_view->eyeSizeShown();
-        text += QLatin1Char('\n') + i18nc("@info %1 width, %2 height", "in 3D: the left and the right eye, each %1 × %2 pixels", QString::number(eye.width()), QString::number(eye.height()));
+        text += i18nc("@info added to the line that says the size the picture is shown at; %1 width, %2 height", "; in 3D, each eye %1 × %2", QString::number(eye.width()), QString::number(eye.height()));
     }
     m_facts->setText(text);
 }

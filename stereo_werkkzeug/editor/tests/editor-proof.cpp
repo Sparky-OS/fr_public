@@ -90,6 +90,7 @@
 #include <QListWidget>
 #include <QProcess>
 #include <QPushButton>
+#include <QScrollBar>
 #include <QRadioButton>
 #include <QRegularExpression>
 #include <QTest>
@@ -104,6 +105,21 @@
 #include <unistd.h>
 
 #include <stereo_werkkzeug_front.h>
+
+#include "photograph.h"
+#include "stereoarea.h"
+#include "stereopanel.h"
+#include <KMessageWidget>
+#include <KSelectAction>
+#include <KToggleAction>
+#include <QCheckBox>
+#include <QComboBox>
+#include <QPushButton>
+#include <QScrollBar>
+#include <QDockWidget>
+#include <QLabel>
+#include <QMenu>
+#include <QStandardPaths>
 
 namespace
 {
@@ -1827,6 +1843,7 @@ int partner(MainWindow *w, const QString &fr, const QString &scenario, const QSt
     check(QStringLiteral("Farbrausch's file was never written"), sha256(fileBytes(original)) == said.value(QLatin1String("file_sha256")).toString());
     return 0;
 }
+#include "stereo-scenarios.inc"
 }
 
 int main(int argc, char **argv)
@@ -1876,7 +1893,8 @@ int main(int argc, char **argv)
         }
     }
     const bool fills = QStringList{QStringLiteral("build"), QStringLiteral("look"), QStringLiteral("examples"), QStringLiteral("show-apply"), QStringLiteral("show-suggest"), QStringLiteral("show-drop"),
-                                   QStringLiteral("show-ask"), QStringLiteral("partner-draws"), QStringLiteral("desktop")}
+                                   QStringLiteral("show-ask"), QStringLiteral("partner-draws"), QStringLiteral("desktop"), QStringLiteral("stereo-relief"),
+                                   QStringLiteral("stereo-pair"), QStringLiteral("stereo-refused"), QStringLiteral("stereo-photo"), QStringLiteral("stereo-examples")}
                            .contains(scenario);
     if (scenario.startsWith(QLatin1String("show-")) || scenario == QLatin1String("partner-draws")) {
         KConfigGroup group = KSharedConfig::openConfig()->group(QStringLiteral("Partners"));
@@ -1900,7 +1918,19 @@ int main(int argc, char **argv)
     if (fills) {
         QTest::qWaitFor([&] { return window->isFullScreen() && window->size() == QSize(1280, 800); }, 5000);
     }
-    if (scenario == QLatin1String("open-edit")) {
+    if (scenario == QLatin1String("stereo-relief")) {
+        stereoRelief(window, fr);
+    } else if (scenario == QLatin1String("stereo-pair")) {
+        stereoPair(window, fr);
+    } else if (scenario == QLatin1String("stereo-refused")) {
+        stereoRefused(window, fr);
+    } else if (scenario == QLatin1String("stereo-none")) {
+        noStereoDesktop(window, fr);
+    } else if (scenario == QLatin1String("stereo-photo")) {
+        stereoPhoto(window, fr);
+    } else if (scenario == QLatin1String("stereo-examples")) {
+        stereoExamples(window, fr);
+    } else if (scenario == QLatin1String("open-edit")) {
         openEdit(window, fr);
     } else if (scenario == QLatin1String("build")) {
         build(window, fr);
