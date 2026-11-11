@@ -642,6 +642,8 @@ export fn swz_place_check(h: *Handle, id: u32, class: u32, page: u32, x: i32, y:
         msg.set("a step is open; commit or cancel it before trying a place", .{});
         return 1;
     }
+    // the connections as they are, worked out before anything is tried
+    const before = h.connected() catch return 1;
     var at: usize = undefined;
     var saved: [3]u32 = undefined;
     if (id != 0) { // ids start at 1
@@ -668,10 +670,6 @@ export fn swz_place_check(h: *Handle, id: u32, class: u32, page: u32, x: i32, y:
             return 1;
         };
     }
-    const before = h.connected() catch {
-        if (id == 0) _ = d.ops.pop();
-        return 1;
-    };
     {
         const o = &d.ops.items[at];
         saved = .{ o.x, o.y, o.width };

@@ -1310,6 +1310,8 @@ int examples(MainWindow *w, const QString &fr)
         }
     }
     check(QStringLiteral("its first 20 bytes (the word nova, 1, the document's mark, the editor's class, version 14) are those of a project file of Farbrausch's"), !like.isEmpty(), like);
+    check(QStringLiteral("by its content it is the type the package installs for werkkzeug3's project files"), QMimeDatabase().mimeTypeForData(emptyBytes).name() == QLatin1String("application/x-werkkzeug3-project"),
+          QMimeDatabase().mimeTypeForData(emptyBytes).name());
     out << "empty.k: " << emptyBytes.size() << " bytes, sha256 " << sha256(emptyBytes) << "; the same head as " << like << "\n";
     return 0;
 }

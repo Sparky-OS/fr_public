@@ -417,6 +417,16 @@ int main(int argc, char **argv)
       CHECK(swz_place(n, flat, 2, 0, 3) == 0);   /* where it is */
       CHECK(swz_place(n, flat, 3, 0, 4) == 0 && swz_add_op(n, 0x23, 0, 3, 2, 2, "", 0, &extra) == 0);
       CHECK(swz_commit(n, &r3) == 0 && r3 == SWZ_COMMIT_APPLIED);
+      /* a trial right after a change (the connections are worked out anew for it) leaves the document's own
+         connections as they are: the same operators, the same inputs */
+      swz_doc_info_t before_trial, after_trial;
+      uint32_t in_before[4] = { 0 }, in_after[4] = { 0 };
+      swz_doc_info(n, &before_trial);
+      CHECK(swz_place_check(n, 0, 0x21, 0, 40, 40, 3, &pc) == 0);
+      swz_doc_info(n, &after_trial);
+      CHECK(before_trial.ops == after_trial.ops && swz_op_index(n, 0xffffffffu) == -1);
+      CHECK(swz_op_inputs(n, (uint32_t) swz_op_index(n, extra), in_after, 4) == 1 && in_after[0] == color);
+      (void) in_before;
       /* what that step touched: the flat colour changed, the new operator added */
       uint32_t ids[4] = { 0 }, kinds[4] = { 0 };
       swz_journal_info(n, &j1);
