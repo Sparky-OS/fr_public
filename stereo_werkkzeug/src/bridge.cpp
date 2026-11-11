@@ -12,6 +12,7 @@
 // checked against a memory limit before anything is allocated; a failed check inside the operator code
 // ends that operator with a sentence; and every operator this build cannot draw is refused by name.
 #include "wz3_bitmap_code.cpp"
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 // WebAssembly has no setjmp without an extension the runtimes do not all carry. There a failed check inside
@@ -32,6 +33,43 @@ static size_t g_live = 0;                    // bytes of bitmaps alive
 static size_t g_peak = 0;
 static size_t g_limit = (size_t) 256 << 20;  // the most the bitmaps of one drawing may hold at once
 static char g_fail[200];
+
+// A refusal of the bridge is a sentence in English and, for a front end that says it in the person's language,
+// the sentence's template with the values that stood in its places. Every template is kept in the program's
+// catalogue section, beside the core's own (src/msg.zig).
+static const char *g_said_template = "";
+static char g_said_value[4][128];
+static int g_said_count = 0;
+#define SWZ_TEMPLATE(text) (__extension__({ static const char kept[] __attribute__((section("swz_msgs"), used)) = text; kept; }))
+
+// Writes the sentence into dst like snprintf, for templates whose places are %d and %s (with a precision).
+static void swzb_say(char *dst, size_t n, const char *tpl, ...)
+{
+  va_list ap;
+  va_start(ap, tpl);
+  g_said_template = tpl;
+  g_said_count = 0;
+  size_t at = 0;
+  if (n) dst[0] = 0;
+  for (const char *p = tpl; *p; p++) {
+    if (*p != '%') { if (at + 1 < n) { dst[at++] = *p; dst[at] = 0; } continue; }
+    char spec[16]; size_t k = 0;
+    int wide = 0;
+    spec[k++] = *p++;
+    while (*p && (*p == '.' || *p == 'l' || (*p >= '0' && *p <= '9')) && k < sizeof spec - 2) { if (*p == 'l') wide++; spec[k++] = *p++; }
+    spec[k++] = *p; spec[k] = 0;
+    char piece[128];
+    if (*p == 's') snprintf(piece, sizeof piece, spec, va_arg(ap, const char *));
+    else if (wide >= 2) snprintf(piece, sizeof piece, spec, va_arg(ap, long long));
+    else snprintf(piece, sizeof piece, spec, va_arg(ap, int));   // %d and %x
+    if (g_said_count < 4) { snprintf(g_said_value[g_said_count], sizeof g_said_value[0], "%s", piece); g_said_count++; }
+    for (const char *q = piece; *q; q++) if (at + 1 < n) { dst[at++] = *q; dst[at] = 0; }
+  }
+  va_end(ap);
+}
+extern "C" const char *swzb_said_template(void) { return g_said_template; }
+extern "C" int swzb_said_count(void) { return g_said_count; }
+extern "C" const char *swzb_said_value(int i) { return i >= 0 && i < g_said_count ? g_said_value[i] : ""; }
 static jmp_buf g_jb;
 static int g_jb_on = 0;
 static int g_fatal = 0;
@@ -39,7 +77,7 @@ static char g_fatal_text[120];
 
 extern "C" void swzb_check_failed(const char *what, int line)
 {
-  snprintf(g_fail, sizeof g_fail, "the operator code stopped on its own check (%.120s, wz3_bitmap_code.cpp line %d)", what, line);
+  swzb_say(g_fail, sizeof g_fail, SWZ_TEMPLATE("the operator code stopped on its own check (%.120s, wz3_bitmap_code.cpp line %d)"), what, line);
   if (g_jb_on) longjmp(g_jb, 1);
   fprintf(stderr, "stereo-werkkzeug: %s\n", g_fail);   // only outside swzb_apply, which never happens in the library
   abort();
@@ -53,9 +91,10 @@ extern "C" void swzb_fatal(const wchar_t *what)
   g_fatal_text[i] = 0;
 }
 
-static void refuse_unbuilt(const char *what)
+#define refuse_unbuilt(what) refuse_unbuilt_say(SWZ_TEMPLATE(what " is not built into this version"))
+static void refuse_unbuilt_say(const char *sentence)
 {
-  snprintf(g_fail, sizeof g_fail, "%s is not built into this version", what);
+  swzb_say(g_fail, sizeof g_fail, sentence);
   if (g_jb_on) longjmp(g_jb, 1);
   fprintf(stderr, "stereo-werkkzeug: %s\n", g_fail);
   abort();
@@ -133,7 +172,7 @@ extern "C" void swzb_raw16(void *p, uint16_t *dst)
   memcpy(dst, b->Data, (size_t) b->Size * sizeof(sU64));
 }
 
-#define SETERR(...) do { snprintf(err, errlen, __VA_ARGS__); return 1; } while (0)
+#define SETERR(text, ...) do { swzb_say(err, errlen, SWZ_TEMPLATE(text), ##__VA_ARGS__); return 1; } while (0)
 
 // werkkzeug3 class ids (werkkzeug3/werkops.cpp, WerkClasses[])
 enum {
@@ -284,7 +323,8 @@ static int apply_inner(int cls, const uint32_t *w32, int nwords, int nin, void *
   else SETERR("class 0x%x is not a texture operator of werkkzeug3", cls);
   if (g_fatal != fatal_expected || (fatal_expected && strcmp(g_fatal_text, "i hate CheckBitmap") != 0)) {
     if (o) delete o;
-    SETERR("the operator code reported a fatal error (%s)", g_fatal ? g_fatal_text : "none where one was expected: the operator file changed");
+    if (!g_fatal) SETERR("the operator code reported no fatal error where one was expected: the operator file changed");
+    SETERR("the operator code reported a fatal error (%s)", g_fatal_text);
   }
   if (!o) SETERR("gave nothing");
   g_live += (size_t) o->Size * sizeof(sU64);

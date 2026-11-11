@@ -31,6 +31,23 @@ const char *swz_version(void);
 const char *swz_message(void);
 void swz_free(void *p);
 
+/* The last refusal for a front end that says it in the person's language. The number names the sentence (it is
+ * the same in every build: the FNV-1a checksum of the sentence's template), the values are what stands in its
+ * places, in order. When swz_message_inner_number() is not 0, the last value is itself a sentence (an
+ * operator's own refusal inside "operator 3 of 7 (Blur): ..."), with that number and its own values. A value's
+ * text is good until the next call that asks for a value of the same kind. */
+uint32_t swz_message_number(void);
+const char *swz_message_template(void);  /* as the source writes it ("there is no page {d}"), for the record */
+uint32_t swz_message_values(void);
+const char *swz_message_value(uint32_t i);
+uint32_t swz_message_inner_number(void);
+uint32_t swz_message_inner_values(void);
+const char *swz_message_inner_value(uint32_t i);
+/* Every sentence this program can say, read out of the program itself: lines of "number<TAB>template", the
+ * template with %1, %2 ... for its places, sorted by number. A translator's catalogue is made from it. The text
+ * ends with a zero byte that *len does not count. */
+int swz_catalogue(char **text, size_t *len);
+
 /* ---- documents ---------------------------------------------------------------------------------------- */
 
 /* A werkkzeug3 project file (.k), versions 1 to 14, in either outer form. NULL when it is refused. */
@@ -78,6 +95,7 @@ uint32_t swz_op_inputs(swz_doc *doc, uint32_t index, uint32_t *out, uint32_t max
 int swz_op_link(swz_doc *doc, uint32_t id, uint32_t k, const char **text, uint32_t *len);
 int swz_op_string(swz_doc *doc, uint32_t id, uint32_t k, const char **text, uint32_t *len);
 const char *swz_why_text(uint32_t why);
+uint32_t swz_why_number(uint32_t why);  /* that reason's number in the catalogue */
 
 /* ---- the operator table, made from Farbrausch's own sources ------------------------------------------------- */
 

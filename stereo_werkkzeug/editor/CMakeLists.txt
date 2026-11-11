@@ -1,0 +1,84 @@
+# Stereo Werkkzeug, the KDE editor. Built on what the core's build.sh made (SWZ_CORE_DIR): the core library
+# and the front library with their C headers, the drawing process (swz-draw) and the partners' server (swz-mcp).
+#
+#   ../build.sh /path/core                       (needs Zig 0.16)
+#   cmake -S editor -B /path/editor -DSWZ_CORE_DIR=/path/core
+#   cmake --build /path/editor && ctest --test-dir /path/editor
+#
+# Licence: BSD 2-clause, see ../LICENSE.txt. The operators are Farbrausch's.
+cmake_minimum_required(VERSION 3.22)
+project(stereowerkkzeug VERSION 0.4 LANGUAGES CXX)
+
+set(QT_MIN_VERSION "6.8.0")
+set(KF_MIN_VERSION "6.10.0")
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+find_package(ECM ${KF_MIN_VERSION} REQUIRED NO_MODULE)
+set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH})
+include(KDEInstallDirs)
+include(KDECMakeSettings)
+include(KDECompilerSettings NO_POLICY_SCOPE)
+include(FeatureSummary)
+
+find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Widgets Network)
+find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS CoreAddons Config ConfigWidgets I18n KIO WidgetsAddons XmlGui)
+
+set(SWZ_CORE_DIR "" CACHE PATH "The folder the core's build.sh wrote: libstereo_werkkzeug.a, libswz_front.a, their headers, swz-draw, swz-mcp, wz")
+foreach(part libstereo_werkkzeug.a libswz_front.a stereo_werkkzeug.h stereo_werkkzeug_front.h swz-draw swz-mcp wz)
+    if(NOT EXISTS "${SWZ_CORE_DIR}/${part}")
+        message(FATAL_ERROR "SWZ_CORE_DIR (${SWZ_CORE_DIR}) has no ${part}: run ../build.sh first and name its output folder with -DSWZ_CORE_DIR=")
+    endif()
+endforeach()
+add_library(swz_core STATIC IMPORTED)
+set_target_properties(swz_core PROPERTIES IMPORTED_LOCATION "${SWZ_CORE_DIR}/libstereo_werkkzeug.a" INTERFACE_INCLUDE_DIRECTORIES "${SWZ_CORE_DIR}")
+add_library(swz_front STATIC IMPORTED)
+set_target_properties(swz_front PROPERTIES IMPORTED_LOCATION "${SWZ_CORE_DIR}/libswz_front.a" INTERFACE_INCLUDE_DIRECTORIES "${SWZ_CORE_DIR}")
+
+configure_file(src/config-stereowerkkzeug.h.in config-stereowerkkzeug.h @ONLY)
+
+# everything but main(), so that the proofs drive the same window the person gets
+add_library(swzeditor STATIC
+    src/core.cpp
+    src/document.cpp
+    src/journalview.cpp
+    src/mainwindow.cpp
+    src/pagecanvas.cpp
+    src/parampanel.cpp
+    src/partnershub.cpp
+    src/preview.cpp
+    src/settingsdialog.cpp
+)
+# the menu file travels inside the program, so that the window is whole wherever it is started from
+qt_add_resources(swzeditor "swzeditor_ui" PREFIX "/kxmlgui5/stereowerkkzeug" BASE src FILES src/stereowerkkzeugui.rc)
+target_include_directories(swzeditor PUBLIC src ${CMAKE_CURRENT_BINARY_DIR})
+target_compile_definitions(swzeditor PUBLIC TRANSLATION_DOMAIN="stereowerkkzeug")
+target_link_libraries(swzeditor PUBLIC
+    Qt6::Widgets Qt6::Network
+    KF6::CoreAddons KF6::ConfigCore KF6::ConfigGui KF6::ConfigWidgets KF6::I18n KF6::KIOCore KF6::WidgetsAddons KF6::XmlGui
+    swz_front swz_core)
+
+# libcpp-abort.cpp goes into each program itself: the core's archive asks for it after the editor's own archive was read
+add_executable(stereowerkkzeug src/main.cpp src/libcpp-abort.cpp)
+target_link_libraries(stereowerkkzeug PRIVATE swzeditor)
+
+install(TARGETS stereowerkkzeug ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
+install(PROGRAMS data/org.sparkylinux.sparkystereo.werkkzeug.desktop DESTINATION ${KDE_INSTALL_APPDIR})
+install(FILES data/org.sparkylinux.sparkystereo.werkkzeug.metainfo.xml DESTINATION ${KDE_INSTALL_METAINFODIR})
+# the drawing process of the preview, found beside the editor's own helpers
+install(PROGRAMS "${SWZ_CORE_DIR}/swz-draw" DESTINATION ${KDE_INSTALL_LIBEXECDIR}/stereowerkkzeug)
+# the partners' server an assistant starts, and the core's command
+install(PROGRAMS "${SWZ_CORE_DIR}/swz-mcp" "${SWZ_CORE_DIR}/wz" DESTINATION ${KDE_INSTALL_BINDIR})
+install(FILES ../LICENSE.txt ../maths/musl/COPYRIGHT DESTINATION ${KDE_INSTALL_DATADIR}/stereowerkkzeug/licences)
+
+ki18n_install(po)
+
+# the drawing process beside the editor in the build tree, where the editor looks first
+add_custom_command(TARGET stereowerkkzeug POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different "${SWZ_CORE_DIR}/swz-draw" "$<TARGET_FILE_DIR:stereowerkkzeug>/swz-draw")
+
+include(CTest)
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()
+
+feature_summary(WHAT ALL INCLUDE_QUIET_PACKAGES FATAL_ON_MISSING_REQUIRED_PACKAGES)

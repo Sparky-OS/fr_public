@@ -1,0 +1,3 @@
+#pragma once
+#define SWZ_VERSION "@PROJECT_VERSION@"
+#define SWZ_LIBEXEC_DIR "@KDE_INSTALL_FULL_LIBEXECDIR@/stereowerkkzeug"

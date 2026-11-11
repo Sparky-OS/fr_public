@@ -26,6 +26,9 @@ extern fn swzb_free(p: ?*anyopaque) void;
 extern fn swzb_width(p: ?*anyopaque) c_int;
 extern fn swzb_height(p: ?*anyopaque) c_int;
 extern fn swzb_rgba(p: ?*anyopaque, dst: [*]u8) void;
+extern fn swzb_said_template() [*:0]const u8;
+extern fn swzb_said_count() c_int;
+extern fn swzb_said_value(i: c_int) [*:0]const u8;
 
 const timespec = extern struct { sec: i64, nsec: i64 };
 extern "c" fn clock_gettime(clock: c_int, ts: *timespec) c_int;
@@ -128,7 +131,11 @@ pub fn draw(a: Alloc, f: *const graph.Flat, lim: Limits) Refused!Picture {
             const rc = swzb_apply(@intCast(node.class), node.words.ptr, @intCast(@min(node.words.len, 32)), @intCast(inputs.len), &ins, &maps[i], &err, err.len);
             if (rc != 0) {
                 maps[i] = null;
-                return msg.refuse("operator {d} of {d} ({s}): {s}", .{ i + 1, n, className(node.class), std.mem.sliceTo(&err, 0) });
+                // the bridge's sentence travels with its own template and values, for a front end to translate
+                var vals: [4][]const u8 = undefined;
+                const nv: usize = @intCast(@min(@max(swzb_said_count(), 0), 4));
+                for (0..nv) |k| vals[k] = std.mem.sliceTo(swzb_said_value(@intCast(k)), 0);
+                return msg.refuseAround("operator {d} of {d} ({s}): {s}", .{ i + 1, n, className(node.class), std.mem.sliceTo(&err, 0) }, std.mem.sliceTo(swzb_said_template(), 0), vals[0..nv]);
             }
         }
         for (inputs) |x| {
@@ -272,7 +279,9 @@ pub fn drawApart(a: Alloc, f: *const graph.Flat, lim: Limits) Refused!Picture {
             std.mem.writeInt(u64, head[16..24], pic.peak_bytes, .little);
             _ = writeAll(fds[1], &head) and writeAll(fds[1], pic.rgba);
         } else |_| {
-            const m = msg.text();
+            // the refusal whole: its sentence, its number and its values (msg.pack)
+            var packed_buf: [msg.packed_max]u8 = undefined;
+            const m = msg.pack(&packed_buf);
             head[0] = 1;
             std.mem.writeInt(u32, head[4..8], @intCast(m.len), .little);
             _ = writeAll(fds[1], &head) and writeAll(fds[1], m);
@@ -286,7 +295,7 @@ pub fn drawApart(a: Alloc, f: *const graph.Flat, lim: Limits) Refused!Picture {
     errdefer pic.deinit();
     var head: [24]u8 = undefined;
     var how = readAll(fds[0], &head, deadline);
-    var refused_text: [1024]u8 = undefined;
+    var refused_text: [msg.packed_max]u8 = undefined;
     var refused_len: usize = 0;
     if (how == 0 and head[0] == 0) {
         pic.w = std.mem.readInt(u32, head[4..8], .little);
@@ -320,7 +329,7 @@ pub fn drawApart(a: Alloc, f: *const graph.Flat, lim: Limits) Refused!Picture {
             return pic;
         },
         3 => {
-            msg.set("{s}", .{refused_text[0..refused_len]});
+            if (!msg.unpack(refused_text[0..refused_len])) return msg.refuse("the drawing's process sent an answer that cannot be read", .{});
             return error.Refused;
         },
         2 => return msg.refuse("the drawing was stopped after {d:.1} seconds, inside an operator; the limit is {d:.1} seconds", .{ now() - t0, lim.seconds }),

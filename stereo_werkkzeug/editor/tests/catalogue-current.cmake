@@ -1,0 +1,15 @@
+# Fails when the core's sentences and the editor's catalogue differ: po/core-catalogue.tsv must be what
+# `wz messages` prints, and src/coremessages.inc what tools/gen-coremessages.py makes of it.
+execute_process(COMMAND ${WZ} messages OUTPUT_FILE ${OUT}/wz-messages.tsv RESULT_VARIABLE rc)
+if(NOT rc EQUAL 0)
+    message(FATAL_ERROR "wz messages failed (${rc})")
+endif()
+execute_process(COMMAND ${CMAKE_COMMAND} -E compare_files ${OUT}/wz-messages.tsv ${CATALOGUE} RESULT_VARIABLE differ)
+if(NOT differ EQUAL 0)
+    message(FATAL_ERROR "po/core-catalogue.tsv is not what this core says (wz messages): copy ${OUT}/wz-messages.tsv over it, run tools/gen-coremessages.py and po/update-pot.sh, and translate what is new")
+endif()
+execute_process(COMMAND python3 ${GEN} ${CATALOGUE} OUTPUT_FILE ${OUT}/coremessages.inc RESULT_VARIABLE rc)
+execute_process(COMMAND ${CMAKE_COMMAND} -E compare_files ${OUT}/coremessages.inc ${INC} RESULT_VARIABLE differ)
+if(NOT rc EQUAL 0 OR NOT differ EQUAL 0)
+    message(FATAL_ERROR "src/coremessages.inc is not made from po/core-catalogue.tsv: run tools/gen-coremessages.py")
+endif()

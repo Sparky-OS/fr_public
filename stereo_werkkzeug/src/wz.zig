@@ -15,6 +15,8 @@
 //!   wz verify FILE.k MANIFEST [opts]   draw every texture the manifest names and compare the pictures' SHA-256
 //!                                      (--control: one bit of one picture is flipped first, so the check must fail)
 //!   wz classes                         the operator table
+//!   wz messages                        every sentence this program can say: number, tab, template with %1 %2 ...
+//!                                      (the catalogue translations are made from; read out of the program itself)
 //!   wz partners [CHOICE] [--settings FILE]
 //!                                      how AI partners work on the person's projects. Without CHOICE: the kept
 //!                                      choice and the three ways offered. CHOICE is apply-and-show, suggest-only,
@@ -584,7 +586,7 @@ fn partnersCommand(args: []const []const u8) u8 {
 }
 
 fn usage() u8 {
-    err("usage: wz info|roundtrip|text|pack|textures|graph|draw|drawall|drawgraph|convert|portable|manifest|verify|classes|edits|partners ... (see the head of src/wz.zig)", .{});
+    err("usage: wz info|roundtrip|text|pack|textures|graph|draw|drawall|drawgraph|convert|portable|manifest|verify|classes|messages|edits|partners ... (see the head of src/wz.zig)", .{});
     return 2;
 }
 
@@ -662,6 +664,15 @@ fn run(args: []const []const u8) u8 {
             alloc.free(bytes);
         }
         return bad;
+    }
+
+    if (is(cmd, "messages")) {
+        var text: ?[*]u8 = null;
+        var n: usize = 0;
+        if (capi.swz_catalogue(&text, &n) != 0) return refused();
+        _ = fwrite(text.?, 1, n, stdout);
+        capi.swz_free(text);
+        return 0;
     }
 
     if (is(cmd, "classes")) {

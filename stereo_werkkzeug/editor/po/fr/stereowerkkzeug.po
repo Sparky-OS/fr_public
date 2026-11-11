@@ -1,0 +1,1867 @@
+# Stereo Werkkzeug, the KDE editor: fr
+# Copyright (C) 2026 Daniel Campos Ramos
+# This file is distributed under the same license as the stereowerkkzeug package.
+# Written with an AI partner (Claude Fable 5.2) for Daniel Campos Ramos, 2026; corrections from native speakers are welcome.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: stereowerkkzeug\n"
+"Report-Msgid-Bugs-To: https://github.com/Sparky-OS/sparky-stereo-os/issues\n"
+"POT-Creation-Date: 2026-11-11 08:13+0000\n"
+"PO-Revision-Date: 2026-11-11 12:00+0000\n"
+"Last-Translator: Daniel Campos Ramos\n"
+"Language-Team: Sparky Stereo OS\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#, kde-format
+msgctxt "@item:valuesuffix megabytes"
+msgid " MB"
+msgstr " MB"
+
+#, kde-format
+msgctxt "@item:valuesuffix seconds"
+msgid " s"
+msgstr " s"
+
+#, kde-format
+msgctxt "@item a step's author: an AI partner, by its name"
+msgid "%1 (AI partner)"
+msgstr "%1 (partenaire IA)"
+
+#, kde-format
+msgctxt "@info"
+msgid "%1 Text operator handed its input on undrawn: the Text operator comes with a later version."
+msgid_plural "%1 Text operators handed their input on undrawn: the Text operator comes with a later version."
+msgstr[0] "%1 opérateur Text a transmis son entrée sans dessiner : l'opérateur Text arrive dans une version ultérieure."
+msgstr[1] "%1 opérateurs Text ont transmis leur entrée sans dessiner : l'opérateur Text arrive dans une version ultérieure."
+
+#, kde-format
+msgid "%1 bytes follow the packed graph"
+msgstr "%1 octets suivent le graphe compacté"
+
+#, kde-format
+msgctxt "@info activity line: partner, step"
+msgid "%1 changed the project: %2"
+msgstr "%1 a modifié le projet : %2"
+
+#, kde-format
+msgctxt "@info %1 is a partner's name, %2 what the step does"
+msgid "%1 changed the project: %2. Undo takes it back."
+msgstr "%1 a modifié le projet : %2. Annuler revient en arrière."
+
+#, kde-format
+msgctxt "@info activity line"
+msgid "%1 connected."
+msgstr "%1 s'est connecté."
+
+#, kde-format
+msgctxt "@info activity line"
+msgid "%1 disconnected."
+msgstr "%1 s'est déconnecté."
+
+#, kde-format
+msgid "%1 does not make a texture"
+msgstr "%1 ne produit pas de texture"
+
+#, kde-format
+msgctxt "@info %1 is a path"
+msgid "%1 exists and is not a socket. It was left as it is, so the partners' socket cannot be made and AI partners cannot reach this window."
+msgstr "%1 existe et n'est pas un socket. Il a été laissé tel quel ; le socket des partenaires ne peut donc pas être créé et les partenaires IA ne peuvent pas atteindre cette fenêtre."
+
+#, kde-format
+msgid "%1 has nothing above it"
+msgstr "%1 n'a rien au-dessus de lui"
+
+#, kde-format
+msgid "%1 is its own input, through loads and stores"
+msgstr "%1 est sa propre entrée, par des load et des store"
+
+#, kde-format
+msgid "%1 is not drawn: %2"
+msgstr "%1 n'est pas dessiné : %2"
+
+#, kde-format
+msgid "%1 loads \"%2\", and no operator has that name"
+msgstr "%1 charge \"%2\", et aucun opérateur ne porte ce nom"
+
+#, kde-format
+msgctxt "@info"
+msgid "%1 made a suggestion. Take it or drop it in the Partners panel."
+msgstr "%1 a fait une suggestion. Acceptez-la ou abandonnez-la dans le panneau Partenaires."
+
+#, kde-format
+msgctxt "@info activity line"
+msgid "%1 made a suggestion; it waits for your answer."
+msgstr "%1 a fait une suggestion ; elle attend votre réponse."
+
+#, kde-format
+msgid "%1 names nothing to load"
+msgstr "%1 ne nomme rien à charger"
+
+#, kde-format
+msgid "%1 parameter words; a texture operator has at most 32"
+msgstr "%1 mots de paramètres ; un opérateur de texture en a au plus 32"
+
+#, kde-format
+msgctxt "@info"
+msgid "%1 took back its last step."
+msgstr "%1 a retiré sa dernière étape."
+
+#, kde-format
+msgctxt "@info activity line"
+msgid "%1 took back its last step."
+msgstr "%1 a retiré sa dernière étape."
+
+#, kde-format
+msgctxt "@info %1 is a partner's name, %2 what the step does"
+msgid "%1 wants to: %2"
+msgstr "%1 veut : %2"
+
+#, kde-format
+msgctxt "an operator's class and its name, for the journal"
+msgid "%1 “%2”"
+msgstr "%1 « %2 »"
+
+#, kde-format
+msgctxt "@label a parameter's name, as werkkzeug3 writes it, before its value"
+msgid "%1:"
+msgstr "%1 :"
+
+#, kde-format
+msgctxt "@info activity line: partner, tool"
+msgid "%1: %2 was refused."
+msgstr "%1 : %2 a été refusé."
+
+#, kde-format
+msgctxt "@info %2 width, %3 height, %4 seconds; %1 operators"
+msgid "%2 × %3 pixels, %1 operator, %4 s"
+msgid_plural "%2 × %3 pixels, %1 operators, %4 s"
+msgstr[0] "%2 × %3 pixels, %1 opérateur, %4 s"
+msgstr[1] "%2 × %3 pixels, %1 opérateurs, %4 s"
+
+#, kde-format
+msgid "&View"
+msgstr "&Affichage"
+
+#, kde-format
+msgctxt "separator of a list of names"
+msgid ", "
+msgstr ", "
+
+#, kde-format
+msgid "0x%1 is not a class of werkkzeug3"
+msgstr "0x%1 n'est pas une classe de werkkzeug3"
+
+#, kde-format
+msgctxt "@title:window"
+msgid "A Partner Asks"
+msgstr "Un partenaire demande"
+
+#, kde-format
+msgctxt "@info"
+msgid "A drawing that needs more is stopped and says so. The limits hold for the preview and for the textures a partner draws."
+msgstr "Un dessin qui demande davantage est arrêté et le dit. Les limites valent pour l'aperçu et pour les textures qu'un partenaire dessine."
+
+#, kde-format
+msgctxt "@info"
+msgid "A partner's change is applied at once, under the partner's name, and shown. You undo it like any other step."
+msgstr "La modification d'un partenaire est appliquée aussitôt, sous le nom du partenaire, et montrée. Vous l'annulez comme toute autre étape."
+
+#, kde-format
+msgctxt "@info"
+msgid "A partner's change is kept as a suggestion. The project stays as it is until you take it."
+msgstr "La modification d'un partenaire est gardée comme suggestion. Le projet reste tel quel jusqu'à ce que vous l'acceptiez."
+
+#, kde-format
+msgctxt "@title:group"
+msgid "A suggestion waits for your answer"
+msgstr "Une suggestion attend votre réponse"
+
+#, kde-format
+msgctxt "@info:shell"
+msgid "A werkkzeug3 project file (.k) to open"
+msgstr "Un fichier de projet werkkzeug3 (.k) à ouvrir"
+
+#, kde-format
+msgctxt "@title:tab"
+msgid "AI Partners"
+msgstr "Partenaires IA"
+
+#, kde-format
+msgctxt "@title:window what AI partners do in this project"
+msgid "AI Partners"
+msgstr "Partenaires IA"
+
+msgid "Altona's image class is not built into this version"
+msgstr "la classe d'image d'Altona n'est pas intégrée à cette version"
+
+#, kde-format
+msgctxt "@info %1 is the partner's name"
+msgid "An AI partner has connected: %1. How should AI partners work on your projects?"
+msgstr "Un partenaire IA s'est connecté : %1. Comment les partenaires IA doivent-ils travailler sur vos projets ?"
+
+#, kde-format
+msgctxt "@info %1 is a path"
+msgid "Another Stereo Werkkzeug window holds the partners' socket (%1). AI partners work in that window; this one does not hear them."
+msgstr "Une autre fenêtre de Stereo Werkkzeug tient le socket des partenaires (%1). Les partenaires IA travaillent dans cette fenêtre-là ; celle-ci ne les entend pas."
+
+#, kde-format
+msgctxt "@item a step's state"
+msgid "Applied"
+msgstr "Appliquée"
+
+#, kde-format
+msgctxt "@option:radio a way AI partners work"
+msgid "Apply and show"
+msgstr "Appliquer et montrer"
+
+#, kde-format
+msgctxt "@option:radio a way AI partners work"
+msgid "Ask each time"
+msgstr "Demander à chaque fois"
+
+#, kde-format
+msgctxt "@title:column who made the step"
+msgid "By"
+msgstr "Par"
+
+#, kde-format
+msgctxt "a step in the journal: parameter, operator"
+msgid "Change %1 of %2"
+msgstr "Modifier %1 de %2"
+
+#, kde-format
+msgctxt "@info accessible name"
+msgid "Checksum of the picture"
+msgstr "Somme de contrôle de l'image"
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Choose…"
+msgstr "Choisir…"
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Configure Stereo Werkkzeug"
+msgstr "Configurer Stereo Werkkzeug"
+
+#, kde-format
+msgctxt "@info %1 is a list of names"
+msgid "Connected: %1"
+msgstr "Connecté : %1"
+
+#, kde-format
+msgctxt "@info:credit"
+msgid "Daniel Campos Ramos"
+msgstr "Daniel Campos Ramos"
+
+#, kde-format
+msgctxt "@action:button leave the suggestion waiting"
+msgid "Decide Later"
+msgstr "Décider plus tard"
+
+#, kde-format
+msgctxt "@option:check"
+msgid "Draw Past Text Operators"
+msgstr "Dessiner au-delà des opérateurs Text"
+
+#, kde-format
+msgctxt "@title:tab"
+msgid "Drawing"
+msgstr "Dessin"
+
+#, kde-format
+msgctxt "@action:button drop a partner's suggestion"
+msgid "Drop"
+msgstr "Abandonner"
+
+#, kde-format
+msgctxt "@info:credit"
+msgid "Farbrausch"
+msgstr "Farbrausch"
+
+msgid "GeloetTex is not built yet"
+msgstr "GeloetTex n'est pas encore intégré"
+
+#, kde-format
+msgctxt "@title:window"
+msgid "How AI Partners Work"
+msgstr "Comment travaillent les partenaires IA"
+
+#, kde-format
+msgctxt "@info %1 is the way of working"
+msgid "How partners work: %1"
+msgstr "Comment travaillent les partenaires : %1"
+
+#, kde-format
+msgctxt "@info"
+msgid "How should AI partners work on your projects?"
+msgstr "Comment les partenaires IA doivent-ils travailler sur vos projets ?"
+
+msgid "Import reads an image file, which is not built yet"
+msgstr "Import lit un fichier image, ce qui n'est pas encore intégré"
+
+#, kde-format
+msgctxt "@title:window every change with its author"
+msgid "Journal"
+msgstr "Journal"
+
+#, kde-format
+msgctxt "@info accessible name"
+msgid "Journal of changes"
+msgstr "Journal des modifications"
+
+#, kde-format
+msgctxt "@label:spinbox"
+msgid "Memory one drawing may hold:"
+msgstr "Mémoire qu'un dessin peut occuper :"
+
+#, kde-format
+msgctxt "a step in the journal: the operator"
+msgid "Name %1"
+msgstr "Nommer %1"
+
+#, kde-format
+msgctxt "@label:textbox the operator's name"
+msgid "Name:"
+msgstr "Nom :"
+
+#, kde-format
+msgctxt "@option:radio take back the choice of how AI partners work"
+msgid "No choice: ask me again when a partner connects"
+msgstr "Aucun choix : me redemander quand un partenaire se connecte"
+
+#, kde-format
+msgctxt "@info"
+msgid "No operator is selected."
+msgstr "Aucun opérateur n'est sélectionné."
+
+#, kde-format
+msgctxt "@info %1 is a path"
+msgid "No partner is connected. A partner's server reaches this window at %1."
+msgstr "Aucun partenaire n'est connecté. Le serveur d'un partenaire atteint cette fenêtre à %1."
+
+#, kde-format
+msgctxt "@info"
+msgid "No runtime folder is set for this session (XDG_RUNTIME_DIR), so the partners' socket cannot be made. AI partners cannot reach this window."
+msgstr "Aucun dossier d'exécution n'est défini pour cette session (XDG_RUNTIME_DIR) ; le socket des partenaires ne peut donc pas être créé. Les partenaires IA ne peuvent pas atteindre cette fenêtre."
+
+#, kde-format
+msgctxt "@action:button close without choosing"
+msgid "Not Now"
+msgstr "Pas maintenant"
+
+#, kde-format
+msgctxt "@info no way of working is chosen yet"
+msgid "Not chosen yet"
+msgstr "Pas encore choisi"
+
+#, kde-format
+msgctxt "@info a line of werkkzeug3's panel this version only names"
+msgid "Not edited in this version."
+msgstr "Non modifiable dans cette version."
+
+#, kde-format
+msgctxt "@info a link or text the saved operator does not have"
+msgid "Not in this operator."
+msgstr "Absent de cet opérateur."
+
+#, kde-format
+msgctxt "@info a parameter the saved operator does not have"
+msgid "Not in this operator: it was saved with fewer parameter words."
+msgstr "Absent de cet opérateur : il a été enregistré avec moins de mots de paramètres."
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Open a werkkzeug3 Project"
+msgstr "Ouvrir un projet werkkzeug3"
+
+#, kde-format
+msgctxt "@info"
+msgid "Open a werkkzeug3 project to begin."
+msgstr "Ouvrez un projet werkkzeug3 pour commencer."
+
+#, kde-format
+msgctxt "@info accessible name of the page view"
+msgid "Operators of the page"
+msgstr "Opérateurs de la page"
+
+#, kde-format
+msgctxt "@title:window the list of the project's pages"
+msgid "Pages"
+msgstr "Pages"
+
+#, kde-format
+msgctxt "@info accessible name"
+msgid "Pages of the project"
+msgstr "Pages du projet"
+
+#, kde-format
+msgctxt "@title:window the selected operator's parameters"
+msgid "Parameters"
+msgstr "Paramètres"
+
+#, kde-format
+msgctxt "@info accessible name"
+msgid "Picture of the selected operator"
+msgstr "Image de l'opérateur sélectionné"
+
+#, kde-format
+msgctxt "@title:window the picture of the selected operator"
+msgid "Preview"
+msgstr "Aperçu"
+
+#, kde-format
+msgctxt "@info one line about the program"
+msgid "Procedural textures, built by people and AI partners together"
+msgstr "Textures procédurales, construites ensemble par des personnes et des partenaires IA"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "SHA-256 of the picture: its width and height, then every byte. The same procedure gives the same checksum on every system."
+msgstr "SHA-256 de l'image : sa largeur et sa hauteur, puis chaque octet. La même procédure donne la même somme de contrôle sur tous les systèmes."
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Save the Project As"
+msgstr "Enregistrer le projet sous"
+
+#, kde-format
+msgctxt "@info"
+msgid "Select an operator on the page to see its parameters."
+msgstr "Sélectionnez un opérateur sur la page pour voir ses paramètres."
+
+#, kde-format
+msgctxt "@title:column applied, undone or waiting"
+msgid "State"
+msgstr "État"
+
+#, kde-format
+msgctxt "@title:column the step's number"
+msgid "Step"
+msgstr "Étape"
+
+#, kde-format
+msgctxt "@info:credit"
+msgid "Stereo Werkkzeug"
+msgstr "Stereo Werkkzeug"
+
+#, kde-format
+msgctxt "@title the program's name"
+msgid "Stereo Werkkzeug"
+msgstr "Stereo Werkkzeug"
+
+#, kde-format
+msgctxt "@info"
+msgid "Stereo Werkkzeug is the work of Sparky Stereo OS on Farbrausch's werkkzeug. It is not a Farbrausch release. The texture operators are Farbrausch's own code, unchanged."
+msgstr "Stereo Werkkzeug est le travail de Sparky Stereo OS sur le werkkzeug de Farbrausch. Ce n'est pas une publication de Farbrausch. Les opérateurs de texture sont le code de Farbrausch, inchangé."
+
+#, kde-format
+msgctxt "@option:radio a way AI partners work"
+msgid "Suggest only"
+msgstr "Suggérer seulement"
+
+#, kde-format
+msgctxt "@item a step's state"
+msgid "Suggestion, waits for you"
+msgstr "Suggestion, vous attend"
+
+#, kde-format
+msgctxt "@action:button take a partner's suggestion into the project"
+msgid "Take"
+msgstr "Accepter"
+
+#, kde-format
+msgctxt "@info"
+msgid "Take it and the change is made under the partner's name; you can undo it. Drop it and the project stays as it is."
+msgstr "Acceptez-la et la modification est faite sous le nom du partenaire ; vous pouvez l'annuler. Abandonnez-la et le projet reste tel quel."
+
+msgid "Text is not built yet: it needs the font renderer that comes with a later version"
+msgstr "Text n'est pas encore intégré : il lui faut le moteur de rendu des polices qui arrive dans une version ultérieure"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "The Text operator comes with a later version. Unmarked, a texture that has one is not drawn, and that is said. Marked, a Text operator hands its input on undrawn, and the preview says how many did."
+msgstr "L'opérateur Text arrive dans une version ultérieure. Décochée, une texture qui en contient un n'est pas dessinée, et cela est dit. Cochée, un opérateur Text transmet son entrée sans dessiner, et l'aperçu dit combien l'ont fait."
+
+#, kde-format
+msgctxt "@info"
+msgid "The drawing program (swz-draw) could not be started, so no picture can be drawn."
+msgstr "Le programme de dessin (swz-draw) n'a pas pu être lancé ; aucune image ne peut donc être dessinée."
+
+#, kde-format
+msgctxt "@info"
+msgid "The drawing program (swz-draw) is not installed beside the editor, so no picture can be drawn. Install the package again."
+msgstr "Le programme de dessin (swz-draw) n'est pas installé à côté de l'éditeur ; aucune image ne peut donc être dessinée. Réinstallez le paquet."
+
+#, kde-format
+msgctxt "@info %1 is a number"
+msgid "The drawing program ended without an answer (exit status %1)."
+msgstr "Le programme de dessin s'est terminé sans réponse (code de sortie %1)."
+
+#, kde-format
+msgctxt "@info"
+msgid "The drawing program's answer is not a whole picture."
+msgstr "La réponse du programme de dessin n'est pas une image entière."
+
+#, kde-format
+msgctxt "@info"
+msgid "The drawing was stopped: it ran longer than the limit of %1 seconds. The limit is in the settings."
+msgstr "Le dessin a été arrêté : il a duré plus longtemps que la limite de %1 secondes. La limite se trouve dans la configuration."
+
+#, kde-format
+msgctxt "@info %1 is the reason, a sentence"
+msgid "The editor's rules do not draw this operator: %1."
+msgstr "Les règles de l'éditeur ne dessinent pas cet opérateur : %1."
+
+#, kde-format
+msgctxt "@info:credit"
+msgid "The maths the operators draw with: Rich Felker and the musl contributors"
+msgstr "Les mathématiques avec lesquelles les opérateurs dessinent : Rich Felker et les contributeurs de musl"
+
+#, kde-format
+msgctxt "@info"
+msgid "The operator code crashed while drawing. It ran in a process of its own, so the project and the window are unharmed."
+msgstr "Le code de l'opérateur a planté pendant le dessin. Il tournait dans un processus à part ; le projet et la fenêtre sont donc intacts."
+
+#, kde-format
+msgctxt "@info:status"
+msgid "The operators are Farbrausch's."
+msgstr "Les opérateurs sont ceux de Farbrausch."
+
+#, kde-format
+msgctxt "@info %1 is a path, %2 the system's reason"
+msgid "The partners' socket could not be made at %1: %2. AI partners cannot reach this window."
+msgstr "Le socket des partenaires n'a pas pu être créé à %1 : %2. Les partenaires IA ne peuvent pas atteindre cette fenêtre."
+
+#, kde-format
+msgctxt "@info"
+msgid "The project has changes that are not saved. Save them?"
+msgstr "Le projet contient des modifications non enregistrées. Les enregistrer ?"
+
+#, kde-format
+msgctxt "@info %1 the reason, a sentence"
+msgid "The project was not saved: %1."
+msgstr "Le projet n'a pas été enregistré : %1."
+
+#, kde-format
+msgctxt "@info"
+msgid "The text holds the character “%1”. A werkkzeug3 project keeps text as single bytes (Latin-1), which cannot hold it."
+msgstr "Le texte contient le caractère « %1 ». Un projet werkkzeug3 garde le texte en octets simples (Latin-1), qui ne peuvent pas le contenir."
+
+#, kde-format
+msgctxt "@info"
+msgid "This operator's class is not one of werkkzeug3's table; its parameters are kept as they are."
+msgstr "La classe de cet opérateur ne figure pas dans la table de werkkzeug3 ; ses paramètres sont gardés tels quels."
+
+#, kde-format
+msgctxt "@info shown on an empty page"
+msgid "This page has no operators."
+msgstr "Cette page n'a pas d'opérateur."
+
+#, kde-format
+msgctxt "@label:spinbox"
+msgid "Time one drawing may take:"
+msgstr "Temps qu'un dessin peut prendre :"
+
+#, kde-format
+msgctxt "@item a step's state"
+msgid "Undone"
+msgstr "Annulée"
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Unsaved Changes"
+msgstr "Modifications non enregistrées"
+
+#, kde-format
+msgctxt "@info"
+msgid "Until you choose, every change of a partner is refused. Partners can still read and draw the project."
+msgstr "Tant que vous n'avez pas choisi, toute modification d'un partenaire est refusée. Les partenaires peuvent toujours lire et dessiner le projet."
+
+msgid "VectorPath is not built yet"
+msgstr "VectorPath n'est pas encore intégré"
+
+msgid "Werkkzeug4's vector rasteriser is not built into this version"
+msgstr "le rastériseur vectoriel de Werkkzeug4 n'est pas intégré à cette version"
+
+#, kde-format
+msgctxt "@title:column what the step does"
+msgid "What"
+msgstr "Quoi"
+
+#, kde-format
+msgctxt "@info accessible name"
+msgid "What partners did"
+msgstr "Ce que les partenaires ont fait"
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Write Over It"
+msgstr "Écraser"
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Write Over the Opened File?"
+msgstr "Écraser le fichier ouvert ?"
+
+#, kde-format
+msgctxt "@info"
+msgid "You are asked about each change at once, and the partner waits for your answer."
+msgstr "On vous demande aussitôt pour chaque modification, et le partenaire attend votre réponse."
+
+#, kde-format
+msgctxt "@info activity line"
+msgid "You dropped %1's suggestion."
+msgstr "Vous avez abandonné la suggestion de %1."
+
+#, kde-format
+msgctxt "@info activity line"
+msgid "You dropped the suggestion."
+msgstr "Vous avez abandonné la suggestion."
+
+#, kde-format
+msgctxt "@info activity line: partner, step"
+msgid "You took %1's suggestion: %2"
+msgstr "Vous avez accepté la suggestion de %1 : %2"
+
+#, kde-format
+msgctxt "@info"
+msgid "Your choice is kept and used from now on. You can change it at any time in the settings. Until you choose, every change of a partner is refused."
+msgstr "Votre choix est gardé et s'applique désormais. Vous pouvez le changer à tout moment dans la configuration. Tant que vous n'avez pas choisi, toute modification d'un partenaire est refusée."
+
+#, kde-format
+msgid "a %1x%2 picture is too small for the operators (they work four pixels at a time)"
+msgstr "une image de %1x%2 est trop petite pour les opérateurs (ils travaillent quatre pixels à la fois)"
+
+#, kde-format
+msgid "a %1x%2 picture needs about %3 MB while it is made and the drawing already holds %4 MB; the limit is %5 MB"
+msgstr "une image de %1x%2 demande environ %3 Mo pendant sa fabrication et le dessin occupe déjà %4 Mo ; la limite est de %5 Mo"
+
+msgid "a change needs an open step, so that it has an author and can be undone"
+msgstr "une modification demande une étape ouverte, pour avoir un auteur et pouvoir être annulée"
+
+msgid "a document keeps at least one page"
+msgstr "un document garde au moins une page"
+
+#, kde-format
+msgid "a link has at most %1 bytes in werkkzeug3; \"%2\" has %3"
+msgstr "un lien a au plus %1 octets dans werkkzeug3 ; \"%2\" en a %3"
+
+msgid "a link holds a zero byte, which would end it in werkkzeug3"
+msgstr "un lien contient un octet nul, qui le terminerait dans werkkzeug3"
+
+#, kde-format
+msgid "a page counts %1 splines, more than the file can hold"
+msgstr "une page compte %1 splines, plus que le fichier ne peut en contenir"
+
+msgid "a page needs a name"
+msgstr "une page a besoin d'un nom"
+
+#, kde-format
+msgid "a page's name has at most %1 bytes in werkkzeug3; \"%2\" has %3"
+msgstr "le nom d'une page a au plus %1 octets dans werkkzeug3 ; \"%2\" en a %3"
+
+msgid "a page's name holds a zero byte, which would end it in werkkzeug3"
+msgstr "le nom d'une page contient un octet nul, qui le terminerait dans werkkzeug3"
+
+msgid "a partner's suggestion waits for the person's answer; take it or drop it first"
+msgstr "la suggestion d'un partenaire attend la réponse de la personne ; acceptez-la ou abandonnez-la d'abord"
+
+#, kde-format
+msgid "a spline counts %1 channels, more than the file can hold"
+msgstr "une spline compte %1 canaux, plus que le fichier ne peut en contenir"
+
+#, kde-format
+msgid "a spline counts %1 keys, more than the file can hold"
+msgstr "une spline compte %1 clés, plus que le fichier ne peut en contenir"
+
+msgid "a step is already open; commit or cancel it first"
+msgstr "une étape est déjà ouverte ; validez-la ou annulez-la d'abord"
+
+msgid "a step is open; commit or cancel it before redoing"
+msgstr "une étape est ouverte ; validez-la ou annulez-la avant de refaire"
+
+msgid "a step is open; commit or cancel it before the document is written"
+msgstr "une étape est ouverte ; validez-la ou annulez-la avant d'écrire le document"
+
+msgid "a step is open; commit or cancel it before undoing"
+msgstr "une étape est ouverte ; validez-la ou annulez-la avant d'annuler"
+
+msgid "a step needs a label that says what it does"
+msgstr "une étape a besoin d'un libellé qui dit ce qu'elle fait"
+
+msgid "a step needs its author's name"
+msgstr "une étape a besoin du nom de son auteur"
+
+#, kde-format
+msgid "a version %1 document keeps strings in an old form that cannot be added to"
+msgstr "un document de version %1 garde les chaînes sous une ancienne forme à laquelle on ne peut rien ajouter"
+
+#, kde-format
+msgid "an author is a person (0) or a partner (1), not %1"
+msgstr "un auteur est une personne (0) ou un partenaire (1), pas %1"
+
+msgid "an operator above it is itself marked as an error"
+msgstr "un opérateur au-dessus de lui est lui-même marqué comme erreur"
+
+msgid "an operator above it makes another kind of thing than it takes"
+msgstr "un opérateur au-dessus de lui produit un autre genre de chose que ce qu'il prend"
+
+#, kde-format
+msgid "an operator is at least one cell wide, not %1"
+msgstr "un opérateur est large d'au moins une cellule, pas de %1"
+
+#, kde-format
+msgid "an operator's name has at most %1 bytes in werkkzeug3; \"%2\" has %3"
+msgstr "le nom d'un opérateur a au plus %1 octets dans werkkzeug3 ; \"%2\" en a %3"
+
+msgid "an operator's name holds a zero byte, which would end it in werkkzeug3"
+msgstr "le nom d'un opérateur contient un octet nul, qui le terminerait dans werkkzeug3"
+
+#, kde-format
+msgctxt "a partner that gave no name"
+msgid "an unnamed partner"
+msgstr "un partenaire sans nom"
+
+msgid "another operator has the same name"
+msgstr "un autre opérateur porte le même nom"
+
+msgid "bump of pictures of different sizes"
+msgstr "bump d'images de tailles différentes"
+
+#, kde-format
+msgid "class 0x%1 is not a texture operator of werkkzeug3"
+msgstr "la classe 0x%1 n'est pas un opérateur de texture de werkkzeug3"
+
+#, kde-format
+msgid "class number %1 has no parameter line %2"
+msgstr "la classe numéro %1 n'a pas de ligne de paramètre %2"
+
+#, kde-format
+msgid "colour mode %1 is outside 0..5"
+msgstr "le mode de couleur %1 est hors de 0..5"
+
+#, kde-format
+msgid "frequency %1 and octaves %2 are outside 0..16"
+msgstr "la fréquence %1 et les octaves %2 sont hors de 0..16"
+
+msgid "gave nothing"
+msgstr "n'a rien donné"
+
+#, kde-format
+msgid "has %1 parameter words; this operator reads %2"
+msgstr "a %1 mots de paramètres ; cet opérateur en lit %2"
+
+#, kde-format
+msgid "height %1: no operator has that name"
+msgstr "height %1 : aucun opérateur ne porte ce nom"
+
+#, kde-format
+msgid "input %1 is missing"
+msgstr "l'entrée %1 manque"
+
+msgid "it is bypassed and has a name"
+msgstr "il est contourné (bypass) et porte un nom"
+
+msgid "it is hidden"
+msgstr "il est masqué"
+
+msgid "its class is not one of werkkzeug3's"
+msgstr "sa classe n'est pas une de celles de werkkzeug3"
+
+#, kde-format
+msgid "line %1: \"%2\" is not a colour (#aarrggbb)"
+msgstr "ligne %1 : \"%2\" n'est pas une couleur (#aarrggbb)"
+
+#, kde-format
+msgid "line %1: \"%2\" is not a decimal number"
+msgstr "ligne %1 : \"%2\" n'est pas un nombre décimal"
+
+#, kde-format
+msgid "line %1: \"%2\" is not a finite number (write the word as 0x...)"
+msgstr "ligne %1 : \"%2\" n'est pas un nombre fini (écrivez le mot sous la forme 0x...)"
+
+#, kde-format
+msgid "line %1: \"%2\" is not a hexadecimal digit"
+msgstr "ligne %1 : \"%2\" n'est pas un chiffre hexadécimal"
+
+#, kde-format
+msgid "line %1: \"%2\" is not a line this text has"
+msgstr "ligne %1 : \"%2\" n'est pas une ligne que ce texte connaît"
+
+#, kde-format
+msgid "line %1: \"%2\" is not a number"
+msgstr "ligne %1 : \"%2\" n'est pas un nombre"
+
+#, kde-format
+msgid "line %1: \"%2\" is not a word"
+msgstr "ligne %1 : \"%2\" n'est pas un mot"
+
+#, kde-format
+msgid "line %1: \"%2\" is not a word in hexadecimal"
+msgstr "ligne %1 : \"%2\" n'est pas un mot en hexadécimal"
+
+#, kde-format
+msgid "line %1: %2 %3: %4 values, the operator takes %5"
+msgstr "ligne %1 : %2 %3 : %4 valeurs, l'opérateur en prend %5"
+
+#, kde-format
+msgid "line %1: %2 %3: takes %4 input(s), the graph gives %5"
+msgstr "ligne %1 : %2 %3 : prend %4 entrée(s), le graphe en donne %5"
+
+#, kde-format
+msgid "line %1: %2 %3: takes at least one input"
+msgstr "ligne %1 : %2 %3 : prend au moins une entrée"
+
+#, kde-format
+msgid "line %1: %2 does not fit 32 bits"
+msgstr "ligne %1 : %2 ne tient pas sur 32 bits"
+
+#, kde-format
+msgid "line %1: %2 line without a="
+msgstr "ligne %1 : ligne %2 sans a="
+
+#, kde-format
+msgid "line %1: %2 line without at="
+msgstr "ligne %1 : ligne %2 sans at="
+
+#, kde-format
+msgid "line %1: %2 line without b="
+msgstr "ligne %1 : ligne %2 sans b="
+
+#, kde-format
+msgid "line %1: %2 line without c="
+msgstr "ligne %1 : ligne %2 sans c="
+
+#, kde-format
+msgid "line %1: %2 line without conv="
+msgstr "ligne %1 : ligne %2 sans conv="
+
+#, kde-format
+msgid "line %1: %2 line without extra="
+msgstr "ligne %1 : ligne %2 sans extra="
+
+#, kde-format
+msgid "line %1: %2 line without fake="
+msgstr "ligne %1 : ligne %2 sans fake="
+
+#, kde-format
+msgid "line %1: %2 line without head="
+msgstr "ligne %1 : ligne %2 sans head="
+
+#, kde-format
+msgid "line %1: %2 line without id="
+msgstr "ligne %1 : ligne %2 sans id="
+
+#, kde-format
+msgid "line %1: %2 line without keys="
+msgstr "ligne %1 : ligne %2 sans keys="
+
+#, kde-format
+msgid "line %1: %2 line without name="
+msgstr "ligne %1 : ligne %2 sans name="
+
+#, kde-format
+msgid "line %1: %2 line without next="
+msgstr "ligne %1 : ligne %2 sans next="
+
+#, kde-format
+msgid "line %1: %2 line without nova="
+msgstr "ligne %1 : ligne %2 sans nova="
+
+#, kde-format
+msgid "line %1: %2 line without oldanims="
+msgstr "ligne %1 : ligne %2 sans oldanims="
+
+#, kde-format
+msgid "line %1: %2 line without op="
+msgstr "ligne %1 : ligne %2 sans op="
+
+#, kde-format
+msgid "line %1: %2 line without owner="
+msgstr "ligne %1 : ligne %2 sans owner="
+
+#, kde-format
+msgid "line %1: %2 line without owners="
+msgstr "ligne %1 : ligne %2 sans owners="
+
+#, kde-format
+msgid "line %1: %2 line without page="
+msgstr "ligne %1 : ligne %2 sans page="
+
+#, kde-format
+msgid "line %1: %2 line without reserved="
+msgstr "ligne %1 : ligne %2 sans reserved="
+
+#, kde-format
+msgid "line %1: %2 line without sample="
+msgstr "ligne %1 : ligne %2 sans sample="
+
+#, kde-format
+msgid "line %1: %2 line without scratch="
+msgstr "ligne %1 : ligne %2 sans scratch="
+
+#, kde-format
+msgid "line %1: %2 line without scroll="
+msgstr "ligne %1 : ligne %2 sans scroll="
+
+#, kde-format
+msgid "line %1: %2 line without show="
+msgstr "ligne %1 : ligne %2 sans show="
+
+#, kde-format
+msgid "line %1: %2 line without song="
+msgstr "ligne %1 : ligne %2 sans song="
+
+#, kde-format
+msgid "line %1: %2 line without spline="
+msgstr "ligne %1 : ligne %2 sans spline="
+
+#, kde-format
+msgid "line %1: %2 line without tree="
+msgstr "ligne %1 : ligne %2 sans tree="
+
+#, kde-format
+msgid "line %1: %2 line without version="
+msgstr "ligne %1 : ligne %2 sans version="
+
+#, kde-format
+msgid "line %1: %2 line without words="
+msgstr "ligne %1 : ligne %2 sans words="
+
+#, kde-format
+msgid "line %1: %2 numbers wanted in \"%3\""
+msgstr "ligne %1 : %2 nombres attendus dans \"%3\""
+
+#, kde-format
+msgid "line %1: %2 words wanted, %3 given"
+msgstr "ligne %1 : %2 mots attendus, %3 donnés"
+
+#, kde-format
+msgid "line %1: %2 words wanted, none given"
+msgstr "ligne %1 : %2 mots attendus, aucun donné"
+
+#, kde-format
+msgid "line %1: %2: \"%3\" does not fit 32 bits"
+msgstr "ligne %1 : %2 : \"%3\" ne tient pas sur 32 bits"
+
+#, kde-format
+msgid "line %1: %2: \"%3\" is not a colour (#aarrggbb)"
+msgstr "ligne %1 : %2 : \"%3\" n'est pas une couleur (#aarrggbb)"
+
+#, kde-format
+msgid "line %1: %2: \"%3\" is not a decimal number"
+msgstr "ligne %1 : %2 : \"%3\" n'est pas un nombre décimal"
+
+#, kde-format
+msgid "line %1: %2: \"%3\" is not a finite number"
+msgstr "ligne %1 : %2 : \"%3\" n'est pas un nombre fini"
+
+#, kde-format
+msgid "line %1: %2: \"%3\" is not a whole number"
+msgstr "ligne %1 : %2 : \"%3\" n'est pas un nombre entier"
+
+#, kde-format
+msgid "line %1: %2: more than %3 inputs"
+msgstr "ligne %1 : %2 : plus de %3 entrées"
+
+#, kde-format
+msgid "line %1: %2: the input %3 is not defined above it"
+msgstr "ligne %1 : %2 : l'entrée %3 n'est pas définie au-dessus"
+
+#, kde-format
+msgid "line %1: %2: there is no operator %3"
+msgstr "ligne %1 : %2 : il n'y a pas d'opérateur %3"
+
+#, kde-format
+msgid "line %1: \\%2 is not an escape this text has"
+msgstr "ligne %1 : \\%2 n'est pas un échappement que ce texte connaît"
+
+#, kde-format
+msgid "line %1: \\x wants two hexadecimal digits"
+msgstr "ligne %1 : \\x demande deux chiffres hexadécimaux"
+
+#, kde-format
+msgid "line %1: a %2 line holds one string in quotes"
+msgstr "ligne %1 : une ligne %2 contient une chaîne entre guillemets"
+
+#, kde-format
+msgid "line %1: a %2 line outside an operator"
+msgstr "ligne %1 : une ligne %2 hors d'un opérateur"
+
+#, kde-format
+msgid "line %1: a blob line holds one run of hexadecimal digits"
+msgstr "ligne %1 : une ligne blob contient une suite de chiffres hexadécimaux"
+
+#, kde-format
+msgid "line %1: a chan line outside a spline"
+msgstr "ligne %1 : une ligne chan hors d'une spline"
+
+#, kde-format
+msgid "line %1: a page line wants the page's name in quotes"
+msgstr "ligne %1 : une ligne page demande le nom de la page entre guillemets"
+
+#, kde-format
+msgid "line %1: a quote is never closed"
+msgstr "ligne %1 : un guillemet n'est jamais fermé"
+
+#, kde-format
+msgid "line %1: a second file line"
+msgstr "ligne %1 : une seconde ligne file"
+
+#, kde-format
+msgid "line %1: a second line of parameter words"
+msgstr "ligne %1 : une seconde ligne de mots de paramètres"
+
+#, kde-format
+msgid "line %1: a string ends in a backslash"
+msgstr "ligne %1 : une chaîne se termine par une barre oblique inverse"
+
+#, kde-format
+msgid "line %1: a string in quotes is wanted, not %2"
+msgstr "ligne %1 : on attend une chaîne entre guillemets, pas %2"
+
+#, kde-format
+msgid "line %1: a tail line holds one run of hexadecimal digits"
+msgstr "ligne %1 : une ligne tail contient une suite de chiffres hexadécimaux"
+
+#, kde-format
+msgid "line %1: after the string, ~ and its %2 padding bytes are wanted, not \"%3\""
+msgstr "ligne %1 : après la chaîne, on attend ~ et ses %2 octets de remplissage, pas \"%3\""
+
+#, kde-format
+msgid "line %1: an animation operator has at most 4 extra words"
+msgstr "ligne %1 : un opérateur d'animation a au plus 4 mots supplémentaires"
+
+#, kde-format
+msgid "line %1: an empty value in \"%2\""
+msgstr "ligne %1 : une valeur vide dans \"%2\""
+
+#, kde-format
+msgid "line %1: an odd number of hexadecimal digits"
+msgstr "ligne %1 : un nombre impair de chiffres hexadécimaux"
+
+#, kde-format
+msgid "line %1: an oldstring line holds 32 words"
+msgstr "ligne %1 : une ligne oldstring contient 32 mots"
+
+#, kde-format
+msgid "line %1: an operator line is NAME OPERATOR INPUTS VALUES..."
+msgstr "ligne %1 : une ligne d'opérateur s'écrit NOM OPÉRATEUR ENTRÉES VALEURS..."
+
+#, kde-format
+msgid "line %1: bad padding"
+msgstr "ligne %1 : remplissage incorrect"
+
+#, kde-format
+msgid "line %1: depth takes five numbers: sunk and pop in pixels for an eye 1920 wide, then the heights of black, surface and white"
+msgstr "ligne %1 : depth prend cinq nombres : l'enfoncement et le jaillissement en pixels pour un œil large de 1920, puis les hauteurs du noir, de la surface et du blanc"
+
+#, kde-format
+msgid "line %1: depth: \"%2\" is not a finite number"
+msgstr "ligne %1 : depth : \"%2\" n'est pas un nombre fini"
+
+#, kde-format
+msgid "line %1: depth: \"%2\" is not a number"
+msgstr "ligne %1 : depth : \"%2\" n'est pas un nombre"
+
+#, kde-format
+msgid "line %1: depth: black (%2) must be below surface (%3) when something sinks"
+msgstr "ligne %1 : depth : le noir (%2) doit être sous la surface (%3) quand quelque chose s'enfonce"
+
+#, kde-format
+msgid "line %1: depth: sunk %2 and pop %3 must be 0 to 64 pixels (for an eye 1920 wide)"
+msgstr "ligne %1 : depth : l'enfoncement %2 et le jaillissement %3 doivent valoir de 0 à 64 pixels (pour un œil large de 1920)"
+
+#, kde-format
+msgid "line %1: depth: surface (%2) must be below white (%3) when something pops"
+msgstr "ligne %1 : depth : la surface (%2) doit être sous le blanc (%3) quand quelque chose jaillit"
+
+#, kde-format
+msgid "line %1: depth: the levels black, surface and white are whole numbers 0 to 255, not %2"
+msgstr "ligne %1 : depth : les niveaux noir, surface et blanc sont des nombres entiers de 0 à 255, pas %2"
+
+#, kde-format
+msgid "line %1: edge is wrap or cut, not %2"
+msgstr "ligne %1 : edge vaut wrap ou cut, pas %2"
+
+#, kde-format
+msgid "line %1: event for operator %2; the text has %3 (write raw:%4 to keep such a number)"
+msgstr "ligne %1 : événement pour l'opérateur %2 ; le texte en a %3 (écrivez raw:%4 pour garder un tel nombre)"
+
+#, kde-format
+msgid "line %1: list=%2 on a page without a scratch list"
+msgstr "ligne %1 : list=%2 sur une page sans liste de brouillon"
+
+#, kde-format
+msgid "line %1: more than %2 numbers in \"%3\""
+msgstr "ligne %1 : plus de %2 nombres dans \"%3\""
+
+#, kde-format
+msgid "line %1: more than %2 operators"
+msgstr "ligne %1 : plus de %2 opérateurs"
+
+#, kde-format
+msgid "line %1: more than %2 words"
+msgstr "ligne %1 : plus de %2 mots"
+
+#, kde-format
+msgid "line %1: more than %2 words in \"%3\""
+msgstr "ligne %1 : plus de %2 mots dans \"%3\""
+
+#, kde-format
+msgid "line %1: one oldanimwords line with one run of words"
+msgstr "ligne %1 : une seule ligne oldanimwords avec une suite de mots"
+
+#, kde-format
+msgid "line %1: operator on page %2; the text has %3 pages"
+msgstr "ligne %1 : opérateur sur la page %2 ; le texte a %3 pages"
+
+#, kde-format
+msgid "line %1: pages come before the operators"
+msgstr "ligne %1 : les pages viennent avant les opérateurs"
+
+#, kde-format
+msgid "line %1: spline on page %2; the text has %3 pages"
+msgstr "ligne %1 : spline sur la page %2 ; le texte a %3 pages"
+
+#, kde-format
+msgid "line %1: text after the end line"
+msgstr "ligne %1 : du texte après la ligne end"
+
+#, kde-format
+msgid "line %1: the file line must come first"
+msgstr "ligne %1 : la ligne file doit venir en premier"
+
+#, kde-format
+msgid "line %1: the name %2 is longer than %3 letters"
+msgstr "ligne %1 : le nom %2 dépasse %3 lettres"
+
+#, kde-format
+msgid "line %1: the name %2 is used twice"
+msgstr "ligne %1 : le nom %2 est utilisé deux fois"
+
+#, kde-format
+msgid "line %1: the operator before this line says blobsize=%2 and has %3 blob bytes (%4 wanted, padded to whole words)"
+msgstr "ligne %1 : l'opérateur avant cette ligne dit blobsize=%2 et a %3 octets de blob (%4 attendus, complétés à des mots entiers)"
+
+#, kde-format
+msgid "line %1: the outer form has version 1 only, not %2"
+msgstr "ligne %1 : la forme externe n'a que la version 1, pas %2"
+
+#, kde-format
+msgid "line %1: the text does not start with \"%2\""
+msgstr "ligne %1 : le texte ne commence pas par \"%2\""
+
+#, kde-format
+msgid "line %1: version %2; werkkzeug3 has %3 to %4"
+msgstr "ligne %1 : version %2 ; werkkzeug3 a les versions %3 à %4"
+
+#, kde-format
+msgid "lit %1: no operator has that name"
+msgstr "lit %1 : aucun opérateur ne porte ce nom"
+
+msgid "loading an image file is not built into this version"
+msgstr "le chargement d'un fichier image n'est pas intégré à cette version"
+
+#, kde-format
+msgid "mask mode %1 is outside 0..3"
+msgstr "le mode de masque %1 est hors de 0..3"
+
+msgid "mask of pictures of different sizes"
+msgstr "masque d'images de tailles différentes"
+
+#, kde-format
+msgid "merge mode %1 is outside 0..10"
+msgstr "le mode de fusion %1 est hors de 0..10"
+
+#, kde-format
+msgid "merge of pictures of different sizes (%1x%2 and %3x%4)"
+msgstr "fusion d'images de tailles différentes (%1x%2 et %3x%4)"
+
+msgid "more than 256 operators sit above it"
+msgstr "plus de 256 opérateurs se trouvent au-dessus de lui"
+
+#, kde-format
+msgctxt "@info:credit"
+msgid "musl"
+msgstr "musl"
+
+#, kde-format
+msgid "new size %1, %2 is outside 0..14"
+msgstr "la nouvelle taille %1, %2 est hors de 0..14"
+
+msgid "no step is open"
+msgstr "aucune étape n'est ouverte"
+
+msgid "no suggestion is waiting"
+msgstr "aucune suggestion n'attend"
+
+msgid "nothing is wrong with it"
+msgstr "il n'a rien d'anormal"
+
+#, kde-format
+msgid "operator #%1 (%2): a value is cut short"
+msgstr "opérateur #%1 (%2) : une valeur est tronquée"
+
+#, kde-format
+msgid "operator #%1 (%2): a whole number is cut short"
+msgstr "opérateur #%1 (%2) : un nombre entier est tronqué"
+
+#, kde-format
+msgid "operator #%1 (%2): bad input list"
+msgstr "opérateur #%1 (%2) : liste d'entrées incorrecte"
+
+#, kde-format
+msgid "operator #%1 (%2): input %3 is not defined above it"
+msgstr "opérateur #%1 (%2) : l'entrée %3 n'est pas définie au-dessus"
+
+#, kde-format
+msgid "operator #%1 (%2): takes %3 input(s), the graph gives %4"
+msgstr "opérateur #%1 (%2) : prend %3 entrée(s), le graphe en donne %4"
+
+#, kde-format
+msgid "operator #%1: the number %2 is not an operator"
+msgstr "opérateur #%1 : le nombre %2 n'est pas un opérateur"
+
+#, kde-format
+msgid "operator %1 (%2) hands on one input and has %3"
+msgstr "l'opérateur %1 (%2) transmet une entrée et en a %3"
+
+#, kde-format
+msgid "operator %1 (%2) has %3 inputs and takes %4"
+msgstr "l'opérateur %1 (%2) a %3 entrées et en prend %4"
+
+#, kde-format
+msgid "operator %1 (%2) has %3 inputs; an operator takes at most %4"
+msgstr "l'opérateur %1 (%2) a %3 entrées ; un opérateur en prend au plus %4"
+
+#, kde-format
+msgid "operator %1 (%2) has %3 inputs; the portable forms hold %4"
+msgstr "l'opérateur %1 (%2) a %3 entrées ; les formes portables en contiennent %4"
+
+#, kde-format
+msgid "operator %1 (%2): value %3 does not read back as the same number"
+msgstr "opérateur %1 (%2) : la valeur %3 ne se relit pas comme le même nombre"
+
+#, kde-format
+msgid "operator %1 (%2): value %3 is not a finite number, which typed text cannot say"
+msgstr "opérateur %1 (%2) : la valeur %3 n'est pas un nombre fini, ce que le texte typé ne sait pas dire"
+
+#, kde-format
+msgid "operator %1 (%2): value %3 is too long to type"
+msgstr "opérateur %1 (%2) : la valeur %3 est trop longue à écrire"
+
+#, kde-format
+msgid "operator %1 counts %2 animation operators, more than the file can hold"
+msgstr "l'opérateur %1 compte %2 opérateurs d'animation, plus que le fichier ne peut en contenir"
+
+#, kde-format
+msgid "operator %1 counts %2 strings, more than the file can hold"
+msgstr "l'opérateur %1 compte %2 chaînes, plus que le fichier ne peut en contenir"
+
+#, kde-format
+msgid "operator %1 has %2 links; link %3 does not exist"
+msgstr "l'opérateur %1 a %2 liens ; le lien %3 n'existe pas"
+
+#, kde-format
+msgid "operator %1 has %2 parameter words; words %3 to %4 do not exist"
+msgstr "l'opérateur %1 a %2 mots de paramètres ; les mots %3 à %4 n'existent pas"
+
+#, kde-format
+msgid "operator %1 has %2 strings; string %3 does not exist"
+msgstr "l'opérateur %1 a %2 chaînes ; la chaîne %3 n'existe pas"
+
+#, kde-format
+msgid "operator %1 has list number %2; a page has its own list (0) and a scratch list (1)"
+msgstr "l'opérateur %1 a le numéro de liste %2 ; une page a sa propre liste (0) et une liste de brouillon (1)"
+
+#, kde-format
+msgid "operator %1 is of class 0x%2, which the portable forms do not have"
+msgstr "l'opérateur %1 est de la classe 0x%2, que les formes portables n'ont pas"
+
+#, kde-format
+msgid "operator %1 is on the scratch list of page %2, which has none"
+msgstr "l'opérateur %1 est sur la liste de brouillon de la page %2, qui n'en a pas"
+
+#, kde-format
+msgid "operator %1 of %2 (%3): %4"
+msgstr "opérateur %1 sur %2 (%3) : %4"
+
+#, kde-format
+msgid "operator %1 says it is on page %2; the file has %3 pages"
+msgstr "l'opérateur %1 dit être sur la page %2 ; le fichier a %3 pages"
+
+#, kde-format
+msgid "operator %1 takes operator %2, which is not before it"
+msgstr "l'opérateur %1 prend l'opérateur %2, qui ne le précède pas"
+
+#, kde-format
+msgid "operator %1: %2 links, its convention 0x%3 says %4"
+msgstr "opérateur %1 : %2 liens, sa convention 0x%3 en dit %4"
+
+#, kde-format
+msgid "operator %1: %2 parameter words, its convention 0x%3 says %4"
+msgstr "opérateur %1 : %2 mots de paramètres, sa convention 0x%3 en dit %4"
+
+#, kde-format
+msgid "operator %1: %2 spline names, its convention 0x%3 says %4"
+msgstr "opérateur %1 : %2 noms de spline, sa convention 0x%3 en dit %4"
+
+#, kde-format
+msgid "operator %1: an animation operator of kind %2 with the wrong extra words or name"
+msgstr "opérateur %1 : un opérateur d'animation de genre %2 avec des mots supplémentaires ou un nom incorrects"
+
+#, kde-format
+msgid "operator %1: an oldstring line holds 32 words"
+msgstr "opérateur %1 : une ligne oldstring contient 32 mots"
+
+#, kde-format
+msgid "operator %1: version %2 has no anim lines"
+msgstr "opérateur %1 : la version %2 n'a pas de lignes anim"
+
+#, kde-format
+msgid "operator %1: version %2 has no binary objects"
+msgstr "opérateur %1 : la version %2 n'a pas d'objets binaires"
+
+#, kde-format
+msgid "operator %1: version %2 has no oldstring line"
+msgstr "opérateur %1 : la version %2 n'a pas de ligne oldstring"
+
+#, kde-format
+msgid "operator %1: version %2 has no string lines"
+msgstr "opérateur %1 : la version %2 n'a pas de lignes string"
+
+#, kde-format
+msgid "operator %1: version %2 wants an oldstring line exactly when the convention has a string"
+msgstr "opérateur %1 : la version %2 demande une ligne oldstring exactement quand la convention a une chaîne"
+
+msgid "operators with a binary object cannot be added yet"
+msgstr "les opérateurs avec un objet binaire ne peuvent pas encore être ajoutés"
+
+msgid "out of memory for a binary object"
+msgstr "mémoire insuffisante pour : un objet binaire"
+
+msgid "out of memory for a page"
+msgstr "mémoire insuffisante pour : une page"
+
+msgid "out of memory for a spline"
+msgstr "mémoire insuffisante pour : une spline"
+
+msgid "out of memory for a spline's keys"
+msgstr "mémoire insuffisante pour : les clés d'une spline"
+
+msgid "out of memory for a string"
+msgstr "mémoire insuffisante pour : une chaîne"
+
+msgid "out of memory for an operator"
+msgstr "mémoire insuffisante pour : un opérateur"
+
+msgid "out of memory for an operator's parameters"
+msgstr "mémoire insuffisante pour : les paramètres d'un opérateur"
+
+msgid "out of memory for an operator's string"
+msgstr "mémoire insuffisante pour : la chaîne d'un opérateur"
+
+msgid "out of memory for strings"
+msgstr "mémoire insuffisante pour : des chaînes"
+
+msgid "out of memory for the catalogue"
+msgstr "mémoire insuffisante pour : le catalogue"
+
+msgid "out of memory for the connections"
+msgstr "mémoire insuffisante pour : les connexions"
+
+msgid "out of memory for the document"
+msgstr "mémoire insuffisante pour : le document"
+
+msgid "out of memory for the drawing"
+msgstr "mémoire insuffisante pour : le dessin"
+
+msgid "out of memory for the events"
+msgstr "mémoire insuffisante pour : les événements"
+
+msgid "out of memory for the file"
+msgstr "mémoire insuffisante pour : le fichier"
+
+msgid "out of memory for the graph"
+msgstr "mémoire insuffisante pour : le graphe"
+
+msgid "out of memory for the journal"
+msgstr "mémoire insuffisante pour : le journal"
+
+msgid "out of memory for the journal; the step was taken back"
+msgstr "mémoire insuffisante pour le journal ; l'étape a été retirée"
+
+msgid "out of memory for the list of textures"
+msgstr "mémoire insuffisante pour : la liste des textures"
+
+msgid "out of memory for the old animations"
+msgstr "mémoire insuffisante pour : les anciennes animations"
+
+msgid "out of memory for the operators"
+msgstr "mémoire insuffisante pour : les opérateurs"
+
+msgid "out of memory for the packed graph"
+msgstr "mémoire insuffisante pour : le graphe compacté"
+
+msgid "out of memory for the pages"
+msgstr "mémoire insuffisante pour : les pages"
+
+msgid "out of memory for the parameters"
+msgstr "mémoire insuffisante pour : les paramètres"
+
+msgid "out of memory for the picture"
+msgstr "mémoire insuffisante pour : l'image"
+
+msgid "out of memory for the remarks"
+msgstr "mémoire insuffisante pour : les remarques"
+
+msgid "out of memory for the rest of the file"
+msgstr "mémoire insuffisante pour : le reste du fichier"
+
+msgid "out of memory for the splines"
+msgstr "mémoire insuffisante pour : les splines"
+
+msgid "out of memory for the text"
+msgstr "mémoire insuffisante pour : le texte"
+
+msgid "out of memory for the text's bytes"
+msgstr "mémoire insuffisante pour : les octets du texte"
+
+msgid "out of memory for the text's words"
+msgstr "mémoire insuffisante pour : les mots du texte"
+
+msgid "out of memory for the typed text"
+msgstr "mémoire insuffisante pour : le texte typé"
+
+#, kde-format
+msgid "page %1: a channel says %2 keys and holds %3 words"
+msgstr "page %1 : un canal dit %2 clés et contient %3 mots"
+
+#, kde-format
+msgid "page %1: a spline says %2 channels and has %3 chan lines"
+msgstr "page %1 : une spline dit %2 canaux et a %3 lignes chan"
+
+#, kde-format
+msgid "page %1: version %2 has no splines"
+msgstr "page %1 : la version %2 n'a pas de splines"
+
+#, kde-format
+msgid "size exponents %1 and %2 are outside 0..13 (a side of 1 to 8192 pixels)"
+msgstr "les exposants de taille %1 et %2 sont hors de 0..13 (un côté de 1 à 8192 pixels)"
+
+#, kde-format
+msgid "takes %1 input(s) and has %2"
+msgstr "prend %1 entrée(s) et en a %2"
+
+msgid "takes at least one input"
+msgstr "prend au moins une entrée"
+
+msgid "takes at least one input and has none"
+msgstr "prend au moins une entrée et n'en a aucune"
+
+#, kde-format
+msgid "takes no input and has %1"
+msgstr "ne prend aucune entrée et en a %1"
+
+msgid "the bytes are neither typed text nor a packed graph (STG2)"
+msgstr "ces octets ne sont ni du texte typé ni un graphe compacté (STG2)"
+
+msgid "the bytes are not a packed graph (STG2)"
+msgstr "ces octets ne sont pas un graphe compacté (STG2)"
+
+#, kde-format
+msgid "the chunk is of kind 0x%1, a werkkzeug3 document is 0x%2"
+msgstr "le bloc est du genre 0x%1, un document werkkzeug3 est 0x%2"
+
+#, kde-format
+msgid "the convention 0x%1 has %2 parameter words, %3 were given"
+msgstr "la convention 0x%1 a %2 mots de paramètres, %3 ont été donnés"
+
+#, kde-format
+msgid "the document is version %1; werkkzeug3 reads %2 to %3"
+msgstr "le document est en version %1 ; werkkzeug3 lit les versions %2 à %3"
+
+#, kde-format
+msgid "the document says it is %1 words long, and no \">>>>\" stands there"
+msgstr "le document dit faire %1 mots, et aucun \">>>>\" ne se trouve à cet endroit"
+
+#, kde-format
+msgid "the document's parts end at byte %1 and its header says byte %2"
+msgstr "les parties du document se terminent à l'octet %1 et son en-tête dit l'octet %2"
+
+#, kde-format
+msgid "the drawing was stopped after %1 seconds, before operator %2 of %3 (%4); the limit is %5 seconds"
+msgstr "le dessin a été arrêté après %1 secondes, avant l'opérateur %2 sur %3 (%4) ; la limite est de %5 secondes"
+
+#, kde-format
+msgid "the drawing was stopped after %1 seconds, inside an operator; the limit is %2 seconds"
+msgstr "le dessin a été arrêté après %1 secondes, à l'intérieur d'un opérateur ; la limite est de %2 secondes"
+
+msgid "the drawing's process could not be started (fork failed)"
+msgstr "le processus de dessin n'a pas pu être lancé (fork a échoué)"
+
+msgid "the drawing's process could not be started (no pipe)"
+msgstr "le processus de dessin n'a pas pu être lancé (pas de tube)"
+
+#, kde-format
+msgid "the drawing's process ended without an answer (exit status %1)"
+msgstr "le processus de dessin s'est terminé sans réponse (code de sortie %1)"
+
+msgid "the drawing's process sent an answer that cannot be read"
+msgstr "le processus de dessin a envoyé une réponse illisible"
+
+#, kde-format
+msgid "the file ends inside a page (at byte %1)"
+msgstr "le fichier se termine au milieu de : une page (à l'octet %1)"
+
+#, kde-format
+msgid "the file ends inside a page's splines (at byte %1)"
+msgstr "le fichier se termine au milieu de : les splines d'une page (à l'octet %1)"
+
+#, kde-format
+msgid "the file ends inside a page: a string of %1 bytes starts at byte %2"
+msgstr "le fichier se termine au milieu de : une page ; une chaîne de %1 octets commence à l'octet %2"
+
+#, kde-format
+msgid "the file ends inside a spline (at byte %1)"
+msgstr "le fichier se termine au milieu de : une spline (à l'octet %1)"
+
+#, kde-format
+msgid "the file ends inside a spline's keys (at byte %1)"
+msgstr "le fichier se termine au milieu de : les clés d'une spline (à l'octet %1)"
+
+#, kde-format
+msgid "the file ends inside a spline's keys (at byte %1, %2 words wanted)"
+msgstr "le fichier se termine au milieu de : les clés d'une spline (à l'octet %1, %2 mots attendus)"
+
+#, kde-format
+msgid "the file ends inside a spline: a string of %1 bytes starts at byte %2"
+msgstr "le fichier se termine au milieu de : une spline ; une chaîne de %1 octets commence à l'octet %2"
+
+#, kde-format
+msgid "the file ends inside an animation operator (at byte %1)"
+msgstr "le fichier se termine au milieu de : un opérateur d'animation (à l'octet %1)"
+
+#, kde-format
+msgid "the file ends inside an animation operator: a string of %1 bytes starts at byte %2"
+msgstr "le fichier se termine au milieu de : un opérateur d'animation ; une chaîne de %1 octets commence à l'octet %2"
+
+#, kde-format
+msgid "the file ends inside an event (at byte %1)"
+msgstr "le fichier se termine au milieu de : un événement (à l'octet %1)"
+
+#, kde-format
+msgid "the file ends inside an event: a string of %1 bytes starts at byte %2"
+msgstr "le fichier se termine au milieu de : un événement ; une chaîne de %1 octets commence à l'octet %2"
+
+#, kde-format
+msgid "the file ends inside an operator (at byte %1)"
+msgstr "le fichier se termine au milieu de : un opérateur (à l'octet %1)"
+
+#, kde-format
+msgid "the file ends inside an operator's links (at byte %1)"
+msgstr "le fichier se termine au milieu de : les liens d'un opérateur (à l'octet %1)"
+
+#, kde-format
+msgid "the file ends inside an operator's links: a string of %1 bytes starts at byte %2"
+msgstr "le fichier se termine au milieu de : les liens d'un opérateur ; une chaîne de %1 octets commence à l'octet %2"
+
+#, kde-format
+msgid "the file ends inside an operator's name (at byte %1)"
+msgstr "le fichier se termine au milieu de : le nom d'un opérateur (à l'octet %1)"
+
+#, kde-format
+msgid "the file ends inside an operator's name: a string of %1 bytes starts at byte %2"
+msgstr "le fichier se termine au milieu de : le nom d'un opérateur ; une chaîne de %1 octets commence à l'octet %2"
+
+#, kde-format
+msgid "the file ends inside an operator's parameters (at byte %1)"
+msgstr "le fichier se termine au milieu de : les paramètres d'un opérateur (à l'octet %1)"
+
+#, kde-format
+msgid "the file ends inside an operator's parameters (at byte %1, %2 words wanted)"
+msgstr "le fichier se termine au milieu de : les paramètres d'un opérateur (à l'octet %1, %2 mots attendus)"
+
+#, kde-format
+msgid "the file ends inside an operator's splines (at byte %1)"
+msgstr "le fichier se termine au milieu de : les splines d'un opérateur (à l'octet %1)"
+
+#, kde-format
+msgid "the file ends inside an operator's splines: a string of %1 bytes starts at byte %2"
+msgstr "le fichier se termine au milieu de : les splines d'un opérateur ; une chaîne de %1 octets commence à l'octet %2"
+
+#, kde-format
+msgid "the file ends inside an operator's string (at byte %1)"
+msgstr "le fichier se termine au milieu de : la chaîne d'un opérateur (à l'octet %1)"
+
+#, kde-format
+msgid "the file ends inside an operator's string (at byte %1, %2 words wanted)"
+msgstr "le fichier se termine au milieu de : la chaîne d'un opérateur (à l'octet %1, %2 mots attendus)"
+
+#, kde-format
+msgid "the file ends inside an operator's strings (at byte %1)"
+msgstr "le fichier se termine au milieu de : les chaînes d'un opérateur (à l'octet %1)"
+
+#, kde-format
+msgid "the file ends inside an operator's strings: a string of %1 bytes starts at byte %2"
+msgstr "le fichier se termine au milieu de : les chaînes d'un opérateur ; une chaîne de %1 octets commence à l'octet %2"
+
+#, kde-format
+msgid "the file ends inside the binary object of operator %1 (%2 bytes)"
+msgstr "le fichier se termine au milieu de l'objet binaire de l'opérateur %1 (%2 octets)"
+
+#, kde-format
+msgid "the file ends inside the binary objects (at byte %1)"
+msgstr "le fichier se termine au milieu de : les objets binaires (à l'octet %1)"
+
+#, kde-format
+msgid "the file ends inside the demo's settings (at byte %1)"
+msgstr "le fichier se termine au milieu de : les réglages de la démo (à l'octet %1)"
+
+#, kde-format
+msgid "the file ends inside the demo's settings: a string of %1 bytes starts at byte %2"
+msgstr "le fichier se termine au milieu de : les réglages de la démo ; une chaîne de %1 octets commence à l'octet %2"
+
+#, kde-format
+msgid "the file ends inside the document header (at byte %1)"
+msgstr "le fichier se termine au milieu de : l'en-tête du document (à l'octet %1)"
+
+#, kde-format
+msgid "the file ends inside the file's first word (at byte %1)"
+msgstr "le fichier se termine au milieu de : le premier mot du fichier (à l'octet %1)"
+
+#, kde-format
+msgid "the file ends inside the header (at byte %1)"
+msgstr "le fichier se termine au milieu de : l'en-tête (à l'octet %1)"
+
+msgid "the file ends inside the old animations"
+msgstr "le fichier se termine au milieu de : les anciennes animations"
+
+#, kde-format
+msgid "the file ends inside the old animations (at byte %1)"
+msgstr "le fichier se termine au milieu de : les anciennes animations (à l'octet %1)"
+
+#, kde-format
+msgid "the file ends inside the old animations (at byte %1, %2 words wanted)"
+msgstr "le fichier se termine au milieu de : les anciennes animations (à l'octet %1, %2 mots attendus)"
+
+#, kde-format
+msgid "the file ends inside the outer header (at byte %1)"
+msgstr "le fichier se termine au milieu de : l'en-tête externe (à l'octet %1)"
+
+msgid "the font renderer (the Text operator) is not built into this version"
+msgstr "le moteur de rendu des polices (l'opérateur Text) n'est pas intégré à cette version"
+
+#, kde-format
+msgid "the graph has %1 operators; the portable forms hold %2"
+msgstr "le graphe a %1 opérateurs ; les formes portables en contiennent %2"
+
+msgid "the graph has no operator"
+msgstr "le graphe n'a aucun opérateur"
+
+#, kde-format
+msgid "the graph's result is operator %1; it has %2"
+msgstr "le résultat du graphe est l'opérateur %1 ; il en a %2"
+
+msgid "the graph's result was not drawn"
+msgstr "le résultat du graphe n'a pas été dessiné"
+
+#, kde-format
+msgid "the header counts %1 pages, %2 operators and %3 events, more than the file can hold"
+msgstr "l'en-tête compte %1 pages, %2 opérateurs et %3 événements, plus que le fichier ne peut en contenir"
+
+#, kde-format
+msgid "the journal has %1 steps; step %2 does not exist"
+msgstr "le journal a %1 étapes ; l'étape %2 n'existe pas"
+
+#, kde-format
+msgid "the loads and stores from %1 lead back to themselves"
+msgstr "les load et les store à partir de %1 reviennent à eux-mêmes"
+
+#, kde-format
+msgid "the map is %1x%2 and the picture %3x%4; they must be the same size"
+msgstr "la carte fait %1x%2 et l'image %3x%4 ; elles doivent avoir la même taille"
+
+#, kde-format
+msgid "the mark after the operators' binary objects is missing (at byte %1)"
+msgstr "la marque après les objets binaires des opérateurs manque (à l'octet %1)"
+
+#, kde-format
+msgid "the mark before the operators' binary objects is missing (at byte %1)"
+msgstr "la marque avant les objets binaires des opérateurs manque (à l'octet %1)"
+
+#, kde-format
+msgid "the memory limit is %1 MB; it must be 1 to 65536"
+msgstr "la limite de mémoire est de %1 Mo ; elle doit valoir de 1 à 65536"
+
+msgid "the number of operators above it is not what its class takes"
+msgstr "le nombre d'opérateurs au-dessus de lui n'est pas celui que prend sa classe"
+
+#, kde-format
+msgid "the operator code crashed while drawing (signal %1); it ran in a process of its own, so nothing else was harmed"
+msgstr "le code de l'opérateur a planté pendant le dessin (signal %1) ; il tournait dans un processus à part, rien d'autre n'a donc été touché"
+
+#, kde-format
+msgid "the operator code reported a fatal error (%1)"
+msgstr "le code de l'opérateur a signalé une erreur fatale (%1)"
+
+msgid "the operator code reported no fatal error where one was expected: the operator file changed"
+msgstr "le code de l'opérateur n'a signalé aucune erreur fatale là où une était attendue : le fichier des opérateurs a changé"
+
+#, kde-format
+msgid "the operator code stopped on its own check (%1, wz3_bitmap_code.cpp line %2)"
+msgstr "le code de l'opérateur s'est arrêté sur sa propre vérification (%1, wz3_bitmap_code.cpp ligne %2)"
+
+msgid "the operator its link names is marked as an error"
+msgstr "l'opérateur que nomme son lien est marqué comme erreur"
+
+msgid "the operator its link names makes another kind of thing than the link takes"
+msgstr "l'opérateur que nomme son lien produit un autre genre de chose que ce que prend le lien"
+
+#, kde-format
+msgid "the outer form says version %1; werkkzeug3 reads only 1"
+msgstr "la forme externe dit version %1 ; werkkzeug3 ne lit que la 1"
+
+#, kde-format
+msgid "the packed graph counts %1 operators; the form holds %2"
+msgstr "le graphe compacté compte %1 opérateurs ; la forme en contient %2"
+
+#, kde-format
+msgid "the packed graph ends inside operator #%1"
+msgstr "le graphe compacté se termine à l'intérieur de l'opérateur #%1"
+
+#, kde-format
+msgid "the packed graph has flags this version does not know (0x%1)"
+msgstr "le graphe compacté a des drapeaux que cette version ne connaît pas (0x%1)"
+
+msgid "the packed graph has no operator"
+msgstr "le graphe compacté n'a aucun opérateur"
+
+msgid "the packed graph's depth is not a number"
+msgstr "la profondeur du graphe compacté n'est pas un nombre"
+
+#, kde-format
+msgid "the packed graph's height operator %1 does not exist"
+msgstr "l'opérateur height %1 du graphe compacté n'existe pas"
+
+#, kde-format
+msgid "the packed graph's lit operator %1 does not exist"
+msgstr "l'opérateur lit %1 du graphe compacté n'existe pas"
+
+#, kde-format
+msgid "the partner mode is 1 (apply and show), 2 (suggest only) or 3 (ask each time), not %1"
+msgstr "le mode des partenaires vaut 1 (appliquer et montrer), 2 (suggérer seulement) ou 3 (demander à chaque fois), pas %1"
+
+msgid "the person has not yet chosen how partners work here; ask once, offering all three ways (apply and show, suggest only, ask each time), and keep the answer"
+msgstr "la personne n'a pas encore choisi comment les partenaires travaillent ici ; demandez une fois, en proposant les trois manières (appliquer et montrer, suggérer seulement, demander à chaque fois), et gardez la réponse"
+
+#, kde-format
+msgid "the string has %1 bytes; werkkzeug3 reads at most %2"
+msgstr "la chaîne fait %1 octets ; werkkzeug3 en lit au plus %2"
+
+msgid "the string holds a zero byte, which would end it in werkkzeug3"
+msgstr "la chaîne contient un octet nul, qui la terminerait dans werkkzeug3"
+
+msgid "the text has no end line: it was cut short"
+msgstr "le texte n'a pas de ligne end : il a été tronqué"
+
+msgid "the text is empty"
+msgstr "le texte est vide"
+
+#, kde-format
+msgid "the text rule is 0 (refuse) or 1 (hand on), not %1"
+msgstr "la règle de texte vaut 0 (refuser) ou 1 (transmettre), pas %1"
+
+#, kde-format
+msgid "the time limit is %1 seconds; it must be above 0 and at most a day"
+msgstr "la limite de temps est de %1 secondes ; elle doit être supérieure à 0 et d'au plus un jour"
+
+#, kde-format
+msgid "the wavelet needs even sides, the picture is %1x%2"
+msgstr "le wavelet demande des côtés pairs, l'image fait %1x%2"
+
+#, kde-format
+msgid "there is no class number %1; the table has %2"
+msgstr "il n'y a pas de classe numéro %1 ; la table en a %2"
+
+#, kde-format
+msgid "there is no operator %1"
+msgstr "il n'y a pas d'opérateur %1"
+
+#, kde-format
+msgid "there is no operator at place %1; the document has %2"
+msgstr "il n'y a pas d'opérateur à la place %1 ; le document en a %2"
+
+#, kde-format
+msgid "there is no page %1"
+msgstr "il n'y a pas de page %1"
+
+msgid "there is nothing to do again"
+msgstr "il n'y a rien à refaire"
+
+msgid "there is nothing to undo"
+msgstr "il n'y a rien à annuler"
+
+#, kde-format
+msgid "these bytes are a packed graph of another version (%1); this reads STG2"
+msgstr "ces octets sont un graphe compacté d'une autre version (%1) ; ici on lit STG2"
+
+msgid "this is not a werkkzeug3 project: it starts with neither \"nova\" nor \"<<<<\""
+msgstr "ceci n'est pas un projet werkkzeug3 : il ne commence ni par \"nova\" ni par \"<<<<\""
+
+msgid "this operator draws a 3D scene into the texture, which is not built yet"
+msgstr "cet opérateur dessine une scène 3D dans la texture, ce qui n'est pas encore intégré"
+
+msgid "two sentences of this build share one number; one of them must be worded differently"
+msgstr "deux phrases de cette compilation partagent un même numéro ; l'une d'elles doit être formulée autrement"
+
+#, kde-format
+msgid "wavelet steps %1 are outside 0..16"
+msgstr "les pas de wavelet %1 sont hors de 0..16"
+
+#, kde-format
+msgctxt "@info:credit"
+msgid "werkkzeug3 and Werkkzeug4, the operators and the project format: Dierk Ohlerich, Fabian Giesen, Thomas Mahlke, Christoph Muetze, Tammo Hinrichs, Bastian Zuehlke"
+msgstr "werkkzeug3 et Werkkzeug4, les opérateurs et le format de projet : Dierk Ohlerich, Fabian Giesen, Thomas Mahlke, Christoph Muetze, Tammo Hinrichs, Bastian Zuehlke"
+
+#, kde-format
+msgctxt "@info:status the open project: file format version, pages, operators"
+msgid "werkkzeug3 project, version %1: %2 pages, %3 operators"
+msgstr "projet werkkzeug3, version %1 : %2 pages, %3 opérateurs"
+
+#, kde-format
+msgctxt "file dialog filter"
+msgid "werkkzeug3 projects (*.k);;All files (*)"
+msgstr "Projets werkkzeug3 (*.k);;Tous les fichiers (*)"
+
+#, kde-format
+msgctxt "@info:credit"
+msgid "© 2026 Daniel Campos Ramos. The operators: © 2002–2012 Farbrausch"
+msgstr "© 2026 Daniel Campos Ramos. Les opérateurs : © 2002–2012 Farbrausch"
+
+#, kde-format
+msgctxt "@info %1 file name, %2 the system's reason"
+msgid "“%1” could not be read: %2"
+msgstr "« %1 » n'a pas pu être lu : %2"
+
+#, kde-format
+msgctxt "@info %1 file name, %2 the system's reason"
+msgid "“%1” could not be written: %2"
+msgstr "« %1 » n'a pas pu être écrit : %2"
+
+#, kde-format
+msgctxt "@info %1 file name"
+msgid "“%1” is the file you opened. Write the changed project over it? The file as it was is then gone."
+msgstr "« %1 » est le fichier que vous avez ouvert. Écrire le projet modifié par-dessus ? Le fichier tel qu'il était disparaît alors."
+
+#, kde-format
+msgctxt "@info %1 file name, %2 the reason, a sentence"
+msgid "“%1” was not opened: %2."
+msgstr "« %1 » n'a pas été ouvert : %2."

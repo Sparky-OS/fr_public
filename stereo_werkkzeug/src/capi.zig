@@ -16,7 +16,7 @@ const table = @import("table.zig");
 const alloc = std.heap.c_allocator;
 extern "c" fn free(p: ?*anyopaque) void;
 
-pub const version_text = "Stereo Werkkzeug core 0.3 (operators by Farbrausch)";
+pub const version_text = "Stereo Werkkzeug core 0.4 (operators by Farbrausch)";
 
 pub const Handle = struct {
     s: journal.Session,
@@ -54,7 +54,117 @@ export fn swz_message() [*:0]const u8 {
     return @ptrCast(&message_z);
 }
 
-export fn swz_free(p: ?*anyopaque) void {
+// The last refusal for a front end that says it in the person's language (see msg.zig).
+export fn swz_message_number() u32 {
+    return if (msg.text().len == 0) 0 else msg.record().number;
+}
+
+export fn swz_message_template() [*:0]const u8 {
+    return if (msg.text().len == 0) "" else msg.templateAsWritten();
+}
+
+export fn swz_message_values() u32 {
+    return msg.record().count;
+}
+
+threadlocal var value_z: [2][257]u8 = undefined;
+fn valueZ(slot: usize, v: []const u8) [*:0]const u8 {
+    const n = @min(v.len, 256);
+    @memcpy(value_z[slot][0..n], v[0..n]);
+    value_z[slot][n] = 0;
+    return @ptrCast(&value_z[slot]);
+}
+
+export fn swz_message_value(i: u32) [*:0]const u8 {
+    return valueZ(0, msg.record().value(i));
+}
+
+export fn swz_message_inner_number() u32 {
+    return msg.innerRecord().number;
+}
+
+export fn swz_message_inner_values() u32 {
+    return if (msg.innerRecord().number == 0) 0 else msg.innerRecord().count;
+}
+
+export fn swz_message_inner_value(i: u32) [*:0]const u8 {
+    return valueZ(1, if (msg.innerRecord().number == 0) "" else msg.innerRecord().value(i));
+}
+
+/// The catalogue: every sentence this program can say, as "number<TAB>template" lines, the template with %1,
+/// %2 ... for its places. Sorted by number, each once; the reasons of swz_why_text are in it too.
+pub export fn swz_catalogue(out: *?[*]u8, len: *usize) c_int {
+    const Entry = struct { number: u32, text: []const u8 };
+    const Ctx = struct {
+        list: std.ArrayList(Entry) = .empty,
+        failed: bool = false,
+        clash: bool = false,
+        fn each(cx: *@This(), t: []const u8) void {
+            const n = msg.numberOf(t);
+            for (cx.list.items) |e| if (e.number == n) {
+                if (!std.mem.eql(u8, e.text, t)) cx.clash = true; // two sentences, one number: the catalogue would lie
+                return;
+            };
+            cx.list.append(alloc, .{ .number = n, .text = t }) catch {
+                cx.failed = true;
+            };
+        }
+    };
+    var cx: Ctx = .{};
+    defer cx.list.deinit(alloc);
+    if (!msg.catalogue(&cx, Ctx.each)) {
+        msg.set("this build keeps no catalogue of its sentences; read it from a Linux build", .{});
+        return 1;
+    }
+    inline for (@typeInfo(graph.Why).@"enum".fields) |f| cx.each(comptime @as(graph.Why, @enumFromInt(f.value)).text());
+    std.mem.sort(Entry, cx.list.items, {}, struct {
+        fn less(_: void, x: Entry, y: Entry) bool {
+            return x.number < y.number;
+        }
+    }.less);
+    var b: std.ArrayList(u8) = .empty;
+    for (cx.list.items) |e| {
+        var line: [2048]u8 = undefined;
+        var head: [16]u8 = undefined;
+        const h = std.fmt.bufPrint(&head, "{d}\t", .{e.number}) catch unreachable;
+        const t = msg.portable(e.text, &line);
+        if (std.mem.indexOfAny(u8, t, "\n\t") != null) cx.failed = true; // a template is one line
+        b.appendSlice(alloc, h) catch {
+            cx.failed = true;
+        };
+        b.appendSlice(alloc, t) catch {
+            cx.failed = true;
+        };
+        b.append(alloc, '\n') catch {
+            cx.failed = true;
+        };
+    }
+    if (cx.clash) {
+        b.deinit(alloc);
+        msg.set("two sentences of this build share one number; one of them must be worded differently", .{});
+        return 1;
+    }
+    if (cx.failed) {
+        b.deinit(alloc);
+        msg.set("out of memory for the catalogue", .{});
+        return 1;
+    }
+    b.append(alloc, 0) catch { // the text ends with a zero byte, which the length does not count
+        b.deinit(alloc);
+        msg.set("out of memory for the catalogue", .{});
+        return 1;
+    };
+    const bytes = b.toOwnedSlice(alloc) catch {
+        b.deinit(alloc);
+        msg.set("out of memory for the catalogue", .{});
+        return 1;
+    };
+    out.* = bytes.ptr;
+    len.* = bytes.len - 1;
+    return 0;
+}
+
+pub export fn swz_free(p: ?*anyopaque) void {
     free(p);
 }
 
@@ -267,6 +377,14 @@ export fn swz_why_text(why: u32) [*:0]const u8 {
         if (f.value == why) return comptime (@as(graph.Why, @enumFromInt(f.value)).text() ++ "")[0.. :0];
     }
     return "an unknown reason";
+}
+
+/// The number of that reason in the catalogue.
+export fn swz_why_number(why: u32) u32 {
+    inline for (@typeInfo(graph.Why).@"enum".fields) |f| {
+        if (f.value == why) return comptime msg.number(@as(graph.Why, @enumFromInt(f.value)).text());
+    }
+    return 0;
 }
 
 // ---- the operator table ---------------------------------------------------------------------------------------------

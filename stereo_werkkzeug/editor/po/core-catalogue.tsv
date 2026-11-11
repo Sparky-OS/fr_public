@@ -1,0 +1,332 @@
+199438	operator %1 is on the scratch list of page %2, which has none
+5236610	class 0x%1 is not a texture operator of werkkzeug3
+12385685	line %1: "%2" is not a finite number (write the word as 0x...)
+28851114	the file ends inside the header (at byte %1)
+33620024	the time limit is %1 seconds; it must be above 0 and at most a day
+42340462	line %1: %2 words wanted, none given
+44374358	line %1: the text does not start with "%2"
+45390187	the text has no end line: it was cut short
+75160720	line %1: %2 line without owner=
+85052653	mask of pictures of different sizes
+94935280	%1 does not make a texture
+100007016	VectorPath is not built yet
+117105653	the graph's result is operator %1; it has %2
+138825683	an operator's name has at most %1 bytes in werkkzeug3; "%2" has %3
+142935718	a step is open; commit or cancel it before the document is written
+147509450	line %1: operator on page %2; the text has %3 pages
+184678339	line %1: the name %2 is longer than %3 letters
+224819275	line %1: %2: "%3" does not fit 32 bits
+237819483	the graph's result was not drawn
+239387225	out of memory for the old animations
+274029941	the packed graph has no operator
+310434779	a step needs a label that says what it does
+311150213	line %1: a tail line holds one run of hexadecimal digits
+410914384	this operator draws a 3D scene into the texture, which is not built yet
+437834991	there is no class number %1; the table has %2
+443368687	merge mode %1 is outside 0..10
+446338464	these bytes are a packed graph of another version (%1); this reads STG2
+478068542	%1 is not drawn: %2
+500900729	the file ends inside the old animations (at byte %1, %2 words wanted)
+505787268	the file ends inside an operator's string (at byte %1, %2 words wanted)
+514915846	Altona's image class is not built into this version
+519320692	out of memory for the document
+529785042	line %1: more than %2 words in "%3"
+539325619	the file ends inside the document header (at byte %1)
+556871622	the packed graph's lit operator %1 does not exist
+568394259	line %1: %2 line without head=
+578176362	line %1: a %2 line holds one string in quotes
+601419190	operator %1: version %2 has no anim lines
+621886377	out of memory for the picture
+632579325	page %1: version %2 has no splines
+640883376	the file ends inside a page (at byte %1)
+681319130	the document is version %1; werkkzeug3 reads %2 to %3
+684969331	line %1: %2 line without nova=
+690143179	line %1: %2: "%3" is not a colour (#aarrggbb)
+694296072	a step is already open; commit or cancel it first
+710115623	the file ends inside an operator's strings (at byte %1)
+713745017	line %1: %2 line without reserved=
+716239436	the file ends inside an operator's name (at byte %1)
+719652236	line %1: %2 line without page=
+727364216	line %1: %2 line without op=
+728243642	the file ends inside the binary objects (at byte %1)
+729645832	line %1: an operator line is NAME OPERATOR INPUTS VALUES...
+745799476	the file ends inside an operator's links (at byte %1)
+746925392	line %1: a quote is never closed
+750585868	line %1: an oldstring line holds 32 words
+756007066	line %1: %2 line without spline=
+767282757	no suggestion is waiting
+769305750	line %1: %2: the input %3 is not defined above it
+776966612	line %1: depth: sunk %2 and pop %3 must be 0 to 64 pixels (for an eye 1920 wide)
+793902615	line %1: %2 line without b=
+800860024	%1 names nothing to load
+802209128	line %1: a string in quotes is wanted, not %2
+807272245	the operator its link names makes another kind of thing than the link takes
+807299498	operator %1: version %2 has no string lines
+818659064	the wavelet needs even sides, the picture is %1x%2
+829733290	out of memory for the operators
+833923813	the file ends inside the demo's settings: a string of %1 bytes starts at byte %2
+836092309	line %1: a chan line outside a spline
+846706646	line %1: text after the end line
+855922621	a step is open; commit or cancel it before redoing
+861160186	line %1: %2 line without c=
+862935723	the file ends inside an operator (at byte %1)
+865233169	the file ends inside the old animations
+865391214	line %1: %2 line without show=
+874878302	the file ends inside an operator's links: a string of %1 bytes starts at byte %2
+879088605	operator %1 counts %2 strings, more than the file can hold
+944931969	line %1: the name %2 is used twice
+948376854	line %1: event for operator %2; the text has %3 (write raw:%4 to keep such a number)
+959869978	line %1: \%2 is not an escape this text has
+972461716	line %1: "%2" is not a word in hexadecimal
+979884647	the packed graph has flags this version does not know (0x%1)
+993138405	out of memory for the drawing
+1010428893	operator %1 (%2) hands on one input and has %3
+1026671991	line %1: a second line of parameter words
+1059755813	line %1: %2 line without owners=
+1073504418	the chunk is of kind 0x%1, a werkkzeug3 document is 0x%2
+1078973804	%1 loads "%2", and no operator has that name
+1082584778	operator %1: %2 parameter words, its convention 0x%3 says %4
+1092945123	operator %1: %2 links, its convention 0x%3 says %4
+1122688019	the drawing's process could not be started (no pipe)
+1133148101	line %1: a %2 line outside an operator
+1138594753	out of memory for the journal; the step was taken back
+1176812895	an author is a person (0) or a partner (1), not %1
+1187591356	line %1: %2 numbers wanted in "%3"
+1197505373	the string holds a zero byte, which would end it in werkkzeug3
+1213151932	an operator is at least one cell wide, not %1
+1222166396	there is no operator %1
+1230526445	the file ends inside an operator's strings: a string of %1 bytes starts at byte %2
+1244539257	out of memory for the parameters
+1248296975	the file ends inside an operator's parameters (at byte %1)
+1250501762	loading an image file is not built into this version
+1278961950	the mark before the operators' binary objects is missing (at byte %1)
+1283412256	input %1 is missing
+1300560681	the document's parts end at byte %1 and its header says byte %2
+1304395908	the font renderer (the Text operator) is not built into this version
+1309630370	out of memory for the typed text
+1317408497	a page counts %1 splines, more than the file can hold
+1323077173	line %1: %2: more than %3 inputs
+1351675129	line %1: depth: "%2" is not a finite number
+1353661275	the drawing's process could not be started (fork failed)
+1364977139	line %1: version %2; werkkzeug3 has %3 to %4
+1369266627	the file ends inside the outer header (at byte %1)
+1427725494	the operator code crashed while drawing (signal %1); it ran in a process of its own, so nothing else was harmed
+1434539058	out of memory for strings
+1439045524	out of memory for an operator's string
+1443762182	line %1: %2 line without id=
+1451378209	out of memory for the packed graph
+1459338649	gave nothing
+1469044707	out of memory for the file
+1479340804	out of memory for a spline
+1480430069	line %1: \x wants two hexadecimal digits
+1531785587	line %1: %2: "%3" is not a whole number
+1539373280	page %1: a channel says %2 keys and holds %3 words
+1546190455	line %1: %2 line without extra=
+1551589487	line %1: %2 line without sample=
+1553430781	line %1: "%2" is not a number
+1555074750	out of memory for the connections
+1566736602	page %1: a spline says %2 channels and has %3 chan lines
+1578080768	a document keeps at least one page
+1578146068	no step is open
+1593489916	line %1: %2 words wanted, %3 given
+1605134938	line %1: more than %2 words
+1612413826	line %1: the operator before this line says blobsize=%2 and has %3 blob bytes (%4 wanted, padded to whole words)
+1616419468	line %1: "%2" is not a decimal number
+1620967210	line %1: a blob line holds one run of hexadecimal digits
+1634594709	line %1: an animation operator has at most 4 extra words
+1635938761	line %1: %2 line without tree=
+1687152725	its class is not one of werkkzeug3's
+1688885605	%1 is its own input, through loads and stores
+1694227482	line %1: more than %2 operators
+1697182730	%1 parameter words; a texture operator has at most 32
+1704158837	operator %1 (%2) has %3 inputs and takes %4
+1720768048	out of memory for a string
+1721011215	has %1 parameter words; this operator reads %2
+1730756369	operator %1: version %2 has no binary objects
+1738261420	operator %1 (%2) has %3 inputs; an operator takes at most %4
+1748081271	the mark after the operators' binary objects is missing (at byte %1)
+1748690028	line %1: %2 line without name=
+1776001688	line %1: %2 %3: takes %4 input(s), the graph gives %5
+1787547358	out of memory for the text
+1790799992	the graph has %1 operators; the portable forms hold %2
+1794248191	line %1: %2 line without conv=
+1804408606	line %1: "%2" is not a hexadecimal digit
+1805463098	the file ends inside a spline's keys (at byte %1, %2 words wanted)
+1824890982	line %1: %2 line without oldanims=
+1830979507	the packed graph ends inside operator #%1
+1857720516	the file ends inside a spline: a string of %1 bytes starts at byte %2
+1863146637	the file ends inside an animation operator (at byte %1)
+1872691726	line %1: %2 line without at=
+1884428985	operator %1 (%2): value %3 does not read back as the same number
+1898074547	the drawing was stopped after %1 seconds, before operator %2 of %3 (%4); the limit is %5 seconds
+1902501321	line %1: a page line wants the page's name in quotes
+1919351782	out of memory for the remarks
+1944587679	line %1: %2 line without scratch=
+1950618755	line %1: the outer form has version 1 only, not %2
+1956057514	the bytes are not a packed graph (STG2)
+1957746654	the drawing was stopped after %1 seconds, inside an operator; the limit is %2 seconds
+1995640512	a page's name holds a zero byte, which would end it in werkkzeug3
+1999999957	the map is %1x%2 and the picture %3x%4; they must be the same size
+2008721732	line %1: pages come before the operators
+2017800017	line %1: %2: "%3" is not a finite number
+2019790289	the loads and stores from %1 lead back to themselves
+2030798282	line %1: %2 line without fake=
+2033736319	there is no operator at place %1; the document has %2
+2062344704	this is not a werkkzeug3 project: it starts with neither "nova" nor "<<<<"
+2076583229	the file ends inside an event (at byte %1)
+2141478418	out of memory for the list of textures
+2168294674	the file ends inside a page: a string of %1 bytes starts at byte %2
+2198592637	out of memory for an operator's parameters
+2201771556	out of memory for the events
+2206735413	the graph has no operator
+2211447305	the operator code stopped on its own check (%1, wz3_bitmap_code.cpp line %2)
+2226580207	the file ends inside the demo's settings (at byte %1)
+2231009804	line %1: %2: there is no operator %3
+2234204533	line %1: edge is wrap or cut, not %2
+2242658557	operator %1: version %2 wants an oldstring line exactly when the convention has a string
+2256552078	class number %1 has no parameter line %2
+2256706911	line %1: %2 %3: takes at least one input
+2267973514	Werkkzeug4's vector rasteriser is not built into this version
+2287119535	%1 has nothing above it
+2306167658	the header counts %1 pages, %2 operators and %3 events, more than the file can hold
+2354137050	a %1x%2 picture needs about %3 MB while it is made and the drawing already holds %4 MB; the limit is %5 MB
+2360741089	takes at least one input
+2399916165	line %1: depth: the levels black, surface and white are whole numbers 0 to 255, not %2
+2402989351	the operator its link names is marked as an error
+2409041576	the bytes are neither typed text nor a packed graph (STG2)
+2422179500	%1 bytes follow the packed graph
+2430418529	operator #%1 (%2): bad input list
+2448460636	it is hidden
+2450279312	line %1: list=%2 on a page without a scratch list
+2453804997	operator %1 of %2 (%3): %4
+2491326347	line %1: after the string, ~ and its %2 padding bytes are wanted, not "%3"
+2508465341	out of memory for the splines
+2515553987	line %1: one oldanimwords line with one run of words
+2520454065	out of memory for an operator
+2536482997	the drawing's process sent an answer that cannot be read
+2557146730	takes %1 input(s) and has %2
+2567382977	frequency %1 and octaves %2 are outside 0..16
+2567554415	colour mode %1 is outside 0..5
+2578474795	line %1: more than %2 numbers in "%3"
+2584752812	an operator above it is itself marked as an error
+2593837892	the packed graph's depth is not a number
+2597522406	line %1: depth: "%2" is not a number
+2625640423	more than 256 operators sit above it
+2643524230	the string has %1 bytes; werkkzeug3 reads at most %2
+2647015672	the file ends inside a spline's keys (at byte %1)
+2655614362	operator %1 counts %2 animation operators, more than the file can hold
+2675946622	operator %1: version %2 has no oldstring line
+2677925672	0x%1 is not a class of werkkzeug3
+2680642303	there is nothing to undo
+2690973459	there is no page %1
+2722519881	operator #%1 (%2): takes %3 input(s), the graph gives %4
+2744153388	a link holds a zero byte, which would end it in werkkzeug3
+2745393290	operator %1 has %2 strings; string %3 does not exist
+2756182061	a step needs its author's name
+2821116112	there is nothing to do again
+2829201015	a step is open; commit or cancel it before undoing
+2837659635	operator %1 (%2) has %3 inputs; the portable forms hold %4
+2865116656	the file ends inside a page's splines (at byte %1)
+2880193398	a page's name has at most %1 bytes in werkkzeug3; "%2" has %3
+2925665482	line %1: a second file line
+2934593278	the operator code reported no fatal error where one was expected: the operator file changed
+2941879132	line %1: %2 line without a=
+2970303343	line %1: bad padding
+2980699253	Import reads an image file, which is not built yet
+2991386772	operator %1 has %2 links; link %3 does not exist
+3017146998	line %1: %2 line without next=
+3018851545	the file ends inside an operator's splines: a string of %1 bytes starts at byte %2
+3025582566	lit %1: no operator has that name
+3026888576	takes no input and has %1
+3030940893	the file ends inside an operator's parameters (at byte %1, %2 words wanted)
+3044290730	line %1: an odd number of hexadecimal digits
+3045223355	a change needs an open step, so that it has an author and can be undone
+3061533407	out of memory for the rest of the file
+3064461888	the document says it is %1 words long, and no ">>>>" stands there
+3078342223	merge of pictures of different sizes (%1x%2 and %3x%4)
+3095275302	the file ends inside an operator's string (at byte %1)
+3095733127	a partner's suggestion waits for the person's answer; take it or drop it first
+3111391643	a spline counts %1 channels, more than the file can hold
+3113405261	mask mode %1 is outside 0..3
+3146150284	line %1: an empty value in "%2"
+3149000531	line %1: the file line must come first
+3163689308	new size %1, %2 is outside 0..14
+3177484003	a spline counts %1 keys, more than the file can hold
+3182999323	out of memory for a binary object
+3185867452	operator %1: an animation operator of kind %2 with the wrong extra words or name
+3208448629	line %1: "%2" is not a line this text has
+3212478969	operator %1 has %2 parameter words; words %3 to %4 do not exist
+3249576745	operator #%1 (%2): a whole number is cut short
+3252383865	bump of pictures of different sizes
+3265472833	out of memory for the text's words
+3280452325	Text is not built yet: it needs the font renderer that comes with a later version
+3299554104	line %1: "%2" is not a colour (#aarrggbb)
+3330425865	operators with a binary object cannot be added yet
+3372394326	it is bypassed and has a name
+3372528823	the file ends inside an event: a string of %1 bytes starts at byte %2
+3386274247	line %1: %2: "%3" is not a decimal number
+3405938717	operator %1: %2 spline names, its convention 0x%3 says %4
+3424175960	the outer form says version %1; werkkzeug3 reads only 1
+3427248237	GeloetTex is not built yet
+3429988253	two sentences of this build share one number; one of them must be worded differently
+3430218979	the file ends inside the file's first word (at byte %1)
+3461802715	an operator's name holds a zero byte, which would end it in werkkzeug3
+3469529163	the convention 0x%1 has %2 parameter words, %3 were given
+3472051906	line %1: %2 line without scroll=
+3482194123	the packed graph counts %1 operators; the form holds %2
+3503969206	takes at least one input and has none
+3513239902	operator %1 says it is on page %2; the file has %3 pages
+3533848344	operator #%1 (%2): a value is cut short
+3539887654	the file ends inside an operator's name: a string of %1 bytes starts at byte %2
+3542997689	line %1: %2 line without keys=
+3577056034	nothing is wrong with it
+3595249996	line %1: %2 %3: %4 values, the operator takes %5
+3600928956	operator #%1 (%2): input %3 is not defined above it
+3644537697	the person has not yet chosen how partners work here; ask once, offering all three ways (apply and show, suggest only, ask each time), and keep the answer
+3646342547	the file ends inside the old animations (at byte %1)
+3686729368	line %1: %2 does not fit 32 bits
+3702986190	operator #%1: the number %2 is not an operator
+3715998251	the file ends inside an operator's splines (at byte %1)
+3750147175	out of memory for the graph
+3778263158	line %1: %2 line without words=
+3789102207	line %1: depth: black (%2) must be below surface (%3) when something sinks
+3790476582	the operator code reported a fatal error (%1)
+3801704832	operator %1 has list number %2; a page has its own list (0) and a scratch list (1)
+3835302098	a version %1 document keeps strings in an old form that cannot be added to
+3847961390	out of memory for a page
+3850511303	the file ends inside an animation operator: a string of %1 bytes starts at byte %2
+3858661543	line %1: depth: surface (%2) must be below white (%3) when something pops
+3867358165	operator %1 takes operator %2, which is not before it
+3882143224	the text is empty
+3890299590	out of memory for a spline's keys
+3917797398	the file ends inside a spline (at byte %1)
+3920643883	an operator above it makes another kind of thing than it takes
+3954924351	size exponents %1 and %2 are outside 0..13 (a side of 1 to 8192 pixels)
+3982511155	operator %1 (%2): value %3 is too long to type
+3991504554	height %1: no operator has that name
+4003856403	out of memory for the text's bytes
+4022021294	operator %1: an oldstring line holds 32 words
+4025738518	operator %1 (%2): value %3 is not a finite number, which typed text cannot say
+4026937409	the drawing's process ended without an answer (exit status %1)
+4028899495	line %1: spline on page %2; the text has %3 pages
+4036497265	line %1: a string ends in a backslash
+4052304404	operator %1 is of class 0x%2, which the portable forms do not have
+4053611068	a page needs a name
+4054524652	a %1x%2 picture is too small for the operators (they work four pixels at a time)
+4082478618	the text rule is 0 (refuse) or 1 (hand on), not %1
+4090864386	line %1: %2 line without song=
+4091357666	a link has at most %1 bytes in werkkzeug3; "%2" has %3
+4107554712	out of memory for the journal
+4137090697	the partner mode is 1 (apply and show), 2 (suggest only) or 3 (ask each time), not %1
+4143883756	the journal has %1 steps; step %2 does not exist
+4161513494	out of memory for the catalogue
+4174837213	wavelet steps %1 are outside 0..16
+4187143464	the packed graph's height operator %1 does not exist
+4216641412	line %1: "%2" is not a word
+4227729113	line %1: %2 line without version=
+4229752258	the memory limit is %1 MB; it must be 1 to 65536
+4258293446	line %1: depth takes five numbers: sunk and pop in pixels for an eye 1920 wide, then the heights of black, surface and white
+4265601023	out of memory for the pages
+4266634332	the number of operators above it is not what its class takes
+4280879566	the file ends inside the binary object of operator %1 (%2 bytes)
+4287281058	another operator has the same name

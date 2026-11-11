@@ -245,6 +245,49 @@ int main(int argc, char **argv)
     }
     CHECK(text_refused == 1);
     swz_limits_t hand = lim;
+    /* the same refusal as a number with its values, for a front end that says it in another language: the
+       frame ("operator N of M (Text): ...") and inside it the operator's own sentence, both in the catalogue */
+    {
+      char *cat = NULL;
+      size_t cat_len = 0;
+      CHECK(swz_catalogue(&cat, &cat_len) == 0 && cat_len > 1000);
+      CHECK(swz_draw(d, with_text, &lim, &a) == 1 && SAYS("Text is not built yet"));
+      char line[64];
+      const uint32_t frame = swz_message_number(), inside = swz_message_inner_number();
+      CHECK(frame != 0 && swz_message_values() == 4 && strcmp(swz_message_value(2), "Text") == 0);
+      CHECK(strcmp(swz_message_template(), "operator {d} of {d} ({s}): {s}") == 0);
+      snprintf(line, sizeof line, "\n%u\toperator %%1 of %%2 (%%3): %%4\n", frame);
+      CHECK(cat && strstr(cat, line) != NULL);
+      CHECK(inside != 0 && inside != frame && swz_message_inner_values() == 0);
+      snprintf(line, sizeof line, "\n%u\tText is not built yet", inside);
+      CHECK(cat && strstr(cat, line) != NULL);
+      /* drawn apart, the refusal comes back whole from the other process */
+      swz_limits_t apart_text = lim;
+      apart_text.apart = 1;
+      CHECK(swz_draw(d, with_text, &apart_text, &a) == 1 && SAYS("Text is not built yet") && swz_message_number() == frame && swz_message_inner_number() == inside);
+      /* a sentence with values, and the reasons of swz_why_text */
+      swz_page_info_t pi;
+      CHECK(swz_page_info(d, 100000, &pi) == 1 && SAYS("there is no page 100000") && swz_message_values() == 1 && strcmp(swz_message_value(0), "100000") == 0 && swz_message_inner_number() == 0);
+      snprintf(line, sizeof line, "\n%u\tthere is no page %%1\n", swz_message_number());
+      CHECK(cat && strstr(cat, line) != NULL);
+      snprintf(line, sizeof line, "%u\t%s\n", swz_why_number(1), swz_why_text(1));
+      CHECK(swz_why_number(1) != 0 && cat && strstr(cat, line) != NULL);
+      /* every line of the catalogue is a number, a tab and a sentence, the numbers rising */
+      unsigned long last = 0;
+      int lines = 0, in_order = 1;
+      for (char *p = cat; p && *p; ) {
+        char *end = NULL;
+        unsigned long n = strtoul(p, &end, 10);
+        if (end == p || *end != '\t' || n <= last) in_order = 0;
+        last = n;
+        lines++;
+        p = strchr(p, '\n');
+        if (p) p++;
+      }
+      CHECK(in_order && lines > 300);
+      printf("the catalogue holds %d sentences\n", lines);
+      swz_free(cat);
+    }
     hand.text_rule = 1;
     CHECK(swz_draw(d, with_text, &hand, &a) == 0 && a.text_handed_on >= 1);
     swz_free(a.rgba);

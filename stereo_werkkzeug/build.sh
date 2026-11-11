@@ -1,6 +1,8 @@
 #!/bin/sh
-# Build Stereo Werkkzeug: the wz command, the static library with its C interface, the C test, and the
-# partners' server (swz-mcp).
+# Build Stereo Werkkzeug's core: the wz command, the static library with its C interface, the C test, the
+# partners' server (swz-mcp), the front library (the panel and the partners' tools for a front end with a
+# window) and the drawing process of a live preview (swz-draw). The KDE editor is built by editor/CMakeLists.txt
+# from these.
 #
 #   build.sh OUTDIR [FR_PUBLIC_DIR]
 #
@@ -66,9 +68,10 @@ case "$TARGET" in wasm32-*)
   exit 0 ;;
 esac
 
-# 4. the library and its C interface
+# 4. the library and its C interface. Zig's own helper functions (compiler-rt) go into the archive, so that a
+#    program linked by another compiler (the KDE editor, by g++) finds them.
 # shellcheck disable=SC2086
-"$ZIG" build-lib -target "$TARGET" -O "$MODE" -lc -lc++ -fPIC -cflags $CXX -- "$HERE/src/bridge.cpp" -cflags $MATHS -- "$HERE"/maths/musl/*.c \
+"$ZIG" build-lib -target "$TARGET" -O "$MODE" -lc -lc++ -fPIC -fcompiler-rt -cflags $CXX -- "$HERE/src/bridge.cpp" -cflags $MATHS -- "$HERE"/maths/musl/*.c \
   --dep optable -Mroot="$HERE/src/capi.zig" -Moptable="$OUT/gen/optable.zig" -femit-bin="$OUT/libstereo_werkkzeug.a"
 cp "$HERE/include/stereo_werkkzeug.h" "$OUT/"
 
@@ -78,4 +81,13 @@ cp "$HERE/include/stereo_werkkzeug.h" "$OUT/"
 
 # 6. the partners' server, over the C interface only
 "$ZIG" build-exe -target "$TARGET" -O "$MODE" -lc -lc++ -I "$HERE/include" "$HERE/src/mcp.zig" "$OUT/libstereo_werkkzeug.a" -femit-bin="$OUT/swz-mcp"
-echo "build.sh: built $OUT/wz, $OUT/libstereo_werkkzeug.a, $OUT/capi_test and $OUT/swz-mcp"
+
+# 7. the front library: the panel and the partners' tools for a front end with a window, over the C interface only
+"$ZIG" build-lib -target "$TARGET" -O "$MODE" -lc -fPIC -fcompiler-rt -I "$HERE/include" "$HERE/src/front.zig" -femit-bin="$OUT/libswz_front.a"
+cp "$HERE/include/stereo_werkkzeug_front.h" "$OUT/"
+"$ZIG" cc -std=c11 -Wall -Wextra -Werror -O1 -I "$HERE/include" "$HERE/tests/front_test.c" "$OUT/libswz_front.a" "$OUT/libstereo_werkkzeug.a" \
+  -target "$TARGET" -lc++ -o "$OUT/front_test"
+
+# 8. the drawing process of a front end's live preview
+"$ZIG" build-exe -target "$TARGET" -O "$MODE" -lc -lc++ -I "$HERE/include" "$HERE/src/draw.zig" "$OUT/libstereo_werkkzeug.a" -femit-bin="$OUT/swz-draw"
+echo "build.sh: built $OUT/wz, $OUT/libstereo_werkkzeug.a, $OUT/libswz_front.a, $OUT/capi_test, $OUT/swz-mcp and $OUT/swz-draw"

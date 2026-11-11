@@ -51,6 +51,12 @@ step "control: a change behind the journal's back is found" 1 "$B/wz" edits "$K"
 # 3. the C interface, used from C
 step "the C interface" 0 "$B/capi_test" "$K" "$T/made.k"
 step "the project the C test built reads back" 0 "$B/wz" roundtrip "$T/made.k"
+step "the front library: the panel as fields, a partner's call on a held document" 0 "$B/front_test" "$K"
+# the catalogue of the core's sentences, read out of the program: one line per sentence, no number twice
+"$B/wz" messages > "$T/catalogue" 2> "$T/err"; rc=$?
+n=$(wc -l < "$T/catalogue"); distinct=$(cut -f1 "$T/catalogue" | sort -u | wc -l); texts=$(cut -f2 "$T/catalogue" | sort -u | wc -l)
+if [ "$rc" = 0 ] && [ "$n" -gt 300 ] && [ "$n" = "$distinct" ] && [ "$n" = "$texts" ] && ! grep -qv "^[0-9][0-9]*	[^	]" "$T/catalogue"; then pass=$((pass+1)); echo "ok    the catalogue: $n sentences, each with its own number"
+else fail=$((fail+1)); echo "FAIL  the catalogue: $n lines, $distinct numbers, $texts sentences, exit $rc: $(head -c 300 "$T/err")"; fi
 
 # 4. the 854 named textures of kkrieger.k against the reference table (made with the carried maths; every
 #    byte of every picture). tests/same-bytes.sh compares the glibc, musl and WebAssembly builds with each other.
@@ -131,6 +137,16 @@ if command -v python3 >/dev/null 2>&1; then
   if [ "$rc" = 0 ] && tail -n 1 "$T/mcp.out" | grep -q "checks passed, 0 failed"; then pass=$((pass+1)); echo "ok    the partners' server (tests/mcp-proof.py): $(tail -n 1 "$T/mcp.out")"
   else fail=$((fail+1)); echo "FAIL  the partners' server (exit $rc): $(grep '^FAIL' "$T/mcp.out" | head -n 3 | cut -c1-300) $(tail -n 1 "$T/mcp.out" | cut -c1-200)"; fi
 else fail=$((fail+1)); echo "FAIL  the partners' server was not proved: python3 is not there to run tests/mcp-proof.py"; fi
+
+# the same server under the official MCP SDK's client (the Python package `mcp`), in its three ways of
+# connecting, each under the person's three ways of working and with none chosen. SWZ_SDK_PYTHON names a
+# Python that has the package; without one the step is not run, and that is said (it is not counted as passed).
+SDKPY=${SWZ_SDK_PYTHON:-python3}
+if "$SDKPY" -c 'import mcp' 2>/dev/null; then
+  "$SDKPY" -B "$HERE/sdk-client.py" "$B" "$FR" > "$T/sdk.out" 2>&1; rc=$?
+  if [ "$rc" = 0 ] && tail -n 1 "$T/sdk.out" | grep -q "checks passed, 0 failed"; then pass=$((pass+1)); echo "ok    the partners' server under the official SDK's client (tests/sdk-client.py): $(tail -n 1 "$T/sdk.out")"
+  else fail=$((fail+1)); echo "FAIL  the partners' server under the official SDK's client (exit $rc): $(grep '^FAIL' "$T/sdk.out" | head -3 | cut -c1-300) $(tail -n 1 "$T/sdk.out")"; fi
+else echo "not run: the partners' server under the official SDK's client (no Python with the package mcp; name one with SWZ_SDK_PYTHON)"; fi
 
 echo "$pass steps passed, $fail failed"
 [ "$fail" = 0 ]

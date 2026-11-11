@@ -1,0 +1,1865 @@
+# Stereo Werkkzeug, the KDE editor: zh_TW
+# Copyright (C) 2026 Daniel Campos Ramos
+# This file is distributed under the same license as the stereowerkkzeug package.
+# Written with an AI partner (Claude Fable 5.2) for Daniel Campos Ramos, 2026; corrections from native speakers are welcome.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: stereowerkkzeug\n"
+"Report-Msgid-Bugs-To: https://github.com/Sparky-OS/sparky-stereo-os/issues\n"
+"POT-Creation-Date: 2026-11-11 08:13+0000\n"
+"PO-Revision-Date: 2026-11-11 12:00+0000\n"
+"Last-Translator: Daniel Campos Ramos\n"
+"Language-Team: Sparky Stereo OS\n"
+"Language: zh_TW\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#, kde-format
+msgctxt "@item:valuesuffix megabytes"
+msgid " MB"
+msgstr " MB"
+
+#, kde-format
+msgctxt "@item:valuesuffix seconds"
+msgid " s"
+msgstr " s"
+
+#, kde-format
+msgctxt "@item a step's author: an AI partner, by its name"
+msgid "%1 (AI partner)"
+msgstr "%1（AI 夥伴）"
+
+#, kde-format
+msgctxt "@info"
+msgid "%1 Text operator handed its input on undrawn: the Text operator comes with a later version."
+msgid_plural "%1 Text operators handed their input on undrawn: the Text operator comes with a later version."
+msgstr[0] "%1 個 Text 運算子未繪製就傳遞了輸入：Text 運算子將在之後的版本提供。"
+
+#, kde-format
+msgid "%1 bytes follow the packed graph"
+msgstr "封裝圖之後還有 %1 個位元組"
+
+#, kde-format
+msgctxt "@info activity line: partner, step"
+msgid "%1 changed the project: %2"
+msgstr "%1 變更了專案：%2"
+
+#, kde-format
+msgctxt "@info %1 is a partner's name, %2 what the step does"
+msgid "%1 changed the project: %2. Undo takes it back."
+msgstr "%1 變更了專案：%2。復原可將其收回。"
+
+#, kde-format
+msgctxt "@info activity line"
+msgid "%1 connected."
+msgstr "%1 已連線。"
+
+#, kde-format
+msgctxt "@info activity line"
+msgid "%1 disconnected."
+msgstr "%1 已中斷連線。"
+
+#, kde-format
+msgid "%1 does not make a texture"
+msgstr "%1 不產生紋理"
+
+#, kde-format
+msgctxt "@info %1 is a path"
+msgid "%1 exists and is not a socket. It was left as it is, so the partners' socket cannot be made and AI partners cannot reach this window."
+msgstr "%1 已存在，但不是通訊端。它維持原樣，因此無法建立夥伴通訊端，AI 夥伴無法存取此視窗。"
+
+#, kde-format
+msgid "%1 has nothing above it"
+msgstr "%1 上方沒有任何東西"
+
+#, kde-format
+msgid "%1 is its own input, through loads and stores"
+msgstr "%1 經由 load 和 store 成了自己的輸入"
+
+#, kde-format
+msgid "%1 is not drawn: %2"
+msgstr "%1 未繪製：%2"
+
+#, kde-format
+msgid "%1 loads \"%2\", and no operator has that name"
+msgstr "%1 載入 \"%2\"，但沒有運算子叫這個名稱"
+
+#, kde-format
+msgctxt "@info"
+msgid "%1 made a suggestion. Take it or drop it in the Partners panel."
+msgstr "%1 提出了一項建議。請在「夥伴」面板中採納或捨棄。"
+
+#, kde-format
+msgctxt "@info activity line"
+msgid "%1 made a suggestion; it waits for your answer."
+msgstr "%1 提出了一項建議；它在等待您的回覆。"
+
+#, kde-format
+msgid "%1 names nothing to load"
+msgstr "%1 沒有指明要載入什麼"
+
+#, kde-format
+msgid "%1 parameter words; a texture operator has at most 32"
+msgstr "有 %1 個參數字組；紋理運算子最多 32 個"
+
+#, kde-format
+msgctxt "@info"
+msgid "%1 took back its last step."
+msgstr "%1 收回了自己的上一步。"
+
+#, kde-format
+msgctxt "@info activity line"
+msgid "%1 took back its last step."
+msgstr "%1 收回了自己的上一步。"
+
+#, kde-format
+msgctxt "@info %1 is a partner's name, %2 what the step does"
+msgid "%1 wants to: %2"
+msgstr "%1 想要：%2"
+
+#, kde-format
+msgctxt "an operator's class and its name, for the journal"
+msgid "%1 “%2”"
+msgstr "%1「%2」"
+
+#, kde-format
+msgctxt "@label a parameter's name, as werkkzeug3 writes it, before its value"
+msgid "%1:"
+msgstr "%1："
+
+#, kde-format
+msgctxt "@info activity line: partner, tool"
+msgid "%1: %2 was refused."
+msgstr "%1：%2 被拒絕。"
+
+#, kde-format
+msgctxt "@info %2 width, %3 height, %4 seconds; %1 operators"
+msgid "%2 × %3 pixels, %1 operator, %4 s"
+msgid_plural "%2 × %3 pixels, %1 operators, %4 s"
+msgstr[0] "%2 × %3 像素，%1 個運算子，%4 秒"
+
+#, kde-format
+msgid "&View"
+msgstr "檢視(&V)"
+
+#, kde-format
+msgctxt "separator of a list of names"
+msgid ", "
+msgstr "、"
+
+#, kde-format
+msgid "0x%1 is not a class of werkkzeug3"
+msgstr "0x%1 不是 werkkzeug3 的類別"
+
+#, kde-format
+msgctxt "@title:window"
+msgid "A Partner Asks"
+msgstr "夥伴詢問"
+
+#, kde-format
+msgctxt "@info"
+msgid "A drawing that needs more is stopped and says so. The limits hold for the preview and for the textures a partner draws."
+msgstr "需要更多資源的繪製會被停止並說明原因。這些限制適用於預覽和夥伴繪製的紋理。"
+
+#, kde-format
+msgctxt "@info"
+msgid "A partner's change is applied at once, under the partner's name, and shown. You undo it like any other step."
+msgstr "夥伴的變更會立即以夥伴的名義套用並顯示。您可以像復原其他步驟一樣復原它。"
+
+#, kde-format
+msgctxt "@info"
+msgid "A partner's change is kept as a suggestion. The project stays as it is until you take it."
+msgstr "夥伴的變更會保留為建議。在您採納之前，專案維持不變。"
+
+#, kde-format
+msgctxt "@title:group"
+msgid "A suggestion waits for your answer"
+msgstr "有一項建議在等待您的回覆"
+
+#, kde-format
+msgctxt "@info:shell"
+msgid "A werkkzeug3 project file (.k) to open"
+msgstr "要開啟的 werkkzeug3 專案檔 (.k)"
+
+#, kde-format
+msgctxt "@title:tab"
+msgid "AI Partners"
+msgstr "AI 夥伴"
+
+#, kde-format
+msgctxt "@title:window what AI partners do in this project"
+msgid "AI Partners"
+msgstr "AI 夥伴"
+
+msgid "Altona's image class is not built into this version"
+msgstr "此版本未包含 Altona 的影像類別"
+
+#, kde-format
+msgctxt "@info %1 is the partner's name"
+msgid "An AI partner has connected: %1. How should AI partners work on your projects?"
+msgstr "有 AI 夥伴已連線：%1。AI 夥伴應如何在您的專案上工作？"
+
+#, kde-format
+msgctxt "@info %1 is a path"
+msgid "Another Stereo Werkkzeug window holds the partners' socket (%1). AI partners work in that window; this one does not hear them."
+msgstr "另一個 Stereo Werkkzeug 視窗佔用著夥伴通訊端 (%1)。AI 夥伴在那個視窗中工作；此視窗收不到它們的要求。"
+
+#, kde-format
+msgctxt "@item a step's state"
+msgid "Applied"
+msgstr "已套用"
+
+#, kde-format
+msgctxt "@option:radio a way AI partners work"
+msgid "Apply and show"
+msgstr "套用並顯示"
+
+#, kde-format
+msgctxt "@option:radio a way AI partners work"
+msgid "Ask each time"
+msgstr "每次詢問"
+
+#, kde-format
+msgctxt "@title:column who made the step"
+msgid "By"
+msgstr "作者"
+
+#, kde-format
+msgctxt "a step in the journal: parameter, operator"
+msgid "Change %1 of %2"
+msgstr "變更 %2 的 %1"
+
+#, kde-format
+msgctxt "@info accessible name"
+msgid "Checksum of the picture"
+msgstr "影像的校驗碼"
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Choose…"
+msgstr "選擇…"
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Configure Stereo Werkkzeug"
+msgstr "設定 Stereo Werkkzeug"
+
+#, kde-format
+msgctxt "@info %1 is a list of names"
+msgid "Connected: %1"
+msgstr "已連線：%1"
+
+#, kde-format
+msgctxt "@info:credit"
+msgid "Daniel Campos Ramos"
+msgstr "Daniel Campos Ramos"
+
+#, kde-format
+msgctxt "@action:button leave the suggestion waiting"
+msgid "Decide Later"
+msgstr "稍後決定"
+
+#, kde-format
+msgctxt "@option:check"
+msgid "Draw Past Text Operators"
+msgstr "越過 Text 運算子繪製"
+
+#, kde-format
+msgctxt "@title:tab"
+msgid "Drawing"
+msgstr "繪製"
+
+#, kde-format
+msgctxt "@action:button drop a partner's suggestion"
+msgid "Drop"
+msgstr "捨棄"
+
+#, kde-format
+msgctxt "@info:credit"
+msgid "Farbrausch"
+msgstr "Farbrausch"
+
+msgid "GeloetTex is not built yet"
+msgstr "GeloetTex 尚未包含"
+
+#, kde-format
+msgctxt "@title:window"
+msgid "How AI Partners Work"
+msgstr "AI 夥伴的工作方式"
+
+#, kde-format
+msgctxt "@info %1 is the way of working"
+msgid "How partners work: %1"
+msgstr "夥伴的工作方式：%1"
+
+#, kde-format
+msgctxt "@info"
+msgid "How should AI partners work on your projects?"
+msgstr "AI 夥伴應如何在您的專案上工作？"
+
+msgid "Import reads an image file, which is not built yet"
+msgstr "Import 讀取影像檔，此功能尚未包含"
+
+#, kde-format
+msgctxt "@title:window every change with its author"
+msgid "Journal"
+msgstr "日誌"
+
+#, kde-format
+msgctxt "@info accessible name"
+msgid "Journal of changes"
+msgstr "變更日誌"
+
+#, kde-format
+msgctxt "@label:spinbox"
+msgid "Memory one drawing may hold:"
+msgstr "一次繪製可佔用的記憶體："
+
+#, kde-format
+msgctxt "a step in the journal: the operator"
+msgid "Name %1"
+msgstr "命名 %1"
+
+#, kde-format
+msgctxt "@label:textbox the operator's name"
+msgid "Name:"
+msgstr "名稱："
+
+#, kde-format
+msgctxt "@option:radio take back the choice of how AI partners work"
+msgid "No choice: ask me again when a partner connects"
+msgstr "不選擇：有夥伴連線時再次詢問我"
+
+#, kde-format
+msgctxt "@info"
+msgid "No operator is selected."
+msgstr "未選取運算子。"
+
+#, kde-format
+msgctxt "@info %1 is a path"
+msgid "No partner is connected. A partner's server reaches this window at %1."
+msgstr "沒有夥伴連線。夥伴的伺服器透過 %1 存取此視窗。"
+
+#, kde-format
+msgctxt "@info"
+msgid "No runtime folder is set for this session (XDG_RUNTIME_DIR), so the partners' socket cannot be made. AI partners cannot reach this window."
+msgstr "此工作階段未設定執行階段資料夾 (XDG_RUNTIME_DIR)，因此無法建立夥伴通訊端。AI 夥伴無法存取此視窗。"
+
+#, kde-format
+msgctxt "@action:button close without choosing"
+msgid "Not Now"
+msgstr "暫不"
+
+#, kde-format
+msgctxt "@info no way of working is chosen yet"
+msgid "Not chosen yet"
+msgstr "尚未選擇"
+
+#, kde-format
+msgctxt "@info a line of werkkzeug3's panel this version only names"
+msgid "Not edited in this version."
+msgstr "此版本中無法編輯。"
+
+#, kde-format
+msgctxt "@info a link or text the saved operator does not have"
+msgid "Not in this operator."
+msgstr "此運算子中沒有。"
+
+#, kde-format
+msgctxt "@info a parameter the saved operator does not have"
+msgid "Not in this operator: it was saved with fewer parameter words."
+msgstr "此運算子中沒有：它儲存時的參數字組較少。"
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Open a werkkzeug3 Project"
+msgstr "開啟 werkkzeug3 專案"
+
+#, kde-format
+msgctxt "@info"
+msgid "Open a werkkzeug3 project to begin."
+msgstr "開啟一個 werkkzeug3 專案以開始。"
+
+#, kde-format
+msgctxt "@info accessible name of the page view"
+msgid "Operators of the page"
+msgstr "頁面的運算子"
+
+#, kde-format
+msgctxt "@title:window the list of the project's pages"
+msgid "Pages"
+msgstr "頁面"
+
+#, kde-format
+msgctxt "@info accessible name"
+msgid "Pages of the project"
+msgstr "專案的頁面"
+
+#, kde-format
+msgctxt "@title:window the selected operator's parameters"
+msgid "Parameters"
+msgstr "參數"
+
+#, kde-format
+msgctxt "@info accessible name"
+msgid "Picture of the selected operator"
+msgstr "所選運算子的影像"
+
+#, kde-format
+msgctxt "@title:window the picture of the selected operator"
+msgid "Preview"
+msgstr "預覽"
+
+#, kde-format
+msgctxt "@info one line about the program"
+msgid "Procedural textures, built by people and AI partners together"
+msgstr "由人和 AI 夥伴共同打造的程序化紋理"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "SHA-256 of the picture: its width and height, then every byte. The same procedure gives the same checksum on every system."
+msgstr "影像的 SHA-256：先是寬度和高度，然後是每個位元組。相同的程序在任何系統上都得到相同的校驗碼。"
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Save the Project As"
+msgstr "將專案另存新檔"
+
+#, kde-format
+msgctxt "@info"
+msgid "Select an operator on the page to see its parameters."
+msgstr "在頁面上選取一個運算子以檢視其參數。"
+
+#, kde-format
+msgctxt "@title:column applied, undone or waiting"
+msgid "State"
+msgstr "狀態"
+
+#, kde-format
+msgctxt "@title:column the step's number"
+msgid "Step"
+msgstr "步驟"
+
+#, kde-format
+msgctxt "@info:credit"
+msgid "Stereo Werkkzeug"
+msgstr "Stereo Werkkzeug"
+
+#, kde-format
+msgctxt "@title the program's name"
+msgid "Stereo Werkkzeug"
+msgstr "Stereo Werkkzeug"
+
+#, kde-format
+msgctxt "@info"
+msgid "Stereo Werkkzeug is the work of Sparky Stereo OS on Farbrausch's werkkzeug. It is not a Farbrausch release. The texture operators are Farbrausch's own code, unchanged."
+msgstr "Stereo Werkkzeug 是 Sparky Stereo OS 在 Farbrausch 的 werkkzeug 上所做的工作。它不是 Farbrausch 的發行版本。紋理運算子是 Farbrausch 自己的程式碼，未經更動。"
+
+#, kde-format
+msgctxt "@option:radio a way AI partners work"
+msgid "Suggest only"
+msgstr "僅建議"
+
+#, kde-format
+msgctxt "@item a step's state"
+msgid "Suggestion, waits for you"
+msgstr "建議，等待您回覆"
+
+#, kde-format
+msgctxt "@action:button take a partner's suggestion into the project"
+msgid "Take"
+msgstr "採納"
+
+#, kde-format
+msgctxt "@info"
+msgid "Take it and the change is made under the partner's name; you can undo it. Drop it and the project stays as it is."
+msgstr "採納後，變更會以夥伴的名義進行，您可以復原。捨棄後，專案維持不變。"
+
+msgid "Text is not built yet: it needs the font renderer that comes with a later version"
+msgstr "Text 尚未包含：它需要之後的版本才有的字型算繪器"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "The Text operator comes with a later version. Unmarked, a texture that has one is not drawn, and that is said. Marked, a Text operator hands its input on undrawn, and the preview says how many did."
+msgstr "Text 運算子將在之後的版本提供。未勾選時，含有它的紋理不會繪製，並會說明原因。勾選時，Text 運算子不繪製而直接傳遞輸入，預覽會顯示有多少個這樣做。"
+
+#, kde-format
+msgctxt "@info"
+msgid "The drawing program (swz-draw) could not be started, so no picture can be drawn."
+msgstr "無法啟動繪製程式 (swz-draw)，因此無法繪製影像。"
+
+#, kde-format
+msgctxt "@info"
+msgid "The drawing program (swz-draw) is not installed beside the editor, so no picture can be drawn. Install the package again."
+msgstr "繪製程式 (swz-draw) 未與編輯器一同安裝，因此無法繪製影像。請重新安裝套件。"
+
+#, kde-format
+msgctxt "@info %1 is a number"
+msgid "The drawing program ended without an answer (exit status %1)."
+msgstr "繪製程式未給出回覆就結束了（結束狀態 %1）。"
+
+#, kde-format
+msgctxt "@info"
+msgid "The drawing program's answer is not a whole picture."
+msgstr "繪製程式的回覆不是完整的影像。"
+
+#, kde-format
+msgctxt "@info"
+msgid "The drawing was stopped: it ran longer than the limit of %1 seconds. The limit is in the settings."
+msgstr "繪製已停止：執行時間超過了 %1 秒的限制。該限制可在設定中變更。"
+
+#, kde-format
+msgctxt "@info %1 is the reason, a sentence"
+msgid "The editor's rules do not draw this operator: %1."
+msgstr "編輯器的規則不繪製此運算子：%1。"
+
+#, kde-format
+msgctxt "@info:credit"
+msgid "The maths the operators draw with: Rich Felker and the musl contributors"
+msgstr "運算子繪製所用的數學函式：Rich Felker 和 musl 的貢獻者"
+
+#, kde-format
+msgctxt "@info"
+msgid "The operator code crashed while drawing. It ran in a process of its own, so the project and the window are unharmed."
+msgstr "運算子的程式碼在繪製時當機。它在獨立的行程中執行，因此專案和視窗未受影響。"
+
+#, kde-format
+msgctxt "@info:status"
+msgid "The operators are Farbrausch's."
+msgstr "運算子來自 Farbrausch。"
+
+#, kde-format
+msgctxt "@info %1 is a path, %2 the system's reason"
+msgid "The partners' socket could not be made at %1: %2. AI partners cannot reach this window."
+msgstr "無法在 %1 建立夥伴通訊端：%2。AI 夥伴無法存取此視窗。"
+
+#, kde-format
+msgctxt "@info"
+msgid "The project has changes that are not saved. Save them?"
+msgstr "專案有未儲存的變更。要儲存嗎？"
+
+#, kde-format
+msgctxt "@info %1 the reason, a sentence"
+msgid "The project was not saved: %1."
+msgstr "專案未儲存：%1。"
+
+#, kde-format
+msgctxt "@info"
+msgid "The text holds the character “%1”. A werkkzeug3 project keeps text as single bytes (Latin-1), which cannot hold it."
+msgstr "文字含有字元「%1」。werkkzeug3 專案以單一位元組 (Latin-1) 儲存文字，無法容納該字元。"
+
+#, kde-format
+msgctxt "@info"
+msgid "This operator's class is not one of werkkzeug3's table; its parameters are kept as they are."
+msgstr "此運算子的類別不在 werkkzeug3 的表中；其參數維持原樣。"
+
+#, kde-format
+msgctxt "@info shown on an empty page"
+msgid "This page has no operators."
+msgstr "此頁面沒有運算子。"
+
+#, kde-format
+msgctxt "@label:spinbox"
+msgid "Time one drawing may take:"
+msgstr "一次繪製可用的時間："
+
+#, kde-format
+msgctxt "@item a step's state"
+msgid "Undone"
+msgstr "已復原"
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Unsaved Changes"
+msgstr "未儲存的變更"
+
+#, kde-format
+msgctxt "@info"
+msgid "Until you choose, every change of a partner is refused. Partners can still read and draw the project."
+msgstr "在您選擇之前，夥伴的每項變更都會被拒絕。夥伴仍可讀取和繪製專案。"
+
+msgid "VectorPath is not built yet"
+msgstr "VectorPath 尚未包含"
+
+msgid "Werkkzeug4's vector rasteriser is not built into this version"
+msgstr "此版本未包含 Werkkzeug4 的向量點陣化器"
+
+#, kde-format
+msgctxt "@title:column what the step does"
+msgid "What"
+msgstr "內容"
+
+#, kde-format
+msgctxt "@info accessible name"
+msgid "What partners did"
+msgstr "夥伴做了什麼"
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Write Over It"
+msgstr "覆寫"
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Write Over the Opened File?"
+msgstr "要覆寫已開啟的檔案嗎？"
+
+#, kde-format
+msgctxt "@info"
+msgid "You are asked about each change at once, and the partner waits for your answer."
+msgstr "每項變更都會立即詢問您，夥伴會等待您的回覆。"
+
+#, kde-format
+msgctxt "@info activity line"
+msgid "You dropped %1's suggestion."
+msgstr "您捨棄了 %1 的建議。"
+
+#, kde-format
+msgctxt "@info activity line"
+msgid "You dropped the suggestion."
+msgstr "您捨棄了該建議。"
+
+#, kde-format
+msgctxt "@info activity line: partner, step"
+msgid "You took %1's suggestion: %2"
+msgstr "您採納了 %1 的建議：%2"
+
+#, kde-format
+msgctxt "@info"
+msgid "Your choice is kept and used from now on. You can change it at any time in the settings. Until you choose, every change of a partner is refused."
+msgstr "您的選擇會被保留，並從現在起生效。您可以隨時在設定中變更。在您選擇之前，夥伴的每項變更都會被拒絕。"
+
+#, kde-format
+msgid "a %1x%2 picture is too small for the operators (they work four pixels at a time)"
+msgstr "%1x%2 的影像對運算子來說太小（它們一次處理四個像素）"
+
+#, kde-format
+msgid "a %1x%2 picture needs about %3 MB while it is made and the drawing already holds %4 MB; the limit is %5 MB"
+msgstr "%1x%2 的影像在產生時需要約 %3 MB，而繪製已佔用 %4 MB；限制為 %5 MB"
+
+msgid "a change needs an open step, so that it has an author and can be undone"
+msgstr "變更需要一個開啟的步驟，這樣它才有作者並且可以復原"
+
+msgid "a document keeps at least one page"
+msgstr "文件至少保留一個頁面"
+
+#, kde-format
+msgid "a link has at most %1 bytes in werkkzeug3; \"%2\" has %3"
+msgstr "連結在 werkkzeug3 中最多 %1 位元組；\"%2\" 有 %3 位元組"
+
+msgid "a link holds a zero byte, which would end it in werkkzeug3"
+msgstr "連結含有零位元組，在 werkkzeug3 中會就此結束"
+
+#, kde-format
+msgid "a page counts %1 splines, more than the file can hold"
+msgstr "頁面記有 %1 條樣條，超過檔案所能容納的數量"
+
+msgid "a page needs a name"
+msgstr "頁面需要一個名稱"
+
+#, kde-format
+msgid "a page's name has at most %1 bytes in werkkzeug3; \"%2\" has %3"
+msgstr "頁面的名稱在 werkkzeug3 中最多 %1 位元組；\"%2\" 有 %3 位元組"
+
+msgid "a page's name holds a zero byte, which would end it in werkkzeug3"
+msgstr "頁面的名稱含有零位元組，在 werkkzeug3 中會就此結束"
+
+msgid "a partner's suggestion waits for the person's answer; take it or drop it first"
+msgstr "夥伴的建議在等待此人的回覆；請先採納或捨棄"
+
+#, kde-format
+msgid "a spline counts %1 channels, more than the file can hold"
+msgstr "樣條記有 %1 個通道，超過檔案所能容納的數量"
+
+#, kde-format
+msgid "a spline counts %1 keys, more than the file can hold"
+msgstr "樣條記有 %1 個關鍵點，超過檔案所能容納的數量"
+
+msgid "a step is already open; commit or cancel it first"
+msgstr "已有一個步驟開啟；請先提交或取消"
+
+msgid "a step is open; commit or cancel it before redoing"
+msgstr "有一個步驟開啟；重做之前請先提交或取消"
+
+msgid "a step is open; commit or cancel it before the document is written"
+msgstr "有一個步驟開啟；寫出文件之前請先提交或取消"
+
+msgid "a step is open; commit or cancel it before undoing"
+msgstr "有一個步驟開啟；復原之前請先提交或取消"
+
+msgid "a step needs a label that says what it does"
+msgstr "步驟需要一個說明其作用的標籤"
+
+msgid "a step needs its author's name"
+msgstr "步驟需要其作者的名稱"
+
+#, kde-format
+msgid "a version %1 document keeps strings in an old form that cannot be added to"
+msgstr "版本 %1 的文件以舊形式儲存字串，無法向其新增"
+
+#, kde-format
+msgid "an author is a person (0) or a partner (1), not %1"
+msgstr "作者是人 (0) 或夥伴 (1)，而不是 %1"
+
+msgid "an operator above it is itself marked as an error"
+msgstr "它上方的一個運算子本身被標記為錯誤"
+
+msgid "an operator above it makes another kind of thing than it takes"
+msgstr "它上方的一個運算子產生的東西與它接受的種類不同"
+
+#, kde-format
+msgid "an operator is at least one cell wide, not %1"
+msgstr "運算子至少一個儲存格寬，而不是 %1"
+
+#, kde-format
+msgid "an operator's name has at most %1 bytes in werkkzeug3; \"%2\" has %3"
+msgstr "運算子的名稱在 werkkzeug3 中最多 %1 位元組；\"%2\" 有 %3 位元組"
+
+msgid "an operator's name holds a zero byte, which would end it in werkkzeug3"
+msgstr "運算子的名稱含有零位元組，在 werkkzeug3 中會就此結束"
+
+#, kde-format
+msgctxt "a partner that gave no name"
+msgid "an unnamed partner"
+msgstr "未命名的夥伴"
+
+msgid "another operator has the same name"
+msgstr "另一個運算子有相同的名稱"
+
+msgid "bump of pictures of different sizes"
+msgstr "對大小不同的影像做 bump"
+
+#, kde-format
+msgid "class 0x%1 is not a texture operator of werkkzeug3"
+msgstr "類別 0x%1 不是 werkkzeug3 的紋理運算子"
+
+#, kde-format
+msgid "class number %1 has no parameter line %2"
+msgstr "類別編號 %1 沒有參數行 %2"
+
+#, kde-format
+msgid "colour mode %1 is outside 0..5"
+msgstr "色彩模式 %1 超出 0..5"
+
+#, kde-format
+msgid "frequency %1 and octaves %2 are outside 0..16"
+msgstr "頻率 %1 和八度 %2 超出 0..16"
+
+msgid "gave nothing"
+msgstr "沒有給出任何結果"
+
+#, kde-format
+msgid "has %1 parameter words; this operator reads %2"
+msgstr "有 %1 個參數字組；此運算子讀取 %2 個"
+
+#, kde-format
+msgid "height %1: no operator has that name"
+msgstr "height %1：沒有運算子叫這個名稱"
+
+#, kde-format
+msgid "input %1 is missing"
+msgstr "缺少輸入 %1"
+
+msgid "it is bypassed and has a name"
+msgstr "它被旁路並且有名稱"
+
+msgid "it is hidden"
+msgstr "它被隱藏"
+
+msgid "its class is not one of werkkzeug3's"
+msgstr "它的類別不是 werkkzeug3 的類別"
+
+#, kde-format
+msgid "line %1: \"%2\" is not a colour (#aarrggbb)"
+msgstr "第 %1 行：\"%2\" 不是顏色 (#aarrggbb)"
+
+#, kde-format
+msgid "line %1: \"%2\" is not a decimal number"
+msgstr "第 %1 行：\"%2\" 不是小數"
+
+#, kde-format
+msgid "line %1: \"%2\" is not a finite number (write the word as 0x...)"
+msgstr "第 %1 行：\"%2\" 不是有限的數（請把該字組寫成 0x...）"
+
+#, kde-format
+msgid "line %1: \"%2\" is not a hexadecimal digit"
+msgstr "第 %1 行：\"%2\" 不是十六進位數字"
+
+#, kde-format
+msgid "line %1: \"%2\" is not a line this text has"
+msgstr "第 %1 行：\"%2\" 不是此文字所具有的行"
+
+#, kde-format
+msgid "line %1: \"%2\" is not a number"
+msgstr "第 %1 行：\"%2\" 不是數"
+
+#, kde-format
+msgid "line %1: \"%2\" is not a word"
+msgstr "第 %1 行：\"%2\" 不是字組"
+
+#, kde-format
+msgid "line %1: \"%2\" is not a word in hexadecimal"
+msgstr "第 %1 行：\"%2\" 不是十六進位的字組"
+
+#, kde-format
+msgid "line %1: %2 %3: %4 values, the operator takes %5"
+msgstr "第 %1 行：%2 %3：有 %4 個值，運算子接受 %5 個"
+
+#, kde-format
+msgid "line %1: %2 %3: takes %4 input(s), the graph gives %5"
+msgstr "第 %1 行：%2 %3：接受 %4 個輸入，圖給出 %5 個"
+
+#, kde-format
+msgid "line %1: %2 %3: takes at least one input"
+msgstr "第 %1 行：%2 %3：至少接受一個輸入"
+
+#, kde-format
+msgid "line %1: %2 does not fit 32 bits"
+msgstr "第 %1 行：%2 超出 32 位元"
+
+#, kde-format
+msgid "line %1: %2 line without a="
+msgstr "第 %1 行：%2 行缺少 a="
+
+#, kde-format
+msgid "line %1: %2 line without at="
+msgstr "第 %1 行：%2 行缺少 at="
+
+#, kde-format
+msgid "line %1: %2 line without b="
+msgstr "第 %1 行：%2 行缺少 b="
+
+#, kde-format
+msgid "line %1: %2 line without c="
+msgstr "第 %1 行：%2 行缺少 c="
+
+#, kde-format
+msgid "line %1: %2 line without conv="
+msgstr "第 %1 行：%2 行缺少 conv="
+
+#, kde-format
+msgid "line %1: %2 line without extra="
+msgstr "第 %1 行：%2 行缺少 extra="
+
+#, kde-format
+msgid "line %1: %2 line without fake="
+msgstr "第 %1 行：%2 行缺少 fake="
+
+#, kde-format
+msgid "line %1: %2 line without head="
+msgstr "第 %1 行：%2 行缺少 head="
+
+#, kde-format
+msgid "line %1: %2 line without id="
+msgstr "第 %1 行：%2 行缺少 id="
+
+#, kde-format
+msgid "line %1: %2 line without keys="
+msgstr "第 %1 行：%2 行缺少 keys="
+
+#, kde-format
+msgid "line %1: %2 line without name="
+msgstr "第 %1 行：%2 行缺少 name="
+
+#, kde-format
+msgid "line %1: %2 line without next="
+msgstr "第 %1 行：%2 行缺少 next="
+
+#, kde-format
+msgid "line %1: %2 line without nova="
+msgstr "第 %1 行：%2 行缺少 nova="
+
+#, kde-format
+msgid "line %1: %2 line without oldanims="
+msgstr "第 %1 行：%2 行缺少 oldanims="
+
+#, kde-format
+msgid "line %1: %2 line without op="
+msgstr "第 %1 行：%2 行缺少 op="
+
+#, kde-format
+msgid "line %1: %2 line without owner="
+msgstr "第 %1 行：%2 行缺少 owner="
+
+#, kde-format
+msgid "line %1: %2 line without owners="
+msgstr "第 %1 行：%2 行缺少 owners="
+
+#, kde-format
+msgid "line %1: %2 line without page="
+msgstr "第 %1 行：%2 行缺少 page="
+
+#, kde-format
+msgid "line %1: %2 line without reserved="
+msgstr "第 %1 行：%2 行缺少 reserved="
+
+#, kde-format
+msgid "line %1: %2 line without sample="
+msgstr "第 %1 行：%2 行缺少 sample="
+
+#, kde-format
+msgid "line %1: %2 line without scratch="
+msgstr "第 %1 行：%2 行缺少 scratch="
+
+#, kde-format
+msgid "line %1: %2 line without scroll="
+msgstr "第 %1 行：%2 行缺少 scroll="
+
+#, kde-format
+msgid "line %1: %2 line without show="
+msgstr "第 %1 行：%2 行缺少 show="
+
+#, kde-format
+msgid "line %1: %2 line without song="
+msgstr "第 %1 行：%2 行缺少 song="
+
+#, kde-format
+msgid "line %1: %2 line without spline="
+msgstr "第 %1 行：%2 行缺少 spline="
+
+#, kde-format
+msgid "line %1: %2 line without tree="
+msgstr "第 %1 行：%2 行缺少 tree="
+
+#, kde-format
+msgid "line %1: %2 line without version="
+msgstr "第 %1 行：%2 行缺少 version="
+
+#, kde-format
+msgid "line %1: %2 line without words="
+msgstr "第 %1 行：%2 行缺少 words="
+
+#, kde-format
+msgid "line %1: %2 numbers wanted in \"%3\""
+msgstr "第 %1 行：\"%3\" 中需要 %2 個數"
+
+#, kde-format
+msgid "line %1: %2 words wanted, %3 given"
+msgstr "第 %1 行：需要 %2 個字組，給出了 %3 個"
+
+#, kde-format
+msgid "line %1: %2 words wanted, none given"
+msgstr "第 %1 行：需要 %2 個字組，一個也沒給出"
+
+#, kde-format
+msgid "line %1: %2: \"%3\" does not fit 32 bits"
+msgstr "第 %1 行：%2：\"%3\" 超出 32 位元"
+
+#, kde-format
+msgid "line %1: %2: \"%3\" is not a colour (#aarrggbb)"
+msgstr "第 %1 行：%2：\"%3\" 不是顏色 (#aarrggbb)"
+
+#, kde-format
+msgid "line %1: %2: \"%3\" is not a decimal number"
+msgstr "第 %1 行：%2：\"%3\" 不是小數"
+
+#, kde-format
+msgid "line %1: %2: \"%3\" is not a finite number"
+msgstr "第 %1 行：%2：\"%3\" 不是有限的數"
+
+#, kde-format
+msgid "line %1: %2: \"%3\" is not a whole number"
+msgstr "第 %1 行：%2：\"%3\" 不是整數"
+
+#, kde-format
+msgid "line %1: %2: more than %3 inputs"
+msgstr "第 %1 行：%2：輸入超過 %3 個"
+
+#, kde-format
+msgid "line %1: %2: the input %3 is not defined above it"
+msgstr "第 %1 行：%2：輸入 %3 未在其上方定義"
+
+#, kde-format
+msgid "line %1: %2: there is no operator %3"
+msgstr "第 %1 行：%2：沒有運算子 %3"
+
+#, kde-format
+msgid "line %1: \\%2 is not an escape this text has"
+msgstr "第 %1 行：\\%2 不是此文字所具有的跳脫"
+
+#, kde-format
+msgid "line %1: \\x wants two hexadecimal digits"
+msgstr "第 %1 行：\\x 需要兩個十六進位數字"
+
+#, kde-format
+msgid "line %1: a %2 line holds one string in quotes"
+msgstr "第 %1 行：%2 行包含一個帶引號的字串"
+
+#, kde-format
+msgid "line %1: a %2 line outside an operator"
+msgstr "第 %1 行：%2 行出現在運算子之外"
+
+#, kde-format
+msgid "line %1: a blob line holds one run of hexadecimal digits"
+msgstr "第 %1 行：blob 行包含一串十六進位數字"
+
+#, kde-format
+msgid "line %1: a chan line outside a spline"
+msgstr "第 %1 行：chan 行出現在樣條之外"
+
+#, kde-format
+msgid "line %1: a page line wants the page's name in quotes"
+msgstr "第 %1 行：page 行需要帶引號的頁面名稱"
+
+#, kde-format
+msgid "line %1: a quote is never closed"
+msgstr "第 %1 行：引號沒有關閉"
+
+#, kde-format
+msgid "line %1: a second file line"
+msgstr "第 %1 行：出現第二個 file 行"
+
+#, kde-format
+msgid "line %1: a second line of parameter words"
+msgstr "第 %1 行：出現第二個參數字組行"
+
+#, kde-format
+msgid "line %1: a string ends in a backslash"
+msgstr "第 %1 行：字串以反斜線結尾"
+
+#, kde-format
+msgid "line %1: a string in quotes is wanted, not %2"
+msgstr "第 %1 行：需要帶引號的字串，而不是 %2"
+
+#, kde-format
+msgid "line %1: a tail line holds one run of hexadecimal digits"
+msgstr "第 %1 行：tail 行包含一串十六進位數字"
+
+#, kde-format
+msgid "line %1: after the string, ~ and its %2 padding bytes are wanted, not \"%3\""
+msgstr "第 %1 行：字串之後需要 ~ 及其 %2 個填補位元組，而不是 \"%3\""
+
+#, kde-format
+msgid "line %1: an animation operator has at most 4 extra words"
+msgstr "第 %1 行：動畫運算子最多有 4 個附加字組"
+
+#, kde-format
+msgid "line %1: an empty value in \"%2\""
+msgstr "第 %1 行：\"%2\" 中有空值"
+
+#, kde-format
+msgid "line %1: an odd number of hexadecimal digits"
+msgstr "第 %1 行：十六進位數字的個數為奇數"
+
+#, kde-format
+msgid "line %1: an oldstring line holds 32 words"
+msgstr "第 %1 行：oldstring 行包含 32 個字組"
+
+#, kde-format
+msgid "line %1: an operator line is NAME OPERATOR INPUTS VALUES..."
+msgstr "第 %1 行：運算子行的格式是「名稱 運算子 輸入 值...」"
+
+#, kde-format
+msgid "line %1: bad padding"
+msgstr "第 %1 行：填補不正確"
+
+#, kde-format
+msgid "line %1: depth takes five numbers: sunk and pop in pixels for an eye 1920 wide, then the heights of black, surface and white"
+msgstr "第 %1 行：depth 接受五個數：以單眼寬 1920 計的下沉和凸出像素數，然後是黑、表面和白的高度"
+
+#, kde-format
+msgid "line %1: depth: \"%2\" is not a finite number"
+msgstr "第 %1 行：depth：\"%2\" 不是有限的數"
+
+#, kde-format
+msgid "line %1: depth: \"%2\" is not a number"
+msgstr "第 %1 行：depth：\"%2\" 不是數"
+
+#, kde-format
+msgid "line %1: depth: black (%2) must be below surface (%3) when something sinks"
+msgstr "第 %1 行：depth：有內容下沉時，黑 (%2) 必須低於表面 (%3)"
+
+#, kde-format
+msgid "line %1: depth: sunk %2 and pop %3 must be 0 to 64 pixels (for an eye 1920 wide)"
+msgstr "第 %1 行：depth：下沉 %2 和凸出 %3 必須為 0 到 64 像素（以單眼寬 1920 計）"
+
+#, kde-format
+msgid "line %1: depth: surface (%2) must be below white (%3) when something pops"
+msgstr "第 %1 行：depth：有內容凸出時，表面 (%2) 必須低於白 (%3)"
+
+#, kde-format
+msgid "line %1: depth: the levels black, surface and white are whole numbers 0 to 255, not %2"
+msgstr "第 %1 行：depth：黑、表面和白的層級是 0 到 255 的整數，而不是 %2"
+
+#, kde-format
+msgid "line %1: edge is wrap or cut, not %2"
+msgstr "第 %1 行：edge 是 wrap 或 cut，而不是 %2"
+
+#, kde-format
+msgid "line %1: event for operator %2; the text has %3 (write raw:%4 to keep such a number)"
+msgstr "第 %1 行：事件對應運算子 %2；文字只有 %3 個（寫 raw:%4 可保留這樣的數）"
+
+#, kde-format
+msgid "line %1: list=%2 on a page without a scratch list"
+msgstr "第 %1 行：在沒有草稿清單的頁面上出現 list=%2"
+
+#, kde-format
+msgid "line %1: more than %2 numbers in \"%3\""
+msgstr "第 %1 行：\"%3\" 中的數超過 %2 個"
+
+#, kde-format
+msgid "line %1: more than %2 operators"
+msgstr "第 %1 行：運算子超過 %2 個"
+
+#, kde-format
+msgid "line %1: more than %2 words"
+msgstr "第 %1 行：字組超過 %2 個"
+
+#, kde-format
+msgid "line %1: more than %2 words in \"%3\""
+msgstr "第 %1 行：\"%3\" 中的字組超過 %2 個"
+
+#, kde-format
+msgid "line %1: one oldanimwords line with one run of words"
+msgstr "第 %1 行：只有一個 oldanimwords 行，包含一串字組"
+
+#, kde-format
+msgid "line %1: operator on page %2; the text has %3 pages"
+msgstr "第 %1 行：運算子在頁面 %2 上；文字有 %3 個頁面"
+
+#, kde-format
+msgid "line %1: pages come before the operators"
+msgstr "第 %1 行：頁面要寫在運算子之前"
+
+#, kde-format
+msgid "line %1: spline on page %2; the text has %3 pages"
+msgstr "第 %1 行：樣條在頁面 %2 上；文字有 %3 個頁面"
+
+#, kde-format
+msgid "line %1: text after the end line"
+msgstr "第 %1 行：end 行之後還有文字"
+
+#, kde-format
+msgid "line %1: the file line must come first"
+msgstr "第 %1 行：file 行必須在最前面"
+
+#, kde-format
+msgid "line %1: the name %2 is longer than %3 letters"
+msgstr "第 %1 行：名稱 %2 超過 %3 個字母"
+
+#, kde-format
+msgid "line %1: the name %2 is used twice"
+msgstr "第 %1 行：名稱 %2 用了兩次"
+
+#, kde-format
+msgid "line %1: the operator before this line says blobsize=%2 and has %3 blob bytes (%4 wanted, padded to whole words)"
+msgstr "第 %1 行：此行之前的運算子寫著 blobsize=%2，卻有 %3 個 blob 位元組（需要 %4 個，填補到整個字組）"
+
+#, kde-format
+msgid "line %1: the outer form has version 1 only, not %2"
+msgstr "第 %1 行：外層形式只有版本 1，而不是 %2"
+
+#, kde-format
+msgid "line %1: the text does not start with \"%2\""
+msgstr "第 %1 行：文字不是以 \"%2\" 開頭"
+
+#, kde-format
+msgid "line %1: version %2; werkkzeug3 has %3 to %4"
+msgstr "第 %1 行：版本 %2；werkkzeug3 有 %3 到 %4"
+
+#, kde-format
+msgid "lit %1: no operator has that name"
+msgstr "lit %1：沒有運算子叫這個名稱"
+
+msgid "loading an image file is not built into this version"
+msgstr "此版本未包含影像檔的載入"
+
+#, kde-format
+msgid "mask mode %1 is outside 0..3"
+msgstr "遮罩模式 %1 超出 0..3"
+
+msgid "mask of pictures of different sizes"
+msgstr "對大小不同的影像做遮罩"
+
+#, kde-format
+msgid "merge mode %1 is outside 0..10"
+msgstr "合併模式 %1 超出 0..10"
+
+#, kde-format
+msgid "merge of pictures of different sizes (%1x%2 and %3x%4)"
+msgstr "合併大小不同的影像（%1x%2 和 %3x%4）"
+
+msgid "more than 256 operators sit above it"
+msgstr "它上方有超過 256 個運算子"
+
+#, kde-format
+msgctxt "@info:credit"
+msgid "musl"
+msgstr "musl"
+
+#, kde-format
+msgid "new size %1, %2 is outside 0..14"
+msgstr "新尺寸 %1, %2 超出 0..14"
+
+msgid "no step is open"
+msgstr "沒有開啟的步驟"
+
+msgid "no suggestion is waiting"
+msgstr "沒有建議在等待"
+
+msgid "nothing is wrong with it"
+msgstr "它沒有問題"
+
+#, kde-format
+msgid "operator #%1 (%2): a value is cut short"
+msgstr "運算子 #%1 (%2)：有一個值被截斷"
+
+#, kde-format
+msgid "operator #%1 (%2): a whole number is cut short"
+msgstr "運算子 #%1 (%2)：有一個整數被截斷"
+
+#, kde-format
+msgid "operator #%1 (%2): bad input list"
+msgstr "運算子 #%1 (%2)：輸入清單不正確"
+
+#, kde-format
+msgid "operator #%1 (%2): input %3 is not defined above it"
+msgstr "運算子 #%1 (%2)：輸入 %3 未在其上方定義"
+
+#, kde-format
+msgid "operator #%1 (%2): takes %3 input(s), the graph gives %4"
+msgstr "運算子 #%1 (%2)：接受 %3 個輸入，圖給出 %4 個"
+
+#, kde-format
+msgid "operator #%1: the number %2 is not an operator"
+msgstr "運算子 #%1：編號 %2 不是運算子"
+
+#, kde-format
+msgid "operator %1 (%2) hands on one input and has %3"
+msgstr "運算子 %1 (%2) 傳遞一個輸入，卻有 %3 個"
+
+#, kde-format
+msgid "operator %1 (%2) has %3 inputs and takes %4"
+msgstr "運算子 %1 (%2) 有 %3 個輸入，接受 %4 個"
+
+#, kde-format
+msgid "operator %1 (%2) has %3 inputs; an operator takes at most %4"
+msgstr "運算子 %1 (%2) 有 %3 個輸入；運算子最多接受 %4 個"
+
+#, kde-format
+msgid "operator %1 (%2) has %3 inputs; the portable forms hold %4"
+msgstr "運算子 %1 (%2) 有 %3 個輸入；可攜形式可容納 %4 個"
+
+#, kde-format
+msgid "operator %1 (%2): value %3 does not read back as the same number"
+msgstr "運算子 %1 (%2)：值 %3 讀回後不是同一個數"
+
+#, kde-format
+msgid "operator %1 (%2): value %3 is not a finite number, which typed text cannot say"
+msgstr "運算子 %1 (%2)：值 %3 不是有限的數，具型別文字無法表示"
+
+#, kde-format
+msgid "operator %1 (%2): value %3 is too long to type"
+msgstr "運算子 %1 (%2)：值 %3 太長，無法寫出"
+
+#, kde-format
+msgid "operator %1 counts %2 animation operators, more than the file can hold"
+msgstr "運算子 %1 記有 %2 個動畫運算子，超過檔案所能容納的數量"
+
+#, kde-format
+msgid "operator %1 counts %2 strings, more than the file can hold"
+msgstr "運算子 %1 記有 %2 個字串，超過檔案所能容納的數量"
+
+#, kde-format
+msgid "operator %1 has %2 links; link %3 does not exist"
+msgstr "運算子 %1 有 %2 個連結；連結 %3 不存在"
+
+#, kde-format
+msgid "operator %1 has %2 parameter words; words %3 to %4 do not exist"
+msgstr "運算子 %1 有 %2 個參數字組；字組 %3 到 %4 不存在"
+
+#, kde-format
+msgid "operator %1 has %2 strings; string %3 does not exist"
+msgstr "運算子 %1 有 %2 個字串；字串 %3 不存在"
+
+#, kde-format
+msgid "operator %1 has list number %2; a page has its own list (0) and a scratch list (1)"
+msgstr "運算子 %1 的清單編號是 %2；頁面有自己的清單 (0) 和草稿清單 (1)"
+
+#, kde-format
+msgid "operator %1 is of class 0x%2, which the portable forms do not have"
+msgstr "運算子 %1 屬於類別 0x%2，可攜形式沒有這個類別"
+
+#, kde-format
+msgid "operator %1 is on the scratch list of page %2, which has none"
+msgstr "運算子 %1 在頁面 %2 的草稿清單上，而該頁面沒有草稿清單"
+
+#, kde-format
+msgid "operator %1 of %2 (%3): %4"
+msgstr "運算子 %1/%2 (%3)：%4"
+
+#, kde-format
+msgid "operator %1 says it is on page %2; the file has %3 pages"
+msgstr "運算子 %1 寫著在頁面 %2 上；檔案有 %3 個頁面"
+
+#, kde-format
+msgid "operator %1 takes operator %2, which is not before it"
+msgstr "運算子 %1 接受運算子 %2，而後者不在它之前"
+
+#, kde-format
+msgid "operator %1: %2 links, its convention 0x%3 says %4"
+msgstr "運算子 %1：有 %2 個連結，其慣例 0x%3 寫的是 %4 個"
+
+#, kde-format
+msgid "operator %1: %2 parameter words, its convention 0x%3 says %4"
+msgstr "運算子 %1：有 %2 個參數字組，其慣例 0x%3 寫的是 %4 個"
+
+#, kde-format
+msgid "operator %1: %2 spline names, its convention 0x%3 says %4"
+msgstr "運算子 %1：有 %2 個樣條名稱，其慣例 0x%3 寫的是 %4 個"
+
+#, kde-format
+msgid "operator %1: an animation operator of kind %2 with the wrong extra words or name"
+msgstr "運算子 %1：種類為 %2 的動畫運算子的附加字組或名稱不正確"
+
+#, kde-format
+msgid "operator %1: an oldstring line holds 32 words"
+msgstr "運算子 %1：oldstring 行包含 32 個字組"
+
+#, kde-format
+msgid "operator %1: version %2 has no anim lines"
+msgstr "運算子 %1：版本 %2 沒有 anim 行"
+
+#, kde-format
+msgid "operator %1: version %2 has no binary objects"
+msgstr "運算子 %1：版本 %2 沒有二進位物件"
+
+#, kde-format
+msgid "operator %1: version %2 has no oldstring line"
+msgstr "運算子 %1：版本 %2 沒有 oldstring 行"
+
+#, kde-format
+msgid "operator %1: version %2 has no string lines"
+msgstr "運算子 %1：版本 %2 沒有 string 行"
+
+#, kde-format
+msgid "operator %1: version %2 wants an oldstring line exactly when the convention has a string"
+msgstr "運算子 %1：版本 %2 只有在慣例有字串時才需要 oldstring 行"
+
+msgid "operators with a binary object cannot be added yet"
+msgstr "帶二進位物件的運算子尚不能新增"
+
+msgid "out of memory for a binary object"
+msgstr "記憶體不足：二進位物件"
+
+msgid "out of memory for a page"
+msgstr "記憶體不足：頁面"
+
+msgid "out of memory for a spline"
+msgstr "記憶體不足：樣條"
+
+msgid "out of memory for a spline's keys"
+msgstr "記憶體不足：樣條的關鍵點"
+
+msgid "out of memory for a string"
+msgstr "記憶體不足：字串"
+
+msgid "out of memory for an operator"
+msgstr "記憶體不足：運算子"
+
+msgid "out of memory for an operator's parameters"
+msgstr "記憶體不足：運算子的參數"
+
+msgid "out of memory for an operator's string"
+msgstr "記憶體不足：運算子的字串"
+
+msgid "out of memory for strings"
+msgstr "記憶體不足：各字串"
+
+msgid "out of memory for the catalogue"
+msgstr "記憶體不足：目錄"
+
+msgid "out of memory for the connections"
+msgstr "記憶體不足：連接"
+
+msgid "out of memory for the document"
+msgstr "記憶體不足：文件"
+
+msgid "out of memory for the drawing"
+msgstr "記憶體不足：繪製"
+
+msgid "out of memory for the events"
+msgstr "記憶體不足：事件"
+
+msgid "out of memory for the file"
+msgstr "記憶體不足：檔案"
+
+msgid "out of memory for the graph"
+msgstr "記憶體不足：圖"
+
+msgid "out of memory for the journal"
+msgstr "記憶體不足：日誌"
+
+msgid "out of memory for the journal; the step was taken back"
+msgstr "日誌記憶體不足；該步驟已收回"
+
+msgid "out of memory for the list of textures"
+msgstr "記憶體不足：紋理清單"
+
+msgid "out of memory for the old animations"
+msgstr "記憶體不足：舊動畫"
+
+msgid "out of memory for the operators"
+msgstr "記憶體不足：運算子"
+
+msgid "out of memory for the packed graph"
+msgstr "記憶體不足：封裝圖"
+
+msgid "out of memory for the pages"
+msgstr "記憶體不足：頁面"
+
+msgid "out of memory for the parameters"
+msgstr "記憶體不足：參數"
+
+msgid "out of memory for the picture"
+msgstr "記憶體不足：影像"
+
+msgid "out of memory for the remarks"
+msgstr "記憶體不足：備註"
+
+msgid "out of memory for the rest of the file"
+msgstr "記憶體不足：檔案的其餘部分"
+
+msgid "out of memory for the splines"
+msgstr "記憶體不足：樣條"
+
+msgid "out of memory for the text"
+msgstr "記憶體不足：文字"
+
+msgid "out of memory for the text's bytes"
+msgstr "記憶體不足：文字的位元組"
+
+msgid "out of memory for the text's words"
+msgstr "記憶體不足：文字的字組"
+
+msgid "out of memory for the typed text"
+msgstr "記憶體不足：具型別文字"
+
+#, kde-format
+msgid "page %1: a channel says %2 keys and holds %3 words"
+msgstr "頁面 %1：通道寫著 %2 個關鍵點，卻含有 %3 個字組"
+
+#, kde-format
+msgid "page %1: a spline says %2 channels and has %3 chan lines"
+msgstr "頁面 %1：樣條寫著 %2 個通道，卻有 %3 個 chan 行"
+
+#, kde-format
+msgid "page %1: version %2 has no splines"
+msgstr "頁面 %1：版本 %2 沒有樣條"
+
+#, kde-format
+msgid "size exponents %1 and %2 are outside 0..13 (a side of 1 to 8192 pixels)"
+msgstr "尺寸指數 %1 和 %2 超出 0..13（邊長 1 到 8192 像素）"
+
+#, kde-format
+msgid "takes %1 input(s) and has %2"
+msgstr "接受 %1 個輸入，卻有 %2 個"
+
+msgid "takes at least one input"
+msgstr "至少接受一個輸入"
+
+msgid "takes at least one input and has none"
+msgstr "至少接受一個輸入，卻一個也沒有"
+
+#, kde-format
+msgid "takes no input and has %1"
+msgstr "不接受輸入，卻有 %1 個"
+
+msgid "the bytes are neither typed text nor a packed graph (STG2)"
+msgstr "這些位元組既不是具型別文字，也不是封裝圖 (STG2)"
+
+msgid "the bytes are not a packed graph (STG2)"
+msgstr "這些位元組不是封裝圖 (STG2)"
+
+#, kde-format
+msgid "the chunk is of kind 0x%1, a werkkzeug3 document is 0x%2"
+msgstr "區塊的種類是 0x%1，而 werkkzeug3 文件是 0x%2"
+
+#, kde-format
+msgid "the convention 0x%1 has %2 parameter words, %3 were given"
+msgstr "慣例 0x%1 有 %2 個參數字組，給出了 %3 個"
+
+#, kde-format
+msgid "the document is version %1; werkkzeug3 reads %2 to %3"
+msgstr "文件的版本是 %1；werkkzeug3 讀取 %2 到 %3"
+
+#, kde-format
+msgid "the document says it is %1 words long, and no \">>>>\" stands there"
+msgstr "文件寫著長 %1 個字組，但那裡沒有 \">>>>\""
+
+#, kde-format
+msgid "the document's parts end at byte %1 and its header says byte %2"
+msgstr "文件各部分在位元組 %1 結束，而其標頭寫的是位元組 %2"
+
+#, kde-format
+msgid "the drawing was stopped after %1 seconds, before operator %2 of %3 (%4); the limit is %5 seconds"
+msgstr "繪製在 %1 秒後停止，停在運算子 %2/%3 (%4) 之前；限制為 %5 秒"
+
+#, kde-format
+msgid "the drawing was stopped after %1 seconds, inside an operator; the limit is %2 seconds"
+msgstr "繪製在 %1 秒後停止，停在一個運算子內部；限制為 %2 秒"
+
+msgid "the drawing's process could not be started (fork failed)"
+msgstr "無法啟動繪製行程（fork 失敗）"
+
+msgid "the drawing's process could not be started (no pipe)"
+msgstr "無法啟動繪製行程（沒有管線）"
+
+#, kde-format
+msgid "the drawing's process ended without an answer (exit status %1)"
+msgstr "繪製行程未給出回覆就結束了（結束狀態 %1）"
+
+msgid "the drawing's process sent an answer that cannot be read"
+msgstr "繪製行程傳來了無法讀取的回覆"
+
+#, kde-format
+msgid "the file ends inside a page (at byte %1)"
+msgstr "檔案在中途結束：頁面（位元組 %1）"
+
+#, kde-format
+msgid "the file ends inside a page's splines (at byte %1)"
+msgstr "檔案在中途結束：頁面的樣條（位元組 %1）"
+
+#, kde-format
+msgid "the file ends inside a page: a string of %1 bytes starts at byte %2"
+msgstr "檔案在中途結束：頁面；一個 %1 位元組的字串從位元組 %2 開始"
+
+#, kde-format
+msgid "the file ends inside a spline (at byte %1)"
+msgstr "檔案在中途結束：樣條（位元組 %1）"
+
+#, kde-format
+msgid "the file ends inside a spline's keys (at byte %1)"
+msgstr "檔案在中途結束：樣條的關鍵點（位元組 %1）"
+
+#, kde-format
+msgid "the file ends inside a spline's keys (at byte %1, %2 words wanted)"
+msgstr "檔案在中途結束：樣條的關鍵點（位元組 %1，需要 %2 個字組）"
+
+#, kde-format
+msgid "the file ends inside a spline: a string of %1 bytes starts at byte %2"
+msgstr "檔案在中途結束：樣條；一個 %1 位元組的字串從位元組 %2 開始"
+
+#, kde-format
+msgid "the file ends inside an animation operator (at byte %1)"
+msgstr "檔案在中途結束：動畫運算子（位元組 %1）"
+
+#, kde-format
+msgid "the file ends inside an animation operator: a string of %1 bytes starts at byte %2"
+msgstr "檔案在中途結束：動畫運算子；一個 %1 位元組的字串從位元組 %2 開始"
+
+#, kde-format
+msgid "the file ends inside an event (at byte %1)"
+msgstr "檔案在中途結束：事件（位元組 %1）"
+
+#, kde-format
+msgid "the file ends inside an event: a string of %1 bytes starts at byte %2"
+msgstr "檔案在中途結束：事件；一個 %1 位元組的字串從位元組 %2 開始"
+
+#, kde-format
+msgid "the file ends inside an operator (at byte %1)"
+msgstr "檔案在中途結束：運算子（位元組 %1）"
+
+#, kde-format
+msgid "the file ends inside an operator's links (at byte %1)"
+msgstr "檔案在中途結束：運算子的連結（位元組 %1）"
+
+#, kde-format
+msgid "the file ends inside an operator's links: a string of %1 bytes starts at byte %2"
+msgstr "檔案在中途結束：運算子的連結；一個 %1 位元組的字串從位元組 %2 開始"
+
+#, kde-format
+msgid "the file ends inside an operator's name (at byte %1)"
+msgstr "檔案在中途結束：運算子的名稱（位元組 %1）"
+
+#, kde-format
+msgid "the file ends inside an operator's name: a string of %1 bytes starts at byte %2"
+msgstr "檔案在中途結束：運算子的名稱；一個 %1 位元組的字串從位元組 %2 開始"
+
+#, kde-format
+msgid "the file ends inside an operator's parameters (at byte %1)"
+msgstr "檔案在中途結束：運算子的參數（位元組 %1）"
+
+#, kde-format
+msgid "the file ends inside an operator's parameters (at byte %1, %2 words wanted)"
+msgstr "檔案在中途結束：運算子的參數（位元組 %1，需要 %2 個字組）"
+
+#, kde-format
+msgid "the file ends inside an operator's splines (at byte %1)"
+msgstr "檔案在中途結束：運算子的樣條（位元組 %1）"
+
+#, kde-format
+msgid "the file ends inside an operator's splines: a string of %1 bytes starts at byte %2"
+msgstr "檔案在中途結束：運算子的樣條；一個 %1 位元組的字串從位元組 %2 開始"
+
+#, kde-format
+msgid "the file ends inside an operator's string (at byte %1)"
+msgstr "檔案在中途結束：運算子的字串（位元組 %1）"
+
+#, kde-format
+msgid "the file ends inside an operator's string (at byte %1, %2 words wanted)"
+msgstr "檔案在中途結束：運算子的字串（位元組 %1，需要 %2 個字組）"
+
+#, kde-format
+msgid "the file ends inside an operator's strings (at byte %1)"
+msgstr "檔案在中途結束：運算子的各字串（位元組 %1）"
+
+#, kde-format
+msgid "the file ends inside an operator's strings: a string of %1 bytes starts at byte %2"
+msgstr "檔案在中途結束：運算子的各字串；一個 %1 位元組的字串從位元組 %2 開始"
+
+#, kde-format
+msgid "the file ends inside the binary object of operator %1 (%2 bytes)"
+msgstr "檔案在運算子 %1 的二進位物件（%2 位元組）中途結束"
+
+#, kde-format
+msgid "the file ends inside the binary objects (at byte %1)"
+msgstr "檔案在中途結束：各二進位物件（位元組 %1）"
+
+#, kde-format
+msgid "the file ends inside the demo's settings (at byte %1)"
+msgstr "檔案在中途結束：示範的設定（位元組 %1）"
+
+#, kde-format
+msgid "the file ends inside the demo's settings: a string of %1 bytes starts at byte %2"
+msgstr "檔案在中途結束：示範的設定；一個 %1 位元組的字串從位元組 %2 開始"
+
+#, kde-format
+msgid "the file ends inside the document header (at byte %1)"
+msgstr "檔案在中途結束：文件標頭（位元組 %1）"
+
+#, kde-format
+msgid "the file ends inside the file's first word (at byte %1)"
+msgstr "檔案在中途結束：檔案的第一個字組（位元組 %1）"
+
+#, kde-format
+msgid "the file ends inside the header (at byte %1)"
+msgstr "檔案在中途結束：標頭（位元組 %1）"
+
+msgid "the file ends inside the old animations"
+msgstr "檔案在中途結束：舊動畫"
+
+#, kde-format
+msgid "the file ends inside the old animations (at byte %1)"
+msgstr "檔案在中途結束：舊動畫（位元組 %1）"
+
+#, kde-format
+msgid "the file ends inside the old animations (at byte %1, %2 words wanted)"
+msgstr "檔案在中途結束：舊動畫（位元組 %1，需要 %2 個字組）"
+
+#, kde-format
+msgid "the file ends inside the outer header (at byte %1)"
+msgstr "檔案在中途結束：外層標頭（位元組 %1）"
+
+msgid "the font renderer (the Text operator) is not built into this version"
+msgstr "此版本未包含字型算繪器（Text 運算子）"
+
+#, kde-format
+msgid "the graph has %1 operators; the portable forms hold %2"
+msgstr "圖有 %1 個運算子；可攜形式可容納 %2 個"
+
+msgid "the graph has no operator"
+msgstr "圖中沒有運算子"
+
+#, kde-format
+msgid "the graph's result is operator %1; it has %2"
+msgstr "圖的結果是運算子 %1；它只有 %2 個"
+
+msgid "the graph's result was not drawn"
+msgstr "圖的結果沒有繪製"
+
+#, kde-format
+msgid "the header counts %1 pages, %2 operators and %3 events, more than the file can hold"
+msgstr "標頭記有 %1 個頁面、%2 個運算子和 %3 個事件，超過檔案所能容納的數量"
+
+#, kde-format
+msgid "the journal has %1 steps; step %2 does not exist"
+msgstr "日誌有 %1 個步驟；步驟 %2 不存在"
+
+#, kde-format
+msgid "the loads and stores from %1 lead back to themselves"
+msgstr "從 %1 開始的 load 和 store 又回到了自身"
+
+#, kde-format
+msgid "the map is %1x%2 and the picture %3x%4; they must be the same size"
+msgstr "對應圖為 %1x%2，影像為 %3x%4；兩者大小必須相同"
+
+#, kde-format
+msgid "the mark after the operators' binary objects is missing (at byte %1)"
+msgstr "缺少運算子二進位物件之後的標記（位元組 %1）"
+
+#, kde-format
+msgid "the mark before the operators' binary objects is missing (at byte %1)"
+msgstr "缺少運算子二進位物件之前的標記（位元組 %1）"
+
+#, kde-format
+msgid "the memory limit is %1 MB; it must be 1 to 65536"
+msgstr "記憶體限制為 %1 MB；必須在 1 到 65536 之間"
+
+msgid "the number of operators above it is not what its class takes"
+msgstr "它上方的運算子數量不是其類別所接受的數量"
+
+#, kde-format
+msgid "the operator code crashed while drawing (signal %1); it ran in a process of its own, so nothing else was harmed"
+msgstr "運算子的程式碼在繪製時當機（訊號 %1）；它在獨立的行程中執行，因此沒有影響到別的東西"
+
+#, kde-format
+msgid "the operator code reported a fatal error (%1)"
+msgstr "運算子的程式碼回報了嚴重錯誤 (%1)"
+
+msgid "the operator code reported no fatal error where one was expected: the operator file changed"
+msgstr "運算子的程式碼在預期之處沒有回報嚴重錯誤：運算子檔案已改變"
+
+#, kde-format
+msgid "the operator code stopped on its own check (%1, wz3_bitmap_code.cpp line %2)"
+msgstr "運算子的程式碼停在自己的檢查上（%1，wz3_bitmap_code.cpp 第 %2 行）"
+
+msgid "the operator its link names is marked as an error"
+msgstr "其連結所指的運算子被標記為錯誤"
+
+msgid "the operator its link names makes another kind of thing than the link takes"
+msgstr "其連結所指的運算子產生的東西與連結接受的種類不同"
+
+#, kde-format
+msgid "the outer form says version %1; werkkzeug3 reads only 1"
+msgstr "外層形式寫著版本 %1；werkkzeug3 只讀取 1"
+
+#, kde-format
+msgid "the packed graph counts %1 operators; the form holds %2"
+msgstr "封裝圖記有 %1 個運算子；該形式可容納 %2 個"
+
+#, kde-format
+msgid "the packed graph ends inside operator #%1"
+msgstr "封裝圖在運算子 #%1 內部結束"
+
+#, kde-format
+msgid "the packed graph has flags this version does not know (0x%1)"
+msgstr "封裝圖含有此版本不認識的旗標 (0x%1)"
+
+msgid "the packed graph has no operator"
+msgstr "封裝圖中沒有運算子"
+
+msgid "the packed graph's depth is not a number"
+msgstr "封裝圖的深度不是數"
+
+#, kde-format
+msgid "the packed graph's height operator %1 does not exist"
+msgstr "封裝圖的 height 運算子 %1 不存在"
+
+#, kde-format
+msgid "the packed graph's lit operator %1 does not exist"
+msgstr "封裝圖的 lit 運算子 %1 不存在"
+
+#, kde-format
+msgid "the partner mode is 1 (apply and show), 2 (suggest only) or 3 (ask each time), not %1"
+msgstr "夥伴模式是 1（套用並顯示）、2（僅建議）或 3（每次詢問），而不是 %1"
+
+msgid "the person has not yet chosen how partners work here; ask once, offering all three ways (apply and show, suggest only, ask each time), and keep the answer"
+msgstr "此人尚未選擇夥伴在這裡如何工作；請詢問一次，提供全部三種方式（套用並顯示、僅建議、每次詢問），並保留回覆"
+
+#, kde-format
+msgid "the string has %1 bytes; werkkzeug3 reads at most %2"
+msgstr "字串有 %1 位元組；werkkzeug3 最多讀取 %2 位元組"
+
+msgid "the string holds a zero byte, which would end it in werkkzeug3"
+msgstr "字串含有零位元組，在 werkkzeug3 中會就此結束"
+
+msgid "the text has no end line: it was cut short"
+msgstr "文字沒有 end 行：它被截斷了"
+
+msgid "the text is empty"
+msgstr "文字是空的"
+
+#, kde-format
+msgid "the text rule is 0 (refuse) or 1 (hand on), not %1"
+msgstr "文字規則是 0（拒絕）或 1（傳遞），而不是 %1"
+
+#, kde-format
+msgid "the time limit is %1 seconds; it must be above 0 and at most a day"
+msgstr "時間限制為 %1 秒；必須大於 0 且不超過一天"
+
+#, kde-format
+msgid "the wavelet needs even sides, the picture is %1x%2"
+msgstr "小波需要偶數邊長，而影像為 %1x%2"
+
+#, kde-format
+msgid "there is no class number %1; the table has %2"
+msgstr "沒有類別編號 %1；表中有 %2 個"
+
+#, kde-format
+msgid "there is no operator %1"
+msgstr "沒有運算子 %1"
+
+#, kde-format
+msgid "there is no operator at place %1; the document has %2"
+msgstr "位置 %1 上沒有運算子；文件有 %2 個"
+
+#, kde-format
+msgid "there is no page %1"
+msgstr "沒有頁面 %1"
+
+msgid "there is nothing to do again"
+msgstr "沒有可重做的內容"
+
+msgid "there is nothing to undo"
+msgstr "沒有可復原的內容"
+
+#, kde-format
+msgid "these bytes are a packed graph of another version (%1); this reads STG2"
+msgstr "這些位元組是另一版本 (%1) 的封裝圖；這裡讀取的是 STG2"
+
+msgid "this is not a werkkzeug3 project: it starts with neither \"nova\" nor \"<<<<\""
+msgstr "這不是 werkkzeug3 專案：它既不以 \"nova\" 也不以 \"<<<<\" 開頭"
+
+msgid "this operator draws a 3D scene into the texture, which is not built yet"
+msgstr "此運算子把 3D 場景繪製到紋理中，此功能尚未包含"
+
+msgid "two sentences of this build share one number; one of them must be worded differently"
+msgstr "此組建中有兩個句子共用一個編號；其中一個必須換一種說法"
+
+#, kde-format
+msgid "wavelet steps %1 are outside 0..16"
+msgstr "小波步數 %1 超出 0..16"
+
+#, kde-format
+msgctxt "@info:credit"
+msgid "werkkzeug3 and Werkkzeug4, the operators and the project format: Dierk Ohlerich, Fabian Giesen, Thomas Mahlke, Christoph Muetze, Tammo Hinrichs, Bastian Zuehlke"
+msgstr "werkkzeug3 和 Werkkzeug4、運算子和專案格式：Dierk Ohlerich、Fabian Giesen、Thomas Mahlke、Christoph Muetze、Tammo Hinrichs、Bastian Zuehlke"
+
+#, kde-format
+msgctxt "@info:status the open project: file format version, pages, operators"
+msgid "werkkzeug3 project, version %1: %2 pages, %3 operators"
+msgstr "werkkzeug3 專案，版本 %1：%2 個頁面，%3 個運算子"
+
+#, kde-format
+msgctxt "file dialog filter"
+msgid "werkkzeug3 projects (*.k);;All files (*)"
+msgstr "werkkzeug3 專案 (*.k);;所有檔案 (*)"
+
+#, kde-format
+msgctxt "@info:credit"
+msgid "© 2026 Daniel Campos Ramos. The operators: © 2002–2012 Farbrausch"
+msgstr "© 2026 Daniel Campos Ramos。運算子：© 2002–2012 Farbrausch"
+
+#, kde-format
+msgctxt "@info %1 file name, %2 the system's reason"
+msgid "“%1” could not be read: %2"
+msgstr "無法讀取「%1」：%2"
+
+#, kde-format
+msgctxt "@info %1 file name, %2 the system's reason"
+msgid "“%1” could not be written: %2"
+msgstr "無法寫入「%1」：%2"
+
+#, kde-format
+msgctxt "@info %1 file name"
+msgid "“%1” is the file you opened. Write the changed project over it? The file as it was is then gone."
+msgstr "「%1」是您開啟的檔案。要用變更後的專案覆寫它嗎？原來的檔案將不復存在。"
+
+#, kde-format
+msgctxt "@info %1 file name, %2 the reason, a sentence"
+msgid "“%1” was not opened: %2."
+msgstr "未開啟「%1」：%2。"

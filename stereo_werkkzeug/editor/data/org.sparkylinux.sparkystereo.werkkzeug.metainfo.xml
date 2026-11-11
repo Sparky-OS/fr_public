@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component type="desktop-application">
+  <id>org.sparkylinux.sparkystereo.werkkzeug</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>BSD-2-Clause</project_license>
+  <name>Stereo Werkkzeug</name>
+  <summary>Procedural textures, built by people and AI partners together</summary>
+  <summary xml:lang="pl">Tekstury proceduralne, tworzone wspólnie przez ludzi i partnerów AI</summary>
+  <summary xml:lang="pt-BR">Texturas procedurais, feitas por pessoas e parceiros de IA juntos</summary>
+  <summary xml:lang="fr">Textures procédurales, construites ensemble par des personnes et des partenaires IA</summary>
+  <summary xml:lang="de">Prozedurale Texturen, von Menschen und KI-Partnern gemeinsam gebaut</summary>
+  <summary xml:lang="es">Texturas procedurales, hechas por personas y compañeros de IA juntos</summary>
+  <summary xml:lang="ja">人と AI パートナーが一緒に作るプロシージャルテクスチャ</summary>
+  <summary xml:lang="ko">사람과 AI 파트너가 함께 만드는 절차적 텍스처</summary>
+  <summary xml:lang="zh-CN">由人和 AI 伙伴共同构建的程序化纹理</summary>
+  <summary xml:lang="zh-TW">由人和 AI 夥伴共同打造的程序化紋理</summary>
+  <description>
+    <p>Stereo Werkkzeug opens Farbrausch's werkkzeug3 projects: pages of stacked operators, each operator's parameters beside a live picture. Every change is a step in a journal with its author, a person or an AI partner, and every step can be undone.</p>
+    <p xml:lang="pl">Stereo Werkkzeug otwiera projekty werkkzeug3 grupy Farbrausch: strony z ułożonymi w stos operatorami, parametry każdego operatora obok obrazu na żywo. Każda zmiana to krok w dzienniku ze swoim autorem, osobą lub partnerem AI, i każdy krok można cofnąć.</p>
+    <p xml:lang="pt-BR">O Stereo Werkkzeug abre os projetos do werkkzeug3 da Farbrausch: páginas de operadores empilhados, os parâmetros de cada operador ao lado de uma imagem ao vivo. Cada alteração é um passo em um diário com seu autor, uma pessoa ou um parceiro de IA, e cada passo pode ser desfeito.</p>
+    <p xml:lang="fr">Stereo Werkkzeug ouvre les projets werkkzeug3 de Farbrausch : des pages d'opérateurs empilés, les paramètres de chaque opérateur à côté d'une image en direct. Chaque modification est une étape d'un journal avec son auteur, une personne ou un partenaire IA, et chaque étape peut être annulée.</p>
+    <p xml:lang="de">Stereo Werkkzeug öffnet Farbrauschs werkkzeug3-Projekte: Seiten mit gestapelten Operatoren, die Parameter jedes Operators neben einem Live-Bild. Jede Änderung ist ein Schritt in einem Journal mit ihrem Autor, einer Person oder einem KI-Partner, und jeder Schritt lässt sich rückgängig machen.</p>
+    <p xml:lang="es">Stereo Werkkzeug abre los proyectos de werkkzeug3 de Farbrausch: páginas de operadores apilados, los parámetros de cada operador junto a una imagen en vivo. Cada cambio es un paso en un diario con su autor, una persona o un compañero de IA, y cada paso puede deshacerse.</p>
+    <p xml:lang="ja">Stereo Werkkzeug は Farbrausch の werkkzeug3 プロジェクトを開きます。積み重ねたオペレーターのページと、各オペレーターのパラメーターがライブ画像の横に並びます。すべての変更は、人または AI パートナーという作成者付きのジャーナルのステップになり、どのステップも元に戻せます。</p>
+    <p xml:lang="ko">Stereo Werkkzeug는 Farbrausch의 werkkzeug3 프로젝트를 엽니다. 쌓아 올린 연산자의 페이지와 각 연산자의 매개변수가 실시간 그림 옆에 표시됩니다. 모든 변경은 사람 또는 AI 파트너라는 작성자가 있는 저널의 단계가 되며, 모든 단계를 실행 취소할 수 있습니다.</p>
+    <p xml:lang="zh-CN">Stereo Werkkzeug 可打开 Farbrausch 的 werkkzeug3 项目：一页页堆叠的操作符，每个操作符的参数显示在实时图像旁边。每项更改都是日志中的一个步骤，带有作者（人或 AI 伙伴），每个步骤都可以撤销。</p>
+    <p xml:lang="zh-TW">Stereo Werkkzeug 可開啟 Farbrausch 的 werkkzeug3 專案：一頁頁堆疊的運算子，每個運算子的參數顯示在即時影像旁邊。每項變更都是日誌中的一個步驟，帶有作者（人或 AI 夥伴），每個步驟都可以復原。</p>
+    <p>The texture operators are Farbrausch's own code, unchanged. Stereo Werkkzeug is the work of Sparky Stereo OS on Farbrausch's werkkzeug; it is not a Farbrausch release.</p>
+    <p xml:lang="pl">Operatory tekstur to własny kod Farbrausch, bez zmian. Stereo Werkkzeug to praca Sparky Stereo OS nad programem werkkzeug grupy Farbrausch; nie jest wydaniem Farbrausch.</p>
+    <p xml:lang="pt-BR">Os operadores de textura são o código da própria Farbrausch, sem alterações. O Stereo Werkkzeug é o trabalho do Sparky Stereo OS sobre o werkkzeug da Farbrausch; não é um lançamento da Farbrausch.</p>
+    <p xml:lang="fr">Les opérateurs de texture sont le code de Farbrausch, inchangé. Stereo Werkkzeug est le travail de Sparky Stereo OS sur le werkkzeug de Farbrausch ; ce n'est pas une publication de Farbrausch.</p>
+    <p xml:lang="de">Die Textur-Operatoren sind Farbrauschs eigener Code, unverändert. Stereo Werkkzeug ist die Arbeit von Sparky Stereo OS an Farbrauschs werkkzeug; es ist keine Veröffentlichung von Farbrausch.</p>
+    <p xml:lang="es">Los operadores de textura son el código propio de Farbrausch, sin cambios. Stereo Werkkzeug es el trabajo de Sparky Stereo OS sobre el werkkzeug de Farbrausch; no es una publicación de Farbrausch.</p>
+    <p xml:lang="ja">テクスチャオペレーターは Farbrausch 自身のコードで、変更していません。Stereo Werkkzeug は Farbrausch の werkkzeug に対する Sparky Stereo OS の取り組みで、Farbrausch のリリースではありません。</p>
+    <p xml:lang="ko">텍스처 연산자는 Farbrausch의 코드 그대로이며 변경하지 않았습니다. Stereo Werkkzeug는 Farbrausch의 werkkzeug에 대한 Sparky Stereo OS의 작업이며, Farbrausch의 릴리스가 아닙니다.</p>
+    <p xml:lang="zh-CN">纹理操作符是 Farbrausch 自己的代码，未作改动。Stereo Werkkzeug 是 Sparky Stereo OS 在 Farbrausch 的 werkkzeug 上所做的工作；它不是 Farbrausch 的发行版。</p>
+    <p xml:lang="zh-TW">紋理運算子是 Farbrausch 自己的程式碼，未經更動。Stereo Werkkzeug 是 Sparky Stereo OS 在 Farbrausch 的 werkkzeug 上所做的工作；它不是 Farbrausch 的發行版本。</p>
+  </description>
+  <launchable type="desktop-id">org.sparkylinux.sparkystereo.werkkzeug.desktop</launchable>
+  <url type="homepage">https://github.com/Sparky-OS/sparky-stereo-os</url>
+  <developer id="org.sparkylinux.sparkystereo">
+    <name>Sparky Stereo OS</name>
+  </developer>
+  <provides>
+    <binary>stereowerkkzeug</binary>
+  </provides>
+  <content_rating type="oars-1.1"/>
+</component>

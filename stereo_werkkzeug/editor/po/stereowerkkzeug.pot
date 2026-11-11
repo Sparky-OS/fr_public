@@ -1,0 +1,1985 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR Daniel Campos Ramos
+# This file is distributed under the same license as the stereowerkkzeug package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: stereowerkkzeug\n"
+"Report-Msgid-Bugs-To: https://github.com/Sparky-OS/sparky-stereo-os/issues\n"
+"POT-Creation-Date: 2026-11-11 08:13+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#, kde-format
+msgctxt "@item:valuesuffix megabytes"
+msgid " MB"
+msgstr ""
+
+#, kde-format
+msgctxt "@item:valuesuffix seconds"
+msgid " s"
+msgstr ""
+
+#, kde-format
+msgctxt "@item a step's author: an AI partner, by its name"
+msgid "%1 (AI partner)"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"%1 Text operator handed its input on undrawn: the Text operator comes with a "
+"later version."
+msgid_plural ""
+"%1 Text operators handed their input on undrawn: the Text operator comes "
+"with a later version."
+msgstr[0] ""
+msgstr[1] ""
+
+#, kde-format
+msgid "%1 bytes follow the packed graph"
+msgstr ""
+
+#, kde-format
+msgctxt "@info activity line: partner, step"
+msgid "%1 changed the project: %2"
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 is a partner's name, %2 what the step does"
+msgid "%1 changed the project: %2. Undo takes it back."
+msgstr ""
+
+#, kde-format
+msgctxt "@info activity line"
+msgid "%1 connected."
+msgstr ""
+
+#, kde-format
+msgctxt "@info activity line"
+msgid "%1 disconnected."
+msgstr ""
+
+#, kde-format
+msgid "%1 does not make a texture"
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 is a path"
+msgid ""
+"%1 exists and is not a socket. It was left as it is, so the partners' socket "
+"cannot be made and AI partners cannot reach this window."
+msgstr ""
+
+#, kde-format
+msgid "%1 has nothing above it"
+msgstr ""
+
+#, kde-format
+msgid "%1 is its own input, through loads and stores"
+msgstr ""
+
+#, kde-format
+msgid "%1 is not drawn: %2"
+msgstr ""
+
+#, kde-format
+msgid "%1 loads \"%2\", and no operator has that name"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "%1 made a suggestion. Take it or drop it in the Partners panel."
+msgstr ""
+
+#, kde-format
+msgctxt "@info activity line"
+msgid "%1 made a suggestion; it waits for your answer."
+msgstr ""
+
+#, kde-format
+msgid "%1 names nothing to load"
+msgstr ""
+
+#, kde-format
+msgid "%1 parameter words; a texture operator has at most 32"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "%1 took back its last step."
+msgstr ""
+
+#, kde-format
+msgctxt "@info activity line"
+msgid "%1 took back its last step."
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 is a partner's name, %2 what the step does"
+msgid "%1 wants to: %2"
+msgstr ""
+
+#, kde-format
+msgctxt "an operator's class and its name, for the journal"
+msgid "%1 “%2”"
+msgstr ""
+
+#, kde-format
+msgctxt "@label a parameter's name, as werkkzeug3 writes it, before its value"
+msgid "%1:"
+msgstr ""
+
+#, kde-format
+msgctxt "@info activity line: partner, tool"
+msgid "%1: %2 was refused."
+msgstr ""
+
+#, kde-format
+msgctxt "@info %2 width, %3 height, %4 seconds; %1 operators"
+msgid "%2 × %3 pixels, %1 operator, %4 s"
+msgid_plural "%2 × %3 pixels, %1 operators, %4 s"
+msgstr[0] ""
+msgstr[1] ""
+
+#, kde-format
+msgid "&View"
+msgstr ""
+
+#, kde-format
+msgctxt "separator of a list of names"
+msgid ", "
+msgstr ""
+
+#, kde-format
+msgid "0x%1 is not a class of werkkzeug3"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:window"
+msgid "A Partner Asks"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"A drawing that needs more is stopped and says so. The limits hold for the "
+"preview and for the textures a partner draws."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"A partner's change is applied at once, under the partner's name, and shown. "
+"You undo it like any other step."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"A partner's change is kept as a suggestion. The project stays as it is until "
+"you take it."
+msgstr ""
+
+#, kde-format
+msgctxt "@title:group"
+msgid "A suggestion waits for your answer"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:shell"
+msgid "A werkkzeug3 project file (.k) to open"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:tab"
+msgid "AI Partners"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:window what AI partners do in this project"
+msgid "AI Partners"
+msgstr ""
+
+msgid "Altona's image class is not built into this version"
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 is the partner's name"
+msgid ""
+"An AI partner has connected: %1. How should AI partners work on your "
+"projects?"
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 is a path"
+msgid ""
+"Another Stereo Werkkzeug window holds the partners' socket (%1). AI partners "
+"work in that window; this one does not hear them."
+msgstr ""
+
+#, kde-format
+msgctxt "@item a step's state"
+msgid "Applied"
+msgstr ""
+
+#, kde-format
+msgctxt "@option:radio a way AI partners work"
+msgid "Apply and show"
+msgstr ""
+
+#, kde-format
+msgctxt "@option:radio a way AI partners work"
+msgid "Ask each time"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:column who made the step"
+msgid "By"
+msgstr ""
+
+#, kde-format
+msgctxt "a step in the journal: parameter, operator"
+msgid "Change %1 of %2"
+msgstr ""
+
+#, kde-format
+msgctxt "@info accessible name"
+msgid "Checksum of the picture"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Choose…"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Configure Stereo Werkkzeug"
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 is a list of names"
+msgid "Connected: %1"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:credit"
+msgid "Daniel Campos Ramos"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button leave the suggestion waiting"
+msgid "Decide Later"
+msgstr ""
+
+#, kde-format
+msgctxt "@option:check"
+msgid "Draw Past Text Operators"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:tab"
+msgid "Drawing"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button drop a partner's suggestion"
+msgid "Drop"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:credit"
+msgid "Farbrausch"
+msgstr ""
+
+msgid "GeloetTex is not built yet"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:window"
+msgid "How AI Partners Work"
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 is the way of working"
+msgid "How partners work: %1"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "How should AI partners work on your projects?"
+msgstr ""
+
+msgid "Import reads an image file, which is not built yet"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:window every change with its author"
+msgid "Journal"
+msgstr ""
+
+#, kde-format
+msgctxt "@info accessible name"
+msgid "Journal of changes"
+msgstr ""
+
+#, kde-format
+msgctxt "@label:spinbox"
+msgid "Memory one drawing may hold:"
+msgstr ""
+
+#, kde-format
+msgctxt "a step in the journal: the operator"
+msgid "Name %1"
+msgstr ""
+
+#, kde-format
+msgctxt "@label:textbox the operator's name"
+msgid "Name:"
+msgstr ""
+
+#, kde-format
+msgctxt "@option:radio take back the choice of how AI partners work"
+msgid "No choice: ask me again when a partner connects"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "No operator is selected."
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 is a path"
+msgid "No partner is connected. A partner's server reaches this window at %1."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"No runtime folder is set for this session (XDG_RUNTIME_DIR), so the "
+"partners' socket cannot be made. AI partners cannot reach this window."
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button close without choosing"
+msgid "Not Now"
+msgstr ""
+
+#, kde-format
+msgctxt "@info no way of working is chosen yet"
+msgid "Not chosen yet"
+msgstr ""
+
+#, kde-format
+msgctxt "@info a line of werkkzeug3's panel this version only names"
+msgid "Not edited in this version."
+msgstr ""
+
+#, kde-format
+msgctxt "@info a link or text the saved operator does not have"
+msgid "Not in this operator."
+msgstr ""
+
+#, kde-format
+msgctxt "@info a parameter the saved operator does not have"
+msgid "Not in this operator: it was saved with fewer parameter words."
+msgstr ""
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Open a werkkzeug3 Project"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Open a werkkzeug3 project to begin."
+msgstr ""
+
+#, kde-format
+msgctxt "@info accessible name of the page view"
+msgid "Operators of the page"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:window the list of the project's pages"
+msgid "Pages"
+msgstr ""
+
+#, kde-format
+msgctxt "@info accessible name"
+msgid "Pages of the project"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:window the selected operator's parameters"
+msgid "Parameters"
+msgstr ""
+
+#, kde-format
+msgctxt "@info accessible name"
+msgid "Picture of the selected operator"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:window the picture of the selected operator"
+msgid "Preview"
+msgstr ""
+
+#, kde-format
+msgctxt "@info one line about the program"
+msgid "Procedural textures, built by people and AI partners together"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"SHA-256 of the picture: its width and height, then every byte. The same "
+"procedure gives the same checksum on every system."
+msgstr ""
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Save the Project As"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Select an operator on the page to see its parameters."
+msgstr ""
+
+#, kde-format
+msgctxt "@title:column applied, undone or waiting"
+msgid "State"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:column the step's number"
+msgid "Step"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:credit"
+msgid "Stereo Werkkzeug"
+msgstr ""
+
+#, kde-format
+msgctxt "@title the program's name"
+msgid "Stereo Werkkzeug"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Stereo Werkkzeug is the work of Sparky Stereo OS on Farbrausch's werkkzeug. "
+"It is not a Farbrausch release. The texture operators are Farbrausch's own "
+"code, unchanged."
+msgstr ""
+
+#, kde-format
+msgctxt "@option:radio a way AI partners work"
+msgid "Suggest only"
+msgstr ""
+
+#, kde-format
+msgctxt "@item a step's state"
+msgid "Suggestion, waits for you"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button take a partner's suggestion into the project"
+msgid "Take"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Take it and the change is made under the partner's name; you can undo it. "
+"Drop it and the project stays as it is."
+msgstr ""
+
+msgid ""
+"Text is not built yet: it needs the font renderer that comes with a later "
+"version"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The Text operator comes with a later version. Unmarked, a texture that has "
+"one is not drawn, and that is said. Marked, a Text operator hands its input "
+"on undrawn, and the preview says how many did."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The drawing program (swz-draw) could not be started, so no picture can be "
+"drawn."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The drawing program (swz-draw) is not installed beside the editor, so no "
+"picture can be drawn. Install the package again."
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 is a number"
+msgid "The drawing program ended without an answer (exit status %1)."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "The drawing program's answer is not a whole picture."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The drawing was stopped: it ran longer than the limit of %1 seconds. The "
+"limit is in the settings."
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 is the reason, a sentence"
+msgid "The editor's rules do not draw this operator: %1."
+msgstr ""
+
+#, kde-format
+msgctxt "@info:credit"
+msgid ""
+"The maths the operators draw with: Rich Felker and the musl contributors"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The operator code crashed while drawing. It ran in a process of its own, so "
+"the project and the window are unharmed."
+msgstr ""
+
+#, kde-format
+msgctxt "@info:status"
+msgid "The operators are Farbrausch's."
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 is a path, %2 the system's reason"
+msgid ""
+"The partners' socket could not be made at %1: %2. AI partners cannot reach "
+"this window."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "The project has changes that are not saved. Save them?"
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 the reason, a sentence"
+msgid "The project was not saved: %1."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The text holds the character “%1”. A werkkzeug3 project keeps text as single "
+"bytes (Latin-1), which cannot hold it."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"This operator's class is not one of werkkzeug3's table; its parameters are "
+"kept as they are."
+msgstr ""
+
+#, kde-format
+msgctxt "@info shown on an empty page"
+msgid "This page has no operators."
+msgstr ""
+
+#, kde-format
+msgctxt "@label:spinbox"
+msgid "Time one drawing may take:"
+msgstr ""
+
+#, kde-format
+msgctxt "@item a step's state"
+msgid "Undone"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Unsaved Changes"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Until you choose, every change of a partner is refused. Partners can still "
+"read and draw the project."
+msgstr ""
+
+msgid "VectorPath is not built yet"
+msgstr ""
+
+msgid "Werkkzeug4's vector rasteriser is not built into this version"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:column what the step does"
+msgid "What"
+msgstr ""
+
+#, kde-format
+msgctxt "@info accessible name"
+msgid "What partners did"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Write Over It"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Write Over the Opened File?"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"You are asked about each change at once, and the partner waits for your "
+"answer."
+msgstr ""
+
+#, kde-format
+msgctxt "@info activity line"
+msgid "You dropped %1's suggestion."
+msgstr ""
+
+#, kde-format
+msgctxt "@info activity line"
+msgid "You dropped the suggestion."
+msgstr ""
+
+#, kde-format
+msgctxt "@info activity line: partner, step"
+msgid "You took %1's suggestion: %2"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Your choice is kept and used from now on. You can change it at any time in "
+"the settings. Until you choose, every change of a partner is refused."
+msgstr ""
+
+#, kde-format
+msgid ""
+"a %1x%2 picture is too small for the operators (they work four pixels at a "
+"time)"
+msgstr ""
+
+#, kde-format
+msgid ""
+"a %1x%2 picture needs about %3 MB while it is made and the drawing already "
+"holds %4 MB; the limit is %5 MB"
+msgstr ""
+
+msgid "a change needs an open step, so that it has an author and can be undone"
+msgstr ""
+
+msgid "a document keeps at least one page"
+msgstr ""
+
+#, kde-format
+msgid "a link has at most %1 bytes in werkkzeug3; \"%2\" has %3"
+msgstr ""
+
+msgid "a link holds a zero byte, which would end it in werkkzeug3"
+msgstr ""
+
+#, kde-format
+msgid "a page counts %1 splines, more than the file can hold"
+msgstr ""
+
+msgid "a page needs a name"
+msgstr ""
+
+#, kde-format
+msgid "a page's name has at most %1 bytes in werkkzeug3; \"%2\" has %3"
+msgstr ""
+
+msgid "a page's name holds a zero byte, which would end it in werkkzeug3"
+msgstr ""
+
+msgid ""
+"a partner's suggestion waits for the person's answer; take it or drop it "
+"first"
+msgstr ""
+
+#, kde-format
+msgid "a spline counts %1 channels, more than the file can hold"
+msgstr ""
+
+#, kde-format
+msgid "a spline counts %1 keys, more than the file can hold"
+msgstr ""
+
+msgid "a step is already open; commit or cancel it first"
+msgstr ""
+
+msgid "a step is open; commit or cancel it before redoing"
+msgstr ""
+
+msgid "a step is open; commit or cancel it before the document is written"
+msgstr ""
+
+msgid "a step is open; commit or cancel it before undoing"
+msgstr ""
+
+msgid "a step needs a label that says what it does"
+msgstr ""
+
+msgid "a step needs its author's name"
+msgstr ""
+
+#, kde-format
+msgid ""
+"a version %1 document keeps strings in an old form that cannot be added to"
+msgstr ""
+
+#, kde-format
+msgid "an author is a person (0) or a partner (1), not %1"
+msgstr ""
+
+msgid "an operator above it is itself marked as an error"
+msgstr ""
+
+msgid "an operator above it makes another kind of thing than it takes"
+msgstr ""
+
+#, kde-format
+msgid "an operator is at least one cell wide, not %1"
+msgstr ""
+
+#, kde-format
+msgid "an operator's name has at most %1 bytes in werkkzeug3; \"%2\" has %3"
+msgstr ""
+
+msgid "an operator's name holds a zero byte, which would end it in werkkzeug3"
+msgstr ""
+
+#, kde-format
+msgctxt "a partner that gave no name"
+msgid "an unnamed partner"
+msgstr ""
+
+msgid "another operator has the same name"
+msgstr ""
+
+msgid "bump of pictures of different sizes"
+msgstr ""
+
+#, kde-format
+msgid "class 0x%1 is not a texture operator of werkkzeug3"
+msgstr ""
+
+#, kde-format
+msgid "class number %1 has no parameter line %2"
+msgstr ""
+
+#, kde-format
+msgid "colour mode %1 is outside 0..5"
+msgstr ""
+
+#, kde-format
+msgid "frequency %1 and octaves %2 are outside 0..16"
+msgstr ""
+
+msgid "gave nothing"
+msgstr ""
+
+#, kde-format
+msgid "has %1 parameter words; this operator reads %2"
+msgstr ""
+
+#, kde-format
+msgid "height %1: no operator has that name"
+msgstr ""
+
+#, kde-format
+msgid "input %1 is missing"
+msgstr ""
+
+msgid "it is bypassed and has a name"
+msgstr ""
+
+msgid "it is hidden"
+msgstr ""
+
+msgid "its class is not one of werkkzeug3's"
+msgstr ""
+
+#, kde-format
+msgid "line %1: \"%2\" is not a colour (#aarrggbb)"
+msgstr ""
+
+#, kde-format
+msgid "line %1: \"%2\" is not a decimal number"
+msgstr ""
+
+#, kde-format
+msgid "line %1: \"%2\" is not a finite number (write the word as 0x...)"
+msgstr ""
+
+#, kde-format
+msgid "line %1: \"%2\" is not a hexadecimal digit"
+msgstr ""
+
+#, kde-format
+msgid "line %1: \"%2\" is not a line this text has"
+msgstr ""
+
+#, kde-format
+msgid "line %1: \"%2\" is not a number"
+msgstr ""
+
+#, kde-format
+msgid "line %1: \"%2\" is not a word"
+msgstr ""
+
+#, kde-format
+msgid "line %1: \"%2\" is not a word in hexadecimal"
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2 %3: %4 values, the operator takes %5"
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2 %3: takes %4 input(s), the graph gives %5"
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2 %3: takes at least one input"
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2 does not fit 32 bits"
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2 line without a="
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2 line without at="
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2 line without b="
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2 line without c="
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2 line without conv="
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2 line without extra="
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2 line without fake="
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2 line without head="
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2 line without id="
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2 line without keys="
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2 line without name="
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2 line without next="
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2 line without nova="
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2 line without oldanims="
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2 line without op="
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2 line without owner="
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2 line without owners="
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2 line without page="
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2 line without reserved="
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2 line without sample="
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2 line without scratch="
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2 line without scroll="
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2 line without show="
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2 line without song="
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2 line without spline="
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2 line without tree="
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2 line without version="
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2 line without words="
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2 numbers wanted in \"%3\""
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2 words wanted, %3 given"
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2 words wanted, none given"
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2: \"%3\" does not fit 32 bits"
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2: \"%3\" is not a colour (#aarrggbb)"
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2: \"%3\" is not a decimal number"
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2: \"%3\" is not a finite number"
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2: \"%3\" is not a whole number"
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2: more than %3 inputs"
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2: the input %3 is not defined above it"
+msgstr ""
+
+#, kde-format
+msgid "line %1: %2: there is no operator %3"
+msgstr ""
+
+#, kde-format
+msgid "line %1: \\%2 is not an escape this text has"
+msgstr ""
+
+#, kde-format
+msgid "line %1: \\x wants two hexadecimal digits"
+msgstr ""
+
+#, kde-format
+msgid "line %1: a %2 line holds one string in quotes"
+msgstr ""
+
+#, kde-format
+msgid "line %1: a %2 line outside an operator"
+msgstr ""
+
+#, kde-format
+msgid "line %1: a blob line holds one run of hexadecimal digits"
+msgstr ""
+
+#, kde-format
+msgid "line %1: a chan line outside a spline"
+msgstr ""
+
+#, kde-format
+msgid "line %1: a page line wants the page's name in quotes"
+msgstr ""
+
+#, kde-format
+msgid "line %1: a quote is never closed"
+msgstr ""
+
+#, kde-format
+msgid "line %1: a second file line"
+msgstr ""
+
+#, kde-format
+msgid "line %1: a second line of parameter words"
+msgstr ""
+
+#, kde-format
+msgid "line %1: a string ends in a backslash"
+msgstr ""
+
+#, kde-format
+msgid "line %1: a string in quotes is wanted, not %2"
+msgstr ""
+
+#, kde-format
+msgid "line %1: a tail line holds one run of hexadecimal digits"
+msgstr ""
+
+#, kde-format
+msgid ""
+"line %1: after the string, ~ and its %2 padding bytes are wanted, not \"%3\""
+msgstr ""
+
+#, kde-format
+msgid "line %1: an animation operator has at most 4 extra words"
+msgstr ""
+
+#, kde-format
+msgid "line %1: an empty value in \"%2\""
+msgstr ""
+
+#, kde-format
+msgid "line %1: an odd number of hexadecimal digits"
+msgstr ""
+
+#, kde-format
+msgid "line %1: an oldstring line holds 32 words"
+msgstr ""
+
+#, kde-format
+msgid "line %1: an operator line is NAME OPERATOR INPUTS VALUES..."
+msgstr ""
+
+#, kde-format
+msgid "line %1: bad padding"
+msgstr ""
+
+#, kde-format
+msgid ""
+"line %1: depth takes five numbers: sunk and pop in pixels for an eye 1920 "
+"wide, then the heights of black, surface and white"
+msgstr ""
+
+#, kde-format
+msgid "line %1: depth: \"%2\" is not a finite number"
+msgstr ""
+
+#, kde-format
+msgid "line %1: depth: \"%2\" is not a number"
+msgstr ""
+
+#, kde-format
+msgid ""
+"line %1: depth: black (%2) must be below surface (%3) when something sinks"
+msgstr ""
+
+#, kde-format
+msgid ""
+"line %1: depth: sunk %2 and pop %3 must be 0 to 64 pixels (for an eye 1920 "
+"wide)"
+msgstr ""
+
+#, kde-format
+msgid ""
+"line %1: depth: surface (%2) must be below white (%3) when something pops"
+msgstr ""
+
+#, kde-format
+msgid ""
+"line %1: depth: the levels black, surface and white are whole numbers 0 to "
+"255, not %2"
+msgstr ""
+
+#, kde-format
+msgid "line %1: edge is wrap or cut, not %2"
+msgstr ""
+
+#, kde-format
+msgid ""
+"line %1: event for operator %2; the text has %3 (write raw:%4 to keep such a "
+"number)"
+msgstr ""
+
+#, kde-format
+msgid "line %1: list=%2 on a page without a scratch list"
+msgstr ""
+
+#, kde-format
+msgid "line %1: more than %2 numbers in \"%3\""
+msgstr ""
+
+#, kde-format
+msgid "line %1: more than %2 operators"
+msgstr ""
+
+#, kde-format
+msgid "line %1: more than %2 words"
+msgstr ""
+
+#, kde-format
+msgid "line %1: more than %2 words in \"%3\""
+msgstr ""
+
+#, kde-format
+msgid "line %1: one oldanimwords line with one run of words"
+msgstr ""
+
+#, kde-format
+msgid "line %1: operator on page %2; the text has %3 pages"
+msgstr ""
+
+#, kde-format
+msgid "line %1: pages come before the operators"
+msgstr ""
+
+#, kde-format
+msgid "line %1: spline on page %2; the text has %3 pages"
+msgstr ""
+
+#, kde-format
+msgid "line %1: text after the end line"
+msgstr ""
+
+#, kde-format
+msgid "line %1: the file line must come first"
+msgstr ""
+
+#, kde-format
+msgid "line %1: the name %2 is longer than %3 letters"
+msgstr ""
+
+#, kde-format
+msgid "line %1: the name %2 is used twice"
+msgstr ""
+
+#, kde-format
+msgid ""
+"line %1: the operator before this line says blobsize=%2 and has %3 blob "
+"bytes (%4 wanted, padded to whole words)"
+msgstr ""
+
+#, kde-format
+msgid "line %1: the outer form has version 1 only, not %2"
+msgstr ""
+
+#, kde-format
+msgid "line %1: the text does not start with \"%2\""
+msgstr ""
+
+#, kde-format
+msgid "line %1: version %2; werkkzeug3 has %3 to %4"
+msgstr ""
+
+#, kde-format
+msgid "lit %1: no operator has that name"
+msgstr ""
+
+msgid "loading an image file is not built into this version"
+msgstr ""
+
+#, kde-format
+msgid "mask mode %1 is outside 0..3"
+msgstr ""
+
+msgid "mask of pictures of different sizes"
+msgstr ""
+
+#, kde-format
+msgid "merge mode %1 is outside 0..10"
+msgstr ""
+
+#, kde-format
+msgid "merge of pictures of different sizes (%1x%2 and %3x%4)"
+msgstr ""
+
+msgid "more than 256 operators sit above it"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:credit"
+msgid "musl"
+msgstr ""
+
+#, kde-format
+msgid "new size %1, %2 is outside 0..14"
+msgstr ""
+
+msgid "no step is open"
+msgstr ""
+
+msgid "no suggestion is waiting"
+msgstr ""
+
+msgid "nothing is wrong with it"
+msgstr ""
+
+#, kde-format
+msgid "operator #%1 (%2): a value is cut short"
+msgstr ""
+
+#, kde-format
+msgid "operator #%1 (%2): a whole number is cut short"
+msgstr ""
+
+#, kde-format
+msgid "operator #%1 (%2): bad input list"
+msgstr ""
+
+#, kde-format
+msgid "operator #%1 (%2): input %3 is not defined above it"
+msgstr ""
+
+#, kde-format
+msgid "operator #%1 (%2): takes %3 input(s), the graph gives %4"
+msgstr ""
+
+#, kde-format
+msgid "operator #%1: the number %2 is not an operator"
+msgstr ""
+
+#, kde-format
+msgid "operator %1 (%2) hands on one input and has %3"
+msgstr ""
+
+#, kde-format
+msgid "operator %1 (%2) has %3 inputs and takes %4"
+msgstr ""
+
+#, kde-format
+msgid "operator %1 (%2) has %3 inputs; an operator takes at most %4"
+msgstr ""
+
+#, kde-format
+msgid "operator %1 (%2) has %3 inputs; the portable forms hold %4"
+msgstr ""
+
+#, kde-format
+msgid "operator %1 (%2): value %3 does not read back as the same number"
+msgstr ""
+
+#, kde-format
+msgid ""
+"operator %1 (%2): value %3 is not a finite number, which typed text cannot "
+"say"
+msgstr ""
+
+#, kde-format
+msgid "operator %1 (%2): value %3 is too long to type"
+msgstr ""
+
+#, kde-format
+msgid "operator %1 counts %2 animation operators, more than the file can hold"
+msgstr ""
+
+#, kde-format
+msgid "operator %1 counts %2 strings, more than the file can hold"
+msgstr ""
+
+#, kde-format
+msgid "operator %1 has %2 links; link %3 does not exist"
+msgstr ""
+
+#, kde-format
+msgid "operator %1 has %2 parameter words; words %3 to %4 do not exist"
+msgstr ""
+
+#, kde-format
+msgid "operator %1 has %2 strings; string %3 does not exist"
+msgstr ""
+
+#, kde-format
+msgid ""
+"operator %1 has list number %2; a page has its own list (0) and a scratch "
+"list (1)"
+msgstr ""
+
+#, kde-format
+msgid "operator %1 is of class 0x%2, which the portable forms do not have"
+msgstr ""
+
+#, kde-format
+msgid "operator %1 is on the scratch list of page %2, which has none"
+msgstr ""
+
+#, kde-format
+msgid "operator %1 of %2 (%3): %4"
+msgstr ""
+
+#, kde-format
+msgid "operator %1 says it is on page %2; the file has %3 pages"
+msgstr ""
+
+#, kde-format
+msgid "operator %1 takes operator %2, which is not before it"
+msgstr ""
+
+#, kde-format
+msgid "operator %1: %2 links, its convention 0x%3 says %4"
+msgstr ""
+
+#, kde-format
+msgid "operator %1: %2 parameter words, its convention 0x%3 says %4"
+msgstr ""
+
+#, kde-format
+msgid "operator %1: %2 spline names, its convention 0x%3 says %4"
+msgstr ""
+
+#, kde-format
+msgid ""
+"operator %1: an animation operator of kind %2 with the wrong extra words or "
+"name"
+msgstr ""
+
+#, kde-format
+msgid "operator %1: an oldstring line holds 32 words"
+msgstr ""
+
+#, kde-format
+msgid "operator %1: version %2 has no anim lines"
+msgstr ""
+
+#, kde-format
+msgid "operator %1: version %2 has no binary objects"
+msgstr ""
+
+#, kde-format
+msgid "operator %1: version %2 has no oldstring line"
+msgstr ""
+
+#, kde-format
+msgid "operator %1: version %2 has no string lines"
+msgstr ""
+
+#, kde-format
+msgid ""
+"operator %1: version %2 wants an oldstring line exactly when the convention "
+"has a string"
+msgstr ""
+
+msgid "operators with a binary object cannot be added yet"
+msgstr ""
+
+msgid "out of memory for a binary object"
+msgstr ""
+
+msgid "out of memory for a page"
+msgstr ""
+
+msgid "out of memory for a spline"
+msgstr ""
+
+msgid "out of memory for a spline's keys"
+msgstr ""
+
+msgid "out of memory for a string"
+msgstr ""
+
+msgid "out of memory for an operator"
+msgstr ""
+
+msgid "out of memory for an operator's parameters"
+msgstr ""
+
+msgid "out of memory for an operator's string"
+msgstr ""
+
+msgid "out of memory for strings"
+msgstr ""
+
+msgid "out of memory for the catalogue"
+msgstr ""
+
+msgid "out of memory for the connections"
+msgstr ""
+
+msgid "out of memory for the document"
+msgstr ""
+
+msgid "out of memory for the drawing"
+msgstr ""
+
+msgid "out of memory for the events"
+msgstr ""
+
+msgid "out of memory for the file"
+msgstr ""
+
+msgid "out of memory for the graph"
+msgstr ""
+
+msgid "out of memory for the journal"
+msgstr ""
+
+msgid "out of memory for the journal; the step was taken back"
+msgstr ""
+
+msgid "out of memory for the list of textures"
+msgstr ""
+
+msgid "out of memory for the old animations"
+msgstr ""
+
+msgid "out of memory for the operators"
+msgstr ""
+
+msgid "out of memory for the packed graph"
+msgstr ""
+
+msgid "out of memory for the pages"
+msgstr ""
+
+msgid "out of memory for the parameters"
+msgstr ""
+
+msgid "out of memory for the picture"
+msgstr ""
+
+msgid "out of memory for the remarks"
+msgstr ""
+
+msgid "out of memory for the rest of the file"
+msgstr ""
+
+msgid "out of memory for the splines"
+msgstr ""
+
+msgid "out of memory for the text"
+msgstr ""
+
+msgid "out of memory for the text's bytes"
+msgstr ""
+
+msgid "out of memory for the text's words"
+msgstr ""
+
+msgid "out of memory for the typed text"
+msgstr ""
+
+#, kde-format
+msgid "page %1: a channel says %2 keys and holds %3 words"
+msgstr ""
+
+#, kde-format
+msgid "page %1: a spline says %2 channels and has %3 chan lines"
+msgstr ""
+
+#, kde-format
+msgid "page %1: version %2 has no splines"
+msgstr ""
+
+#, kde-format
+msgid "size exponents %1 and %2 are outside 0..13 (a side of 1 to 8192 pixels)"
+msgstr ""
+
+#, kde-format
+msgid "takes %1 input(s) and has %2"
+msgstr ""
+
+msgid "takes at least one input"
+msgstr ""
+
+msgid "takes at least one input and has none"
+msgstr ""
+
+#, kde-format
+msgid "takes no input and has %1"
+msgstr ""
+
+msgid "the bytes are neither typed text nor a packed graph (STG2)"
+msgstr ""
+
+msgid "the bytes are not a packed graph (STG2)"
+msgstr ""
+
+#, kde-format
+msgid "the chunk is of kind 0x%1, a werkkzeug3 document is 0x%2"
+msgstr ""
+
+#, kde-format
+msgid "the convention 0x%1 has %2 parameter words, %3 were given"
+msgstr ""
+
+#, kde-format
+msgid "the document is version %1; werkkzeug3 reads %2 to %3"
+msgstr ""
+
+#, kde-format
+msgid "the document says it is %1 words long, and no \">>>>\" stands there"
+msgstr ""
+
+#, kde-format
+msgid "the document's parts end at byte %1 and its header says byte %2"
+msgstr ""
+
+#, kde-format
+msgid ""
+"the drawing was stopped after %1 seconds, before operator %2 of %3 (%4); the "
+"limit is %5 seconds"
+msgstr ""
+
+#, kde-format
+msgid ""
+"the drawing was stopped after %1 seconds, inside an operator; the limit is "
+"%2 seconds"
+msgstr ""
+
+msgid "the drawing's process could not be started (fork failed)"
+msgstr ""
+
+msgid "the drawing's process could not be started (no pipe)"
+msgstr ""
+
+#, kde-format
+msgid "the drawing's process ended without an answer (exit status %1)"
+msgstr ""
+
+msgid "the drawing's process sent an answer that cannot be read"
+msgstr ""
+
+#, kde-format
+msgid "the file ends inside a page (at byte %1)"
+msgstr ""
+
+#, kde-format
+msgid "the file ends inside a page's splines (at byte %1)"
+msgstr ""
+
+#, kde-format
+msgid "the file ends inside a page: a string of %1 bytes starts at byte %2"
+msgstr ""
+
+#, kde-format
+msgid "the file ends inside a spline (at byte %1)"
+msgstr ""
+
+#, kde-format
+msgid "the file ends inside a spline's keys (at byte %1)"
+msgstr ""
+
+#, kde-format
+msgid "the file ends inside a spline's keys (at byte %1, %2 words wanted)"
+msgstr ""
+
+#, kde-format
+msgid "the file ends inside a spline: a string of %1 bytes starts at byte %2"
+msgstr ""
+
+#, kde-format
+msgid "the file ends inside an animation operator (at byte %1)"
+msgstr ""
+
+#, kde-format
+msgid ""
+"the file ends inside an animation operator: a string of %1 bytes starts at "
+"byte %2"
+msgstr ""
+
+#, kde-format
+msgid "the file ends inside an event (at byte %1)"
+msgstr ""
+
+#, kde-format
+msgid "the file ends inside an event: a string of %1 bytes starts at byte %2"
+msgstr ""
+
+#, kde-format
+msgid "the file ends inside an operator (at byte %1)"
+msgstr ""
+
+#, kde-format
+msgid "the file ends inside an operator's links (at byte %1)"
+msgstr ""
+
+#, kde-format
+msgid ""
+"the file ends inside an operator's links: a string of %1 bytes starts at "
+"byte %2"
+msgstr ""
+
+#, kde-format
+msgid "the file ends inside an operator's name (at byte %1)"
+msgstr ""
+
+#, kde-format
+msgid ""
+"the file ends inside an operator's name: a string of %1 bytes starts at byte "
+"%2"
+msgstr ""
+
+#, kde-format
+msgid "the file ends inside an operator's parameters (at byte %1)"
+msgstr ""
+
+#, kde-format
+msgid ""
+"the file ends inside an operator's parameters (at byte %1, %2 words wanted)"
+msgstr ""
+
+#, kde-format
+msgid "the file ends inside an operator's splines (at byte %1)"
+msgstr ""
+
+#, kde-format
+msgid ""
+"the file ends inside an operator's splines: a string of %1 bytes starts at "
+"byte %2"
+msgstr ""
+
+#, kde-format
+msgid "the file ends inside an operator's string (at byte %1)"
+msgstr ""
+
+#, kde-format
+msgid "the file ends inside an operator's string (at byte %1, %2 words wanted)"
+msgstr ""
+
+#, kde-format
+msgid "the file ends inside an operator's strings (at byte %1)"
+msgstr ""
+
+#, kde-format
+msgid ""
+"the file ends inside an operator's strings: a string of %1 bytes starts at "
+"byte %2"
+msgstr ""
+
+#, kde-format
+msgid "the file ends inside the binary object of operator %1 (%2 bytes)"
+msgstr ""
+
+#, kde-format
+msgid "the file ends inside the binary objects (at byte %1)"
+msgstr ""
+
+#, kde-format
+msgid "the file ends inside the demo's settings (at byte %1)"
+msgstr ""
+
+#, kde-format
+msgid ""
+"the file ends inside the demo's settings: a string of %1 bytes starts at "
+"byte %2"
+msgstr ""
+
+#, kde-format
+msgid "the file ends inside the document header (at byte %1)"
+msgstr ""
+
+#, kde-format
+msgid "the file ends inside the file's first word (at byte %1)"
+msgstr ""
+
+#, kde-format
+msgid "the file ends inside the header (at byte %1)"
+msgstr ""
+
+msgid "the file ends inside the old animations"
+msgstr ""
+
+#, kde-format
+msgid "the file ends inside the old animations (at byte %1)"
+msgstr ""
+
+#, kde-format
+msgid "the file ends inside the old animations (at byte %1, %2 words wanted)"
+msgstr ""
+
+#, kde-format
+msgid "the file ends inside the outer header (at byte %1)"
+msgstr ""
+
+msgid "the font renderer (the Text operator) is not built into this version"
+msgstr ""
+
+#, kde-format
+msgid "the graph has %1 operators; the portable forms hold %2"
+msgstr ""
+
+msgid "the graph has no operator"
+msgstr ""
+
+#, kde-format
+msgid "the graph's result is operator %1; it has %2"
+msgstr ""
+
+msgid "the graph's result was not drawn"
+msgstr ""
+
+#, kde-format
+msgid ""
+"the header counts %1 pages, %2 operators and %3 events, more than the file "
+"can hold"
+msgstr ""
+
+#, kde-format
+msgid "the journal has %1 steps; step %2 does not exist"
+msgstr ""
+
+#, kde-format
+msgid "the loads and stores from %1 lead back to themselves"
+msgstr ""
+
+#, kde-format
+msgid "the map is %1x%2 and the picture %3x%4; they must be the same size"
+msgstr ""
+
+#, kde-format
+msgid "the mark after the operators' binary objects is missing (at byte %1)"
+msgstr ""
+
+#, kde-format
+msgid "the mark before the operators' binary objects is missing (at byte %1)"
+msgstr ""
+
+#, kde-format
+msgid "the memory limit is %1 MB; it must be 1 to 65536"
+msgstr ""
+
+msgid "the number of operators above it is not what its class takes"
+msgstr ""
+
+#, kde-format
+msgid ""
+"the operator code crashed while drawing (signal %1); it ran in a process of "
+"its own, so nothing else was harmed"
+msgstr ""
+
+#, kde-format
+msgid "the operator code reported a fatal error (%1)"
+msgstr ""
+
+msgid ""
+"the operator code reported no fatal error where one was expected: the "
+"operator file changed"
+msgstr ""
+
+#, kde-format
+msgid ""
+"the operator code stopped on its own check (%1, wz3_bitmap_code.cpp line %2)"
+msgstr ""
+
+msgid "the operator its link names is marked as an error"
+msgstr ""
+
+msgid ""
+"the operator its link names makes another kind of thing than the link takes"
+msgstr ""
+
+#, kde-format
+msgid "the outer form says version %1; werkkzeug3 reads only 1"
+msgstr ""
+
+#, kde-format
+msgid "the packed graph counts %1 operators; the form holds %2"
+msgstr ""
+
+#, kde-format
+msgid "the packed graph ends inside operator #%1"
+msgstr ""
+
+#, kde-format
+msgid "the packed graph has flags this version does not know (0x%1)"
+msgstr ""
+
+msgid "the packed graph has no operator"
+msgstr ""
+
+msgid "the packed graph's depth is not a number"
+msgstr ""
+
+#, kde-format
+msgid "the packed graph's height operator %1 does not exist"
+msgstr ""
+
+#, kde-format
+msgid "the packed graph's lit operator %1 does not exist"
+msgstr ""
+
+#, kde-format
+msgid ""
+"the partner mode is 1 (apply and show), 2 (suggest only) or 3 (ask each "
+"time), not %1"
+msgstr ""
+
+msgid ""
+"the person has not yet chosen how partners work here; ask once, offering all "
+"three ways (apply and show, suggest only, ask each time), and keep the answer"
+msgstr ""
+
+#, kde-format
+msgid "the string has %1 bytes; werkkzeug3 reads at most %2"
+msgstr ""
+
+msgid "the string holds a zero byte, which would end it in werkkzeug3"
+msgstr ""
+
+msgid "the text has no end line: it was cut short"
+msgstr ""
+
+msgid "the text is empty"
+msgstr ""
+
+#, kde-format
+msgid "the text rule is 0 (refuse) or 1 (hand on), not %1"
+msgstr ""
+
+#, kde-format
+msgid "the time limit is %1 seconds; it must be above 0 and at most a day"
+msgstr ""
+
+#, kde-format
+msgid "the wavelet needs even sides, the picture is %1x%2"
+msgstr ""
+
+#, kde-format
+msgid "there is no class number %1; the table has %2"
+msgstr ""
+
+#, kde-format
+msgid "there is no operator %1"
+msgstr ""
+
+#, kde-format
+msgid "there is no operator at place %1; the document has %2"
+msgstr ""
+
+#, kde-format
+msgid "there is no page %1"
+msgstr ""
+
+msgid "there is nothing to do again"
+msgstr ""
+
+msgid "there is nothing to undo"
+msgstr ""
+
+#, kde-format
+msgid "these bytes are a packed graph of another version (%1); this reads STG2"
+msgstr ""
+
+msgid ""
+"this is not a werkkzeug3 project: it starts with neither \"nova\" nor "
+"\"<<<<\""
+msgstr ""
+
+msgid "this operator draws a 3D scene into the texture, which is not built yet"
+msgstr ""
+
+msgid ""
+"two sentences of this build share one number; one of them must be worded "
+"differently"
+msgstr ""
+
+#, kde-format
+msgid "wavelet steps %1 are outside 0..16"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:credit"
+msgid ""
+"werkkzeug3 and Werkkzeug4, the operators and the project format: Dierk "
+"Ohlerich, Fabian Giesen, Thomas Mahlke, Christoph Muetze, Tammo Hinrichs, "
+"Bastian Zuehlke"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:status the open project: file format version, pages, operators"
+msgid "werkkzeug3 project, version %1: %2 pages, %3 operators"
+msgstr ""
+
+#, kde-format
+msgctxt "file dialog filter"
+msgid "werkkzeug3 projects (*.k);;All files (*)"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:credit"
+msgid "© 2026 Daniel Campos Ramos. The operators: © 2002–2012 Farbrausch"
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 file name, %2 the system's reason"
+msgid "“%1” could not be read: %2"
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 file name, %2 the system's reason"
+msgid "“%1” could not be written: %2"
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 file name"
+msgid ""
+"“%1” is the file you opened. Write the changed project over it? The file as "
+"it was is then gone."
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 file name, %2 the reason, a sentence"
+msgid "“%1” was not opened: %2."
+msgstr ""

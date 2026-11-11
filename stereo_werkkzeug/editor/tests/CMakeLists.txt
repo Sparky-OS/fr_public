@@ -1,0 +1,14 @@
+find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Test DBus)
+
+# the window's proof: opens kkrieger.k, changes, undoes, saves, and lets a partner work under each way
+add_executable(editor-proof editor-proof.cpp ../src/libcpp-abort.cpp)
+target_link_libraries(editor-proof PRIVATE swzeditor Qt6::Test Qt6::DBus)
+target_compile_definitions(editor-proof PRIVATE SWZ_REFERENCE_TABLE="${CMAKE_SOURCE_DIR}/../tests/reference/kkrieger-854.tsv")
+add_custom_command(TARGET editor-proof POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different "${SWZ_CORE_DIR}/swz-draw" "$<TARGET_FILE_DIR:editor-proof>/swz-draw")
+
+# the editor's catalogue is the one the built core prints
+add_test(NAME catalogue-current COMMAND ${CMAKE_COMMAND} -DWZ=${SWZ_CORE_DIR}/wz -DCATALOGUE=${CMAKE_SOURCE_DIR}/po/core-catalogue.tsv -DINC=${CMAKE_SOURCE_DIR}/src/coremessages.inc
+    -DGEN=${CMAKE_SOURCE_DIR}/tools/gen-coremessages.py -DOUT=${CMAKE_CURRENT_BINARY_DIR} -P ${CMAKE_CURRENT_SOURCE_DIR}/catalogue-current.cmake)
+
+# the ten languages: every catalogue whole, well formed, each sentence's places kept
+add_test(NAME catalogues COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/po-check.sh ${CMAKE_SOURCE_DIR})

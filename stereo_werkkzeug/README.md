@@ -6,8 +6,8 @@ The operators are Farbrausch's own code, as published in this repository and not
 "Stereo" marks the work of [Sparky Stereo OS](https://github.com/Sparky-OS/sparky-stereo-os) on a program whose origin is Farbrausch's werkkzeug, as in Stereo KWin: it is not a Farbrausch release.
 
 **Status: in development.**
-This folder holds the core, the part without a window, and the partners' server.
-The editor for KDE Plasma and the stereo preview are not built yet; until the editor exists, the person's side of the partners' server is a command and a socket.
+This folder holds the core (the part without a window), the partners' server, and the editor for KDE Plasma at its first light: it opens a project, shows its pages and stacked operators, each operator's parameters and a live picture, and lets AI partners work in the open project.
+New operators, moving them on the page, the stereo preview and the Text operator are not built yet.
 
 ## What the core does today
 
@@ -20,7 +20,28 @@ The editor for KDE Plasma and the stereo preview are not built yet; until the ed
 - **Lets an AI partner work on the open project** through the Model Context Protocol (`swz-mcp`, see below): read it, draw it, and change it by steps signed with the partner's name, taken the way the person chose.
 - **Says what it cannot do.** The Text operator, image import and the operators that draw a 3D scene into a texture are refused by name.
 
-## Try it
+## The editor
+
+`editor/` is a KDE program (Qt 6 and KDE Frameworks 6) over the core's C interface.
+
+- **Pages of stacked operators**, as werkkzeug3 stacks them: an operator takes the ones in the row right above it. Click one to select it; the arrow keys walk the stack.
+- **The parameter panel is made from Farbrausch's operator table**: werkkzeug3's own names, ranges, steps and choices, for all 218 classes. Nothing about an operator is written by hand in the editor.
+- **A live picture of the selected operator**, drawn by the core in a process of its own (`swz-draw`) inside a memory limit and a time limit, with the picture's SHA-256 under it: the same procedure gives the same checksum on every system.
+- **Every change is a step in the journal** with its author. Undo and redo walk it. A project is written only when you save, and the file you opened is written over only with your word.
+- **AI partners work in the window.** The editor holds a socket of yours (`$XDG_RUNTIME_DIR/stereo-werkkzeug.sock`); an assistant starts `swz-mcp --attach` on it and gets the same tools as below, on the project you have open. The first time a partner connects you are asked once how partners work, with all three ways offered and none marked; the answer is kept (`~/.config/stereowerkkzeugrc`) and offered again in the settings. Only you take or drop a suggestion, undo, and save.
+- **Ten languages**: English, Polish, Brazilian Portuguese, French, German, Spanish, Japanese, Korean, Chinese (simplified and traditional). The core's own sentences are translated too: each travels as a number with its values (`wz messages` prints the catalogue, read out of the built program).
+
+```sh
+./build.sh /tmp/swz                                         # the core, needs Zig 0.16
+cmake -S editor -B /tmp/swz-editor -DSWZ_CORE_DIR=/tmp/swz  # needs Qt 6, KDE Frameworks 6, extra-cmake-modules, gettext
+cmake --build /tmp/swz-editor && ctest --test-dir /tmp/swz-editor
+/tmp/swz-editor/bin/stereowerkkzeug ../werkkzeug3/data/kkrieger.k
+claude mcp add stereo-werkkzeug -- /tmp/swz/swz-mcp --attach "$XDG_RUNTIME_DIR/stereo-werkkzeug.sock"   # for one assistant; others have their own way
+```
+
+`editor/tests/editor-proof.cpp` drives the same window inside a private compositor and takes pictures of the screen; `editor/tests/sdk-partner.py` is its partner, under the official MCP SDK's client.
+
+## Try the core
 
 ```sh
 ./build.sh /tmp/swz            # needs Zig 0.16
@@ -37,7 +58,8 @@ Other targets: `SWZ_TARGET=x86_64-linux-musl ./build.sh DIR` makes static progra
 
 ## AI partners
 
-`swz-mcp --project FILE.k` is a Model Context Protocol server on standard input and output, for any assistant that can start one.
+`swz-mcp` is a Model Context Protocol server on standard input and output, for any assistant that can start one.
+`swz-mcp --attach SOCKET` works on the project open in the editor (the usual way); `swz-mcp --project FILE.k` holds a project itself, without a window.
 It speaks the revisions 2025-11-25 (with `initialize`) and 2026-07-28 (every request carries its version), and offers tools only.
 
 - **What a partner can do:** read the pages, the operators and their parameters under the names of werkkzeug3's own panels (`project_info`, `list_pages`, `list_operators`, `read_operator`, `list_textures`, `list_classes`, `describe_class`, `journal`); draw a texture and get the picture with its checksum (`draw_texture`); export a texture's operators or the project as text (`export_texture`, `export_project_text`); and change the project: parameters, names, links, strings, places, bypass and hide, operators and pages added and removed (`set_parameters`, `rename_operator`, ... 12 tools), each change one step in the journal under the partner's name.
@@ -46,7 +68,7 @@ It speaks the revisions 2025-11-25 (with `initialize`) and 2026-07-28 (every req
   - *apply and show*: the step is applied under the partner's name; the partner may take back its own last step.
   - *suggest only*: the step is kept as a suggestion and the project stays as it is until the person takes it.
   - *ask each time*: the person is asked at once, and the partner's call waits for the answer (`--ask-seconds`, 120 by default; after that the step stays a suggestion).
-- **The person's side** is a socket (`--person-socket PATH`), which the editor will hold: one line each way, `take`, `drop`, `undo`, `redo`, `status`, `save PATH`.
+- **The person's side** is the editor's window. Without a window (`--project`) it is a socket (`--person-socket PATH`): one line each way, `take`, `drop`, `undo`, `redo`, `status`, `save PATH`.
 - **Refusals are sentences.** What a tool cannot do comes back as a result marked as an error with the reason; a message that is not valid for the protocol gets the protocol's own error code.
 
 ```sh
@@ -55,6 +77,7 @@ It speaks the revisions 2025-11-25 (with `initialize`) and 2026-07-28 (every req
 ```
 
 `tests/mcp-proof.py BUILD_DIR` is a scripted partner and a scripted person: 123 checks against the file's own checksum, the reference table, the `wz` command and the specification's error codes.
+`tests/sdk-client.py BUILD_DIR` runs the official MCP SDK's client (the Python package `mcp`) against the server in the SDK's three ways of connecting, each under the three ways of working and with none chosen: 119 checks.
 
 ## What is where
 
@@ -68,15 +91,22 @@ It speaks the revisions 2025-11-25 (with `initialize`) and 2026-07-28 (every req
 | `src/render.zig`, `src/bridge.cpp`, `shim/` | drawing with Farbrausch's `wz3_bitmap_code.cpp`, compiled as it is |
 | `tools/gen_optable.zig` | makes the operator table from Farbrausch's sources at build time |
 | `src/capi.zig`, `include/` | the C interface |
-| `src/mcp.zig` | the partners' server, over the C interface only |
+| `src/msg.zig` | every refusal as a sentence, and as a number with its values for a front end to translate |
+| `src/partners.zig` | the partners' tools, over the C interface only: the same for the server and for a window |
+| `src/mcp.zig` | the partners' server: the protocol, and the two ways of holding a project (`--project`, `--attach`) |
+| `src/front.zig`, `include/stereo_werkkzeug_front.h` | the front library: an operator's panel as fields to draw, and a partner's call on a held document |
+| `src/draw.zig` | `swz-draw`, one drawing in a process of its own, for a live preview |
+| `editor/` | the KDE editor: `src/` the window, `po/` the ten languages and the core's catalogue, `tests/` its proofs |
 | `maths/` | the maths the operators draw with: musl's, unchanged, under names of the core's own |
 | `shim/portable/` | SSE2 written as plain vector arithmetic, for processors without it (WebAssembly) |
-| `tests/` | the proof (`run-all.sh`, `same-bytes.sh`, `mcp-proof.py`), and the reference pictures' checksums |
+| `tests/` | the proof (`run-all.sh`, `same-bytes.sh`, `mcp-proof.py`, `sdk-client.py`, `front_test.c`), and the reference pictures' checksums |
 
 ## Credits
 
 The operators, the project format and the tables are the work of Farbrausch and .theprodukkt: Fabian "ryg" Giesen, Sebastian "Wayfinder" Grillmaier, Tammo "kb" Hinrichs, Thomas "fiver2" Mahlke, Christoph "giZMo" Muetze, Dierk "Chaos" Ohlerich, Kai "cp" Poethkow, Ronny Pries, Dennis "Exoticorn" Ranke, Leonard "paniq" Ritter and Bastian "Tron" Zuehlke, as this repository's README names them.
 The maths in `maths/musl` is musl's (Rich Felker and the musl contributors; Sun Microsystems and Arm Limited, as its files say), under the MIT licence.
-The core and the partners' server were written by Daniel Campos Ramos with Claude (Anthropic), for Sparky Stereo OS, Daniel Ramos's edition of SparkyLinux (by Paweł "pavroo" Pijanowski).
+The partners' server follows the Model Context Protocol and is proved under its official Python SDK.
+The editor is built on Qt and KDE Frameworks (KXmlGui, KConfig, KI18n, KIO, KWidgetsAddons, KCoreAddons).
+The core, the partners' server and the editor were written by Daniel Campos Ramos with Claude (Anthropic), for Sparky Stereo OS, Daniel Ramos's edition of SparkyLinux (by Paweł "pavroo" Pijanowski).
 
 **Licence:** BSD 2-clause, like the tree it sits in; `maths/musl` is under musl's MIT licence; see `LICENSE.txt`.
