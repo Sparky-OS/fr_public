@@ -12,6 +12,7 @@
 #include <QGroupBox>
 #include <QLabel>
 #include <QPushButton>
+#include <QRadioButton>
 #include <QSpinBox>
 #include <QVBoxLayout>
 
@@ -131,13 +132,21 @@ StereoPanel::StereoPanel(Document *doc, QWidget *parent)
         box->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
         box->setMinimumContentsLength(12);
     }
+    // The shared library's depth controls are narrowed as the panel's own: in English they fit a dock of 320 pixels
+    // as the library lays them out, in Polish, Portuguese, French, German and Spanish they do not.
+    for (QFormLayout *form : m_depthGroup->findChildren<QFormLayout *>()) {
+        form->setRowWrapPolicy(QFormLayout::WrapAllRows);
+        form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
+    }
+    for (QComboBox *box : m_depthGroup->findChildren<QComboBox *>()) {
+        box->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+        box->setMinimumContentsLength(12);
+    }
     for (QLabel *label : findChildren<QLabel *>()) {
-        if (!m_depthGroup->isAncestorOf(label)) { // the shared library's own controls stay as the library made them
-            label->setWordWrap(true);
-        }
+        label->setWordWrap(true);
     }
     for (QAbstractButton *button : findChildren<QAbstractButton *>()) {
-        if (button->parent() == this || button->parent() == m_reliefGroup || button->parent() == m_photoGroup) {
+        if (qobject_cast<QPushButton *>(button) || qobject_cast<QCheckBox *>(button) || qobject_cast<QRadioButton *>(button)) {
             button->setText(wrapped(button->text(), button->fontMetrics(), 250));
         }
     }

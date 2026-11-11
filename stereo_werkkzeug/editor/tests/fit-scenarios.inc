@@ -611,6 +611,23 @@ int corrections(MainWindow *w, const QString &)
 }
 
 // The Stereo panel inside its dock, in the language the session runs in (the corrections scenario proves it in English).
+// The three visible parts of a panel that ask for the most width, for a failure's sentence.
+static QString widestParts(QWidget *panel)
+{
+    QList<QPair<int, QString>> all;
+    for (QWidget *c : panel->findChildren<QWidget *>()) {
+        if (c->isVisibleTo(panel) && c->findChildren<QWidget *>().isEmpty()) {
+            all.append({c->minimumSizeHint().width(), QStringLiteral("%1 %2").arg(QString::fromLatin1(c->metaObject()->className()), c->property("text").toString().left(40))});
+        }
+    }
+    std::sort(all.begin(), all.end(), [](const auto &a, const auto &b) { return a.first > b.first; });
+    QStringList out;
+    for (int i = 0; i < all.size() && i < 3; ++i) {
+        out.append(QStringLiteral("%1 px %2").arg(all[i].first).arg(all[i].second));
+    }
+    return out.join(QStringLiteral("; "));
+}
+
 int panelFits(MainWindow *w, const QString &)
 {
     Document *doc = w->document();
@@ -626,7 +643,7 @@ int panelFits(MainWindow *w, const QString &)
     auto fits = [&](const QString &what) {
         QTest::qWait(300);
         check(QStringLiteral("at 1280 by 800 the Stereo panel fits its dock: %1").arg(what), w->size() == QSize(1280, 800) && scroll->horizontalScrollBar()->maximum() == 0 && panel->width() <= scroll->viewport()->width(),
-              QStringLiteral("panel %1 wide (at least %2) in a room of %3").arg(panel->width()).arg(panel->minimumSizeHint().width()).arg(scroll->viewport()->width()));
+              QStringLiteral("panel %1 wide (at least %2) in a room of %3; the widest parts: %4").arg(panel->width()).arg(panel->minimumSizeHint().width()).arg(scroll->viewport()->width()).arg(widestParts(panel)));
     };
     fits(QStringLiteral("not stereo"));
     StereoView st;
