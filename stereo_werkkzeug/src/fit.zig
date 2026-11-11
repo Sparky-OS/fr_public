@@ -1,0 +1,224 @@
+//! fit: a procedure found by the fitter, laid on a page as operators.
+//!
+//! The fitter (fitter/, the edition's "procedures from pixels" work) reads a picture and writes the procedure
+//! it found as a script: one operator per line, `NAME OPERATOR INPUTS WORDS...` with the words in hexadecimal and
+//! INPUTS a comma list of earlier names or `-`, then `out NAME`. This file is the one place that knows that form.
+//! It lays the script's operators on a page by werkkzeug3's own rule (an operator takes the operators in the row
+//! right above it, from left to right), so the answer is operators like any others: the person moves, changes and
+//! removes them. An operator that feeds several others is named and reached through Load operators, which is
+//! werkkzeug3's own way to use a picture twice.
+//!
+//! A later fitter that answers with several procedures for one picture gives several scripts: each is placed by
+//! its own call, on its own page.
+const std = @import("std");
+const msg = @import("msg.zig");
+const kfile = @import("kfile.zig");
+const table = @import("table.zig");
+const journal = @import("journal.zig");
+
+const Alloc = std.mem.Allocator;
+const Refused = msg.Refused;
+
+pub const max_nodes = 250;
+const max_in = 8;
+const op_width = 4; // columns of an operator with no or one input, as wide as a name of a few letters
+const columns = 192; // a page's grid, as werkkzeug3's editor has it
+const rows = 96;
+
+const Node = struct {
+    name: []const u8,
+    class: u32 = 0,
+    words: [64]u32 = undefined,
+    nw: usize = 0,
+    in: [max_in]u16 = undefined,
+    nin: usize = 0,
+    used: u16 = 0, // how many inputs of reachable operators name it
+    reach: bool = false,
+    width: i32 = 0,
+    depth: i32 = 0,
+    id: u32 = 0,
+};
+
+pub const Script = struct {
+    nodes: [max_nodes]Node = undefined,
+    n: usize = 0,
+    root: usize = 0,
+
+    fn find(s: *const Script, name: []const u8) ?u16 {
+        for (s.nodes[0..s.n], 0..) |nd, i| if (std.mem.eql(u8, nd.name, name)) return @intCast(i);
+        return null;
+    }
+};
+
+/// Read a script. The names point into `text`.
+pub fn parse(text: []const u8, s: *Script) Refused!void {
+    s.n = 0;
+    var out: ?usize = null;
+    var line_no: usize = 0;
+    var lines = std.mem.splitScalar(u8, text, '\n');
+    while (lines.next()) |raw| {
+        line_no += 1;
+        const t = std.mem.trim(u8, raw, " \t\r");
+        if (t.len == 0 or t[0] == '#') continue;
+        var it = std.mem.tokenizeAny(u8, t, " \t");
+        const first = it.next().?;
+        if (std.mem.eql(u8, first, "out")) {
+            const nm = it.next() orelse return msg.refuse("the fitter's answer, line {d}: out names no operator", .{line_no});
+            out = s.find(nm) orelse return msg.refuse("the fitter's answer, line {d}: out names {s}, which no line before it makes", .{ line_no, nm });
+            continue;
+        }
+        if (s.n == max_nodes) return msg.refuse("the fitter's answer has more than {d} operators", .{max_nodes});
+        const opname = it.next() orelse return msg.refuse("the fitter's answer, line {d}: an operator line is NAME OPERATOR INPUTS WORDS", .{line_no});
+        const ins = it.next() orelse return msg.refuse("the fitter's answer, line {d}: an operator line is NAME OPERATOR INPUTS WORDS", .{line_no});
+        if (s.find(first) != null) return msg.refuse("the fitter's answer, line {d}: the name {s} is used twice", .{ line_no, first });
+        const cls = table.byName(opname) orelse return msg.refuse("the fitter's answer, line {d}: there is no operator {s} in this program", .{ line_no, opname });
+        if (cls.output != table.kc_bitmap) return msg.refuse("the fitter's answer, line {d}: {s} does not make a picture", .{ line_no, opname });
+        var nd: Node = .{ .name = first, .class = cls.id };
+        if (!std.mem.eql(u8, ins, "-")) {
+            var ii = std.mem.splitScalar(u8, ins, ',');
+            while (ii.next()) |nm| {
+                if (nd.nin == max_in) return msg.refuse("the fitter's answer, line {d}: {s} has more than {d} inputs", .{ line_no, first, max_in });
+                nd.in[nd.nin] = s.find(nm) orelse return msg.refuse("the fitter's answer, line {d}: {s} takes {s}, which no line before it makes", .{ line_no, first, nm });
+                nd.nin += 1;
+            }
+        }
+        const variable = cls.conv & 0x01000000 != 0;
+        if (nd.nin < cls.min_inputs or (!variable and nd.nin > cls.max_inputs))
+            return msg.refuse("the fitter's answer, line {d}: {s} has {d} inputs; {s} takes {d} to {d}", .{ line_no, first, nd.nin, opname, cls.min_inputs, cls.max_inputs });
+        const full = kfile.convData(cls.conv);
+        if (full > nd.words.len) return msg.refuse("the fitter's answer, line {d}: {s} has {d} parameter words, more than a placed procedure holds", .{ line_no, opname, full });
+        // an earlier version of an operator stores fewer words: the rest are the table's own starting values
+        table.defaultWords(cls, nd.words[0..full]);
+        var k: usize = 0;
+        while (it.next()) |w| {
+            if (std.mem.startsWith(u8, w, "s=")) return msg.refuse("the fitter's answer, line {d}: {s} carries a text, and placing an operator with a text is not built yet", .{ line_no, first });
+            if (k >= full) return msg.refuse("the fitter's answer, line {d}: {s} gives more than the {d} parameter words {s} has", .{ line_no, first, full, opname });
+            nd.words[k] = std.fmt.parseInt(u32, w, 16) catch return msg.refuse("the fitter's answer, line {d}: \"{s}\" is not a word in hexadecimal", .{ line_no, w });
+            k += 1;
+        }
+        nd.nw = full;
+        s.nodes[s.n] = nd;
+        s.n += 1;
+    }
+    s.root = out orelse return msg.refuse("the fitter's answer has no out line: it does not say which operator is the picture", .{});
+    // what the picture is made of, and how often each operator is taken
+    s.nodes[s.root].reach = true;
+    var i: usize = s.root + 1;
+    while (i > 0) : (i -= 1) {
+        const nd = &s.nodes[i - 1];
+        if (!nd.reach) continue;
+        for (nd.in[0..nd.nin]) |x| {
+            s.nodes[x].reach = true;
+            s.nodes[x].used += 1;
+        }
+    }
+}
+
+fn shared(s: *const Script, i: usize) bool {
+    return s.nodes[i].used > 1;
+}
+
+/// The width and depth of the stack that ends in operator i: its inputs side by side above it, a shared input as
+/// a Load operator.
+fn measure(s: *Script, i: usize) void {
+    const nd = &s.nodes[i];
+    var w: i32 = 0;
+    var d: i32 = 0;
+    for (nd.in[0..nd.nin]) |x| {
+        if (shared(s, x)) {
+            w += op_width;
+            d = @max(d, 1);
+        } else {
+            measure(s, x);
+            w += s.nodes[x].width;
+            d = @max(d, s.nodes[x].depth);
+        }
+    }
+    nd.width = @max(op_width, w);
+    nd.depth = d + 1;
+}
+
+const Placer = struct {
+    s: *Script,
+    ses: *journal.Session,
+    page: u32,
+    prefix: []const u8,
+    name_buf: [kfile.name_max + 1]u8 = undefined,
+
+    fn nameOf(p: *Placer, i: usize) Refused![]const u8 {
+        if (i == p.s.root) return p.prefix;
+        return std.fmt.bufPrint(&p.name_buf, "{s}.{s}", .{ p.prefix, p.s.nodes[i].name }) catch
+            return msg.refuse("the name {s}.{s} is longer than the {d} bytes werkkzeug3 gives a name; choose a shorter name for the procedure", .{ p.prefix, p.s.nodes[i].name, kfile.name_max });
+    }
+
+    /// Operator i at column x, in row y, with its stack above it.
+    fn put(p: *Placer, i: usize, x: i32, y: i32) Refused!void {
+        const nd = &p.s.nodes[i];
+        const cls = table.byId(nd.class).?;
+        const named = i == p.s.root or shared(p.s, i);
+        nd.id = try p.ses.addOp(.{ .class = nd.class, .conv = cls.conv, .page = p.page, .x = x, .y = y, .width = nd.width, .words = nd.words[0..nd.nw], .name = if (named) try p.nameOf(i) else "" });
+        var cx = x;
+        for (nd.in[0..nd.nin]) |in| {
+            if (shared(p.s, in)) {
+                const load = table.byId(table.class_load).?;
+                const id = try p.ses.addOp(.{ .class = table.class_load, .conv = load.conv, .page = p.page, .x = cx, .y = y - 1, .width = op_width, .words = &.{} });
+                try p.ses.setLink(id, 0, try p.nameOf(in));
+                cx += op_width;
+            } else {
+                try p.put(in, cx, y - 1);
+                cx += p.s.nodes[in].width;
+            }
+        }
+    }
+};
+
+/// Inside a step: lay the script's procedure on the page `page`, named `name` (its picture's operator carries the
+/// name; an operator that feeds several others is named NAME.ITSNAME). With `replace`, the operators that stand on
+/// the page are removed first: an earlier answer of the same fit gives way to the next. Returns the id of the
+/// picture's operator.
+pub fn place(ses: *journal.Session, page: u32, name: []const u8, text: []const u8, replace: bool) Refused!u32 {
+    const d = &ses.doc;
+    if (page >= d.pages.items.len) return msg.refuse("there is no page {d}", .{page});
+    if (name.len == 0) return msg.refuse("a placed procedure needs a name", .{});
+    const s = d.a.create(Script) catch return msg.oom("the fitter's answer");
+    defer d.a.destroy(s);
+    try parse(text, s);
+    if (replace) {
+        var i: usize = d.ops.items.len;
+        while (i > 0) : (i -= 1) {
+            if (d.ops.items[i - 1].page == page) try ses.removeOp(d.ops.items[i - 1].id);
+        }
+    } else {
+        for (d.ops.items) |o| if (o.page == page) return msg.refuse("the page already holds operators; a procedure is placed on an empty page", .{});
+    }
+    var p: Placer = .{ .s = s, .ses = ses, .page = page, .prefix = name };
+    // a name is a store, found by name from anywhere: no other operator of the project may carry one of ours
+    for (0..s.n) |i| {
+        if (!s.nodes[i].reach or !(i == s.root or shared(s, i))) continue;
+        const nm = try p.nameOf(i);
+        for (d.ops.items) |o| {
+            if (std.mem.eql(u8, o.name.text(), nm)) return msg.refuse("the project already has an operator named {s}; choose another name for the procedure", .{nm});
+        }
+    }
+    // the stacks: the operators that feed several others first, in the script's order, then the picture's own;
+    // side by side, in bands when the page's width is used up
+    var x: i32 = 1;
+    var top: i32 = 1;
+    var band: i32 = 0;
+    for (0..s.n) |i| {
+        if (!s.nodes[i].reach or !(i == s.root or shared(s, i))) continue;
+        measure(s, i);
+        const nd = s.nodes[i];
+        if (nd.width > columns - 2) return msg.refuse("the procedure is {d} columns wide and a page has {d}; it cannot be laid on one page", .{ nd.width, columns });
+        if (x + nd.width > columns - 1) {
+            x = 1;
+            top += band + 1;
+            band = 0;
+        }
+        if (top + nd.depth > rows - 1) return msg.refuse("the procedure needs more than the {d} rows of a page", .{rows});
+        try p.put(i, x, top + nd.depth - 1);
+        x += nd.width + 1;
+        band = @max(band, nd.depth);
+    }
+    return s.nodes[s.root].id;
+}

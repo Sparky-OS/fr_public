@@ -230,13 +230,13 @@ check("2025-11-25: a notification gets no answer (the next line is the ping's)",
 r = s.rpc("tools/list")
 tools = r.get("result", {}).get("tools", [])
 names = [t["name"] for t in tools]
-check("tools/list: 27 tools, every name within the specification's characters, every input schema an object",
-      len(tools) == 27 and len(set(names)) == 27 and all(re.fullmatch(r"[A-Za-z0-9_.-]{1,128}", n) for n in names) and all(t["inputSchema"].get("type") == "object" and isinstance(t.get("description"), str) for t in tools), " ".join(names))
+check("tools/list: 28 tools, every name within the specification's characters, every input schema an object",
+      len(tools) == 28 and len(set(names)) == 28 and all(re.fullmatch(r"[A-Za-z0-9_.-]{1,128}", n) for n in names) and all(t["inputSchema"].get("type") == "object" and isinstance(t.get("description"), str) for t in tools), " ".join(names))
 check("tools/list: no tool saves, chooses the partner mode, or answers a suggestion",
       not any(re.search(r"save|mode|take|drop|accept|redo", n) for n in names))
 classes_wz = [l.split(" ", 1)[1].split(":")[0] for l in wz("classes").stdout.decode("latin-1").splitlines()[1:] if re.match(r"0x[0-9a-f]+ ", l)]
 enum = [t for t in tools if t["name"] == "add_operator"][0]["inputSchema"]["properties"]["class"]["enum"]
-check("tools/list: add_operator's class list is the operator table (218 names, the ones `wz classes` prints)", len(enum) == 218 and enum == classes_wz, "%d and %d" % (len(enum), len(classes_wz)))
+check("tools/list: add_operator's class list is the operator table (227 names, the ones `wz classes` prints: werkkzeug3's 218 and the nine modern operators)", len(enum) == 227 and enum == classes_wz, "%d and %d" % (len(enum), len(classes_wz)))
 check("tools/list: reading tools are marked read-only, changing tools are not",
       all(t["annotations"]["readOnlyHint"] == (t["name"] in ("project_info", "list_pages", "list_operators", "read_operator", "list_textures", "list_classes", "describe_class", "draw_texture", "export_texture", "export_project_text", "journal", "read_stereo", "draw_stereo")) for t in tools))
 r = s.rpc("tools/list", {"cursor": "abc"})
@@ -294,7 +294,7 @@ check("2026-07-28: server/discover without any initialize: versions, capabilitie
       res.get("resultType") == "complete" and res.get("supportedVersions") == [MODERN] and res.get("capabilities") == {"tools": {"listChanged": False}} and res.get("_meta", {}).get(SI, {}).get("name") == "stereo-werkkzeug" and isinstance(res.get("ttlMs"), int) and res.get("cacheScope") in ("public", "private"), res.get("supportedVersions"))
 r = m.rpc("tools/list", modern=meta)
 res = r.get("result", {})
-check("2026-07-28: tools/list is the same 27 tools, a complete result with cache hints",
+check("2026-07-28: tools/list is the same 28 tools, a complete result with cache hints",
       res.get("resultType") == "complete" and [t["name"] for t in res.get("tools", [])] == names and isinstance(res.get("ttlMs"), int) and res.get("cacheScope") == "private")
 r = m.rpc("tools/list", modern={PV: "1900-01-01", CC: {}})
 e = r.get("error", {})
@@ -374,7 +374,7 @@ for cl in all_classes:
     ns = [q["name"] for q in dc.get("parameters", [])]
     if len(set(ns)) != len(ns) or sorted(ns) != sorted(dc.get("values_schema", {}).get("properties", {})) or "" in ns:
         wrong.append(cl["class"])
-check("describe_class: all 218 classes: every parameter name is one line of the panel, and the schema names the same", len(all_classes) == 218 and not wrong and not t.bad_lines, wrong or t.bad_lines)
+check("describe_class: all 227 classes: every parameter name is one line of the panel, and the schema names the same", len(all_classes) == 227 and not wrong and not t.bad_lines, wrong or t.bad_lines)
 blur = t.data("describe_class", {"class": "Blur"})
 passes = [q for q in blur["parameters"] if q["name"] == "Passes"]
 check("describe_class: a label the panel has twice for one word (Blur's Passes) is one parameter, and the second line is said", len(passes) == 1 and passes[0].get("further_panel_lines_for_the_same_words") == 1, passes)
@@ -493,8 +493,16 @@ say = s.refusal("set_stereo", {"kind": "photograph"})
 check("stereo: only the person names a photograph", "only the person names a stereo photograph" in say, say)
 say = s.refusal("set_stereo", {"kind": "relief", "left": tex})
 check("stereo: an argument of another kind is said", "belongs to the kinds" in say, say)
-say = s.refusal("set_stereo", {"kind": "relief", "picture": tex, "relief_is_brightness": True, "behind": 65})
-check("stereo: a depth the mapping refuses is refused when it is set, and leaves no step", "0 to 64" in say and project_sha(s) == ORIGINAL, say)
+say = s.refusal("set_stereo", {"kind": "relief", "picture": tex, "relief_is_brightness": True, "behind": -1})
+check("stereo: a depth that is no distance is refused when it is set, and leaves no step", "0 or more" in say and project_sha(s) == ORIGINAL, say)
+say = s.refusal("fit_picture", {"picture": "chosen"})
+check("fit_picture: without a window the fit is refused with where it works, and nothing is changed", "works in the person's editor" in say and project_sha(s) == ORIGINAL, say)
+say = s.refusal("fit_picture", {"picture": "photograph"})
+check("fit_picture: a project without a stereo photograph says that only the person names one", "only the person names one" in say, say)
+say = s.refusal("fit_picture", {"picture": "/home/person/wall.jpg"})
+check("fit_picture: a partner names no file", "is \"chosen\"" in say and "\"photograph\"" in say, say)
+say = s.refusal("fit_picture", {"script": "v0 Noise - 1"})
+check("fit_picture: a partner writes no procedure (an argument the tool does not have is said)", "script" in say, say)
 r = s.data("set_stereo", {"kind": "relief", "picture": tex, "relief_is_brightness": True, "behind": 60, "why": "the bricks' own brightness as their relief"})
 st = s.data("read_stereo")
 j = s.data("journal")["steps"]

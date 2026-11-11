@@ -112,6 +112,32 @@ int swz_partner_draw_begin(swz_doc *doc, const swz_partner_host_t *host, const c
 int swz_partner_draw_end(swz_doc *doc, const swz_partner_host_t *host, const char *partner, const char *args_json,
                          size_t args_len, uint32_t id, const swz_picture_t *picture, swz_partner_answer_t *out);
 
+/* draw_stereo in two halves, the same way: the first gives the stereo job of this moment in `graph` (`id` is the
+ * eye width asked for); the front end draws it outside its own thread and hands the two eyes to the second. */
+int swz_partner_stereo_begin(swz_doc *doc, const swz_partner_host_t *host, const char *partner, const char *args_json,
+                             size_t args_len, swz_partner_draw_t *out);
+int swz_partner_stereo_end(swz_doc *doc, const swz_partner_host_t *host, const char *partner, const char *args_json,
+                           size_t args_len, const swz_pair_t *pair, swz_partner_answer_t *out);
+
+/* fit_picture in two halves. The first checks the call and says which picture is to be fitted; the front end runs
+ * the fitter outside its own thread, where the person sees it and can stop it; the second lays what the fitter
+ * found on its page as one step of the partner's, taken the way the person chose. */
+enum { SWZ_FIT_CHOSEN = 0, SWZ_FIT_PHOTOGRAPH = 1 };
+typedef struct {
+  uint32_t refused;           /* 1: refused before any fit; `text` is the reason */
+  char *text;                 /* swz_free */
+  size_t text_len;
+  uint32_t which;             /* SWZ_FIT_CHOSEN: the picture the person chose in the front end. SWZ_FIT_PHOTOGRAPH:
+                                 the project's stereo photograph, one fit for each eye */
+  char name[24];              /* the name the partner asked for; empty: the front end names the procedure */
+} swz_partner_fit_t;
+int swz_partner_fit_begin(swz_doc *doc, const swz_partner_host_t *host, const char *partner, const char *args_json,
+                          size_t args_len, swz_partner_fit_t *out);
+/* scripts: the fitter's answers, one, or two with the left eye's first. */
+int swz_partner_fit_end(swz_doc *doc, const swz_partner_host_t *host, const char *partner, const char *args_json,
+                        size_t args_len, const char *name, const char *const *scripts, const size_t *script_lens,
+                        uint32_t count, swz_partner_answer_t *out);
+
 #ifdef __cplusplus
 }
 #endif

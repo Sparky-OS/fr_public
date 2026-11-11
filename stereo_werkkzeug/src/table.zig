@@ -2,8 +2,14 @@
 const std = @import("std");
 pub const gen = @import("optable");
 
+pub const modern = @import("modern.zig");
+
 pub const Class = gen.Class;
 pub const Param = gen.Param;
+
+/// Every class and every parameter line: Farbrausch's, from their own sources, then the modern operators'.
+pub const params = gen.params ++ modern.params;
+pub const classes = gen.classes ++ modern.classes(gen.params.len);
 
 pub const kc_bitmap = 1;
 pub const kc_any = 255;
@@ -14,17 +20,17 @@ pub const class_text = 0x31;
 pub const class_export = 0x41;
 
 pub fn byId(id: u32) ?*const Class {
-    for (&gen.classes) |*c| if (c.id == id) return c;
+    for (&classes) |*c| if (c.id == id) return c;
     return null;
 }
 
 pub fn byName(name: []const u8) ?*const Class {
-    for (&gen.classes) |*c| if (std.mem.eql(u8, c.name, name)) return c;
+    for (&classes) |*c| if (std.mem.eql(u8, c.name, name)) return c;
     return null;
 }
 
 pub fn paramsOf(c: *const Class) []const Param {
-    return gen.params[c.first_param .. c.first_param + c.param_count];
+    return params[c.first_param .. c.first_param + c.param_count];
 }
 
 pub const WordKind = enum { int, float, colour };

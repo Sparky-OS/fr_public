@@ -9,6 +9,8 @@
 const std = @import("std");
 const msg = @import("msg.zig");
 const graph = @import("graph.zig");
+const table = @import("table.zig");
+const modern = @import("modern.zig");
 
 const Alloc = std.mem.Allocator;
 const Refused = msg.Refused;
@@ -25,7 +27,23 @@ const any_inputs = 0xff;
 
 /// i a whole number, f a decimal, c a colour; `class` is werkkzeug3's class id (0x03, Nop, for Pass).
 const Entry = struct { name: []const u8, pack: []const u8, inputs: u8, class: u32 };
-pub const entries = [_]Entry{
+/// The stereo texture module's table, then the modern operators (src/modern.zig) with numbers after it: a graph
+/// without a modern operator packs to the bytes that module packs.
+pub const entries = module_entries ++ modernEntries();
+
+fn modernEntries() [modern.count]Entry {
+    comptime {
+        @setEvalBranchQuota(100000);
+        var out: [modern.count]Entry = undefined;
+        for (0..modern.count) |k| {
+            const cls = table.byId(modern.base + k).?;
+            out[k] = .{ .name = cls.name, .pack = cls.packing, .inputs = if (cls.min_inputs == cls.max_inputs) @intCast(cls.min_inputs) else any_inputs, .class = cls.id };
+        }
+        return out;
+    }
+}
+
+const module_entries = [_]Entry{
     .{ .name = "Flat", .pack = "iic", .inputs = 0, .class = 0x21 },
     .{ .name = "Perlin", .pack = "iiiififffcc", .inputs = 0, .class = 0x22 },
     .{ .name = "Cell", .pack = "iiccciiffifif", .inputs = 0, .class = 0x32 },
@@ -144,7 +162,7 @@ fn addNode(f: *Flat, class: u32, words: []const u32, ins: []const u32) Refused!v
 }
 
 fn checkDepth(d: [5]f32, line_no: usize) Refused!void {
-    if (!(d[0] >= 0 and d[0] <= 64 and d[1] >= 0 and d[1] <= 64)) return msg.refuse("line {d}: depth: sunk {d} and pop {d} must be 0 to 64 pixels (for an eye 1920 wide)", .{ line_no, d[0], d[1] });
+    if (!(d[0] >= 0 and d[1] >= 0) or std.math.isInf(d[0]) or std.math.isInf(d[1])) return msg.refuse("line {d}: depth: sunk {d} and pop {d} are distances: each must be 0 or more, and a number", .{ line_no, d[0], d[1] });
     for (d[2..5]) |l| {
         if (!(l >= 0 and l <= 255) or l != @floor(l)) return msg.refuse("line {d}: depth: the levels black, surface and white are whole numbers 0 to 255, not {d}", .{ line_no, l });
     }

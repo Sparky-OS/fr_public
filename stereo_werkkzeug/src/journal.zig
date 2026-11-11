@@ -539,9 +539,10 @@ pub const Session = struct {
     }
 };
 
-/// The relief's depth, by the stereo texture module's own rules (ORDER 503b).
+/// The relief's depth: the stereo texture module's own form (ORDER 503b), without its upper limit of 64 pixels.
 pub fn checkDepth(d: [5]f32) Refused!void {
-    if (!(d[0] >= 0 and d[0] <= 64 and d[1] >= 0 and d[1] <= 64)) return msg.refuse("the depth behind ({d}) and in front ({d}) must be 0 to 64 pixels (for an eye 1920 wide)", .{ d[0], d[1] });
+    // the depth is the person's value in a tool: no upper limit. A number that is no depth at all is refused.
+    if (!(d[0] >= 0 and d[1] >= 0) or std.math.isInf(d[0]) or std.math.isInf(d[1])) return msg.refuse("the depth behind ({d}) and in front ({d}) are distances: each must be 0 or more, and a number", .{ d[0], d[1] });
     for (d[2..]) |l| {
         if (!(l >= 0 and l <= 255) or l != @floor(l)) return msg.refuse("the heights of the deepest point, the surface and the highest point are whole numbers 0 to 255, not {d}", .{l});
     }

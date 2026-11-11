@@ -62,7 +62,7 @@ esac
 case "$TARGET" in wasm32-*) WZ=$OUT/wz.wasm ;; *) WZ=$OUT/wz ;; esac
 # shellcheck disable=SC2086
 "$ZIG" build-exe -target "$TARGET" $CPU -O "$MODE" -lc -lc++ -cflags $CXX -- "$HERE/src/bridge.cpp" -cflags $MATHS -- "$HERE"/maths/musl/*.c \
-  --dep optable -Mroot="$HERE/src/wz.zig" -Moptable="$OUT/gen/optable.zig" -femit-bin="$WZ"
+  --dep optable --dep modernops -Mroot="$HERE/src/wz.zig" -Moptable="$OUT/gen/optable.zig" -Mmodernops="$HERE/fitter/pixels/modern.zig" -femit-bin="$WZ"
 case "$TARGET" in wasm32-*)
   echo "build.sh: built $WZ; the library, the C test and the partners' server are not built for WebAssembly"
   exit 0 ;;
@@ -72,7 +72,7 @@ esac
 #    program linked by another compiler (the KDE editor, by g++) finds them.
 # shellcheck disable=SC2086
 "$ZIG" build-lib -target "$TARGET" -O "$MODE" -lc -lc++ -fPIC -fcompiler-rt -cflags $CXX -- "$HERE/src/bridge.cpp" -cflags $MATHS -- "$HERE"/maths/musl/*.c \
-  --dep optable -Mroot="$HERE/src/capi.zig" -Moptable="$OUT/gen/optable.zig" -femit-bin="$OUT/libstereo_werkkzeug.a"
+  --dep optable --dep modernops -Mroot="$HERE/src/capi.zig" -Moptable="$OUT/gen/optable.zig" -Mmodernops="$HERE/fitter/pixels/modern.zig" -femit-bin="$OUT/libstereo_werkkzeug.a"
 cp "$HERE/include/stereo_werkkzeug.h" "$OUT/"
 
 # 5. the C test of the interface
@@ -90,4 +90,7 @@ cp "$HERE/include/stereo_werkkzeug_front.h" "$OUT/"
 
 # 8. the drawing process of a front end's live preview
 "$ZIG" build-exe -target "$TARGET" -O "$MODE" -lc -lc++ -I "$HERE/include" "$HERE/src/draw.zig" "$OUT/libstereo_werkkzeug.a" -femit-bin="$OUT/swz-draw"
-echo "build.sh: built $OUT/wz, $OUT/libstereo_werkkzeug.a, $OUT/libswz_front.a, $OUT/capi_test, $OUT/swz-mcp and $OUT/swz-draw"
+# 9. the fitter's adapter: the one program that knows how the fitter is started and what it writes. The fitter
+#    itself (swz-p2p) is built apart by fitter/pixels/build.sh, which needs FreeType's and HarfBuzz's sources.
+"$ZIG" build-exe -target "$TARGET" -O "$MODE" -lc "$HERE/src/fitrun.zig" -femit-bin="$OUT/swz-fit"
+echo "build.sh: built $OUT/wz, $OUT/libstereo_werkkzeug.a, $OUT/libswz_front.a, $OUT/capi_test, $OUT/swz-mcp, $OUT/swz-draw and $OUT/swz-fit"

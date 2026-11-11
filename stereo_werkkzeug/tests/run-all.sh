@@ -124,6 +124,51 @@ if [ $? = 2 ] && grep -q "is not an option" "$T/err"; then pass=$((pass+1)); ech
 if head -n 1 "$T/classes" | grep -q "^218 classes and 1236 parameter lines.*36 operators" && grep -q '^0x22 Perlin: makes kind 1, inputs 0..0, convention 0x0600000b, packing "bbbbebbggcc", 11 panel lines drawn$' "$T/classes" && grep -q '^0x31 Text: .* REFUSED by name when drawn$' "$T/classes"; then pass=$((pass+1)); echo "ok    the operator table: $(head -n 1 "$T/classes")"
 else fail=$((fail+1)); echo "FAIL  the operator table: $(head -n 1 "$T/classes")"; fi
 
+if grep -q '^9 modern operators of the edition, classes 0x5300 to 0x5308' "$T/classes" && grep -q '^0x5302 Tiles: makes kind 1, inputs 0..0, convention 0x00000018, .* 24 panel lines drawn$' "$T/classes"; then pass=$((pass+1)); echo "ok    the modern operators stand in the table after werkkzeug3's: $(sed -n 2p "$T/classes")"
+else fail=$((fail+1)); echo "FAIL  the modern operators in the table: $(sed -n 2p "$T/classes")"; fi
+
+# 7b. a procedure the fitter found, laid on a page: the core draws it to the bytes the fitter itself drew
+#     (tests/reference/fit/brick.sha256: the SHA-256 of the 512 by 512 RGB bytes that the fitter's own program,
+#     `p2p render brick.script OUT.ppm 9`, wrote for the same script)
+R="$HERE/reference/fit"
+"$B/wz" place new "$T/brick.k" brick="$R/brick.script" > "$T/place.out" 2>&1 && "$B/wz" draw "$T/brick.k" brick "$T/brick.raw" > "$T/draw.out" 2>&1
+got=$(tail -c +9 "$T/brick.raw" 2>/dev/null | sha256sum | cut -d' ' -f1)
+if [ "$got" = "$(cat "$R/brick.sha256")" ] && grep -q "16 operators" "$T/place.out"; then pass=$((pass+1)); echo "ok    a fitted procedure placed and drawn: the same bytes as the fitter's own drawing ($(cut -c1-16 "$R/brick.sha256")...); $(tail -n 1 "$T/place.out")"
+else fail=$((fail+1)); echo "FAIL  a fitted procedure placed and drawn: $got against $(cat "$R/brick.sha256"); $(tail -n 2 "$T/place.out" "$T/draw.out" | tr '\n' ' ')"; fi
+"$B/wz" draw "$T/brick.k" brick "$T/brick-1024.raw" --canvas 1024 > "$T/draw.out" 2>&1
+if grep -q "1024x1024" "$T/draw.out"; then pass=$((pass+1)); echo "ok    the same procedure at the canvas asked for: $(cat "$T/draw.out")"; else fail=$((fail+1)); echo "FAIL  --canvas 1024: $(cat "$T/draw.out")"; fi
+"$B/wz" roundtrip "$T/brick.k" > "$T/out" 2>&1
+if grep -q IDENTICAL "$T/out"; then pass=$((pass+1)); echo "ok    a project with modern operators is read and written back as the same bytes"; else fail=$((fail+1)); echo "FAIL  roundtrip of a project with modern operators: $(cat "$T/out")"; fi
+"$B/wz" place new "$T/pair.k" L="$R/brick.script" R="$R/brick-tints.script" --pair L,R > "$T/place.out" 2>&1 && "$B/wz" stereo "$T/pair.k" "$T/pair.pns" --png > "$T/stereo.out" 2>&1 && "$B/wz" pnscheck "$T/pair.pns" > "$T/pns.out" 2>&1
+if grep -q "each eye 512x512" "$T/pns.out" && grep -q "the left eye first" "$T/stereo.out"; then pass=$((pass+1)); echo "ok    two fitted procedures named as the two eyes, drawn and written as a stereo PNG: $(cat "$T/pns.out")"
+else fail=$((fail+1)); echo "FAIL  two fitted procedures as a pair: $(tail -n 1 "$T/place.out" "$T/stereo.out" "$T/pns.out" | tr '\n' ' ')"; fi
+printf 'v0 Blur - 1\nout v0\n' > "$T/bad.script"
+says "fit: an answer whose operator lacks its input" "has 0 inputs" "$B/wz" place new "$T/x.k" x="$T/bad.script"
+
+# 7c. the fitter's adapter: its lines, its refusals, and that ending it ends the fitter
+printf 'P6\n64 64\n255\n' > "$T/whole.ppm"; head -c 12288 /dev/zero >> "$T/whole.ppm"
+mkdir -p "$T/fit"
+"$B/swz-fit" --fitter "$HERE/fake-fitter.sh" "$T/whole.ppm" "$T/fit" > "$T/fit.out" 2>&1; rc=$?
+if [ "$rc" = 0 ] && grep -q '^note the picture: 64 by 64' "$T/fit.out" && grep -q "^step 0 0 4 212 $T/fit/fit.r00.script Tiles, Noise in the faces, Ramp$" "$T/fit.out" && grep -q "^step 0 1 10 542 $T/fit/fit.r01.script + pits (Scatter, Shade)$" "$T/fit.out" && grep -q "^procedure 0 0 0 1 $T/fit/fit.r01.script$" "$T/fit.out" && tail -n 1 "$T/fit.out" | grep -q '^done '; then pass=$((pass+1)); echo "ok    swz-fit: the fitter's notes, each kept step, the procedure and its window, done"
+else fail=$((fail+1)); echo "FAIL  swz-fit (exit $rc): $(tail -n 4 "$T/fit.out" | tr '\n' '|')"; fi
+FAKE_FITTER_MODE=refuse "$B/swz-fit" --fitter "$HERE/fake-fitter.sh" "$T/whole.ppm" "$T/fit" > "$T/fit.out" 2>&1; rc=$?
+if [ "$rc" = 1 ] && tail -n 1 "$T/fit.out" | grep -q '^refused the fitter could not fit this picture: the picture must be square'; then pass=$((pass+1)); echo "ok    swz-fit: the fitter's refusal is said with its own sentence: $(tail -n 1 "$T/fit.out")"; else fail=$((fail+1)); echo "FAIL  swz-fit, a refusing fitter (exit $rc): $(tail -n 1 "$T/fit.out")"; fi
+FAKE_FITTER_MODE=crash "$B/swz-fit" --fitter "$HERE/fake-fitter.sh" "$T/whole.ppm" "$T/fit" > "$T/fit.out" 2>&1; rc=$?
+if [ "$rc" = 1 ] && tail -n 1 "$T/fit.out" | grep -q '^refused the fitter ended on its own fault (signal 11)'; then pass=$((pass+1)); echo "ok    swz-fit: a fitter that crashes is said: $(tail -n 1 "$T/fit.out")"; else fail=$((fail+1)); echo "FAIL  swz-fit, a crashing fitter (exit $rc): $(tail -n 1 "$T/fit.out")"; fi
+rm -f "$T"/fit/*; FAKE_FITTER_MODE=silent "$B/swz-fit" --fitter "$HERE/fake-fitter.sh" "$T/whole.ppm" "$T/fit" > "$T/fit.out" 2>&1; rc=$?
+if [ "$rc" = 1 ] && tail -n 1 "$T/fit.out" | grep -q '^refused the fitter ended without a procedure'; then pass=$((pass+1)); echo "ok    swz-fit: a fitter that ends without a procedure is said, not passed on as a fit"; else fail=$((fail+1)); echo "FAIL  swz-fit, a silent fitter (exit $rc): $(tail -n 1 "$T/fit.out")"; fi
+"$B/swz-fit" --fitter "$T/no-such-fitter" "$T/whole.ppm" "$T/fit" > "$T/fit.out" 2>&1; rc=$?
+if [ "$rc" = 1 ] && grep -q '^refused the fitter program .* is not there or cannot be run' "$T/fit.out"; then pass=$((pass+1)); echo "ok    swz-fit: a fitter that is not installed is said"; else fail=$((fail+1)); echo "FAIL  swz-fit without a fitter (exit $rc): $(tail -n 1 "$T/fit.out")"; fi
+# ended in the middle: the fitter ends with it (its process is gone a moment later)
+FAKE_FITTER_SECONDS=30 "$B/swz-fit" --fitter "$HERE/fake-fitter.sh" "$T/whole.ppm" "$T/fit" > "$T/fit.out" 2>&1 &
+FP=$!
+n=0; while ! grep -q 'reading: second 1' "$T/fit.out" 2>/dev/null && [ $n -lt 50 ]; do sleep 0.1; n=$((n+1)); done
+CH=$(ps -o pid= --ppid $FP | head -n 1 | tr -d ' ')
+kill -TERM $FP; wait $FP 2>/dev/null; rc=$?
+sleep 0.3
+if [ -n "$CH" ] && ! kill -0 "$CH" 2>/dev/null && [ "$rc" = 130 ] && ! grep -q '^done' "$T/fit.out"; then pass=$((pass+1)); echo "ok    swz-fit ended in the middle: the fitter (process $CH) ended with it, and nothing was called done"
+else fail=$((fail+1)); echo "FAIL  swz-fit ended in the middle: exit $rc, fitter process ${CH:-none} $(kill -0 "$CH" 2>/dev/null && echo still runs)"; fi
+
 # 8. the person's choice of how partners work, kept in the settings file by the person's own command
 C=$(mktemp -d)
 XDG_CONFIG_HOME="$C" "$B/wz" partners > "$T/out" 2>&1

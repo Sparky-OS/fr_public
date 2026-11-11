@@ -51,7 +51,7 @@ int main(int argc, char **argv)
   size_t klen = 0;
   uint8_t *k = slurp(argv[1], &klen);
   if (!k) { fprintf(stderr, "cannot read %s\n", argv[1]); return 2; }
-  const swz_limits_t lim = { 256, 30.0, 0, 0 };
+  const swz_limits_t lim = { 256, 30.0, 0, 0, 0 };
 
   /* ---- read and write ---- */
   swz_doc *d = swz_open_k(k, klen);
@@ -117,7 +117,7 @@ int main(int argc, char **argv)
   }
 
   /* ---- the operator table ---- */
-  CHECK(swz_class_count() == 218);
+  CHECK(swz_class_count() == 227);   /* werkkzeug3's 218 classes, then the nine modern operators */
   {
     swz_class_info_t ci;
     int perlin = -1, text = -1;
@@ -457,14 +457,14 @@ int main(int argc, char **argv)
     prev = big;
     for (int i = 1; i <= 8; i++) CHECK(swz_add_op(n, 0x29, 0, 20, i, 3, i == 8 ? "heavy" : "", i == 8 ? 5 : 0, &prev) == 0);
     CHECK(swz_commit(n, &res2) == 0);
-    swz_limits_t clock = { 2048, 0.4, 0, 1 };
+    swz_limits_t clock = { 2048, 0.4, 0, 1, 0 };
     double t0 = now();
     CHECK(swz_draw(n, prev, &clock, &pic) == 1 && SAYS("stopped after") && SAYS("0.4 seconds"));
     double took = now() - t0;
     CHECK(took < 1.5);
     printf("the heavy drawing was stopped after %.2f s (limit 0.4 s): %s\n", took, swz_message());
     /* the same drawing does not fit a small memory limit, and says so before allocating */
-    swz_limits_t small = { 64, 30.0, 0, 0 };
+    swz_limits_t small = { 64, 30.0, 0, 0, 0 };
     CHECK(swz_draw(n, prev, &small, &pic) == 1 && SAYS("limit is 64 MB"));
     swz_close(n);
   }
@@ -590,8 +590,14 @@ int main(int argc, char **argv)
     CHECK(same_off == 0);
     swz_free(pr.pair.rgba);
     /* values that the mapping refuses are refused when they are set */
-    st.behind = 65;
-    CHECK(swz_begin(s, SWZ_PERSON, "the test", "too deep") == 0 && swz_set_stereo(s, &st) == 1 && SAYS("0 to 64") && swz_cancel(s) == 0);
+    /* a tool: the depth is the person's value and has no upper limit; a number that is no depth is refused */
+    st.behind = 650;
+    CHECK(swz_begin(s, SWZ_PERSON, "the test", "very deep") == 0 && swz_set_stereo(s, &st) == 0 && swz_commit(s, &r) == 0);
+    CHECK(swz_draw_stereo(s, 0, &lim, &pr) == 0 && pr.behind_px > 86.0f && pr.behind_px < 87.0f);   /* 650 * 256 / 1920 */
+    swz_free(pr.pair.rgba);
+    CHECK(swz_undo(s) == 0);
+    st.behind = -1;
+    CHECK(swz_begin(s, SWZ_PERSON, "the test", "no depth at all") == 0 && swz_set_stereo(s, &st) == 1 && SAYS("0 or more") && swz_cancel(s) == 0);
     st.behind = 10; st.surface = 0;
     CHECK(swz_begin(s, SWZ_PERSON, "the test", "levels") == 0 && swz_set_stereo(s, &st) == 1 && SAYS("must be below") && swz_cancel(s) == 0);
     st.surface = 255; st.first = 4000;
@@ -656,6 +662,127 @@ int main(int argc, char **argv)
     CHECK(same_file(s, plain, plain_len));
     swz_free(ph_k); swz_free(with); swz_free(plain); swz_free(flat.rgba);
     swz_close(s);
+  }
+
+  /* ---- the modern operators, and a procedure the fitter found, laid on a page --------------------------------- */
+  {
+    /* tests/reference/fit/brick.script and brick-step0.script: the fitter's answers for a photograph of a brick wall */
+    static const char brick[] =
+      "v0 Noise - 1 0 10 40 3 3f666666 3c23d70a 20 1 3f800000\n"
+      "v1 Tiles - 2 1 5 e 3f000000 3ca3d70a 3e0f5c29 3d4ccccd 3ca3d70a 3f19999a 7 3ac49ba6 20 3e99999a 3f000000 3ed2d2d2 3e446230 3e19999a 54 3f800000 100 3 0 1c\n"
+      "v2 Layer v1,v0,v1 1 3 0 3e99999a 3ecccccd 2 3e19999a\n"
+      "v3 Ramp v2 1 8 0 ff786c65 3e9da13b ff342119 3ee4a1c9 ff5a3c34 3f05410b ff62443c 3f15172a ff684a42 3f24fd4a ff6e5148 3f37cf70 ff755950 3f5c19b8 ff847269\n"
+      "v4 Noise - 1 0 60 60 4 3f333333 0 2 d 3f800000\n"
+      "v5 Layer v3,v4,v1 2 3 3df5c28f 3cf5c28f 3f400000 0 0\n"
+      "v6 Scatter v5 2 4e 4e 3f000000 3db99656 3f000000 3f000000 3f4ccccd ffbebfbc 3e19999a 11 3dcccccd 3ecccccd 3f800000 3f800000 0 0 8 0 3f000000 3 0\n"
+      "v7 Layer v5,v6,v1 2 0 3df5c28f 3cf5c28f 3f800000 0 0\n"
+      "v8 Scatter v7 2 4 4 3f000000 3c8a8ad2 3f000000 3f000000 3f4ccccd ff342119 3e4ccccd 35 bf000000 3eb33333 3f000000 3f800000 0 0 8 0 3eb33333 3 be99999a\n"
+      "v9 Shade v8 1 be5c489b 3f0f635d 3f4ccccd 3a83126f 3f4ccccd\n"
+      "out v9\n"
+;
+    static const char step0[] =
+      "v0 Noise - 1 0 10 40 3 3f666666 3c23d70a 20 1 3f800000\n"
+      "v1 Tiles - 1 1 5 e 3f000000 3ca3d70a 3e0f5c29 3d4ccccd 3ca3d70a 3f19999a 7 3ac49ba6 20 3e99999a 3f000000 3ed2d2d2 3e446230\n"
+      "v2 Layer v1,v0,v1 1 3 0 3e99999a 3ecccccd 2 3e19999a\n"
+      "v3 Ramp v2 1 8 0 ff7c726b 3ebd597b ff34231b 3ef2c5e5 ff5c3e36 3f082910 ff63463d 3f14c72a ff684b43 3f21af43 ff6d5048 3f302d60 ff73574e 3f493b93 ff806f66\n"
+      "out v3\n"
+;
+    CHECK(swz_class_count() == 227);   /* werkkzeug3's 218 and the nine modern operators */
+    int seen = 0;
+    for (uint32_t i = 0; i < swz_class_count(); i++) {
+      swz_class_info_t ci;
+      CHECK(swz_class_at(i, &ci) == 0);
+      if (!strcmp(ci.name, "Tiles")) { seen++; CHECK(ci.id == 0x5302 && ci.output == 1 && ci.min_inputs == 0 && ci.max_inputs == 0 && ci.draws == 1 && (ci.conv & 0xff) == 24); }
+      if (!strcmp(ci.name, "Scatter")) { seen++; CHECK(ci.id == 0x5306 && ci.min_inputs == 1 && ci.max_inputs == 2 && ci.draws == 1); }
+      if (!strcmp(ci.name, "Layer")) { seen++; CHECK(ci.min_inputs == 3 && ci.max_inputs == 3); }
+    }
+    CHECK(seen == 3);
+    swz_doc *m = swz_new();
+    CHECK(m != NULL);
+    uint8_t *empty_k = NULL; size_t empty_len = 0;
+    CHECK(swz_write_k(m, &empty_k, &empty_len) == 0);
+    uint32_t r = 0, page = 0, root = 0, root2 = 0;
+    CHECK(swz_begin(m, SWZ_PERSON, "the test", "fit brick, step 1") == 0 && swz_add_page(m, "brick", 5, &page) == 0 &&
+          swz_place_procedure(m, page, "brick", 5, step0, strlen(step0), 0, &root) == 0 && swz_commit(m, &r) == 0 && root != 0);
+    swz_doc_info_t di;
+    swz_doc_info(m, &di);
+    CHECK(di.ops == 4 + 2);   /* four operators; Tiles feeds the Layer twice, so it is named and taken through two Loads */
+    CHECK(swz_begin(m, SWZ_PERSON, "the test", "fit brick, step 2") == 0 && swz_place_procedure(m, page, "brick", 5, brick, strlen(brick), 1, &root) == 0 && swz_commit(m, &r) == 0);
+    swz_doc_info(m, &di);
+    CHECK(di.ops == 10 + 4 + 2);   /* ten operators; v1 is taken four times and v5 twice */
+    swz_op_info_t oi;
+    CHECK(swz_op_at(m, (uint32_t) swz_op_index(m, root), &oi) == 0 && oi.name_len == 5 && memcmp(oi.name, "brick", 5) == 0 && oi.op_class == 0x5305 && oi.why == 0);
+    for (uint32_t i = 0; i < di.ops; i++) { CHECK(swz_op_at(m, i, &oi) == 0 && oi.why == 0); }   /* the rules draw every one */
+    uint32_t *tex = NULL, ntex = 0; int is_tex = 0;
+    CHECK(swz_textures(m, &tex, &ntex) == 0);
+    for (uint32_t i = 0; i < ntex; i++) if (tex[i] == root) is_tex = 1;
+    CHECK(is_tex);
+    swz_free(tex);
+    /* drawn at the canvas: 512 when nothing is said, and at the size asked for */
+    swz_picture_t at512, at256, again;
+    CHECK(swz_draw(m, root, &lim, &at512) == 0 && at512.width == 512 && at512.height == 512);
+    swz_limits_t small_canvas = lim;
+    small_canvas.canvas = 256;
+    CHECK(swz_draw(m, root, &small_canvas, &at256) == 0 && at256.width == 256 && at256.height == 256);
+    swz_limits_t apart_canvas = lim;
+    apart_canvas.apart = 1;
+    CHECK(swz_draw(m, root, &apart_canvas, &again) == 0 && again.width == 512 && memcmp(again.rgba, at512.rgba, 512 * 512 * 4) == 0);
+    swz_free(again.rgba); swz_free(at256.rgba);
+    small_canvas.canvas = 8;
+    CHECK(swz_draw(m, root, &small_canvas, &again) == 1 && SAYS("canvas") && SAYS("16 to 8192"));
+    /* written, read again, and through the text form: the same operators and the same picture */
+    uint8_t *mk = NULL; size_t mk_len = 0;
+    CHECK(swz_write_k(m, &mk, &mk_len) == 0);
+    swz_doc *m2 = swz_open_k(mk, mk_len);
+    CHECK(m2 != NULL);
+    if (m2) {
+      swz_doc_info_t d2;
+      swz_doc_info(m2, &d2);
+      CHECK(d2.ops == di.ops && d2.pages == di.pages);
+      uint32_t *t2 = NULL, n2 = 0;
+      CHECK(swz_textures(m2, &t2, &n2) == 0 && n2 == ntex);
+      uint32_t brick2 = 0;
+      for (uint32_t i = 0; i < n2; i++) {
+        swz_op_info_t o2;
+        if (swz_op_at(m2, (uint32_t) swz_op_index(m2, t2[i]), &o2) == 0 && o2.name_len == 5 && memcmp(o2.name, "brick", 5) == 0) brick2 = t2[i];
+      }
+      CHECK(brick2 != 0 && swz_draw(m2, brick2, &lim, &again) == 0 && again.width == 512 && memcmp(again.rgba, at512.rgba, 512 * 512 * 4) == 0);
+      swz_free(again.rgba); swz_free(t2);
+      char *tx = NULL; size_t tl = 0;
+      CHECK(swz_write_text(m2, 1, &tx, &tl) == 0 && strstr(tx, "Tiles") != NULL && strstr(tx, "Scatter") != NULL);
+      swz_doc *m3 = swz_open_text(tx, tl);
+      CHECK(m3 != NULL && same_file(m3, mk, mk_len));
+      swz_close(m3); swz_free(tx);
+      swz_close(m2);
+    }
+    /* the portable forms carry the modern operators too */
+    uint8_t *pk = NULL; size_t pk_len = 0;
+    CHECK(swz_graph_pack(m, root, &pk, &pk_len) == 0 && pk_len > 4 && memcmp(pk, "STG2", 4) == 0);
+    CHECK(swz_draw_graph(pk, pk_len, &lim, &again) == 0 && again.width == 512 && memcmp(again.rgba, at512.rgba, 512 * 512 * 4) == 0);
+    swz_free(again.rgba); swz_free(pk);
+    /* the person changes a fitted operator like any other: the picture changes, and undo gives it back */
+    uint32_t shade_word = 0x3f800000;
+    CHECK(swz_begin(m, SWZ_PERSON, "the test", "stronger light") == 0 && swz_set_words(m, root, 5, &shade_word, 1) == 0 && swz_commit(m, &r) == 0);
+    CHECK(swz_draw(m, root, &lim, &again) == 0 && memcmp(again.rgba, at512.rgba, 512 * 512 * 4) != 0);
+    swz_free(again.rgba);
+    CHECK(swz_undo(m) == 0 && swz_draw(m, root, &lim, &again) == 0 && memcmp(again.rgba, at512.rgba, 512 * 512 * 4) == 0);
+    swz_free(again.rgba); swz_free(at512.rgba);
+    /* what is refused, each by its sentence, and nothing is left behind */
+    uint32_t page2 = 0;
+    CHECK(swz_begin(m, SWZ_PERSON, "the test", "on a page that holds operators") == 0 && swz_place_procedure(m, page, "other", 5, step0, strlen(step0), 0, &root2) == 1 && SAYS("already holds operators") && swz_cancel(m) == 0);
+    CHECK(swz_begin(m, SWZ_PERSON, "the test", "a name that is taken") == 0 && swz_add_page(m, "again", 5, &page2) == 0 && swz_place_procedure(m, page2, "brick", 5, step0, strlen(step0), 0, &root2) == 1 && SAYS("already has an operator named brick") && swz_cancel(m) == 0);
+    static const char nonsense[] = "v0 Nonsense - 1\nout v0\n";
+    CHECK(swz_begin(m, SWZ_PERSON, "the test", "no such operator") == 0 && swz_add_page(m, "again", 5, &page2) == 0 && swz_place_procedure(m, page2, "x", 1, nonsense, strlen(nonsense), 0, &root2) == 1 && SAYS("there is no operator Nonsense") && swz_cancel(m) == 0);
+    static const char no_out[] = "v0 Noise - 1 0 10 40 3 3f666666 3c23d70a 20 1 3f800000\n";
+    CHECK(swz_begin(m, SWZ_PERSON, "the test", "no out line") == 0 && swz_add_page(m, "again", 5, &page2) == 0 && swz_place_procedure(m, page2, "x", 1, no_out, strlen(no_out), 0, &root2) == 1 && SAYS("no out line") && swz_cancel(m) == 0);
+    static const char too_many[] = "v0 Noise - 1 0 10 40 3 3f666666 3c23d70a 20 1 3f800000 1 2 3\nout v0\n";
+    CHECK(swz_begin(m, SWZ_PERSON, "the test", "too many words") == 0 && swz_add_page(m, "again", 5, &page2) == 0 && swz_place_procedure(m, page2, "x", 1, too_many, strlen(too_many), 0, &root2) == 1 && SAYS("gives more than") && swz_cancel(m) == 0);
+    CHECK(same_file(m, mk, mk_len));
+    /* every step undone: the empty project again, byte for byte */
+    while (swz_undo(m) == 0) { }
+    CHECK(same_file(m, empty_k, empty_len));
+    swz_free(mk); swz_free(empty_k);
+    swz_close(m);
   }
 
   free(k);

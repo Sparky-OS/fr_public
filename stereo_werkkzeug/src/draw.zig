@@ -1,16 +1,19 @@
 //! swz-draw: one drawing in a process of its own, for a front end's live preview.
 //!
-//!   swz-draw [--mb N] [--seconds S] [--text-hands-on]
+//!   swz-draw [--mb N] [--seconds S] [--canvas N] [--text-hands-on]
 //!
 //! Reads one graph from standard input (the packed form, or typed text), or one stereo job (swz_stereo_job: the
 //! answer's picture is then the two eyes side by side, the left eye first), and writes one answer to standard
-//! output. The front end starts it for each picture it wants and may end it at any moment: a newer picture is
+//! output. --canvas is the side operators without a size of their own are drawn at (512). The front end starts it for each picture it wants and may end it at any moment: a newer picture is
 //! wanted, or the time is up while an operator still runs. A crash of the operator code ends this process and
 //! harms nobody.
 //!
 //!   drawn     "SWZP", width, height, operators, Text operators that handed their input on (four 32-bit numbers),
 //!             the seconds it took (64-bit float), the most bytes the pictures held (64-bit), then width * height
 //!             * 4 bytes, RGBA. Exit status 0.
+//!   two eyes  "SWZS", then as "SWZP", with four more numbers before the bytes: the eye's width, the columns cut
+//!             from each side of each eye (32-bit), the parallax in pixels of the deepest and of the highest point
+//!             (32-bit floats). The picture is 2 * eye width wide, the left eye first. Exit status 0.
 //!   refused   "SWZR", the sentence's number, how many values, each value (length, bytes), the inner sentence's
 //!             number (0 for none), how many values, each value, then the sentence in English (length, bytes).
 //!             Exit status 1. All numbers are 32-bit, least significant byte first.
@@ -77,8 +80,13 @@ pub fn main(init: std.process.Init.Minimal) u8 {
         } else if (std.mem.eql(u8, arg, "--seconds") and i + 1 < argv.len) {
             i += 1;
             limits.seconds = std.fmt.parseFloat(f64, std.mem.sliceTo(argv[i], 0)) catch 0;
+        } else if (std.mem.eql(u8, arg, "--canvas") and i + 1 < argv.len) {
+            i += 1;
+            // a number the core refuses comes back as the core's sentence
+            limits.canvas = std.fmt.parseInt(u32, std.mem.sliceTo(argv[i], 0), 10) catch 1;
         } else {
-            _ = write(2, "swz-draw: usage: swz-draw [--mb N] [--seconds S] [--text-hands-on] < GRAPH > ANSWER\n", 84);
+            const usage = "swz-draw: usage: swz-draw [--mb N] [--seconds S] [--canvas N] [--text-hands-on] < GRAPH > ANSWER\n";
+            _ = write(2, usage, usage.len);
             return 2;
         }
     }
@@ -93,21 +101,28 @@ pub fn main(init: std.process.Init.Minimal) u8 {
         };
     }
     var pic: c.swz_picture_t = undefined;
-    if (c.swz_is_stereo_job(graph.items.ptr, graph.items.len) != 0) {
+    var pair: c.swz_pair_t = undefined;
+    const stereo = c.swz_is_stereo_job(graph.items.ptr, graph.items.len) != 0;
+    if (stereo) {
         // a stereo job: the answer's picture is the pair, full side by side, the left eye first
-        var pair: c.swz_pair_t = undefined;
         if (c.swz_draw_stereo_job(graph.items.ptr, graph.items.len, &limits, &pair) != 0) return refusedByCore();
         pic = pair.pair;
     } else
     // a limit the core refuses, an empty graph, a graph that does not read: each comes back as the core's sentence
     if (c.swz_draw_graph(graph.items.ptr, graph.items.len, &limits, &pic) != 0) return refusedByCore();
-    writeAll("SWZP");
+    writeAll(if (stereo) "SWZS" else "SWZP");
     writeAll(&u32le(pic.width));
     writeAll(&u32le(pic.height));
     writeAll(&u32le(pic.ops));
     writeAll(&u32le(pic.text_handed_on));
     writeAll(std.mem.asBytes(&pic.seconds));
     writeAll(std.mem.asBytes(&pic.peak_bytes));
+    if (stereo) {
+        writeAll(&u32le(pair.eye_width));
+        writeAll(&u32le(pair.cut));
+        writeAll(std.mem.asBytes(&pair.behind_px));
+        writeAll(std.mem.asBytes(&pair.front_px));
+    }
     writeAll(pic.rgba[0 .. @as(usize, pic.width) * pic.height * 4]);
     return 0;
 }

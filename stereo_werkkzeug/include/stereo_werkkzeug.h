@@ -173,6 +173,16 @@ int swz_add_page(swz_doc *doc, const char *name, uint32_t len, uint32_t *index);
 int swz_rename_page(swz_doc *doc, uint32_t page, const char *name, uint32_t len);
 int swz_remove_page(swz_doc *doc, uint32_t page);
 
+/* ---- a procedure found by the fitter ---------------------------------------------------------------------------------- */
+
+/* Inside a step: lay a procedure the fitter found on the page as operators, by werkkzeug3's own stacking rule.
+ * `script` is the fitter's answer: one operator per line, NAME OPERATOR INPUTS WORDS (the words in hexadecimal,
+ * INPUTS a comma list of earlier names or "-"), then "out NAME". The picture's operator is named `name`; an
+ * operator that feeds several others is named NAME.ITSNAME and reached through Load operators. replace == 0 asks
+ * for an empty page; replace != 0 removes the page's operators first (the fit's next answer takes the place of
+ * its last). *root is the id of the picture's operator. */
+int swz_place_procedure(swz_doc *doc, uint32_t page, const char *name, uint32_t name_len, const char *script, size_t len, int replace, uint32_t *root);
+
 /* ---- a place, tried before it is taken ---------------------------------------------------------------------------- */
 
 /* A page's grid, as werkkzeug3's editor has it. */
@@ -216,6 +226,8 @@ typedef struct {
                            the picture says how many did. */
   uint32_t apart;       /* 0: draw in this process; the time is checked between operators. 1: draw in a process
                            of its own; the limit also ends a running operator, and a crash harms nobody. */
+  uint32_t canvas;      /* the side, in pixels, of the picture that operators without a size of their own (the
+                           modern operators) are drawn at, 16 to 8192; 0 is 512 */
 } swz_limits_t;
 
 typedef struct {

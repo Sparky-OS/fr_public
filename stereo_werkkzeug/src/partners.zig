@@ -52,7 +52,19 @@ pub const Split = struct {
     id: u32 = 0,
     text_rule: u32 = 0,
     pic: ?*const c.swz_picture_t = null,
+    /// draw_stereo: the eye width asked for (prepare), and the two eyes the holder drew (finish)
+    eye_width: u32 = 0,
+    pair: ?*const c.swz_pair_t = null,
+    /// fit_picture: which picture is to be fitted (prepare: fit_chosen, fit_photograph), and what the fitter
+    /// found (finish): one procedure for the chosen picture, or two, the left eye's first, for the photograph
+    which: u32 = 0,
+    name: [24]u8 = undefined,
+    name_len: usize = 0,
+    scripts: [2][]const u8 = .{ "", "" },
+    script_count: usize = 0,
 };
+pub const fit_chosen: u32 = 0;
+pub const fit_photograph: u32 = 1;
 
 pub var st: Session = undefined;
 
@@ -938,8 +950,21 @@ fn toolDrawStereo(cx: *Ctx, g: Args) Refusal!void {
     var lim = st.limits;
     lim.text_rule = if (try g.flagOr("text_hands_on", false)) 1 else 0;
     var pr: c.swz_pair_t = undefined;
-    if (c.swz_draw_stereo(st.doc, @intCast(try g.intOr("eye_width", 0, 16384, 0)), &lim, &pr) != 0) return cx.core();
-    defer c.swz_free(pr.pair.rgba);
+    var own = true;
+    const eye_width: u32 = @intCast(try g.intOr("eye_width", 0, 16384, 0));
+    if (st.split) |sp| switch (sp.phase) {
+        .prepare => {
+            // a holder with a window draws the two eyes outside its own thread, from the job of this moment
+            sp.eye_width = eye_width;
+            sp.text_rule = lim.text_rule;
+            return;
+        },
+        .finish => {
+            pr = sp.pair.?.*;
+            own = false;
+        },
+    } else if (c.swz_draw_stereo(st.doc, eye_width, &lim, &pr) != 0) return cx.core();
+    defer if (own) c.swz_free(pr.pair.rgba);
     const n = @as(usize, pr.pair.width) * pr.pair.height * 4;
     const hex = sha256Hex(pr.pair.rgba[0..n]);
     const o = &cx.out;
@@ -953,6 +978,71 @@ fn toolDrawStereo(cx: *Ctx, g: Args) Refusal!void {
         o.raw(",\"picture\":\"a PNG with the stereo mark sTER (mode 1, the left eye on the left); clear columns stand between the eyes where the mark's padding rule asks for them\"");
     }
     o.raw("}");
+}
+
+/// The fitter as a partner's tool: it reads a picture the person chose and lays the procedure it found on a page.
+/// A partner names no file and types no procedure: the picture is the person's, the procedure comes from the
+/// picture's pixels. The fit runs in the person's editor (the holder with a window), outside its thread.
+fn toolFitPicture(cx: *Ctx, g: Args) Refusal!void {
+    try g.only(&.{ "picture", "name", "why" });
+    var v: c.swz_stereo_t = undefined;
+    c.swz_stereo(st.doc, &v);
+    const has_photo = v.kind == c.SWZ_STEREO_PHOTOGRAPH;
+    const what = try g.textOr("picture", if (has_photo) "photograph" else "chosen");
+    var which: u32 = fit_chosen;
+    if (std.mem.eql(u8, what, "photograph")) {
+        if (!has_photo) return cx.fail("the project has no stereo photograph as its source; only the person names one (the Stereo panel of the editor). \"picture\":\"chosen\" fits the picture the person chose in the editor's Fit panel", .{});
+        which = fit_photograph;
+    } else if (!std.mem.eql(u8, what, "chosen")) return cx.fail("\"picture\" is \"chosen\" (the picture the person chose in the editor's Fit panel) or \"photograph\" (the project's stereo photograph, one fit for each eye)", .{});
+    const name = try toLatin1(cx, "\"name\"", try g.textOr("name", ""));
+    if (name.len > 16) return cx.fail("\"name\" is the procedure's name on its page: at most 16 letters, so that the names of its parts fit werkkzeug3's limit", .{});
+    for (name) |ch| {
+        if (!(std.ascii.isAlphanumeric(ch) or ch == '_' or ch == '-')) return cx.fail("\"name\" holds letters, digits, - and _ only", .{});
+    }
+    const sp = st.split orelse
+        return cx.fail("fit_picture works in the person's editor, where the person chooses the picture and sees the fit: this server holds the project without a window. Ask the person to open the project in Stereo Werkkzeug and start the server with --attach", .{});
+    switch (sp.phase) {
+        .prepare => {
+            _ = try applyMode(cx); // refused at once when the person has not chosen how partners work
+            sp.which = which;
+            sp.name_len = name.len;
+            @memcpy(sp.name[0..name.len], name);
+            return;
+        },
+        .finish => {},
+    }
+    if (sp.script_count == 0 or sp.name_len == 0) return cx.fail("the fitter gave no procedure", .{});
+    const base = sp.name[0..sp.name_len];
+    const mode = try begin(cx, g, "fit {s} from {s}", .{ base, if (which == fit_photograph) "the stereo photograph, one fit for each eye" else "the picture the person chose" });
+    var roots: [2]u32 = .{ 0, 0 };
+    var pages: [2]u32 = .{ 0, 0 };
+    for (0..sp.script_count) |k| {
+        var nb: [40]u8 = undefined;
+        const nm = if (sp.script_count == 1) base else (std.fmt.bufPrint(&nb, "{s}.{s}", .{ base, if (k == 0) "L" else "R" }) catch base);
+        if (c.swz_add_page(st.doc, nm.ptr, @intCast(nm.len), &pages[k]) != 0 or
+            c.swz_place_procedure(st.doc, pages[k], nm.ptr, @intCast(nm.len), sp.scripts[k].ptr, sp.scripts[k].len, 0, &roots[k]) != 0)
+        {
+            const e = cx.core();
+            cancelStep();
+            return e;
+        }
+    }
+    if (sp.script_count == 2) {
+        // the two results are the photograph's left and right procedures
+        c.swz_stereo(st.doc, &v);
+        v.first = roots[0];
+        v.second = roots[1];
+        if (c.swz_set_stereo(st.doc, &v) != 0) {
+            const e = cx.core();
+            cancelStep();
+            return e;
+        }
+    }
+    var extra: [160]u8 = undefined;
+    try finish(cx, mode, if (sp.script_count == 2)
+        (std.fmt.bufPrint(&extra, ",\"left\":{d},\"right\":{d},\"left_page\":{d},\"right_page\":{d}", .{ roots[0], roots[1], pages[0], pages[1] }) catch "")
+    else
+        (std.fmt.bufPrint(&extra, ",\"procedure\":{d},\"page\":{d}", .{ roots[0], pages[0] }) catch ""));
 }
 
 fn textureId(cx: *Ctx, g: Args) Refusal!u32 {
@@ -1387,7 +1477,8 @@ pub const tools = [_]Tool{
     .{ .name = "remove_page", .title = "Remove a page", .description = "Take a page out of the project. One journalled step; undo brings it back.", .properties = "\"page\":{\"type\":\"integer\",\"minimum\":0}" ++ why_prop, .required = "\"page\"", .changes = true, .call = toolRemovePage },
     .{ .name = "read_stereo", .title = "What makes the project stereo", .description = "The project's stereo values: not stereo, one picture with its relief, two procedures (one for each eye), or a stereo photograph as the source of two procedures.", .properties = "", .call = toolReadStereo },
     .{ .name = "draw_stereo", .title = "Draw the two eyes", .description = "Draw the project's stereo picture: both eyes side by side, the left eye first, each at the picture's own size. Returns a PNG with the stereo mark sTER and the checksum of the two eyes, or with picture \"none\" only the checksum.", .properties = "\"eye_width\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":16384,\"description\":\"The width, in the picture's own pixels, of the eye the picture is shown in; a relief's pixels are for an eye 1920 wide and scale with it. 0, the default: the picture's own width.\"},\"picture\":{\"type\":\"string\",\"enum\":[\"png\",\"none\"]},\"text_hands_on\":{\"type\":\"boolean\"}", .call = toolDrawStereo },
-    .{ .name = "set_stereo", .title = "Say what makes the project stereo", .description = "Set the project's stereo values; values you leave out stay as they are. kind \"relief\": picture and relief are operator ids, or relief_is_brightness for the picture's own brightness; behind and front are pixels of parallax for an eye 1920 wide; deepest, surface and highest are heights 0 to 255. kinds \"pair\" and \"photograph\": left and right are the operator ids of the two eyes' procedures. kind \"none\": not stereo. One journalled step.", .properties = "\"kind\":{\"type\":\"string\",\"enum\":[\"none\",\"relief\",\"pair\",\"photograph\"]},\"picture\":{\"type\":\"integer\",\"minimum\":1},\"relief\":{\"type\":\"integer\",\"minimum\":1},\"relief_is_brightness\":{\"type\":\"boolean\"},\"left\":{\"type\":\"integer\",\"minimum\":1},\"right\":{\"type\":\"integer\",\"minimum\":1},\"edge\":{\"type\":\"string\",\"enum\":[\"wrap\",\"cut\"]},\"behind\":{\"type\":\"number\",\"minimum\":0,\"maximum\":64},\"front\":{\"type\":\"number\",\"minimum\":0,\"maximum\":64},\"deepest\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":255},\"surface\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":255},\"highest\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":255}" ++ why_prop, .required = "\"kind\"", .changes = true, .call = toolSetStereo },
+    .{ .name = "fit_picture", .title = "Fit a procedure to a picture", .description = "Start the fitter on a picture the person chose: it reads the picture's pixels and lays the procedure it found on a new page, as operators the person and you can then change. You name no file and write no procedure. \"chosen\" is the picture the person chose in the editor's Fit panel; \"photograph\" is the project's stereo photograph, fitted once for each eye, the two results named as the project's left and right procedures. It runs in the person's editor and takes a minute or more; the person sees it and can stop it. One journalled step, taken the way the person chose.", .properties = "\"picture\":{\"type\":\"string\",\"enum\":[\"chosen\",\"photograph\"]},\"name\":{\"type\":\"string\",\"maxLength\":16,\"description\":\"The procedure's name on its page; left out, the editor names it after the picture.\"}" ++ why_prop, .changes = true, .call = toolFitPicture },
+    .{ .name = "set_stereo", .title = "Say what makes the project stereo", .description = "Set the project's stereo values; values you leave out stay as they are. kind \"relief\": picture and relief are operator ids, or relief_is_brightness for the picture's own brightness; behind and front are pixels of parallax for an eye 1920 wide; deepest, surface and highest are heights 0 to 255. kinds \"pair\" and \"photograph\": left and right are the operator ids of the two eyes' procedures. kind \"none\": not stereo. One journalled step.", .properties = "\"kind\":{\"type\":\"string\",\"enum\":[\"none\",\"relief\",\"pair\",\"photograph\"]},\"picture\":{\"type\":\"integer\",\"minimum\":1},\"relief\":{\"type\":\"integer\",\"minimum\":1},\"relief_is_brightness\":{\"type\":\"boolean\"},\"left\":{\"type\":\"integer\",\"minimum\":1},\"right\":{\"type\":\"integer\",\"minimum\":1},\"edge\":{\"type\":\"string\",\"enum\":[\"wrap\",\"cut\"]},\"behind\":{\"type\":\"number\",\"minimum\":0},\"front\":{\"type\":\"number\",\"minimum\":0},\"deepest\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":255},\"surface\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":255},\"highest\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":255}" ++ why_prop, .required = "\"kind\"", .changes = true, .call = toolSetStereo },
     .{ .name = "undo", .title = "Take back your last step", .description = "Take back the journal's last step when it is a partner's and the person chose \"apply and show\". In the other ways of working, and for a person's step, only the person undoes.", .properties = "", .changes = true, .call = toolUndo },
 };
 

@@ -13,6 +13,10 @@
 //!   wz stereograph GRAPH OUT [options] the same for a graph with the stereo texture module's lines (lit, height, depth, edge)
 //!                                      (--eye-width N: the width of the eye the picture is shown in; --png: OUT is a
 //!                                      stereo PNG with sTER; otherwise the eye's width and the height, then RGBA)
+//!   wz place FILE.k|new OUT.k NAME=SCRIPT... [--pair LEFT,RIGHT] [--photograph FILE]
+//!                                      lay procedures the fitter found on pages of their own (one step each, the page
+//!                                      named like the procedure); --pair names two of them as the left and the right
+//!                                      eye's procedures, --photograph the stereo photograph they were fitted from
 //!   wz pnscheck FILE.pns               read a stereo PNG's chunks back: checksums, the mark in its place, each eye's size
 //!   wz convert GRAPH OUT               typed text to a packed graph, or a packed graph to typed text
 //!   wz portable FILE.k                 every named texture through both portable forms and back
@@ -29,6 +33,7 @@
 //!   wz edits FILE.k SEED COUNT         COUNT random steps by a person and a partner, written, undone and redone
 //!                                      (--control: one change is made behind the journal's back, so the check must fail)
 //! options: --mb N (memory limit, 256), --seconds S (time limit, 30), --apart (draw in a process of its own),
+//!          --canvas N (the side operators without a size of their own are drawn at, 512),
 //!          --text-hands-on (a Text operator hands its input on; said in the output), --png (OUT is a PNG;
 //!          otherwise width and height as two 32-bit numbers, then RGB bytes)
 const std = @import("std");
@@ -41,6 +46,7 @@ const stg = @import("stg.zig");
 const render = @import("render.zig");
 const stereo = @import("stereo.zig");
 const table = @import("table.zig");
+const fit = @import("fit.zig");
 const capi = @import("capi.zig");
 
 const alloc = std.heap.c_allocator;
@@ -171,6 +177,8 @@ const Opts = struct {
     labels: bool = false,
     control: bool = false,
     eye_width: u32 = 0,
+    pair: []const u8 = "",
+    photograph: []const u8 = "",
     rest: [8][]const u8 = undefined,
     n: usize = 0,
 };
@@ -205,6 +213,23 @@ fn options(args: []const []const u8) ?Opts {
                 err("--eye-width {s}: not a whole number", .{args[i]});
                 return null;
             };
+        } else if (std.mem.eql(u8, a, "--canvas")) {
+            if (i + 1 >= args.len) {
+                err("{s} needs a number", .{a});
+                return null;
+            }
+            i += 1;
+            o.lim.canvas = std.fmt.parseInt(u32, args[i], 10) catch {
+                err("--canvas {s}: not a whole number", .{args[i]});
+                return null;
+            };
+        } else if (std.mem.eql(u8, a, "--pair") or std.mem.eql(u8, a, "--photograph")) {
+            if (i + 1 >= args.len) {
+                err("{s} needs a value", .{a});
+                return null;
+            }
+            i += 1;
+            if (a[3] == 'a') o.pair = args[i] else o.photograph = args[i];
         } else if (std.mem.eql(u8, a, "--apart")) {
             o.apart = true;
         } else if (std.mem.eql(u8, a, "--text-hands-on")) {
@@ -603,7 +628,7 @@ fn partnersCommand(args: []const []const u8) u8 {
 }
 
 fn usage() u8 {
-    err("usage: wz info|roundtrip|text|pack|textures|graph|draw|drawall|drawgraph|stereo|stereograph|pnscheck|convert|portable|manifest|verify|classes|messages|edits|partners ... (see the head of src/wz.zig)", .{});
+    err("usage: wz info|roundtrip|text|pack|textures|graph|draw|drawall|drawgraph|stereo|stereograph|place|pnscheck|convert|portable|manifest|verify|classes|messages|edits|partners ... (see the head of src/wz.zig)", .{});
     return 2;
 }
 
@@ -694,7 +719,8 @@ fn run(args: []const []const u8) u8 {
 
     if (is(cmd, "classes")) {
         out("{d} classes and {d} parameter lines from werkkzeug3's WerkClasses[]; {d} operators from Werkkzeug4's wz3_bitmap_ops.ops", .{ table.gen.counts.classes, table.gen.counts.params, table.gen.counts.wz4_ops });
-        for (table.gen.classes) |c| {
+        out("{d} modern operators of the edition, classes 0x{x} to 0x{x} (fitter/pixels/ops)", .{ table.modern.count, table.modern.base, table.modern.base + table.modern.count - 1 });
+        for (table.classes) |c| {
             const drawn: []const u8 = if (c.output != table.kc_bitmap) "" else if (render.draws(c.id)) " drawn" else " REFUSED by name when drawn";
             out("0x{x:0>2} {s}: makes kind {d}, inputs {d}..{d}, convention 0x{x:0>8}, packing \"{s}\", {d} panel lines{s}", .{ c.id, c.name, c.output, c.min_inputs, c.max_inputs, c.conv, c.packing, c.param_count, drawn });
         }
@@ -1058,6 +1084,69 @@ fn run(args: []const []const u8) u8 {
             return 1;
         }
         out("drew the two eyes of {s}: full side by side, the left eye first, each eye {d}x{d}; {d} operators; parallax {d:.2} px behind and {d:.2} px in front; {d} columns cut from each side", .{ a[0], pr.eye_w, pr.h, pr.ops, pr.sunk_px, pr.pop_px, pr.cut });
+        return 0;
+    }
+    if (is(cmd, "place")) {
+        if (a.len < 3) return usage();
+        const doc = (if (is(a[0], "new")) capi.emptyDoc() else blk: {
+            const bytes = readFile(a[0]) orelse {
+                err("cannot read {s}", .{a[0]});
+                return 1;
+            };
+            defer alloc.free(bytes);
+            break :blk kfile.read(alloc, bytes);
+        }) catch return refused();
+        var s = journal.Session.init(doc);
+        defer s.deinit();
+        var roots: [8]u32 = undefined;
+        var names: [8][]const u8 = undefined;
+        var count: usize = 0;
+        for (a[2..]) |pairing| {
+            const eq = std.mem.indexOfScalar(u8, pairing, '=') orelse {
+                err("{s}: write NAME=SCRIPT", .{pairing});
+                return 2;
+            };
+            const script = readFile(pairing[eq + 1 ..]) orelse {
+                err("cannot read {s}", .{pairing[eq + 1 ..]});
+                return 1;
+            };
+            defer alloc.free(script);
+            var lb: [96]u8 = undefined;
+            s.begin(.person, "wz place", std.fmt.bufPrint(&lb, "Fit: {s}", .{pairing[0..eq]}) catch "Fit") catch return refused();
+            const page = s.addPage(pairing[0..eq]) catch return refused();
+            roots[count] = fit.place(&s, page, pairing[0..eq], script, false) catch return refused();
+            _ = s.commit() catch return refused();
+            names[count] = pairing[0..eq];
+            out("placed {s}: operator {d} on page {d}", .{ pairing[0..eq], roots[count], page });
+            count += 1;
+        }
+        if (o.pair.len != 0) {
+            const comma = std.mem.indexOfScalar(u8, o.pair, ',') orelse {
+                err("--pair {s}: write LEFT,RIGHT", .{o.pair});
+                return 2;
+            };
+            var st: kfile.Stereo = .{ .kind = if (o.photograph.len != 0) .photograph else .pair };
+            for (names[0..count], roots[0..count]) |nm, id| {
+                if (is(nm, o.pair[0..comma])) st.first = id;
+                if (is(nm, o.pair[comma + 1 ..])) st.second = id;
+            }
+            if (st.first == 0 or st.second == 0) {
+                err("--pair {s}: both names must be procedures placed by this command", .{o.pair});
+                return 2;
+            }
+            st.source = alloc.dupe(u8, o.photograph) catch return 1;
+            defer alloc.free(st.source);
+            s.begin(.person, "wz place", "Stereo: the two eyes' procedures") catch return refused();
+            s.setStereo(st) catch return refused();
+            _ = s.commit() catch return refused();
+        }
+        const b = kfile.write(&s.doc) catch return refused();
+        defer alloc.free(b);
+        if (!writeFile(a[1], b)) {
+            err("cannot write {s}", .{a[1]});
+            return 1;
+        }
+        out("wrote {s}: {d} pages, {d} operators", .{ a[1], s.doc.pages.items.len, s.doc.ops.items.len });
         return 0;
     }
     if (is(cmd, "pnscheck")) {

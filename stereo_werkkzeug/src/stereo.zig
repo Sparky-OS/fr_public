@@ -66,8 +66,11 @@ fn luma(r: u8, g: u8, b: u8) u8 {
     return @intCast((@as(u32, r) * 77 + @as(u32, g) * 150 + @as(u32, b) * 29) >> 8);
 }
 
+/// x brought into 0 .. w. Just below zero the sum rounds to w itself (-0.0000005 + 256 is 256 in single precision):
+/// that place is the texture's first column again, never one past its last.
 fn wrapX(x: f32, w: f32) f32 {
-    return x - w * @floor(x / w);
+    const r = x - w * @floor(x / w);
+    return if (r >= w or r < 0) 0 else r;
 }
 
 inline fn sampleF(a: []const f32, row: usize, w: usize, x: f32) f32 {

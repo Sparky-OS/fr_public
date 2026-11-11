@@ -430,6 +430,93 @@ export fn swz_partner_draw_begin(doc: *c.swz_doc, host: *const Host, partner: [*
     return 0;
 }
 
+/// draw_stereo in two halves, like draw_texture: the first gives the stereo job of this moment (in `graph`; `id`
+/// is the eye width asked for), the front end draws it outside its own thread (swz-draw), and the second half
+/// answers as the tool does from the two eyes that were drawn.
+export fn swz_partner_stereo_begin(doc: *c.swz_doc, host: *const Host, partner: [*:0]const u8, args: [*]const u8, args_len: usize, out: *DrawBegun) c_int {
+    out.* = std.mem.zeroes(DrawBegun);
+    var split: partners.Split = .{ .phase = .prepare };
+    var answer: AnswerC = undefined;
+    const rc = runTool(doc, host, partner, "draw_stereo", args, args_len, &split, &answer);
+    if (rc != 0) return rc;
+    if (answer.png_base64) |p| c.swz_free(p);
+    if (answer.refused != 0) {
+        out.refused = 1;
+        out.text = answer.text;
+        out.text_len = answer.text_len;
+        return 0;
+    }
+    if (answer.text) |p| c.swz_free(p);
+    var bytes: [*c]u8 = null;
+    var len: usize = 0;
+    if (c.swz_stereo_job(doc, split.eye_width, &bytes, &len) != 0) {
+        out.refused = 1;
+        if (!dupeOut(std.mem.sliceTo(c.swz_message(), 0), &out.text, &out.text_len)) return 3;
+        return 0;
+    }
+    out.id = split.eye_width;
+    out.text_rule = split.text_rule;
+    out.graph = bytes;
+    out.graph_len = len;
+    return 0;
+}
+
+export fn swz_partner_stereo_end(doc: *c.swz_doc, host: *const Host, partner: [*:0]const u8, args: [*]const u8, args_len: usize, pair: *const c.swz_pair_t, out: *AnswerC) c_int {
+    var split: partners.Split = .{ .phase = .finish, .pair = pair };
+    return runTool(doc, host, partner, "draw_stereo", args, args_len, &split, out);
+}
+
+pub const FitBegun = extern struct {
+    /// 1: refused before any fit; `text` is the reason as a sentence
+    refused: u32,
+    text: ?[*]u8,
+    text_len: usize,
+    /// SWZ_FIT_CHOSEN: the picture the person chose in the front end. SWZ_FIT_PHOTOGRAPH: the project's stereo
+    /// photograph, one fit for each eye.
+    which: u32,
+    /// the name the partner asked for, zero-terminated; empty when the front end is to name the procedure
+    name: [24]u8,
+};
+
+/// fit_picture in two halves: the first checks the call and says which picture is to be fitted; the front end
+/// runs the fitter outside its own thread, where the person sees it and can stop it, and hands what the fitter
+/// found to the second half, which lays it on its page as one step of the partner's, taken the person's way.
+export fn swz_partner_fit_begin(doc: *c.swz_doc, host: *const Host, partner: [*:0]const u8, args: [*]const u8, args_len: usize, out: *FitBegun) c_int {
+    out.* = std.mem.zeroes(FitBegun);
+    var split: partners.Split = .{ .phase = .prepare };
+    var answer: AnswerC = undefined;
+    const rc = runTool(doc, host, partner, "fit_picture", args, args_len, &split, &answer);
+    if (rc != 0) return rc;
+    if (answer.png_base64) |p| c.swz_free(p);
+    if (answer.refused != 0) {
+        out.refused = 1;
+        out.text = answer.text;
+        out.text_len = answer.text_len;
+        return 0;
+    }
+    if (answer.text) |p| c.swz_free(p);
+    out.which = split.which;
+    @memcpy(out.name[0..split.name_len], split.name[0..split.name_len]);
+    return 0;
+}
+
+/// `name` is the procedure's name (the partner's, or the front end's when the partner gave none); `scripts` are
+/// the fitter's answers, one, or two with the left eye's first.
+export fn swz_partner_fit_end(doc: *c.swz_doc, host: *const Host, partner: [*:0]const u8, args: [*]const u8, args_len: usize, name: [*:0]const u8, scripts: [*]const [*]const u8, script_lens: [*]const usize, count: u32, out: *AnswerC) c_int {
+    var split: partners.Split = .{ .phase = .finish };
+    const nm = std.mem.sliceTo(name, 0);
+    if (nm.len > split.name.len or count > 2) {
+        out.* = .{ .refused = 1, .text = null, .text_len = 0, .png_base64 = null, .png_base64_len = 0 };
+        if (!dupeOut("the fit's name is too long, or it has more than two procedures", &out.text, &out.text_len)) return 3;
+        return 0;
+    }
+    @memcpy(split.name[0..nm.len], nm);
+    split.name_len = nm.len;
+    split.script_count = count;
+    for (0..count) |k| split.scripts[k] = scripts[k][0..script_lens[k]];
+    return runTool(doc, host, partner, "fit_picture", args, args_len, &split, out);
+}
+
 /// The second half: `picture` is what the drawing process made of the graph of the first half (its rgba stays
 /// the caller's). The answer is the one draw_texture gives. When the project changed meanwhile so that the
 /// arguments now name another operator, the answer is a refusal that says so.

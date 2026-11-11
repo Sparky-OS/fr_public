@@ -150,6 +150,21 @@ extern "C" void swzb_free(void *p)
   delete b;
 }
 
+// An empty picture for a modern operator (src/modern.zig draws into it), inside the same limit, and its pixels:
+// four 15-bit channels each, blue, green, red, alpha.
+extern "C" void *swzb_new(int xs, int ys)
+{
+  if (xs < 1 || ys < 1 || (long long) xs * ys > (1LL << 27)) return 0;
+  if ((size_t) xs * ys * sizeof(sU64) + g_live > g_limit) return 0;
+  GenBitmap *o = new GenBitmap;
+  o->Init(xs, ys);
+  memset(o->Data, 0, sizeof(sU64) * o->Size);
+  g_live += (size_t) o->Size * sizeof(sU64);
+  if (g_live > g_peak) g_peak = g_live;
+  return o;
+}
+extern "C" uint16_t *swzb_data(void *p) { return (uint16_t *) ((GenBitmap *) p)->Data; }
+
 extern "C" int swzb_width(void *p) { return ((GenBitmap *) p)->XSize; }
 extern "C" int swzb_height(void *p) { return ((GenBitmap *) p)->YSize; }
 

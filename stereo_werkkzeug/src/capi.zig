@@ -11,6 +11,7 @@ const journal = @import("journal.zig");
 const graph = @import("graph.zig");
 const stg = @import("stg.zig");
 const render = @import("render.zig");
+const fit = @import("fit.zig");
 const table = @import("table.zig");
 const stereo = @import("stereo.zig");
 
@@ -192,7 +193,7 @@ export fn swz_open_text(text: [*]const u8, len: usize) ?*Handle {
     return wrap(d);
 }
 
-fn emptyDoc() msg.Refused!kfile.Doc {
+pub fn emptyDoc() msg.Refused!kfile.Doc {
     var d = kfile.Doc.initEmpty(alloc);
     errdefer d.deinit();
     var p: kfile.Page = .{};
@@ -411,9 +412,9 @@ fn zstr(comptime s: []const u8) [*:0]const u8 {
 
 const class_names = blk: {
     @setEvalBranchQuota(100000);
-    var names: [table.gen.classes.len][*:0]const u8 = undefined;
-    var packs: [table.gen.classes.len][*:0]const u8 = undefined;
-    for (table.gen.classes, 0..) |c, i| {
+    var names: [table.classes.len][*:0]const u8 = undefined;
+    var packs: [table.classes.len][*:0]const u8 = undefined;
+    for (table.classes, 0..) |c, i| {
         names[i] = zstr(c.name);
         packs[i] = zstr(c.packing);
     }
@@ -421,15 +422,15 @@ const class_names = blk: {
 };
 
 export fn swz_class_count() u32 {
-    return table.gen.classes.len;
+    return table.classes.len;
 }
 
 export fn swz_class_at(i: u32, out: *ClassInfo) c_int {
-    if (i >= table.gen.classes.len) {
-        msg.set("there is no class number {d}; the table has {d}", .{ i, table.gen.classes.len });
+    if (i >= table.classes.len) {
+        msg.set("there is no class number {d}; the table has {d}", .{ i, table.classes.len });
         return 1;
     }
-    const c = table.gen.classes[i];
+    const c = table.classes[i];
     out.* = .{ .name = class_names[0][i], .id = c.id, .output = c.output, .min_inputs = c.min_inputs, .max_inputs = c.max_inputs, .conv = c.conv, .column = c.column, .shortcut = c.shortcut, .packing = class_names[1][i], .param_count = c.param_count, .draws = @intFromBool(c.output == table.kc_bitmap and render.draws(c.id)) };
     return 0;
 }
@@ -449,10 +450,10 @@ pub const ParamInfo = extern struct {
 
 const param_strs = blk: {
     @setEvalBranchQuota(400000);
-    var labels: [table.gen.params.len][*:0]const u8 = undefined;
-    var choices: [table.gen.params.len][*:0]const u8 = undefined;
-    var defs: [table.gen.params.len][*:0]const u8 = undefined;
-    for (table.gen.params, 0..) |p, i| {
+    var labels: [table.params.len][*:0]const u8 = undefined;
+    var choices: [table.params.len][*:0]const u8 = undefined;
+    var defs: [table.params.len][*:0]const u8 = undefined;
+    for (table.params, 0..) |p, i| {
         labels[i] = zstr(p.label);
         choices[i] = zstr(p.choices);
         defs[i] = zstr(p.def_text);
@@ -462,12 +463,12 @@ const param_strs = blk: {
 
 /// Line `k` of the parameter panel of class number `i`.
 export fn swz_class_param(i: u32, k: u32, out: *ParamInfo) c_int {
-    if (i >= table.gen.classes.len or k >= table.gen.classes[i].param_count) {
+    if (i >= table.classes.len or k >= table.classes[i].param_count) {
         msg.set("class number {d} has no parameter line {d}", .{ i, k });
         return 1;
     }
-    const n = table.gen.classes[i].first_param + k;
-    const p = table.gen.params[n];
+    const n = table.classes[i].first_param + k;
+    const p = table.params[n];
     out.* = .{ .kind = @intFromEnum(p.kind), .label = param_strs[0][n], .offset = p.offset, .zones = p.zones, .def = if (p.def.len != 0) p.def[0] else std.math.nan(f64), .min = p.min, .max = p.max, .step = p.step, .choices = param_strs[1][n], .def_text = param_strs[2][n] };
     return 0;
 }
@@ -612,6 +613,13 @@ export fn swz_rename_page(h: *Handle, page: u32, name: [*]const u8, len: u32) c_
 export fn swz_remove_page(h: *Handle, page: u32) c_int {
     defer h.stale();
     return ok(h.s.removePage(page));
+}
+
+/// Inside a step: a procedure the fitter found, laid on a page as operators (src/fit.zig).
+export fn swz_place_procedure(h: *Handle, page: u32, name: [*]const u8, name_len: u32, script: [*]const u8, len: usize, replace: c_int, root_out: *u32) c_int {
+    defer h.stale();
+    root_out.* = fit.place(&h.s, page, name[0..name_len], script[0..len], replace != 0) catch return 1;
+    return 0;
 }
 
 // ---- a place, tried before it is taken ---------------------------------------------------------------------------------
@@ -779,13 +787,15 @@ pub const Limits = extern struct {
     text_rule: u32,
     /// 0 draw in this process; 1 draw in a process of its own (the time limit then also ends a running operator)
     apart: u32,
+    /// the side, in pixels, of the picture that operators without a size of their own are drawn at; 0 is 512
+    canvas: u32 = 0,
 };
 
 pub const Picture = extern struct { width: u32, height: u32, rgba: ?[*]u8, ops: u32, text_handed_on: u32, seconds: f64, peak_bytes: u64 };
 
 fn limits(l: *const Limits) msg.Refused!render.Limits {
     if (l.text_rule > 1) return msg.refuse("the text rule is 0 (refuse) or 1 (hand on), not {d}", .{l.text_rule});
-    return .{ .memory_mb = l.memory_mb, .seconds = l.seconds, .text = @enumFromInt(l.text_rule) };
+    return .{ .memory_mb = l.memory_mb, .seconds = l.seconds, .text = @enumFromInt(l.text_rule), .canvas = l.canvas };
 }
 
 fn drawFlat(f: *const graph.Flat, l: *const Limits, out: *Picture) c_int {
