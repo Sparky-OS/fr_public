@@ -18,6 +18,12 @@ class QPushButton;
 class QSpinBox;
 class QGroupBox;
 
+class QFontMetrics;
+namespace Stereo
+{
+class DepthSettings;
+}
+
 class StereoPanel : public QWidget
 {
     Q_OBJECT
@@ -47,6 +53,9 @@ public:
     QDoubleSpinBox *frontBox() const { return m_front; }
     QComboBox *packingBox() const { return m_packing; }
     QCheckBox *swapBox() const { return m_swap; }
+    /// The shared library's own controls for a picture with a depth map; shown only for such a photograph.
+    QGroupBox *depthGroup() const { return m_depthGroup; }
+    Stereo::DepthSettings *depthSettings() const { return m_depth; }
 
 Q_SIGNALS:
     /// The photograph's eyes changed (another file, another correction): null images when there is none.
@@ -59,6 +68,7 @@ private:
     void apply(const StereoView &v, const QString &label);
     void readPhotograph();
     QString opTitle(quint32 id) const;
+    static QString wrapped(const QString &text, const QFontMetrics &metrics, int width);
 
     Document *m_doc;
     quint32 m_selected = 0;
@@ -89,4 +99,6 @@ private:
     QComboBox *m_packing;
     QCheckBox *m_swap;
     QPushButton *m_saveToFile;
+    QGroupBox *m_depthGroup;
+    Stereo::DepthSettings *m_depth;
 };

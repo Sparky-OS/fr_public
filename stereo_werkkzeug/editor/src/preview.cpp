@@ -159,6 +159,15 @@ void Preview::setLimits(int memoryMb, double seconds)
     m_soon.start();
 }
 
+void Preview::setCanvas(int pixels)
+{
+    if (pixels == m_canvas) {
+        return;
+    }
+    m_canvas = pixels;
+    m_soon.start();
+}
+
 void Preview::setTextHandsOn(bool on)
 {
     m_textHandsOn = on;
@@ -236,7 +245,7 @@ void Preview::start()
         Q_EMIT settled();
         return;
     }
-    m_drawing.start(graph, m_memoryMb, m_seconds, m_textHandsOn);
+    m_drawing.start(graph, m_memoryMb, m_seconds, m_textHandsOn, m_canvas);
 }
 
 void Preview::finished(const Drawn &d)
@@ -336,7 +345,7 @@ void Preview::startEyes()
         showEyes();
         return;
     }
-    m_eyesDrawing.start(job, m_memoryMb, m_seconds, m_textHandsOn);
+    m_eyesDrawing.start(job, m_memoryMb, m_seconds, m_textHandsOn, m_canvas);
 }
 
 void Preview::eyesFinished(const Drawn &d)
@@ -396,7 +405,9 @@ void Preview::showEyes()
 void Preview::sayStereo()
 {
     QString said;
-    if (m_3d) {
+    // 3D is marked from the start, so only a stereo project has something to say: one that is not stereo is
+    // shown as it always was, on every desktop
+    if (m_3d && m_doc->stereo().kind != SWZ_STEREO_NONE) {
         const StereoArea::Desktop desk = StereoArea::desktop();
         if (desk == StereoArea::Desktop::NotWayland || desk == StereoArea::Desktop::NoProtocol) {
             said = i18nc("@info", "This desktop takes no stereo declaration, so the preview stays 2D. 3D needs a desktop that shows each eye its own picture, as the Stereo KWin desktop does; there, Display Settings turn a screen's 3D on.");

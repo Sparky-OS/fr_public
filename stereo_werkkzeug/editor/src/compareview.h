@@ -26,6 +26,7 @@ public:
 
     void setLimits(int memoryMb, double seconds);
     void setTextHandsOn(bool on);
+    void setCanvas(int pixels);
     /// The step compared (its place in the journal) and the operator whose picture is shown; -1 and 0 when none.
     int step() const { return m_step; }
     quint32 operatorId() const { return m_id; }
@@ -57,6 +58,7 @@ private:
     int m_memoryMb = 256;
     double m_seconds = 30;
     bool m_textHandsOn = false;
+    int m_canvas = 512;
     int m_step = -1;
     quint32 m_id = 0;
     QString m_beforeSum, m_afterSum;

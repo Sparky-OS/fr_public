@@ -2,8 +2,11 @@
 // show in 3D, the render resolution per eye, and a way to the desktop's Display Settings. The program draws its
 // own pictures, so it has no eye swap and no output formats: those are the desktop's, per screen.
 // Licence: BSD 2-clause, see ../../LICENSE.txt.
+#include "compareview.h"
+#include "partnershub.h"
 #include "core.h"
 #include "document.h"
+#include "fittool.h"
 #include "mainwindow.h"
 #include "pictureview.h"
 #include "preview.h"
@@ -16,6 +19,7 @@
 #include <KSelectAction>
 #include <KSharedConfig>
 #include <KToggleAction>
+#include <QDockWidget>
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -28,15 +32,45 @@ QList<int> MainWindow::eyeWidths()
     return {0, 4096, 2048, 1024, 512};
 }
 
+QList<int> MainWindow::canvasSizes()
+{
+    return {256, 512, 1024, 2048, 4096};
+}
+
 void MainWindow::setupStereo()
 {
     KActionCollection *ac = actionCollection();
+    // The modern operators have no size of their own, as werkkzeug3's have: they are drawn at the size asked for.
+    // The person chooses it here, for the preview, the two sides of a step, what is exported, and partners' pictures.
+    m_canvasAction = new KSelectAction(i18nc("@title:menu", "Draw Procedures Without a Size At"), this);
+    m_canvasAction->setToolTip(i18nc("@info:tooltip", "The modern operators (Noise, Tiles, Ramp and the others the fitter builds with) draw at any size. This is the size the preview draws them at, in pixels on a side; werkkzeug3's own operators keep the size their parameters give."));
+    ac->addAction(QStringLiteral("preview_canvas"), m_canvasAction);
+    for (int size : canvasSizes()) {
+        m_canvasAction->addAction(i18nc("@item:inmenu a picture's size; %1 is a number of pixels", "%1 × %1 Pixels", size));
+    }
+    const int keptCanvas = qMax(0, int(canvasSizes().indexOf(KSharedConfig::openConfig()->group(QStringLiteral("Preview")).readEntry("Canvas", 512))));
+    m_canvasAction->setCurrentItem(keptCanvas);
+    auto applyCanvas = [this](int index) {
+        const int size = canvasSizes().value(index, 512);
+        m_preview->setCanvas(size);
+        m_compare->setCanvas(size);
+        m_hub->setCanvas(size);
+    };
+    applyCanvas(keptCanvas);
+    connect(m_canvasAction, &KSelectAction::indexTriggered, this, [applyCanvas](int index) {
+        KConfigGroup g = KSharedConfig::openConfig()->group(QStringLiteral("Preview"));
+        g.writeEntry("Canvas", canvasSizes().value(index, 512));
+        g.sync();
+        applyCanvas(index);
+    });
     const KConfigGroup group = KSharedConfig::openConfig()->group(QStringLiteral("3D"));
 
     m_show3D = new KToggleAction(QIcon::fromTheme(QStringLiteral("view-preview")), i18nc("@option:check", "Show in 3D"), this);
-    m_show3D->setToolTip(i18nc("@info:tooltip", "Marked, the preview shows a stereo project's picture with a picture for each eye, inside this window. Everything else in the window stays as it is."));
+    m_show3D->setToolTip(i18nc("@info:tooltip", "Marked, the preview shows a stereo project's picture with a picture for each eye, inside this window. Everything else in the window stays as it is, and a project that is not stereo is shown as before. Unmark it to see stereo projects flat; the choice is kept."));
     ac->addAction(QStringLiteral("stereo_enable"), m_show3D);
-    m_show3D->setChecked(group.readEntry("Show", false)); // 2D is the start
+    // a stereo project opens in 3D on a desktop that shows each eye its own picture; unmarking this is the
+    // person's choice and is kept
+    m_show3D->setChecked(group.readEntry("Show", true));
     connect(m_show3D, &KToggleAction::toggled, this, [this](bool on) {
         KConfigGroup g = KSharedConfig::openConfig()->group(QStringLiteral("3D"));
         g.writeEntry("Show", on);
@@ -79,6 +113,13 @@ void MainWindow::setupStereo()
     enable();
 
     connect(m_stereo, &StereoPanel::photographChanged, m_preview, &Preview::setPhotograph);
+    connect(m_stereo, &StereoPanel::photographChanged, m_fit, &FitTool::setPhotograph);
+    m_fit->setPhotograph(m_stereo->photographLeft(), m_stereo->photographRight());
+    // the Fit tool from the menu: its panel comes forward, and the picture is chosen
+    auto *fitAction = new QAction(QIcon::fromTheme(QStringLiteral("insert-image")), i18nc("@action:inmenu", "Fit a Picture…"), this);
+    fitAction->setToolTip(i18nc("@info:tooltip", "Finds a procedure for a picture you choose: the fitter reads the picture's pixels and lays operators that draw a picture like it on a new page."));
+    ac->addAction(QStringLiteral("tools_fit"), fitAction);
+    connect(fitAction, &QAction::triggered, this, &MainWindow::chooseFitPicture);
     connect(m_stereo, &StereoPanel::said, this, [this](const QString &sentence, bool isRefusal) {
         say(sentence, isRefusal);
     });
@@ -102,6 +143,21 @@ void MainWindow::choosePhotograph()
         i18nc("file dialog filters; keep the patterns in parentheses", "Stereo pictures (*.jps *.mpo *.pns *.png *.jpg *.jpeg *.tif *.tiff *.heic *.avif);;All files (*)"));
     if (!path.isEmpty()) {
         m_stereo->choosePhotograph(path);
+    }
+}
+
+void MainWindow::chooseFitPicture()
+{
+    m_fitDock->show();
+    m_fitDock->raise();
+    const QString path = QFileDialog::getOpenFileName(this, i18nc("@title:window", "Choose a Picture to Fit"), QString(),
+        i18nc("file dialog filters; keep the patterns in parentheses", "Pictures (*.png *.jpg *.jpeg *.webp *.tif *.tiff *.bmp *.ppm *.avif *.heic *.jxl);;All files (*)"));
+    if (path.isEmpty()) {
+        return;
+    }
+    QString text;
+    if (!m_fit->choosePicture(path, &text)) {
+        say(text, true);
     }
 }
 

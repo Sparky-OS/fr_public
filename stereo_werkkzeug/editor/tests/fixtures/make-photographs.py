@@ -76,4 +76,44 @@ side_by_side(left, right).save(os.path.join(out, "plain-sbs.png"))
 side_by_side(right, left).save(os.path.join(out, "plain-sbs-right-first.png"))
 tab = Image.new("RGB", (W, 2 * H)); tab.paste(left, (0, 0)); tab.paste(right, (0, H))
 tab.save(os.path.join(out, "plain-tab.png"))
+# ---- milestone 7 -------------------------------------------------------------------------------------------------
+# pictures for the Fit tool: a square one, one that is not square, one too small to read
+import random
+random.seed(7)
+wall = Image.new("RGB", (256, 256), (150, 70, 50))
+d = ImageDraw.Draw(wall)
+for row in range(8):
+    for col in range(-1, 5):
+        x = col * 64 + (32 if row % 2 else 0)
+        shade = random.randint(-20, 20)
+        d.rectangle([x + 2, row * 32 + 2, x + 61, row * 32 + 29], fill=(170 + shade, 80 + shade // 2, 60 + shade // 2))
+wall.save(os.path.join(out, "wall.png"))
+wall.resize((300, 200)).save(os.path.join(out, "wide.png"))
+wall.resize((32, 32)).save(os.path.join(out, "tiny.png"))
+# a stereo photograph of a texture: the same wall for both eyes, the right eye's shifted by four pixels, as a
+# stereo PNG (sTER mode 1) and as a plain cross-eyed JPEG (the right eye's picture on the left, nothing in the file)
+shifted = Image.new("RGB", (256, 256))
+shifted.paste(wall, (-4, 0)); shifted.paste(wall, (252, 0))
+pair = Image.new("RGB", (512, 256)); pair.paste(wall, (0, 0)); pair.paste(shifted, (256, 0))
+with_ster(os.path.join(out, "texture.pns"), pair, 1)
+cross = Image.new("RGB", (512, 256)); cross.paste(shifted, (0, 0)); cross.paste(wall, (256, 0))
+cross.save(os.path.join(out, "texture-cross.jpg"), format="JPEG", quality=95)
+# a picture with its depth map, side by side and one over the other: a grey wall with stripes, and a depth map
+# whose white square (near) stands on black (far)
+picture = Image.new("RGB", (W, H), (120, 120, 120))
+d = ImageDraw.Draw(picture)
+for x in range(0, W, 16):
+    d.rectangle([x, 0, x + 7, H], fill=(200, 180, 60))
+depth = Image.new("RGB", (W, H), (0, 0, 0))
+ImageDraw.Draw(depth).rectangle([64, 48, 191, 143], fill=(255, 255, 255))
+both = Image.new("RGB", (2 * W, H)); both.paste(picture, (0, 0)); both.paste(depth, (W, 0))
+both.save(os.path.join(out, "picture-depth-sbs.png"))
+over = Image.new("RGB", (W, 2 * H)); over.paste(picture, (0, 0)); over.paste(depth, (0, H))
+over.save(os.path.join(out, "picture-depth-tab.png"))
+# files whose correction is saved into them: a JPS that says nothing with the left eye's picture on the left (read by
+# the format's habit, its eyes come out the wrong way round), a JPS packed top and bottom, and an MPO whose two
+# pictures carry each other's number
+side_by_side(left, right).save(os.path.join(out, "save.jps"), format="JPEG", quality=95)
+tab.save(os.path.join(out, "save-tab.jps"), format="JPEG", quality=95)
+open(os.path.join(out, "save.mpo"), "wb").write(mpo(right, left, 1, 2))
 print("made", sorted(os.listdir(out)))

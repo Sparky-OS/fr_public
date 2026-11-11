@@ -7,6 +7,7 @@
 #include "oppalette.h"
 #include "pictureview.h"
 #include "document.h"
+#include "fittool.h"
 #include "journalview.h"
 #include "pagecanvas.h"
 #include "parampanel.h"
@@ -80,6 +81,10 @@ MainWindow::MainWindow(QWidget *parent)
     QDockWidget *operatorsDock = dock(QStringLiteral("operators"), i18nc("@title:window the list of operator classes to build with", "Operators"), m_palette, Qt::LeftDockWidgetArea);
     m_preview = new Preview(m_doc, this);
     QDockWidget *previewDock = dock(QStringLiteral("preview"), i18nc("@title:window the picture of the selected operator", "Preview"), m_preview, Qt::RightDockWidgetArea);
+    m_previewDock = previewDock;
+    // floated, the preview is a window of its own: it gets the same alpha buffer the main window has, so that its
+    // 3D area's hole works there too
+    StereoArea::prepareWindow(previewDock);
     m_panel = new ParamPanel(m_doc, this);
     QDockWidget *parametersDock = dock(QStringLiteral("parameters"), i18nc("@title:window the selected operator's parameters", "Parameters"), m_panel, Qt::RightDockWidgetArea);
     m_journal = new JournalView(m_doc, this);
@@ -96,6 +101,8 @@ MainWindow::MainWindow(QWidget *parent)
     splitDockWidget(journalDock, partnersDock, Qt::Horizontal);
     m_stereo = new StereoPanel(m_doc, this);
     auto *stereoScroll = new QScrollArea(this);
+    stereoScroll->setObjectName(QStringLiteral("stereoScroll"));
+    m_stereoScroll = stereoScroll;
     stereoScroll->setWidget(m_stereo);
     stereoScroll->setWidgetResizable(true);
     stereoScroll->setFrameShape(QFrame::NoFrame);
@@ -114,6 +121,27 @@ MainWindow::MainWindow(QWidget *parent)
     m_compareDock = dock(QStringLiteral("compare"), i18nc("@title:window the picture before and after a step", "Before and After"), compareScroll, Qt::RightDockWidgetArea);
     tabifyDockWidget(parametersDock, m_compareDock); // one place, two tabs: the parameters, or the two sides of a step
     parametersDock->raise();
+
+    // the fitter as a tool: a picture's pixels in, operators on a page out
+    m_fit = new FitTool(m_doc, this);
+    auto *fitScroll = new QScrollArea(this);
+    fitScroll->setObjectName(QStringLiteral("fitScroll"));
+    fitScroll->setWidgetResizable(true);
+    fitScroll->setFrameShape(QFrame::NoFrame);
+    fitScroll->setWidget(m_fit);
+    m_fitDock = dock(QStringLiteral("fit"), i18nc("@title:window find a procedure for a picture", "Fit a Picture"), fitScroll, Qt::RightDockWidgetArea);
+    // in the preview's place, as a second tab: the tool has pictures of its own (the picture beside the procedure),
+    // which need the room the preview has
+    tabifyDockWidget(previewDock, m_fitDock);
+    previewDock->raise();
+    m_hub->setFitTool(m_fit);
+    connect(m_fit, &FitTool::chooseAsked, this, &MainWindow::chooseFitPicture);
+    connect(m_fit, &FitTool::said, this, [this](const QString &sentence, bool isRefusal) {
+        say(sentence, isRefusal);
+    });
+    connect(m_fit, &FitTool::placed, this, [this](quint32 id) {
+        m_canvas->select(id); // the window goes to what the fitter placed
+    });
 
     m_facts = new QLabel(this);
     statusBar()->addPermanentWidget(m_facts);
@@ -296,6 +324,7 @@ void MainWindow::applyLimits()
     m_preview->setLimits(SettingsDialog::memoryMb(), SettingsDialog::seconds());
     m_hub->setLimits(SettingsDialog::memoryMb(), SettingsDialog::seconds());
     m_compare->setLimits(SettingsDialog::memoryMb(), SettingsDialog::seconds());
+    m_fit->setLimits(SettingsDialog::memoryMb(), SettingsDialog::seconds());
 }
 
 void MainWindow::configure()

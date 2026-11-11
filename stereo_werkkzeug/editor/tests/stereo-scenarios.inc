@@ -146,12 +146,17 @@ int stereoRelief(MainWindow *w, const QString &)
     QString refusal;
     doc->write(&plainBytes, &refusal);
     check(QStringLiteral("the desktop takes a stereo declaration, and the window was given what its 3D area needs"), StereoArea::desktop() == StereoArea::Desktop::Takes && StereoArea::isPrepared(w));
-    check(QStringLiteral("3D is off at the start, and the 3D menu holds three entries and no more"),
-          !w->show3DAction()->isChecked() && !pv->is3D() && w->findChild<QMenu *>(QStringLiteral("stereo")) && w->findChild<QMenu *>(QStringLiteral("stereo"))->actions().size() == 3,
+    check(QStringLiteral("Show in 3D is marked at the start (a stereo project opens in 3D), and the 3D menu holds three entries and no more"),
+          w->show3DAction()->isChecked() && pv->is3D() && w->findChild<QMenu *>(QStringLiteral("stereo")) && w->findChild<QMenu *>(QStringLiteral("stereo"))->actions().size() == 3,
           QString::number(w->findChild<QMenu *>(QStringLiteral("stereo")) ? w->findChild<QMenu *>(QStringLiteral("stereo"))->actions().size() : -1));
 
     // the Stereo panel: the selected operators named by the person's clicks
     check(QStringLiteral("the picture is selected by a click"), clickOp(w, picture) && waitFor([&] { return w->canvas()->selected() == picture; }, 3000));
+    // a project that is not stereo is shown as it always was, although Show in 3D is marked
+    check(QStringLiteral("the project is not stereo: its picture has one view, nothing is said about 3D"), previewSettled(w) && !pv->shownInStereo() && pv->stereoSaid().isEmpty() && pv->leftEye().isNull());
+    Eyes plain = captureEyes(QStringLiteral("r00-not-stereo"));
+    check(QStringLiteral("not stereo, Show in 3D marked: both eyes of the screen are the same picture"), plain.taken && differing(plain, plain.left.rect()) == 0,
+          QStringLiteral("%1 pixels differ; the compositor drew %2").arg(differing(plain, plain.left.rect())).arg(plain.two ? QStringLiteral("two eyes") : QStringLiteral("one picture")));
     check(QStringLiteral("pixel for pixel, by a click"), clickAction(w, pv->actualSizeAction()) && previewSettled(w) && qFuzzyCompare(view->zoom(), 1.0));
     StereoView st;
     st.kind = SWZ_STEREO_RELIEF;
@@ -168,15 +173,18 @@ int stereoRelief(MainWindow *w, const QString &)
           clickOp(w, step) && waitFor([&] { return w->canvas()->selected() == step; }, 3000) && clickWidget(w->stereoPanel()->secondButton()) && waitFor([&] { return doc->stereo().second == step; }, 3000));
     check(QStringLiteral("the journal holds the three steps under the person's name"), doc->journal().size() == 3 && !doc->journal().constLast().partner, doc->journal().constLast().label);
     check(QStringLiteral("the picture is selected again"), clickOp(w, picture) && previewSettled(w, [&] { return !pv->checksum().isEmpty(); }));
-    check(QStringLiteral("the two eyes are drawn although 3D is off (they can be exported), and nothing is shown in 3D"), waitFor([&] { return !pv->leftEye().isNull(); }, 15000) && !pv->shownInStereo() && pv->stereoSaid().isEmpty());
+    check(QStringLiteral("the project is stereo now, and its picture is in 3D without a click: a stereo project opens in 3D"), stereoSettled(w, true) && !pv->leftEye().isNull() && pv->stereoSaid().isEmpty(), pv->stereoSaid());
 
-    // the 2D control
+    // the 2D control: the person's opt-out, by the menu, and kept
+    check(QStringLiteral("3D menu, Show in 3D: unmarked by a click; the choice is kept in the settings"), menuClick(w, QStringLiteral("stereo_enable"), QStringLiteral("stereo_enable"), QStringLiteral("r02-3d-menu")) && !w->show3DAction()->isChecked()
+              && !KSharedConfig::openConfig()->group(QStringLiteral("3D")).readEntry("Show", true) && stereoSettled(w, false));
+    check(QStringLiteral("the two eyes are drawn although 3D is off (they can be exported), and nothing is shown in 3D"), waitFor([&] { return !pv->leftEye().isNull(); }, 15000) && !pv->shownInStereo() && pv->stereoSaid().isEmpty());
     Eyes off = captureEyes(QStringLiteral("r01-3d-off"));
     check(QStringLiteral("the 2D control, 3D off: both eyes of the screen are the same picture"), off.taken && differing(off, off.left.rect()) == 0,
           QStringLiteral("%1 pixels differ; the compositor drew %2").arg(differing(off, off.left.rect())).arg(off.two ? QStringLiteral("two eyes") : QStringLiteral("one picture")));
 
-    // 3D on, by the menu
-    check(QStringLiteral("3D menu, Show in 3D: clicked"), menuClick(w, QStringLiteral("stereo_enable"), QStringLiteral("stereo_enable"), QStringLiteral("r02-3d-menu")) && w->show3DAction()->isChecked());
+    // 3D on again, by the menu
+    check(QStringLiteral("3D menu, Show in 3D: marked again by a click"), menuClick(w, QStringLiteral("stereo_enable"), QStringLiteral("stereo_enable")) && w->show3DAction()->isChecked());
     check(QStringLiteral("the preview shows the picture in 3D, and says so under it"), stereoSettled(w, true) && pv->findChild<QLabel *>(QStringLiteral("previewFacts"))->text().contains(QStringLiteral("in 3D")),
           pv->stereoSaid() + pv->findChild<QLabel *>(QStringLiteral("previewFacts"))->text());
     // the preview's room is lower than the picture: the part that shows goes over, at the picture's own pixels
@@ -303,6 +311,7 @@ int stereoPair(MainWindow *w, const QString &)
     st.kind = SWZ_STEREO_PAIR;
     st.first = red;
     st.second = blue;
+    check(QStringLiteral("the person's opt-out, kept from an earlier run, holds at the start: Show in 3D is unmarked"), !w->show3DAction()->isChecked() && !pv->is3D());
     check(QStringLiteral("two procedures are named: red for the left eye, blue for the right"), doc->setStereo(st, QStringLiteral("Stereo: two procedures")));
     check(QStringLiteral("the left eye's operator selected, 3D on by the menu"), clickOp(w, red) && menuClick(w, QStringLiteral("stereo_enable"), QStringLiteral("stereo_enable")) && stereoSettled(w, true), pv->stereoSaid());
     Eyes e = captureEyes(QStringLiteral("p01-red-left-blue-right"));

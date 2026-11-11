@@ -94,7 +94,7 @@ void Drawing::stop()
     }
 }
 
-void Drawing::start(const QByteArray &graph, int memoryMb, double seconds, bool textHandsOn)
+void Drawing::start(const QByteArray &graph, int memoryMb, double seconds, bool textHandsOn, int canvas)
 {
     stop();
     const QString path = program();
@@ -108,6 +108,9 @@ void Drawing::start(const QByteArray &graph, int memoryMb, double seconds, bool 
     QStringList args{QStringLiteral("--mb"), QString::number(memoryMb), QStringLiteral("--seconds"), QString::number(seconds, 'f', 3)};
     if (textHandsOn) {
         args << QStringLiteral("--text-hands-on");
+    }
+    if (canvas > 0) {
+        args << QStringLiteral("--canvas") << QString::number(canvas);
     }
     m_stoppedByLimit = false;
     m_seconds = seconds;
@@ -147,22 +150,30 @@ void Drawing::ended(int exitCode, bool crashed)
     } else if (crashed) {
         d.refusal = i18nc("@info", "The operator code crashed while drawing. It ran in a process of its own, so the project and the window are unharmed.");
         d.refusalEnglish = QStringLiteral("The operator code crashed while drawing. It ran in a process of its own, so the project is unharmed.");
-    } else if (exitCode == 0 && out.startsWith("SWZP") && out.size() >= 36) {
+    } else if (exitCode == 0 && (out.startsWith("SWZP") || out.startsWith("SWZS")) && out.size() >= 52) {
+        // "SWZS": the two eyes of a stereo job, with four more numbers before the picture's bytes
+        const qsizetype head = out.startsWith("SWZS") ? 52 : 36;
         d.width = u32(out, 4);
         d.height = u32(out, 8);
         d.ops = u32(out, 12);
         d.textHandedOn = u32(out, 16);
         std::memcpy(&d.seconds, out.constData() + 20, 8);
         std::memcpy(&d.peakBytes, out.constData() + 28, 8);
-        if (qint64(out.size()) - 36 != qint64(d.width) * d.height * 4 || d.width == 0 || d.height == 0) {
+        if (head == 52) {
+            d.eyeWidth = u32(out, 36);
+            d.cut = u32(out, 40);
+            std::memcpy(&d.behindPx, out.constData() + 44, 4);
+            std::memcpy(&d.frontPx, out.constData() + 48, 4);
+        }
+        if (qint64(out.size()) - head != qint64(d.width) * d.height * 4 || d.width == 0 || d.height == 0) {
             d.refusal = i18nc("@info", "The drawing program's answer is not a whole picture.");
             d.refusalEnglish = QStringLiteral("The drawing program's answer is not a whole picture.");
         } else {
             d.ok = true;
-            d.rgba = out.mid(36);
+            d.rgba = out.mid(head);
             QCryptographicHash hash(QCryptographicHash::Sha256);
             hash.addData(QByteArrayView(out.constData() + 4, 8)); // width and height, as `wz manifest` hashes them
-            hash.addData(QByteArrayView(out.constData() + 36, out.size() - 36));
+            hash.addData(QByteArrayView(out.constData() + head, out.size() - head));
             d.checksum = QString::fromLatin1(hash.result().toHex());
         }
     } else if (exitCode == 1 && out.startsWith("SWZR")) {

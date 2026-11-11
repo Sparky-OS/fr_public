@@ -8,6 +8,7 @@
 #include "document.h"
 
 #include <QHash>
+#include <QSet>
 #include <QObject>
 #include <QPointer>
 #include <QStringList>
@@ -23,6 +24,7 @@ class QDialog;
 class KMessageWidget;
 class Drawing;
 class Preview;
+class FitTool;
 struct Drawn;
 
 class PartnersHub : public QObject
@@ -63,6 +65,12 @@ public:
     void dropSuggestion();
     /// The window's preview, so that a question about a suggestion can show the picture before and after.
     void setPreview(Preview *preview) { m_preview = preview; }
+    /// The window's Fit tool: a partner's fit_picture runs there, where the person sees it and can stop it.
+    void setFitTool(FitTool *tool) { m_fitTool = tool; }
+    /// The side at which a partner's pictures of operators without a size of their own are drawn: the person's.
+    void setCanvas(int pixels) { m_canvas = pixels; }
+    /// How many partners wait for a fit they started.
+    int fitsUnderWay() const { return int(m_waiting.size()); }
     /// How many pictures are being drawn for partners right now, each in a process of its own.
     int drawingsUnderWay() const { return int(m_draws.size()); }
     /// The longest the window's own thread was held by one call of a partner's so far, in milliseconds, and by
@@ -83,6 +91,9 @@ private:
     void drain();
     void handle(QLocalSocket *socket, const QByteArray &line);
     void handleDraw(QLocalSocket *socket, const QString &partner, const QByteArray &args);
+    void handleStereo(QLocalSocket *socket, const QString &partner, const QByteArray &args);
+    void handleFit(QLocalSocket *socket, const QString &partner, const QByteArray &args);
+    void afterChange(const QString &partner, const QString &tool, bool refused, const QByteArray &text, quint32 appliedBefore, quint32 shownId);
     void drawEnded(QLocalSocket *socket, const QString &partner, const QByteArray &args, quint32 id, quint32 generation, const Drawn &d);
     struct Host;
     void refreshPanel();
@@ -106,6 +117,9 @@ private:
     QPointer<QDialog> m_modeDialog;
     QPointer<QDialog> m_askDialog;
     Preview *m_preview = nullptr;
+    FitTool *m_fitTool = nullptr;
+    int m_canvas = 512;
+    QSet<QLocalSocket *> m_waiting; // partners whose fit is under way; their next call waits for its answer
     QHash<QLocalSocket *, Drawing *> m_draws; // a partner's picture under way; its next call waits for the answer
     qint64 m_heldMs = 0, m_heldByDrawMs = 0;
     QString m_heldBy;

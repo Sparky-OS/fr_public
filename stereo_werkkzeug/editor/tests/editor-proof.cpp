@@ -38,6 +38,7 @@
 #include "compareview.h"
 #include "core.h"
 #include "document.h"
+#include "fittool.h"
 #include "mainwindow.h"
 #include "oppalette.h"
 #include "pagecanvas.h"
@@ -52,7 +53,9 @@
 #include <KConfigGroup>
 #include <KLocalizedString>
 #include <KMessageWidget>
+#include <KSelectAction>
 #include <KSharedConfig>
+#include <KToggleAction>
 #include <QAbstractButton>
 #include <QApplication>
 #include <QCryptographicHash>
@@ -88,7 +91,12 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QGroupBox>
+#include <QPlainTextEdit>
 #include <QProcess>
+#include <QProgressBar>
+#include <QComboBox>
+#include <QCheckBox>
 #include <QPushButton>
 #include <QScrollBar>
 #include <QRadioButton>
@@ -107,6 +115,7 @@
 #include <stereo_werkkzeug_front.h>
 
 #include "photograph.h"
+#include <stereo-layer/depthsettings.h>
 #include "stereoarea.h"
 #include "stereopanel.h"
 #include <KMessageWidget>
@@ -678,8 +687,8 @@ int build(MainWindow *w, const QString &fr)
         swz_class_info_t ci;
         named += swz_class_at(i, &ci) == 0 && QString::fromLatin1(ci.name).contains(QLatin1String("perlin"), Qt::CaseInsensitive);
     }
-    check(QStringLiteral("the list holds werkkzeug3's 218 classes; typing \"perlin\" leaves the ones the core's table has with that word"),
-          pal->classCount() == 218 && named > 0 && named < 10 && pal->shownCount() == named && pal->searchLine()->text() == QLatin1String("perlin"),
+    check(QStringLiteral("the list holds werkkzeug3's 218 classes and the nine modern operators; typing \"perlin\" leaves the ones the core's table has with that word"),
+          pal->classCount() == 227 && named > 0 && named < 10 && pal->shownCount() == named && pal->searchLine()->text() == QLatin1String("perlin"),
           QStringLiteral("%1 classes, %2 shown, %3 in the table, \"%4\"").arg(pal->classCount()).arg(pal->shownCount()).arg(named).arg(pal->searchLine()->text()));
     int midState = -1;
     QString midSentence;
@@ -1844,6 +1853,7 @@ int partner(MainWindow *w, const QString &fr, const QString &scenario, const QSt
     return 0;
 }
 #include "stereo-scenarios.inc"
+#include "fit-scenarios.inc"
 }
 
 int main(int argc, char **argv)
@@ -1894,8 +1904,21 @@ int main(int argc, char **argv)
     }
     const bool fills = QStringList{QStringLiteral("build"), QStringLiteral("look"), QStringLiteral("examples"), QStringLiteral("show-apply"), QStringLiteral("show-suggest"), QStringLiteral("show-drop"),
                                    QStringLiteral("show-ask"), QStringLiteral("partner-draws"), QStringLiteral("desktop"), QStringLiteral("stereo-relief"),
-                                   QStringLiteral("stereo-pair"), QStringLiteral("stereo-refused"), QStringLiteral("stereo-photo"), QStringLiteral("stereo-examples")}
+                                   QStringLiteral("stereo-pair"), QStringLiteral("stereo-refused"), QStringLiteral("stereo-photo"), QStringLiteral("stereo-examples"),
+                                   QStringLiteral("fit-tool"), QStringLiteral("fit-photo"), QStringLiteral("fit-partner"), QStringLiteral("fit-partner-suggest"), QStringLiteral("stereo-partner"),
+                                   QStringLiteral("corrections"), QStringLiteral("panel-fits"), QStringLiteral("fit-real")}
                            .contains(scenario);
+    if (scenario.startsWith(QLatin1String("fit-partner")) || scenario == QLatin1String("stereo-partner")) {
+        KConfigGroup group = KSharedConfig::openConfig()->group(QStringLiteral("Partners"));
+        group.writeEntry("Mode", scenario == QLatin1String("fit-partner-suggest") ? "SuggestOnly" : "ApplyAndShow");
+        group.sync();
+    }
+    if (scenario == QLatin1String("stereo-pair") || scenario == QLatin1String("stereo-photo") || scenario == QLatin1String("stereo-examples") || scenario == QLatin1String("stereo-refused") || scenario == QLatin1String("stereo-none")) {
+        // the person's opt-out, kept from an earlier run: these scenarios start flat and mark Show in 3D themselves
+        KConfigGroup group = KSharedConfig::openConfig()->group(QStringLiteral("3D"));
+        group.writeEntry("Show", false);
+        group.sync();
+    }
     if (scenario.startsWith(QLatin1String("show-")) || scenario == QLatin1String("partner-draws")) {
         KConfigGroup group = KSharedConfig::openConfig()->group(QStringLiteral("Partners"));
         group.writeEntry("Mode", scenario == QLatin1String("show-ask") ? "AskEachTime" : scenario == QLatin1String("show-apply") || scenario == QLatin1String("partner-draws") ? "ApplyAndShow" : "SuggestOnly");
@@ -1918,7 +1941,21 @@ int main(int argc, char **argv)
     if (fills) {
         QTest::qWaitFor([&] { return window->isFullScreen() && window->size() == QSize(1280, 800); }, 5000);
     }
-    if (scenario == QLatin1String("stereo-relief")) {
+    if (scenario == QLatin1String("fit-tool")) {
+        fitTool(window, fr);
+    } else if (scenario == QLatin1String("fit-photo")) {
+        fitPhoto(window, fr);
+    } else if (scenario == QLatin1String("fit-partner") || scenario == QLatin1String("fit-partner-suggest")) {
+        fitPartner(window, fr, scenario, args.mid(4));
+    } else if (scenario == QLatin1String("stereo-partner")) {
+        stereoPartner(window, fr, args.mid(4));
+    } else if (scenario == QLatin1String("corrections")) {
+        corrections(window, fr);
+    } else if (scenario == QLatin1String("panel-fits")) {
+        panelFits(window, fr);
+    } else if (scenario == QLatin1String("fit-real")) {
+        fitReal(window, fr);
+    } else if (scenario == QLatin1String("stereo-relief")) {
         stereoRelief(window, fr);
     } else if (scenario == QLatin1String("stereo-pair")) {
         stereoPair(window, fr);

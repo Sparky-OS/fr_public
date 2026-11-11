@@ -7,7 +7,7 @@
 #
 # Licence: BSD 2-clause, see ../LICENSE.txt. The operators are Farbrausch's.
 cmake_minimum_required(VERSION 3.22)
-project(stereowerkkzeug VERSION 0.6 LANGUAGES CXX)
+project(stereowerkkzeug VERSION 0.7 LANGUAGES CXX)
 
 set(QT_MIN_VERSION "6.8.0")
 set(KF_MIN_VERSION "6.10.0")
@@ -43,7 +43,7 @@ find_package(StereoLayer 1.17 REQUIRED)
 find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS CoreAddons Config ConfigWidgets I18n KIO WidgetsAddons XmlGui)
 
 set(SWZ_CORE_DIR "" CACHE PATH "The folder the core's build.sh wrote: libstereo_werkkzeug.a, libswz_front.a, their headers, swz-draw, swz-mcp, wz")
-foreach(part libstereo_werkkzeug.a libswz_front.a stereo_werkkzeug.h stereo_werkkzeug_front.h swz-draw swz-mcp wz)
+foreach(part libstereo_werkkzeug.a libswz_front.a stereo_werkkzeug.h stereo_werkkzeug_front.h swz-draw swz-fit swz-mcp wz)
     if(NOT EXISTS "${SWZ_CORE_DIR}/${part}")
         message(FATAL_ERROR "SWZ_CORE_DIR (${SWZ_CORE_DIR}) has no ${part}: run ../build.sh first and name its output folder with -DSWZ_CORE_DIR=")
     endif()
@@ -61,6 +61,8 @@ add_library(swzeditor STATIC
     src/core.cpp
     src/document.cpp
     src/drawing.cpp
+    src/fitrun.cpp
+    src/fittool.cpp
     src/journalview.cpp
     src/mainwindow.cpp
     src/mainwindow_stereo.cpp
@@ -115,6 +117,17 @@ update_xdg_mimetypes(${KDE_INSTALL_MIMEDIR})
 install(FILES examples/noise-surface.txt examples/brick-wall.txt examples/metal-plate.txt DESTINATION ${KDE_INSTALL_DATADIR}/stereowerkkzeug/examples)
 # the drawing process of the preview, found beside the editor's own helpers
 install(PROGRAMS "${SWZ_CORE_DIR}/swz-draw" DESTINATION ${KDE_INSTALL_LIBEXECDIR}/stereowerkkzeug)
+# the Fit tool's process, and the fitter it starts: the fitter (swz-p2p) is built apart by ../fitter/pixels/build.sh,
+# which needs FreeType's and HarfBuzz's sources; name its program with -DSWZ_FITTER=. Without it the editor is
+# built whole and the Fit tool says that the fitter is not installed.
+install(PROGRAMS "${SWZ_CORE_DIR}/swz-fit" DESTINATION ${KDE_INSTALL_LIBEXECDIR}/stereowerkkzeug)
+set(SWZ_FITTER "" CACHE FILEPATH "The fitter program that ../fitter/pixels/build.sh made (p2p); installed as swz-p2p beside swz-fit")
+if(SWZ_FITTER)
+    if(NOT EXISTS "${SWZ_FITTER}")
+        message(FATAL_ERROR "SWZ_FITTER (${SWZ_FITTER}) is not there")
+    endif()
+    install(PROGRAMS "${SWZ_FITTER}" DESTINATION ${KDE_INSTALL_LIBEXECDIR}/stereowerkkzeug RENAME swz-p2p)
+endif()
 # the partners' server an assistant starts, and the core's command
 install(PROGRAMS "${SWZ_CORE_DIR}/swz-mcp" "${SWZ_CORE_DIR}/wz" DESTINATION ${KDE_INSTALL_BINDIR})
 install(FILES ../LICENSE.txt ../maths/musl/COPYRIGHT DESTINATION ${KDE_INSTALL_DATADIR}/stereowerkkzeug/licences)
@@ -123,6 +136,10 @@ ki18n_install(po)
 
 # the drawing process beside the editor in the build tree, where the editor looks first
 add_custom_command(TARGET stereowerkkzeug POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different "${SWZ_CORE_DIR}/swz-draw" "$<TARGET_FILE_DIR:stereowerkkzeug>/swz-draw")
+add_custom_command(TARGET stereowerkkzeug POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different "${SWZ_CORE_DIR}/swz-fit" "$<TARGET_FILE_DIR:stereowerkkzeug>/swz-fit")
+if(SWZ_FITTER)
+    add_custom_command(TARGET stereowerkkzeug POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different "${SWZ_FITTER}" "$<TARGET_FILE_DIR:stereowerkkzeug>/swz-p2p")
+endif()
 
 include(CTest)
 if(BUILD_TESTING)

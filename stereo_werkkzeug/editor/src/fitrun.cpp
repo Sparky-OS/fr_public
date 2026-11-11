@@ -1,0 +1,229 @@
+// Licence: BSD 2-clause, see ../../LICENSE.txt.
+#include "fitrun.h"
+
+#include <KLocalizedString>
+#include <QCoreApplication>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QProcess>
+#include <QTemporaryDir>
+
+#include "config-stereowerkkzeug.h"
+
+FitRun::FitRun(QObject *parent)
+    : QObject(parent)
+{
+}
+
+FitRun::~FitRun()
+{
+    if (m_process) {
+        m_process->disconnect(this);
+        m_process->kill();
+        m_process->waitForFinished(2000);
+    }
+}
+
+QString FitRun::program()
+{
+    // another program that speaks swz-fit's lines (another fitter's adapter), named by the person's environment
+    const QString named = qEnvironmentVariable("SWZ_FIT");
+    if (!named.isEmpty()) {
+        return QFileInfo(named).isExecutable() ? named : QString();
+    }
+    // beside the editor (a build tree, or the same folder), then where the package installs it
+    const QString beside = QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("swz-fit"));
+    if (QFileInfo(beside).isExecutable()) {
+        return beside;
+    }
+    const QString installed = QStringLiteral(SWZ_LIBEXEC_DIR "/swz-fit");
+    if (QFileInfo(installed).isExecutable()) {
+        return installed;
+    }
+    return QString();
+}
+
+QImage FitRun::readable(const QImage &picture, QString *said)
+{
+    said->clear();
+    const int side = qMin(picture.width(), picture.height());
+    if (picture.isNull() || side < 64) {
+        *said = i18nc("@info", "The picture is smaller than 64 pixels on a side. The fitter reads a square of 64 pixels or more.");
+        return QImage();
+    }
+    int power = 64;
+    while (power * 2 <= side && power < 2048) {
+        power *= 2;
+    }
+    QImage square = picture.copy((picture.width() - side) / 2, (picture.height() - side) / 2, side, side).convertToFormat(QImage::Format_RGB888);
+    if (side != picture.width() || side != picture.height()) {
+        *said = i18nc("@info %1 %2 the picture's size, %3 the square's side", "The picture is %1 × %2 pixels; the fitter reads its largest square, %3 pixels on a side, from the middle.", picture.width(), picture.height(), side);
+    }
+    if (power != side) {
+        square = square.scaled(power, power, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+        if (!said->isEmpty()) {
+            *said += QLatin1Char(' ');
+        }
+        *said += i18nc("@info %1 the side read, %2 the side before", "It is read at %1 pixels on a side (a power of two), made smaller from %2.", power, side);
+    }
+    return square;
+}
+
+namespace
+{
+bool writePpm(const QString &path, const QImage &rgb888)
+{
+    QFile f(path);
+    if (!f.open(QIODevice::WriteOnly)) {
+        return false;
+    }
+    f.write("P6\n" + QByteArray::number(rgb888.width()) + ' ' + QByteArray::number(rgb888.height()) + "\n255\n");
+    for (int y = 0; y < rgb888.height(); ++y) {
+        f.write(reinterpret_cast<const char *>(rgb888.constScanLine(y)), qint64(rgb888.width()) * 3);
+    }
+    return f.flush();
+}
+}
+
+void FitRun::stop()
+{
+    if (m_process) {
+        m_process->disconnect(this);
+        m_process->terminate(); // swz-fit ends the fitter with it
+        QProcess *p = m_process;
+        m_process = nullptr;
+        connect(p, &QProcess::finished, p, &QObject::deleteLater);
+        if (p->state() == QProcess::NotRunning) {
+            p->deleteLater();
+        }
+    }
+    m_dir.reset();
+}
+
+void FitRun::fail(const QString &refusal, const QString &english)
+{
+    m_dir.reset();
+    Q_EMIT finished(false, refusal, english);
+}
+
+void FitRun::start(const QImage &square)
+{
+    stop();
+    m_steps.clear();
+    m_procedures.clear();
+    m_pending.clear();
+    m_done = false;
+    m_refusedEnglish.clear();
+    m_seconds = 0;
+    const QString path = program();
+    if (path.isEmpty()) {
+        fail(i18nc("@info", "The fit program (swz-fit) is not installed beside the editor, so no picture can be fitted. Install the package again."),
+             QStringLiteral("The fit program (swz-fit) is not installed beside the person's editor, so no picture can be fitted."));
+        return;
+    }
+    m_dir = std::make_unique<QTemporaryDir>();
+    const QImage full = square.convertToFormat(QImage::Format_RGB888);
+    // the fitter reads the whole at 512 pixels and its close-up marks on the full-size picture
+    const QImage whole = full.width() > 512 ? full.scaled(512, 512, Qt::IgnoreAspectRatio, Qt::SmoothTransformation) : full;
+    const QString wholePath = m_dir->filePath(QStringLiteral("whole.ppm")), fullPath = m_dir->filePath(QStringLiteral("full.ppm"));
+    if (!m_dir->isValid() || !writePpm(wholePath, whole) || (full.width() > 512 && !writePpm(fullPath, full))) {
+        fail(i18nc("@info", "The picture could not be written for the fitter: no room in the folder for temporary files."), QStringLiteral("The picture could not be written for the fitter."));
+        return;
+    }
+    QStringList args;
+    if (full.width() > 512) {
+        args << QStringLiteral("--full") << fullPath;
+    }
+    args << wholePath << m_dir->path();
+    m_process = new QProcess(this);
+    m_process->setProcessChannelMode(QProcess::ForwardedErrorChannel);
+    connect(m_process, &QProcess::readyReadStandardOutput, this, &FitRun::read);
+    connect(m_process, &QProcess::finished, this, [this](int code, QProcess::ExitStatus status) {
+        ended(code, status == QProcess::CrashExit);
+    });
+    connect(m_process, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
+        if (error == QProcess::FailedToStart) {
+            m_process->deleteLater();
+            m_process = nullptr;
+            fail(i18nc("@info", "The fit program (swz-fit) could not be started, so no picture can be fitted."), QStringLiteral("The fit program (swz-fit) could not be started."));
+        }
+    });
+    m_process->start(path, args);
+}
+
+void FitRun::read()
+{
+    m_pending += m_process->readAllStandardOutput();
+    qsizetype end;
+    while ((end = m_pending.indexOf('\n')) >= 0) {
+        line(m_pending.left(end));
+        m_pending.remove(0, end + 1);
+    }
+}
+
+void FitRun::line(const QByteArray &l)
+{
+    auto fileBytes = [](const QByteArray &path) {
+        QFile f(QString::fromLocal8Bit(path));
+        return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+    };
+    if (l.startsWith("note ")) {
+        Q_EMIT note(QString::fromUtf8(l.mid(5)));
+    } else if (l.startsWith("step ")) {
+        // step P K OPERATORS BYTES FILE LABEL
+        const QList<QByteArray> w = l.split(' ');
+        if (w.size() >= 6) {
+            FitStep s;
+            s.procedure = w.at(1).toInt();
+            s.index = w.at(2).toInt();
+            s.operators = w.at(3).toInt();
+            s.bytes = w.at(4).toInt();
+            s.script = fileBytes(w.at(5));
+            s.label = QString::fromUtf8(w.mid(6).join(' '));
+            if (!s.script.isEmpty()) {
+                m_steps << s;
+                Q_EMIT step(s);
+            }
+        }
+    } else if (l.startsWith("procedure ")) {
+        // procedure P X Y SIDE FILE
+        const QList<QByteArray> w = l.split(' ');
+        if (w.size() >= 6) {
+            FitProcedure p;
+            p.index = w.at(1).toInt();
+            p.x = w.at(2).toDouble();
+            p.y = w.at(3).toDouble();
+            p.side = w.at(4).toDouble();
+            p.script = fileBytes(w.mid(5).join(' '));
+            if (!p.script.isEmpty()) {
+                m_procedures << p;
+            }
+        }
+    } else if (l.startsWith("done ")) {
+        m_seconds = l.mid(5).toDouble();
+        m_done = true;
+    } else if (l.startsWith("refused ")) {
+        m_refusedEnglish = QString::fromUtf8(l.mid(8));
+    }
+}
+
+void FitRun::ended(int exitCode, bool crashed)
+{
+    read();
+    QProcess *p = m_process;
+    m_process = nullptr;
+    p->deleteLater();
+    if (crashed) {
+        fail(i18nc("@info", "The fit program ended on a fault of its own. It ran in a process of its own, so the project and the window are unharmed; nothing was placed."),
+             QStringLiteral("The fit program ended on a fault of its own; nothing was placed."));
+    } else if (!m_refusedEnglish.isEmpty()) {
+        // the fitter's reason is its own sentence, in the words it was written in
+        fail(i18nc("@info %1 is the fitter's own sentence, in English", "The fit was not made. The fitter says: %1", m_refusedEnglish), m_refusedEnglish);
+    } else if (exitCode != 0 || !m_done || m_procedures.isEmpty()) {
+        fail(i18nc("@info %1 is a number", "The fit program ended without a procedure (exit status %1); nothing was placed.", exitCode), QStringLiteral("The fit program ended without a procedure (exit status %1).").arg(exitCode));
+    } else {
+        m_dir.reset();
+        Q_EMIT finished(true, QString(), QString());
+    }
+}

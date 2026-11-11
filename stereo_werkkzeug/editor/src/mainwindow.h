@@ -15,6 +15,7 @@ class PartnersHub;
 class OpPalette;
 class CompareView;
 class StereoPanel;
+class FitTool;
 class KSelectAction;
 class QDockWidget;
 class KMessageWidget;
@@ -59,10 +60,17 @@ public:
     KMessageWidget *messageWidget() const { return m_message; }
     QListWidget *pageList() const { return m_pages; }
     StereoPanel *stereoPanel() const { return m_stereo; }
+    FitTool *fitTool() const { return m_fit; }
+    QDockWidget *fitDock() const { return m_fitDock; }
+    QDockWidget *previewDock() const { return m_previewDock; }
+    QScrollArea *stereoScroll() const { return m_stereoScroll; }
     /// The three 3D options, and nothing else: show in 3D, the render resolution per eye, Display Settings.
     KToggleAction *show3DAction() const { return m_show3D; }
     KSelectAction *resolutionAction() const { return m_resolution; }
     QAction *displaySettingsAction() const { return m_displaySettings; }
+    /// The size at which procedures without a size of their own are drawn (View menu).
+    KSelectAction *canvasAction() const { return m_canvasAction; }
+    static QList<int> canvasSizes();
     /// Writes the two eyes the preview shows as a stereo PNG (sTER) to a new file and reads it back. False with
     /// the reason in `said`.
     bool exportStereoTo(const QString &path, QString *said);
@@ -82,6 +90,7 @@ public Q_SLOTS:
     void removePage();
     void exportStereo();
     void choosePhotograph();
+    void chooseFitPicture();
     void openDisplaySettings();
 
 protected:
@@ -110,8 +119,13 @@ private:
     CompareView *m_compare;
     QDockWidget *m_compareDock = nullptr;
     StereoPanel *m_stereo = nullptr;
+    FitTool *m_fit = nullptr;
+    QDockWidget *m_fitDock = nullptr;
+    QDockWidget *m_previewDock = nullptr;
+    QScrollArea *m_stereoScroll = nullptr;
     KToggleAction *m_show3D = nullptr;
     KSelectAction *m_resolution = nullptr;
+    KSelectAction *m_canvasAction = nullptr;
     QAction *m_displaySettings = nullptr;
     QAction *m_exportStereo = nullptr;
     QString m_shownName; // what the title says for a project without a file

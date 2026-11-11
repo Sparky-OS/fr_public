@@ -14,7 +14,10 @@
 struct PhotoCorrection {
     int packing = 0; // 0: as the file says; else a value of Photograph::packings()
     bool swap = false;
-    bool isSet() const { return packing != 0 || swap; }
+    /// For a picture with a depth map: how its two eyes are made from it, as the shared library's settings write
+    /// themselves (Stereo::DepthSettings::text()); empty for the library's own choice.
+    QString depth;
+    bool isSet() const { return packing != 0 || swap || !depth.isEmpty(); }
     bool operator==(const PhotoCorrection &o) const = default;
 };
 
@@ -23,6 +26,8 @@ struct PhotoRead {
     QImage left, right;
     QString refusal; // when not ok: why, and what to do
     QString found;   // when ok: how the file was read, in words
+    bool fromDepth = false; // when ok: the two eyes were made from a picture and its depth map
+    bool depthChoice = false; // and how they are made can be chosen (the shared library's depth settings apply)
 };
 
 namespace Photograph
@@ -31,8 +36,11 @@ struct Packing {
     int value;
     QString name;
 };
-/// Every packing the shared reader can take a still picture apart by, for the person to choose from.
+/// Every packing the shared reader can take a still picture apart by, for the person to choose from: the two-eye
+/// packings, the pictures that carry a depth map (the shared library makes the two eyes from them), the anaglyphs.
 QList<Packing> packings();
+/// True for a packing of a picture with a depth map.
+bool isDepthPacking(int packing);
 
 PhotoRead read(const QString &path, const PhotoCorrection &correction);
 

@@ -1,6 +1,8 @@
 // Licence: BSD 2-clause, see ../../LICENSE.txt.
 #include "stereopanel.h"
 
+#include <stereo-layer/depthcontrols.h>
+#include <stereo-layer/depthsettings.h>
 #include <KLocalizedString>
 #include <QCheckBox>
 #include <QComboBox>
@@ -52,15 +54,15 @@ StereoPanel::StereoPanel(Document *doc, QWidget *parent)
     relief->addRow(m_luma);
     m_behind = new QDoubleSpinBox(m_reliefGroup);
     m_behind->setObjectName(QStringLiteral("stereoBehind"));
-    m_behind->setRange(0, 64);
+    m_behind->setRange(0, 1e9); // a tool: the depth is the person's value, with no upper limit
     m_behind->setDecimals(1);
     m_behind->setToolTip(i18nc("@info:tooltip", "How far the deepest point lies behind the picture's surface: pixels between the two eyes' pictures, for an eye 1920 pixels wide. It scales with the width of the eye the picture is shown in."));
     relief->addRow(i18nc("@label:spinbox", "Behind the surface:"), m_behind);
     m_front = new QDoubleSpinBox(m_reliefGroup);
     m_front->setObjectName(QStringLiteral("stereoFront"));
-    m_front->setRange(0, 64);
+    m_front->setRange(0, 1e9);
     m_front->setDecimals(1);
-    m_front->setToolTip(i18nc("@info:tooltip", "How far the highest point stands in front of the picture's surface, in the same pixels. A texture lies mostly behind its surface; keep this to a few pixels."));
+    m_front->setToolTip(i18nc("@info:tooltip", "How far the highest point stands in front of the picture's surface, in the same pixels. A texture lies mostly behind its surface."));
     relief->addRow(i18nc("@label:spinbox", "In front of the surface:"), m_front);
     auto level = [this, relief](const QString &label, const char *name) {
         auto *box = new QSpinBox(m_reliefGroup);
@@ -109,7 +111,36 @@ StereoPanel::StereoPanel(Document *doc, QWidget *parent)
     m_saveToFile->setObjectName(QStringLiteral("stereoSaveToFile"));
     m_saveToFile->setToolTip(i18nc("@info:tooltip", "Writes the packing and the eye order into the photograph itself, as its format's own stereo mark, so that every program reads it right. The file is changed only when you press this."));
     photo->addRow(m_saveToFile);
+    // a picture with a depth map: the two eyes are made by the edition's shared library, whose own controls stand
+    // here, the same in every program. The library's best way is the start; the choice is kept for this one file.
+    m_depth = new Stereo::DepthSettings(this);
+    m_depthGroup = new QGroupBox(i18nc("@title:group", "The two eyes from the depth map"), m_photoGroup);
+    m_depthGroup->setObjectName(QStringLiteral("stereoDepthGroup"));
+    auto *depthLayout = new QVBoxLayout(m_depthGroup);
+    depthLayout->addWidget(new Stereo::DepthControls(m_depth, m_depthGroup));
+    m_depthGroup->hide();
+    photo->addRow(m_depthGroup);
     layout->addWidget(m_photoGroup);
+    // the panel fits a narrow dock: each label stands above its field, long words wrap, and a list is as wide as
+    // its room, not as its longest entry
+    for (QFormLayout *form : {ops, relief, photo}) {
+        form->setRowWrapPolicy(QFormLayout::WrapAllRows);
+        form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
+    }
+    for (QComboBox *box : {m_kind, m_packing}) {
+        box->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+        box->setMinimumContentsLength(12);
+    }
+    for (QLabel *label : findChildren<QLabel *>()) {
+        if (!m_depthGroup->isAncestorOf(label)) { // the shared library's own controls stay as the library made them
+            label->setWordWrap(true);
+        }
+    }
+    for (QAbstractButton *button : findChildren<QAbstractButton *>()) {
+        if (button->parent() == this || button->parent() == m_reliefGroup || button->parent() == m_photoGroup) {
+            button->setText(wrapped(button->text(), button->fontMetrics(), 250));
+        }
+    }
     layout->addStretch(1);
 
     connect(m_kind, &QComboBox::activated, this, [this] {
@@ -176,10 +207,27 @@ StereoPanel::StereoPanel(Document *doc, QWidget *parent)
         readPhotograph();
     };
     connect(m_packing, &QComboBox::activated, this, corrected);
+    connect(m_depth, &Stereo::DepthSettings::changed, this, corrected);
     connect(m_swap, &QCheckBox::clicked, this, corrected);
     connect(m_saveToFile, &QPushButton::clicked, this, &StereoPanel::saveCorrectionToFile);
     connect(doc, &Document::changed, this, &StereoPanel::reload);
     reload();
+}
+
+// A button's or a check box's words on as many lines as a width needs: such a control does not wrap by itself.
+QString StereoPanel::wrapped(const QString &text, const QFontMetrics &metrics, int width)
+{
+    QString out, line;
+    for (const QString &word : text.split(QLatin1Char(' '))) {
+        const QString tried = line.isEmpty() ? word : line + QLatin1Char(' ') + word;
+        if (!line.isEmpty() && metrics.horizontalAdvance(tried) > width) {
+            out += line + QLatin1Char('\n');
+            line = word;
+        } else {
+            line = tried;
+        }
+    }
+    return out + line;
 }
 
 QString StereoPanel::opTitle(quint32 id) const
@@ -244,6 +292,7 @@ PhotoCorrection StereoPanel::correction() const
     PhotoCorrection c;
     c.packing = m_packing->currentData().toInt();
     c.swap = m_swap->isChecked();
+    c.depth = m_depth->isDefault() ? QString() : m_depth->text();
     return c;
 }
 
@@ -269,6 +318,11 @@ void StereoPanel::readPhotograph()
         const PhotoCorrection c = Photograph::stored(m_photoPath);
         m_packing->setCurrentIndex(qMax(0, m_packing->findData(c.packing)));
         m_swap->setChecked(c.swap);
+        if (c.depth.isEmpty()) {
+            m_depth->reset();
+        } else {
+            m_depth->setText(c.depth);
+        }
         m_read = Photograph::read(m_photoPath, c);
         m_photoName->setText(m_photoPath);
         m_said = m_read.ok ? m_read.found : m_read.refusal;
@@ -278,6 +332,7 @@ void StereoPanel::readPhotograph()
             Q_EMIT said(m_read.refusal, true);
         }
     }
+    m_depthGroup->setVisible(m_read.ok && m_read.depthChoice);
     m_loading = false;
     Q_EMIT photographChanged(m_read.left, m_read.right);
 }

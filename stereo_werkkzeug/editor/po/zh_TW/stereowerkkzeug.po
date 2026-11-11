@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: stereowerkkzeug\n"
 "Report-Msgid-Bugs-To: https://github.com/Sparky-OS/sparky-stereo-os/issues\n"
-"POT-Creation-Date: 2026-11-11 15:23+0000\n"
+"POT-Creation-Date: 2026-11-11 18:14+0000\n"
 "PO-Revision-Date: 2026-11-11 12:00+0000\n"
 "Last-Translator: Daniel Campos Ramos\n"
 "Language-Team: Sparky Stereo OS\n"
@@ -142,6 +142,13 @@ msgid_plural "%1 operators below take it."
 msgstr[0] "下方有 %1 個運算子接受它。"
 
 #, kde-format
+msgctxt ""
+"@item:inlistbox a step the fitter kept: how many operators the procedure has "
+"so far (%1, always several) and its size in bytes (%2)"
+msgid "%1 operators, %2 bytes"
+msgstr "%1 個運算子，%2 位元組"
+
+#, kde-format
 msgctxt "@info"
 msgid "%1 other operator would be marked as an error."
 msgid_plural "%1 other operators would be marked as errors."
@@ -150,6 +157,20 @@ msgstr[0] "另有 %1 個運算子會被標記為錯誤。"
 #, kde-format
 msgid "%1 parameter words; a texture operator has at most 32"
 msgstr "有 %1 個參數字組；紋理運算子最多 32 個"
+
+#, kde-format
+msgctxt "@info activity line"
+msgid "%1 started the fitter on the picture you chose."
+msgstr "%1 已在您選擇的影像上啟動擬合器。"
+
+#, kde-format
+msgctxt "@info %1 is a partner's name"
+msgid ""
+"%1 started the fitter on the picture you chose. The Fit panel shows it; Stop "
+"ends it."
+msgstr ""
+"%1 已在您選擇的影像上啟動擬合器。「擬合影像」面板會顯示它；「停止」可將其結"
+"束。"
 
 #, kde-format
 msgctxt "@info:tooltip %1 a partner or person, %2 the step"
@@ -197,6 +218,11 @@ msgid "%1 was moved."
 msgstr "已移動 %1。"
 
 #, kde-format
+msgctxt "@item:inmenu a picture's size; %1 is a number of pixels"
+msgid "%1 × %1 Pixels"
+msgstr "%1 × %1 像素"
+
+#, kde-format
 msgctxt "an operator's class and its name"
 msgid "%1 “%2”"
 msgstr "%1「%2」"
@@ -205,6 +231,11 @@ msgstr "%1「%2」"
 msgctxt "an operator's class and its name, for the journal"
 msgid "%1 “%2”"
 msgstr "%1「%2」"
+
+#, kde-format
+msgctxt "@info %1 a file's name, %2 %3 its size"
+msgid "%1, %2 × %3 pixels."
+msgstr "%1，%2 × %3 像素。"
 
 #, kde-format
 msgctxt "@label a parameter's name, as werkkzeug3 writes it, before its value"
@@ -262,6 +293,11 @@ msgid "0x%1 is not a class of werkkzeug3"
 msgstr "0x%1 不是 werkkzeug3 的類別"
 
 #, kde-format
+msgctxt "@option:radio show the two pictures pixel for pixel"
+msgid "1:1"
+msgstr "1:1"
+
+#, kde-format
 msgctxt ""
 "@info added to the line that says the size the picture is shown at; %1 "
 "width, %2 height"
@@ -272,6 +308,15 @@ msgstr "；3D 中每隻眼 %1 × %2"
 msgctxt "@action:inmenu a small starting project"
 msgid "A Brick Wall"
 msgstr "磚牆"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"A JPEG file's stereo mark is looked for in files whose name ends in .jps: "
+"give the file that name and save the correction again."
+msgstr ""
+"JPEG 檔案的立體標記要在名稱以 .jps 結尾的檔案中尋找：請給檔案取這樣的名稱，然"
+"後再次儲存校正。"
 
 #, kde-format
 msgctxt "@action:inmenu a small starting project"
@@ -295,6 +340,11 @@ msgid ""
 "preview and for the textures a partner draws."
 msgstr ""
 "需要更多資源的繪製會被停止並說明原因。這些限制適用於預覽和夥伴繪製的紋理。"
+
+#, kde-format
+msgctxt "@info"
+msgid "A fit is already running. Wait for it, or stop it first."
+msgstr "已有一次擬合正在執行。請等待它結束，或先將其停止。"
 
 #, kde-format
 msgctxt "@label:textbox %1 an operator class"
@@ -326,8 +376,33 @@ msgstr "夥伴的變更會保留為建議。在您採納之前，專案維持不
 
 #, kde-format
 msgctxt "@item:inlistbox"
+msgid "A picture and its depth map, side by side"
+msgstr "影像及其深度圖，左右並排"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "A picture and its depth map, top and bottom"
+msgstr "影像及其深度圖，上下排列"
+
+#, kde-format
+msgctxt "@item:inlistbox"
 msgid "A picture and its relief"
 msgstr "一幅影像及其浮雕"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "A picture with its depth map in a file beside it"
+msgstr "影像，其深度圖在旁邊的檔案中"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "A picture, its depth, a layer in front and its depth"
+msgstr "影像、其深度、前方圖層及其深度"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "A picture, its depth, the background and its depth"
+msgstr "影像、其深度、背景及其深度"
 
 #, kde-format
 msgctxt "@item:inlistbox"
@@ -464,6 +539,11 @@ msgid "Behind the surface:"
 msgstr "表面之後："
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "Blocks, alternating"
+msgstr "區塊交替"
+
+#, kde-format
 msgctxt "@label:spinbox a brightness of the relief, 0 to 255"
 msgid "Brightness of the deepest point:"
 msgstr "最深點的亮度："
@@ -525,6 +605,16 @@ msgstr "影像的校驗碼"
 
 #, kde-format
 msgctxt "@title:window"
+msgid "Choose a Picture to Fit"
+msgstr "選擇要擬合的影像"
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Choose a Picture…"
+msgstr "選擇影像…"
+
+#, kde-format
+msgctxt "@title:window"
 msgid "Choose a Stereo Photograph"
 msgstr "選擇立體照片"
 
@@ -573,7 +663,9 @@ msgctxt "@info"
 msgid ""
 "Display Settings could not be opened: the program kcmshell6 was not found or "
 "did not start. Open System Settings and choose Display & Monitor there."
-msgstr "無法開啟顯示設定：找不到程式 kcmshell6，或它未能啟動。請開啟系統設定，在其中選擇「顯示與螢幕」。"
+msgstr ""
+"無法開啟顯示設定：找不到程式 kcmshell6，或它未能啟動。請開啟系統設定，在其中"
+"選擇「顯示與螢幕」。"
 
 #, kde-format
 msgctxt "@action:inmenu"
@@ -594,6 +686,11 @@ msgid "Draw Past Text Operators"
 msgstr "越過 Text 運算子繪製"
 
 #, kde-format
+msgctxt "@title:menu"
+msgid "Draw Procedures Without a Size At"
+msgstr "無尺寸程序的繪製尺寸"
+
+#, kde-format
 msgctxt "@title:tab"
 msgid "Drawing"
 msgstr "繪製"
@@ -602,6 +699,20 @@ msgstr "繪製"
 msgctxt "@action:button drop a partner's suggestion"
 msgid "Drop"
 msgstr "捨棄"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Each step the fitter kept, with the size of the procedure so far. Each is "
+"one step in the journal: Undo walks back to the simpler procedure."
+msgstr ""
+"擬合器保留的每一步，以及到這一步為止程序的大小。每一步都是日誌中的一步：復原"
+"會回到更簡單的程序。"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Ends the fit that is running. Nothing is placed."
+msgstr "結束正在執行的擬合。不會放置任何內容。"
 
 #, kde-format
 msgctxt "@title:window"
@@ -618,7 +729,9 @@ msgctxt "@info %1 is a file, %2 and %3 a size"
 msgid ""
 "Exported “%1”: a stereo PNG, the left eye first, each eye %2 × %3 pixels. It "
 "was read back and its stereo mark is in place."
-msgstr "已匯出「%1」：一幅立體 PNG，左眼在前，每隻眼 %2 × %3 像素。已重新讀回，其立體標記位置正確。"
+msgstr ""
+"已匯出「%1」：一幅立體 PNG，左眼在前，每隻眼 %2 × %3 像素。已重新讀回，其立體"
+"標記位置正確。"
 
 #, kde-format
 msgctxt "@info:credit"
@@ -626,9 +739,64 @@ msgid "Farbrausch"
 msgstr "Farbrausch"
 
 #, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Finds a procedure for a picture you choose: the fitter reads the picture's "
+"pixels and lays operators that draw a picture like it on a new page."
+msgstr ""
+"為您選擇的影像尋找程序：擬合器讀取影像的像素，並在新頁面上放置能繪製出相似影"
+"像的運算子。"
+
+#, kde-format
+msgctxt "@title:window find a procedure for a picture"
+msgid "Fit a Picture"
+msgstr "擬合影像"
+
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Fit a Picture…"
+msgstr "擬合影像…"
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Fit the Picture"
+msgstr "擬合這張影像"
+
+#, kde-format
 msgctxt "@option:check show the picture as large as its room allows"
 msgid "Fit the Picture"
 msgstr "符合圖片"
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Fit the Stereo Photograph"
+msgstr "擬合立體照片"
+
+#, kde-format
+msgctxt ""
+"a step in the journal; %1 the procedure's name, %2 the step's number, %3 how "
+"many steps"
+msgid "Fit “%1”: step %2 of %3"
+msgstr "擬合「%1」：第 %2 步，共 %3 步"
+
+#, kde-format
+msgctxt "@info %1 a page's name, %2 seconds"
+msgid ""
+"Fitted in %2 s. The procedure is on the page “%1”. Every operator can be "
+"changed, and Undo walks back step by step."
+msgstr ""
+"已在 %2 秒內完成擬合。程序位於頁面「%1」。每個運算子都可以變更，復原會一步一"
+"步退回。"
+
+#, kde-format
+msgctxt "@info %1 %2 names of pages, %3 seconds"
+msgid ""
+"Fitted in %3 s. The left eye's procedure is on the page “%1”, the right "
+"eye's on “%2”; they are now the project's two procedures. Every operator can "
+"be changed, and Undo walks back step by step."
+msgstr ""
+"已在 %3 秒內完成擬合。左眼的程序位於頁面「%1」，右眼的程序位於「%2」；它們現"
+"在是專案的兩個程序。每個運算子都可以變更，復原會一步一步退回。"
 
 #, kde-format
 msgctxt "@info:tooltip"
@@ -636,7 +804,9 @@ msgid ""
 "For a photograph whose eyes are the wrong way round. Kept for this one file "
 "in this program; the file itself is not changed. The procedures the program "
 "draws have no swap: each is drawn for its own eye."
-msgstr "用於左右眼顛倒的照片。只為這一個檔案保存在本程式中；檔案本身不會被更改。程式繪製的程序沒有交換：每個程序都是為它自己的那隻眼繪製的。"
+msgstr ""
+"用於左右眼顛倒的照片。只為這一個檔案保存在本程式中；檔案本身不會被更改。程式"
+"繪製的程序沒有交換：每個程序都是為它自己的那隻眼繪製的。"
 
 msgid "GeloetTex is not built yet"
 msgstr "GeloetTex 尚未包含"
@@ -667,15 +837,17 @@ msgid ""
 "How far the deepest point lies behind the picture's surface: pixels between "
 "the two eyes' pictures, for an eye 1920 pixels wide. It scales with the "
 "width of the eye the picture is shown in."
-msgstr "最深點位於影像表面之後多遠：兩眼影像之間的像素數，以 1920 像素寬的一隻眼計算。它隨顯示該影像的那隻眼的寬度縮放。"
+msgstr ""
+"最深點位於影像表面之後多遠：兩眼影像之間的像素數，以 1920 像素寬的一隻眼計"
+"算。它隨顯示該影像的那隻眼的寬度縮放。"
 
 #, kde-format
 msgctxt "@info:tooltip"
 msgid ""
 "How far the highest point stands in front of the picture's surface, in the "
-"same pixels. A texture lies mostly behind its surface; keep this to a few "
-"pixels."
-msgstr "最高點位於影像表面之前多遠，單位是同樣的像素。紋理大部分位於其表面之後；請將此值保持在幾個像素以內。"
+"same pixels. A texture lies mostly behind its surface."
+msgstr ""
+"最高點位於影像表面前方多遠，使用相同的像素單位。紋理大部分位於其表面之後。"
 
 #, kde-format
 msgctxt "@info %1 is the way of working"
@@ -692,7 +864,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "How this file packs its two eyes. Kept for this one file in this program, "
 "beside its other settings; the file itself is not changed."
-msgstr "此檔案如何排列它的兩隻眼。只為這一個檔案保存在本程式中，與它的其他設定放在一起；檔案本身不會被更改。"
+msgstr ""
+"此檔案如何排列它的兩隻眼。只為這一個檔案保存在本程式中，與它的其他設定放在一"
+"起；檔案本身不會被更改。"
 
 #, kde-format
 msgctxt ""
@@ -715,12 +889,20 @@ msgid ""
 "In this view each eye would be %1 pixels, more than one surface holds, so "
 "the preview stays 2D. Choose a smaller render resolution per eye in the 3D "
 "menu, or show the picture once instead of three by three."
-msgstr "在此檢視中每隻眼將有 %1 像素，超出了一個表面所能容納的大小，因此預覽保持 2D。請在 3D 選單中選擇較小的每眼算繪解析度，或者只顯示一幅影像而不是三乘三。"
+msgstr ""
+"在此檢視中每隻眼將有 %1 像素，超出了一個表面所能容納的大小，因此預覽保持 2D。"
+"請在 3D 選單中選擇較小的每眼算繪解析度，或者只顯示一幅影像而不是三乘三。"
 
 #, kde-format
 msgctxt "@label:listbox"
 msgid "Input packing:"
 msgstr "輸入排列："
+
+#, kde-format
+msgctxt "@info %1 the side read, %2 the side before"
+msgid ""
+"It is read at %1 pixels on a side (a power of two), made smaller from %2."
+msgstr "以邊長 %1 像素（2 的冪）讀取，由 %2 縮小而來。"
 
 #, kde-format
 msgctxt "@title:window every change with its author"
@@ -738,8 +920,18 @@ msgid "Larger"
 msgstr "放大"
 
 #, kde-format
+msgctxt "@item:inlistbox which eye's picture and procedure are compared"
+msgid "Left eye"
+msgstr "左眼"
+
+#, kde-format
 msgctxt "@label"
 msgid "Left eye:"
+msgstr "左眼："
+
+#, kde-format
+msgctxt "@item:inlistbox prefix"
+msgid "Left eye: "
 msgstr "左眼："
 
 #, kde-format
@@ -764,21 +956,30 @@ msgid ""
 "Marked, the picture repeats at its edges and each eye keeps the picture's "
 "size. Unmarked, the same few columns are cut from both sides of both eyes, "
 "so that no strip shows in one eye only."
-msgstr "勾選時，影像在邊緣處重複，每隻眼保持影像的大小。未勾選時，從兩隻眼的兩側各裁去相同的幾欄，使任何條帶都不會只出現在一隻眼中。"
+msgstr ""
+"勾選時，影像在邊緣處重複，每隻眼保持影像的大小。未勾選時，從兩隻眼的兩側各裁"
+"去相同的幾欄，使任何條帶都不會只出現在一隻眼中。"
 
 #, kde-format
 msgctxt "@info:tooltip"
 msgid ""
 "Marked, the preview shows a stereo project's picture with a picture for each "
-"eye, inside this window. Everything else in the window stays as it is."
-msgstr "勾選時，預覽在此視窗內以每隻眼各一幅影像的方式顯示立體專案的影像。視窗中的其他部分保持原樣。"
+"eye, inside this window. Everything else in the window stays as it is, and a "
+"project that is not stereo is shown as before. Unmark it to see stereo "
+"projects flat; the choice is kept."
+msgstr ""
+"勾選後，預覽會在此視窗內為每隻眼睛各顯示一張影像來呈現立體專案的影像。視窗的"
+"其他部分保持不變，非立體專案照常顯示。取消勾選可平面檢視立體專案；此選擇會被"
+"保留。"
 
 #, kde-format
 msgctxt "@info:tooltip"
 msgid ""
 "Marked, the preview shows the stereo photograph the project works from, with "
 "the two procedures beside it once both eyes have one."
-msgstr "勾選時，預覽顯示專案所依據的立體照片；當兩隻眼都有程序後，兩個程序會顯示在它旁邊。"
+msgstr ""
+"勾選時，預覽顯示專案所依據的立體照片；當兩隻眼都有程序後，兩個程序會顯示在它"
+"旁邊。"
 
 #, kde-format
 msgctxt "@info:tooltip"
@@ -895,9 +1096,22 @@ msgstr "沒有夥伴連線。夥伴的伺服器透過 %1 存取此視窗。"
 #, kde-format
 msgctxt "@info"
 msgid ""
+"No picture is chosen. Choose the picture a procedure is to be found for."
+msgstr "尚未選擇影像。請選擇要為其尋找程序的影像。"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
 "No project is open to add an operator to. Start a new project or open one "
 "first."
 msgstr "沒有開啟可加入運算子的專案。請先開始一個新專案或開啟一個專案。"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"No project is open to place a procedure in. Start a new project or open one "
+"first."
+msgstr "沒有開啟可放置程序的專案。請先新增或開啟一個專案。"
 
 #, kde-format
 msgctxt "@info"
@@ -965,7 +1179,8 @@ msgctxt "@info:tooltip"
 msgid ""
 "Opens the desktop's Display Settings, where each screen's 3D is turned on "
 "and its format, eye order and depth are set."
-msgstr "開啟桌面的顯示設定，在那裡開啟每個螢幕的 3D，並設定其格式、左右眼順序和深度。"
+msgstr ""
+"開啟桌面的顯示設定，在那裡開啟每個螢幕的 3D，並設定其格式、左右眼順序和深度。"
 
 #, kde-format
 msgctxt "@info accessible name"
@@ -1016,6 +1231,15 @@ msgstr "運算子的圖片"
 msgctxt "@label"
 msgid "Picture:"
 msgstr "影像："
+
+#, kde-format
+msgctxt "file dialog filters; keep the patterns in parentheses"
+msgid ""
+"Pictures (*.png *.jpg *.jpeg *.webp *.tif *.tiff *.bmp *.ppm *.avif *.heic "
+"*.jxl);;All files (*)"
+msgstr ""
+"影像 (*.png *.jpg *.jpeg *.webp *.tif *.tiff *.bmp *.ppm *.avif *.heic "
+"*.jxl);;所有檔案 (*)"
 
 #, kde-format
 msgctxt "@option:check keep the preview on one operator"
@@ -1083,8 +1307,18 @@ msgid "Render Resolution per Eye"
 msgstr "每眼算繪解析度"
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "Right eye"
+msgstr "右眼"
+
+#, kde-format
 msgctxt "@label"
 msgid "Right eye:"
+msgstr "右眼："
+
+#, kde-format
+msgctxt "@item:inlistbox prefix"
+msgid "Right eye: "
 msgstr "右眼："
 
 #, kde-format
@@ -1179,6 +1413,26 @@ msgid "Start a new project or open a werkkzeug3 project to begin."
 msgstr "開始一個新專案或開啟一個 werkkzeug3 專案以開始。"
 
 #, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Starts the fitter on the chosen picture. It reads the picture's pixels and "
+"finds operators that draw a picture like it; what it finds is laid on a new "
+"page, where you can change every operator."
+msgstr ""
+"在所選影像上啟動擬合器。它讀取影像的像素，並找出能繪製相似影像的運算子；找到"
+"的內容會放在新頁面上，您可以變更其中每個運算子。"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Starts the fitter on the project's stereo photograph: once for the left "
+"eye's picture and once for the right eye's, each the regular way. The two "
+"procedures become the project's left and right procedures."
+msgstr ""
+"在專案的立體照片上啟動擬合器：左眼的影像一次，右眼的影像一次，都按常規方式進"
+"行。這兩個程序將成為專案的左程序和右程序。"
+
+#, kde-format
 msgctxt "@title:column applied, undone or waiting"
 msgid "State"
 msgstr "狀態"
@@ -1224,7 +1478,9 @@ msgctxt "file dialog filters; keep the patterns in parentheses"
 msgid ""
 "Stereo pictures (*.jps *.mpo *.pns *.png *.jpg *.jpeg *.tif *.tiff *.heic "
 "*.avif);;All files (*)"
-msgstr "立體影像 (*.jps *.mpo *.pns *.png *.jpg *.jpeg *.tif *.tiff *.heic *.avif);;所有檔案 (*)"
+msgstr ""
+"立體影像 (*.jps *.mpo *.pns *.png *.jpg *.jpeg *.tif *.tiff *.heic *.avif);;"
+"所有檔案 (*)"
 
 #, kde-format
 msgctxt "a step in the journal"
@@ -1260,6 +1516,16 @@ msgstr "立體：浮雕的深度"
 msgctxt "a step in the journal; %1 is an operator"
 msgid "Stereo: the right eye is %1"
 msgstr "立體：右眼是 %1"
+
+#, kde-format
+msgctxt "a step in the journal"
+msgid "Stereo: the two eyes' procedures are the fitted ones"
+msgstr "立體：兩隻眼睛的程序為擬合得到的程序"
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Stop"
+msgstr "停止"
 
 #, kde-format
 msgctxt "a step in the journal: an operator"
@@ -1363,11 +1629,72 @@ msgstr ""
 #, kde-format
 msgctxt "@info %1 is a file"
 msgid ""
-"The correction for “%1” was not written into the file: this version writes "
-"PNG's own stereo mark only, which holds two eyes side by side whose width is "
-"a multiple of 8. The file is untouched, and your correction stays kept for "
-"it in this program."
-msgstr "「%1」的校正沒有寫入檔案：此版本只寫入 PNG 自身的立體標記，它容納左右並排、寬度為 8 的倍數的兩隻眼。檔案未被更動，您的校正仍為它保存在本程式中。"
+"The correction for “%1” was not written into the file: a JPEG file's own "
+"stereo mark holds two eyes side by side, one over the other, or in "
+"alternating rows, and this picture is packed another way. The file is "
+"untouched, and your correction stays kept for it in this program."
+msgstr ""
+"「%1」的校正未寫入檔案：JPEG 檔案自身的立體標記可表示左右並排、上下排列或隔行"
+"交替的兩隻眼睛，而這張影像採用了其他排列方式。檔案未被改動，您的校正仍在本程"
+"式中為它保留。"
+
+#, kde-format
+msgctxt "@info %1 is a file"
+msgid ""
+"The correction for “%1” was not written into the file: a PNG file's own "
+"stereo mark holds two eyes side by side whose width is a multiple of 8, and "
+"this picture is not such a pair. The file is untouched, and your correction "
+"stays kept for it in this program."
+msgstr ""
+"「%1」的校正未寫入檔案：PNG 檔案自身的立體標記可表示寬度為 8 的倍數的左右並排"
+"的兩隻眼睛，而這張影像不是這樣的一對。檔案未被改動，您的校正仍在本程式中為它"
+"保留。"
+
+#, kde-format
+msgctxt "@info %1 is a file"
+msgid ""
+"The correction for “%1” was not written into the file: an MPO file holds two "
+"whole pictures, one for each eye, and its own mark says only which is which. "
+"A packing chosen by hand has no place in it. The file is untouched, and your "
+"correction stays kept for it in this program."
+msgstr ""
+"「%1」的校正未寫入檔案：MPO 檔案包含兩張完整的影像，每隻眼睛一張，其自身的標"
+"記只說明哪張是哪隻眼睛的。手動選擇的排列方式在其中沒有位置。檔案未被改動，您"
+"的校正仍在本程式中為它保留。"
+
+#, kde-format
+msgctxt "@info %1 is a file"
+msgid ""
+"The correction for “%1” was not written into the file: how two eyes are made "
+"from a picture and its depth map is a choice of yours for viewing, and no "
+"picture format has a mark for it. The file is untouched, and your choice "
+"stays kept for it in this program."
+msgstr ""
+"「%1」的校正未寫入檔案：如何由影像及其深度圖產生兩隻眼睛，是您為觀看所做的選"
+"擇，沒有任何影像格式為此提供標記。檔案未被改動，您的選擇仍在本程式中為它保"
+"留。"
+
+#, kde-format
+msgctxt "@info %1 is a file, %2 a number"
+msgid ""
+"The correction for “%1” was not written into the file: its two pictures "
+"should each carry a number that says whose eye's it is, and %2 such numbers "
+"were found. The file is untouched, and your correction stays kept for it in "
+"this program."
+msgstr ""
+"「%1」的校正未寫入檔案：它的兩張影像應各帶一個說明屬於哪隻眼睛的編號，而找到"
+"了 %2 個這樣的編號。檔案未被改動，您的校正仍在本程式中為它保留。"
+
+#, kde-format
+msgctxt "@info %1 is a file"
+msgid ""
+"The correction for “%1” was not written into the file: this program writes "
+"the stereo marks of PNG, JPEG (JPS) and MPO files, and this file is none of "
+"them. The file is untouched, and your correction stays kept for it in this "
+"program."
+msgstr ""
+"「%1」的校正未寫入檔案：本程式寫入 PNG、JPEG (JPS) 和 MPO 檔案的立體標記，而"
+"此檔案不屬於其中任何一種。檔案未被改動，您的校正仍在本程式中為它保留。"
 
 #, kde-format
 msgctxt "@info %1 is the system's reason"
@@ -1375,7 +1702,9 @@ msgid ""
 "The desktop offers stereo, and declaring this picture to it failed (%1), so "
 "the preview stays 2D. Turn 3D off and on again, or start the program again; "
 "if it fails again, the desktop's stereo support needs repair."
-msgstr "桌面提供立體功能，但向它宣告此影像失敗（%1），因此預覽保持 2D。請關閉再開啟 3D，或者重新啟動程式；如果仍然失敗，則需要修復桌面的立體支援。"
+msgstr ""
+"桌面提供立體功能，但向它宣告此影像失敗（%1），因此預覽保持 2D。請關閉再開啟 "
+"3D，或者重新啟動程式；如果仍然失敗，則需要修復桌面的立體支援。"
 
 #, kde-format
 msgctxt "@info"
@@ -1437,10 +1766,109 @@ msgid "The file does not say; by its shape it was read as: %1, %2."
 msgstr "檔案沒有說明；根據其形狀讀取為：%1，%2。"
 
 #, kde-format
+msgctxt "@info %1 a partner's name, %2 seconds"
+msgid ""
+"The fit %1 started has ended after %2 s; its procedure goes to the project "
+"the way you chose for partners."
+msgstr "%1 啟動的擬合已在 %2 秒後結束；其程序將按您為夥伴選擇的方式進入專案。"
+
+#, kde-format
+msgctxt "@info %1 a partner's name"
+msgid ""
+"The fit %1 started has ended, and the fitter answered with several "
+"procedures for one picture. A partner's tool places one for each picture; "
+"start this fit yourself to place them all."
+msgstr ""
+"%1 啟動的擬合已結束，擬合器為一張影像給出了多個程序。夥伴的工具為每張影像放置"
+"一個；要全部放置，請您自己啟動這次擬合。"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The fit program (swz-fit) could not be started, so no picture can be fitted."
+msgstr "無法啟動擬合程式 (swz-fit)，因此無法擬合影像。"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The fit program (swz-fit) is not installed beside the editor, so no picture "
+"can be fitted. Install the package again."
+msgstr ""
+"擬合程式 (swz-fit) 未安裝在編輯器旁，因此無法擬合影像。請重新安裝套件。"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The fit program ended on a fault of its own. It ran in a process of its own, "
+"so the project and the window are unharmed; nothing was placed."
+msgstr ""
+"擬合程式因自身故障而結束。它在自己的處理程序中執行，因此專案和視窗未受影響；"
+"未放置任何內容。"
+
+#, kde-format
+msgctxt "@info %1 is a number"
+msgid ""
+"The fit program ended without a procedure (exit status %1); nothing was "
+"placed."
+msgstr "擬合程式結束時沒有給出程序（退出狀態 %1）；未放置任何內容。"
+
+#, kde-format
+msgctxt "@info %1 is the fitter's own sentence, in English"
+msgid "The fit was not made. The fitter says: %1"
+msgstr "擬合未完成。擬合器說：%1"
+
+#, kde-format
+msgctxt "@info"
+msgid "The fit was stopped. Nothing was placed."
+msgstr "擬合已停止。未放置任何內容。"
+
+#, kde-format
+msgctxt "@info %1 is a number of seconds"
+msgid "The fitter reads the left eye's picture: %1 s."
+msgstr "擬合器正在讀取左眼的影像：%1 秒。"
+
+#, kde-format
+msgctxt "@info %1 is a number of seconds"
+msgid "The fitter reads the picture: %1 s."
+msgstr "擬合器正在讀取影像：%1 秒。"
+
+#, kde-format
+msgctxt "@info %1 is a number of seconds"
+msgid "The fitter reads the right eye's picture: %1 s."
+msgstr "擬合器正在讀取右眼的影像：%1 秒。"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The fitter's own notes on what it measures in the picture and what it tries, "
+"as it writes them, in English."
+msgstr ""
+"擬合器自己的記錄，說明它在影像中測量了什麼、嘗試了什麼，按其原文以英文顯示。"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The fitter's procedure could not be placed; the reason is said in the "
+"window. Undo takes back what was placed of it."
+msgstr "無法放置擬合器的程序；原因已在視窗中說明。復原可收回其中已放置的部分。"
+
+#, kde-format
 msgctxt "@info:credit"
 msgid ""
 "The maths the operators draw with: Rich Felker and the musl contributors"
 msgstr "運算子繪製所用的數學函式：Rich Felker 和 musl 的貢獻者"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The modern operators (Noise, Tiles, Ramp and the others the fitter builds "
+"with) draw at any size. This is the size the preview draws them at, in "
+"pixels on a side; werkkzeug3's own operators keep the size their parameters "
+"give."
+msgstr ""
+"現代運算子（Noise、Tiles、Ramp 以及擬合器使用的其他運算子）可按任意尺寸繪製。"
+"這是預覽繪製它們的尺寸，以邊長像素數表示；werkkzeug3 自己的運算子保持其參數給"
+"出的尺寸。"
 
 #, kde-format
 msgctxt "@info"
@@ -1477,6 +1905,53 @@ msgid ""
 msgstr "無法在 %1 建立夥伴通訊端：%2。AI 夥伴無法存取此視窗。"
 
 #, kde-format
+msgctxt "@label the picture the fitter read"
+msgid "The picture"
+msgstr "影像"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The picture a procedure is to be found for: a photograph of a surface, or "
+"any picture. It is only read; nothing is written to it."
+msgstr ""
+"要為其尋找程序的影像：某個表面的照片，或任何影像。它只會被讀取，不會寫入任何"
+"內容。"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The picture and the procedure pixel for pixel, at the same place: scrolling "
+"one scrolls the other."
+msgstr "在同一位置逐像素顯示影像和程序：捲動其中一個，另一個也隨之捲動。"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "The picture and the procedure, each whole, fitted to its room."
+msgstr "影像和程序各自完整顯示，適應各自的空間。"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The picture could not be written for the fitter: no room in the folder for "
+"temporary files."
+msgstr "無法為擬合器寫出影像：暫存檔案的資料夾中沒有空間。"
+
+#, kde-format
+msgctxt "@info %1 %2 the picture's size, %3 the square's side"
+msgid ""
+"The picture is %1 × %2 pixels; the fitter reads its largest square, %3 "
+"pixels on a side, from the middle."
+msgstr "影像為 %1 × %2 像素；擬合器從中間讀取其最大的正方形，邊長 %3 像素。"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The picture is smaller than 64 pixels on a side. The fitter reads a square "
+"of 64 pixels or more."
+msgstr "影像的邊長小於 64 像素。擬合器讀取 64 像素或更大的正方形。"
+
+#, kde-format
 msgctxt "@option:check"
 msgid "The picture tiles"
 msgstr "影像可並排重複"
@@ -1486,7 +1961,8 @@ msgctxt "@info"
 msgid ""
 "The preview is in a window of its own, where it cannot show 3D. Put it back "
 "into the main window to see the picture in 3D."
-msgstr "預覽位於它自己的視窗中，在那裡無法顯示 3D。請將它放回主視窗，以 3D 檢視影像。"
+msgstr ""
+"預覽位於它自己的視窗中，在那裡無法顯示 3D。請將它放回主視窗，以 3D 檢視影像。"
 
 #, kde-format
 msgctxt "@info"
@@ -1500,12 +1976,33 @@ msgctxt "@info"
 msgid ""
 "The preview shows no stereo picture to export. Select the project's stereo "
 "picture (the Stereo panel names it) and try again."
-msgstr "預覽沒有顯示可匯出的立體影像。請選取專案的立體影像（「立體」面板指明了它），然後再試一次。"
+msgstr ""
+"預覽沒有顯示可匯出的立體影像。請選取專案的立體影像（「立體」面板指明了它），"
+"然後再試一次。"
+
+#, kde-format
+msgctxt "@label the picture the found procedure draws"
+msgid "The procedure"
+msgstr "程序"
+
+#, kde-format
+msgctxt "@info %1 %2 a size, %3 a number of operators"
+msgid ""
+"The procedure is drawn at the picture's size, %1 × %2 pixels, from %3 "
+"operators."
+msgstr "程序按影像的尺寸 %1 × %2 像素繪製，共 %3 個運算子。"
 
 #, kde-format
 msgctxt "@info"
 msgid "The project has changes that are not saved. Save them?"
 msgstr "專案有未儲存的變更。要儲存嗎？"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The project has no stereo photograph with two eyes to fit. Choose one in the "
+"Stereo panel first."
+msgstr "專案沒有可供擬合的雙眼立體照片。請先在「立體」面板中選擇一張。"
 
 #, kde-format
 msgctxt "@info %1 the reason, a sentence"
@@ -1533,7 +2030,21 @@ msgid ""
 "The size of each eye's picture as it is handed to the desktop. The picture's "
 "own size hands over every pixel as it was drawn; a smaller size makes large "
 "pictures lighter to show."
-msgstr "每隻眼的影像交給桌面時的大小。影像自身的大小會依繪製時的原樣交出每個像素；較小的大小可讓大影像顯示起來更輕快。"
+msgstr ""
+"每隻眼的影像交給桌面時的大小。影像自身的大小會依繪製時的原樣交出每個像素；較"
+"小的大小可讓大影像顯示起來更輕快。"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The square the fitter reads. The procedure is shown beside it once it is "
+"found."
+msgstr "擬合器讀取的正方形。找到程序後，它會顯示在旁邊。"
+
+#, kde-format
+msgctxt "@info accessible name"
+msgid "The steps the fitter kept"
+msgstr "擬合器保留的步驟"
 
 #, kde-format
 msgctxt "@info %1 is a file"
@@ -1541,7 +2052,9 @@ msgid ""
 "The stereo mark was written into “%1”, and read back the file did not give "
 "the same two eyes, so the file was put back as it was. Your correction stays "
 "kept for it in this program."
-msgstr "立體標記已寫入「%1」，但重新讀回時檔案沒有給出同樣的兩隻眼，因此已將檔案恢復原狀。您的校正仍為它保存在本程式中。"
+msgstr ""
+"立體標記已寫入「%1」，但重新讀回時檔案沒有給出同樣的兩隻眼，因此已將檔案恢復"
+"原狀。您的校正仍為它保存在本程式中。"
 
 #, kde-format
 msgctxt "@info what the preview shows"
@@ -1558,7 +2071,9 @@ msgctxt "@info %1 is a file"
 msgid ""
 "The stereo photograph “%1” cannot be read: the file is not there, or may not "
 "be read. The project keeps its name; choose the photograph again."
-msgstr "無法讀取立體照片「%1」：檔案不存在，或不允許讀取。專案保留它的名稱；請重新選擇照片。"
+msgstr ""
+"無法讀取立體照片「%1」：檔案不存在，或不允許讀取。專案保留它的名稱；請重新選"
+"擇照片。"
 
 #, kde-format
 msgctxt "@info"
@@ -1570,11 +2085,33 @@ msgstr ""
 "該字元。"
 
 #, kde-format
+msgctxt "@info"
+msgid ""
+"The two eyes are made from the picture and its depth map by the edition's "
+"shared library, its own way: for this layout it takes no other choice yet."
+msgstr ""
+"兩隻眼睛由本版本的共用函式庫按其自己的方式從影像及其深度圖產生：對於這種版面"
+"配置，它尚不接受其他選擇。"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The two eyes are made from the picture and its depth map by the edition's "
+"shared library; how is chosen below."
+msgstr "兩隻眼睛由本版本的共用函式庫從影像及其深度圖產生；方式在下方選擇。"
+
+#, kde-format
+msgctxt "@title:group"
+msgid "The two eyes from the depth map"
+msgstr "由深度圖產生的兩隻眼睛"
+
+#, kde-format
 msgctxt "@info %1 is a file"
 msgid ""
 "The two eyes of “%1” have two sizes; a pair needs eyes of one size, and "
 "nothing is resized."
-msgstr "「%1」的兩隻眼大小不同；一對影像需要大小相同的兩隻眼，並且不會調整任何大小。"
+msgstr ""
+"「%1」的兩隻眼大小不同；一對影像需要大小相同的兩隻眼，並且不會調整任何大小。"
 
 #, kde-format
 msgctxt "@info"
@@ -1582,7 +2119,9 @@ msgid ""
 "This desktop takes no stereo declaration, so the preview stays 2D. 3D needs "
 "a desktop that shows each eye its own picture, as the Stereo KWin desktop "
 "does; there, Display Settings turn a screen's 3D on."
-msgstr "此桌面不接受立體宣告，因此預覽保持 2D。3D 需要一個能向每隻眼顯示各自影像的桌面，例如 Stereo KWin 桌面；在那裡，顯示設定可開啟螢幕的 3D。"
+msgstr ""
+"此桌面不接受立體宣告，因此預覽保持 2D。3D 需要一個能向每隻眼顯示各自影像的桌"
+"面，例如 Stereo KWin 桌面；在那裡，顯示設定可開啟螢幕的 3D。"
 
 #, kde-format
 msgctxt "@info"
@@ -1638,6 +2177,11 @@ msgstr "上下排列"
 msgctxt "@item:inlistbox"
 msgid "Two pictures in one file"
 msgstr "一個檔案中的兩幅影像"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Two pictures, one after the other"
+msgstr "兩張影像，一前一後"
 
 #, kde-format
 msgctxt "@item:inlistbox"
@@ -1702,12 +2246,24 @@ msgctxt "@info:tooltip"
 msgid ""
 "What makes this project stereo. It is a value of the project: changed by a "
 "step you can undo, and saved when you save."
-msgstr "使此專案成為立體專案的內容。它是專案的一個值：透過可以復原的步驟更改，並在您儲存時儲存。"
+msgstr ""
+"使此專案成為立體專案的內容。它是專案的一個值：透過可以復原的步驟更改，並在您"
+"儲存時儲存。"
 
 #, kde-format
 msgctxt "@info accessible name"
 msgid "What partners did"
 msgstr "夥伴做了什麼"
+
+#, kde-format
+msgctxt "@option:check"
+msgid "What the Fitter Reads"
+msgstr "擬合器讀取的內容"
+
+#, kde-format
+msgctxt "@option:radio show the two pictures whole"
+msgid "Whole"
+msgstr "完整"
 
 #, kde-format
 msgctxt "@action:button"
@@ -1725,14 +2281,18 @@ msgid ""
 "Writes the packing and the eye order into the photograph itself, as its "
 "format's own stereo mark, so that every program reads it right. The file is "
 "changed only when you press this."
-msgstr "將排列方式和左右眼順序作為照片格式自身的立體標記寫入照片本身，使每個程式都能正確讀取。只有在您按下此按鈕時才會更改檔案。"
+msgstr ""
+"將排列方式和左右眼順序作為照片格式自身的立體標記寫入照片本身，使每個程式都能"
+"正確讀取。只有在您按下此按鈕時才會更改檔案。"
 
 #, kde-format
 msgctxt "@info:tooltip"
 msgid ""
 "Writes the two eyes the preview shows to a new file you name: a stereo PNG "
 "(.pns), the left eye first, marked so that stereo viewers show it in 3D."
-msgstr "將預覽顯示的兩隻眼寫入一個由您命名的新檔案：一幅立體 PNG（.pns），左眼在前，並帶有標記，使立體檢視器以 3D 顯示它。"
+msgstr ""
+"將預覽顯示的兩隻眼寫入一個由您命名的新檔案：一幅立體 PNG（.pns），左眼在前，"
+"並帶有標記，使立體檢視器以 3D 顯示它。"
 
 #, kde-format
 msgctxt "@info"
@@ -1813,6 +2373,9 @@ msgid ""
 "a partner's suggestion waits for the person's answer; take it or drop it "
 "first"
 msgstr "夥伴的建議在等待此人的回覆；請先採納或捨棄"
+
+msgid "a placed procedure needs a name"
+msgstr "放置的程序需要一個名稱"
 
 #, kde-format
 msgid "a spline counts %1 channels, more than the file can hold"
@@ -1960,10 +2523,6 @@ msgstr "第 %1 行：\"%2\" 不是數"
 #, kde-format
 msgid "line %1: \"%2\" is not a word"
 msgstr "第 %1 行：\"%2\" 不是字組"
-
-#, kde-format
-msgid "line %1: \"%2\" is not a word in hexadecimal"
-msgstr "第 %1 行：\"%2\" 不是十六進位的字組"
 
 #, kde-format
 msgid "line %1: %2 %3: %4 values, the operator takes %5"
@@ -2241,10 +2800,9 @@ msgstr "第 %1 行：depth：有內容下沉時，黑 (%2) 必須低於表面 (%
 
 #, kde-format
 msgid ""
-"line %1: depth: sunk %2 and pop %3 must be 0 to 64 pixels (for an eye 1920 "
-"wide)"
-msgstr ""
-"第 %1 行：depth：下沉 %2 和凸出 %3 必須為 0 到 64 像素（以單眼寬 1920 計）"
+"line %1: depth: sunk %2 and pop %3 are distances: each must be 0 or more, "
+"and a number"
+msgstr "第 %1 行：depth：下沉 %2 和凸出 %3 是距離：各自必須是不小於 0 的數字"
 
 #, kde-format
 msgid ""
@@ -2327,10 +2885,6 @@ msgstr "第 %1 行：file 行必須在最前面"
 #, kde-format
 msgid "line %1: the name %2 is longer than %3 letters"
 msgstr "第 %1 行：名稱 %2 超過 %3 個字母"
-
-#, kde-format
-msgid "line %1: the name %2 is used twice"
-msgstr "第 %1 行：名稱 %2 用了兩次"
 
 #, kde-format
 msgid ""
@@ -2497,6 +3051,12 @@ msgid "operator %1 of %2 (%3): %4"
 msgstr "運算子 %1/%2 (%3)：%4"
 
 #, kde-format
+msgid ""
+"operator %1 of %2 (%3): a picture of %4 by %5 pixels does not fit the memory "
+"limit of %6 MB"
+msgstr "運算子 %1 / %2 (%3)：%4 × %5 像素的影像超出了 %6 MB 的記憶體限制"
+
+#, kde-format
 msgid "operator %1 says it is on page %2; the file has %3 pages"
 msgstr "運算子 %1 寫著在頁面 %2 上；檔案有 %3 個頁面"
 
@@ -2595,6 +3155,9 @@ msgstr "記憶體不足：事件"
 
 msgid "out of memory for the file"
 msgstr "記憶體不足：檔案"
+
+msgid "out of memory for the fitter's answer"
+msgstr "記憶體不足，無法處理擬合器的答案"
 
 msgid "out of memory for the graph"
 msgstr "記憶體不足：圖"
@@ -2704,6 +3267,12 @@ msgid "the bytes are not a packed graph (STG2)"
 msgstr "這些位元組不是封裝圖 (STG2)"
 
 #, kde-format
+msgid ""
+"the canvas is %1 pixels; operators without a size of their own are drawn at "
+"%2 to %3"
+msgstr "畫布為 %1 像素；沒有自身尺寸的運算子按 %2 到 %3 繪製"
+
+#, kde-format
 msgid "the chunk is of kind 0x%1, a werkkzeug3 document is 0x%2"
 msgstr "區塊的種類是 0x%1，而 werkkzeug3 文件是 0x%2"
 
@@ -2719,9 +3288,9 @@ msgstr "當有內容位於後方時，最深的高度（%1）必須低於表面�
 
 #, kde-format
 msgid ""
-"the depth behind (%1) and in front (%2) must be 0 to 64 pixels (for an eye "
-"1920 wide)"
-msgstr "後方（%1）和前方（%2）的深度必須為 0 到 64 像素（以 1920 寬的一隻眼計算）"
+"the depth behind (%1) and in front (%2) are distances: each must be 0 or "
+"more, and a number"
+msgstr "後方深度 (%1) 和前方深度 (%2) 是距離：各自必須是不小於 0 的數字"
 
 msgid ""
 "the document is not stereo: it names no picture with a relief and no pair of "
@@ -2939,6 +3508,78 @@ msgid ""
 "the file's stereo values are written in form %1; this program reads form %2"
 msgstr "檔案的立體值以形式 %1 寫成；本程式讀取形式 %2"
 
+#, kde-format
+msgid "the fitter's answer has more than %1 operators"
+msgstr "擬合器的答案中運算子超過 %1 個"
+
+msgid ""
+"the fitter's answer has no out line: it does not say which operator is the "
+"picture"
+msgstr "擬合器的答案沒有 out 行：沒有說明哪個運算子是影像"
+
+#, kde-format
+msgid "the fitter's answer, line %1: \"%2\" is not a word in hexadecimal"
+msgstr "擬合器的答案，第 %1 行：「%2」不是十六進位的字"
+
+#, kde-format
+msgid ""
+"the fitter's answer, line %1: %2 carries a text, and placing an operator "
+"with a text is not built yet"
+msgstr ""
+"擬合器的答案，第 %1 行：%2 帶有文字，而放置帶文字的運算子的功能尚未建置"
+
+#, kde-format
+msgid "the fitter's answer, line %1: %2 does not make a picture"
+msgstr "擬合器的答案，第 %1 行：%2 不產生影像"
+
+#, kde-format
+msgid ""
+"the fitter's answer, line %1: %2 gives more than the %3 parameter words %4 "
+"has"
+msgstr "擬合器的答案，第 %1 行：%2 給出的參數字多於 %4 所具有的 %3 個"
+
+#, kde-format
+msgid "the fitter's answer, line %1: %2 has %3 inputs; %4 takes %5 to %6"
+msgstr "擬合器的答案，第 %1 行：%2 有 %3 個輸入；%4 接受 %5 到 %6 個"
+
+#, kde-format
+msgid ""
+"the fitter's answer, line %1: %2 has %3 parameter words, more than a placed "
+"procedure holds"
+msgstr ""
+"擬合器的答案，第 %1 行：%2 有 %3 個參數字，超過了放置的程序所能容納的數量"
+
+#, kde-format
+msgid "the fitter's answer, line %1: %2 has more than %3 inputs"
+msgstr "擬合器的答案，第 %1 行：%2 的輸入超過 %3 個"
+
+#, kde-format
+msgid ""
+"the fitter's answer, line %1: %2 takes %3, which no line before it makes"
+msgstr "擬合器的答案，第 %1 行：%2 使用 %3，但之前沒有任何一行產生它"
+
+#, kde-format
+msgid ""
+"the fitter's answer, line %1: an operator line is NAME OPERATOR INPUTS WORDS"
+msgstr "擬合器的答案，第 %1 行：運算子行的形式為 NAME OPERATOR INPUTS WORDS"
+
+#, kde-format
+msgid ""
+"the fitter's answer, line %1: out names %2, which no line before it makes"
+msgstr "擬合器的答案，第 %1 行：out 指向 %2，但之前沒有任何一行產生它"
+
+#, kde-format
+msgid "the fitter's answer, line %1: out names no operator"
+msgstr "擬合器的答案，第 %1 行：out 沒有指向任何運算子"
+
+#, kde-format
+msgid "the fitter's answer, line %1: the name %2 is used twice"
+msgstr "擬合器的答案，第 %1 行：名稱 %2 使用了兩次"
+
+#, kde-format
+msgid "the fitter's answer, line %1: there is no operator %2 in this program"
+msgstr "擬合器的答案，第 %1 行：本程式中沒有運算子 %2"
+
 msgid "the font renderer (the Text operator) is not built into this version"
 msgstr "此版本未包含字型算繪器（Text 運算子）"
 
@@ -3000,6 +3641,13 @@ msgstr "缺少運算子二進位物件之前的標記（位元組 %1）"
 #, kde-format
 msgid "the memory limit is %1 MB; it must be 1 to 65536"
 msgstr "記憶體限制為 %1 MB；必須在 1 到 65536 之間"
+
+#, kde-format
+msgid ""
+"the name %1.%2 is longer than the %3 bytes werkkzeug3 gives a name; choose a "
+"shorter name for the procedure"
+msgstr ""
+"名稱 %1.%2 超過了 werkkzeug3 給名稱的 %3 位元組；請為程序選擇更短的名稱"
 
 msgid "the number of operators above it is not what its class takes"
 msgstr "它上方的運算子數量不是其類別所接受的數量"
@@ -3063,6 +3711,10 @@ msgstr "封裝圖的 height 運算子 %1 不存在"
 msgid "the packed graph's lit operator %1 does not exist"
 msgstr "封裝圖的 lit 運算子 %1 不存在"
 
+msgid ""
+"the page already holds operators; a procedure is placed on an empty page"
+msgstr "頁面上已有運算子；程序要放在空頁面上"
+
 #, kde-format
 msgid ""
 "the partner mode is 1 (apply and show), 2 (suggest only) or 3 (ask each "
@@ -3097,6 +3749,22 @@ msgid ""
 "the place at column %1, row %2, %3 wide, is taken: %4 stands at column %5, "
 "%6 wide"
 msgstr "第 %1 欄、第 %2 列、寬 %3 的位置已被佔用：%4 位於第 %5 欄，寬 %6"
+
+#, kde-format
+msgid ""
+"the procedure is %1 columns wide and a page has %2; it cannot be laid on one "
+"page"
+msgstr "程序寬 %1 欄，而頁面有 %2 欄；無法放在一個頁面上"
+
+#, kde-format
+msgid "the procedure needs more than the %1 rows of a page"
+msgstr "程序需要的列數超過頁面的 %1 列"
+
+#, kde-format
+msgid ""
+"the project already has an operator named %1; choose another name for the "
+"procedure"
+msgstr "專案中已有名為 %1 的運算子；請為程序選擇其他名稱"
 
 #, kde-format
 msgctxt "@info the order of a stereo file's eyes"
@@ -3236,9 +3904,24 @@ msgid "“%1” cannot be read, so nothing was written."
 msgstr "無法讀取「%1」，因此沒有寫入任何內容。"
 
 #, kde-format
+msgctxt "@info %1 a file, %2 the reader's reason"
+msgid "“%1” could not be read as a picture (%2). Nothing was changed."
+msgstr "無法將「%1」讀取為影像（%2）。未做任何變更。"
+
+#, kde-format
 msgctxt "@info %1 file name, %2 the system's reason"
 msgid "“%1” could not be read: %2"
 msgstr "無法讀取「%1」：%2"
+
+#, kde-format
+msgctxt "@info %1 is a file, %2 the packing the person chose"
+msgid ""
+"“%1” could not be taken apart as “%2”, the packing you chose: the shared "
+"reader finds no two eyes in it that way. Choose another packing, or “As the "
+"file says”."
+msgstr ""
+"無法按您選擇的排列方式「%2」拆分「%1」：共用讀取器無法以這種方式在其中找到兩"
+"隻眼睛。請選擇其他排列方式，或「依檔案所述」。"
 
 #, kde-format
 msgctxt "@info %1 is a file, %2 the system's reason"
@@ -3265,10 +3948,21 @@ msgstr "「%1」是您開啟的檔案。要用變更後的專案覆寫它嗎？�
 #, kde-format
 msgctxt "@info %1 is a file"
 msgid ""
+"“%1” needs nothing written: an MPO file says itself which picture is which "
+"eye's, and you chose no swap for it."
+msgstr ""
+"「%1」無需寫入任何內容：MPO 檔案自己說明了哪張影像屬於哪隻眼睛，而您沒有為它"
+"選擇交換。"
+
+#, kde-format
+msgctxt "@info %1 is a file"
+msgid ""
 "“%1” now carries its stereo mark itself, and read back it gives the same two "
 "eyes. The correction kept for it in this program is no longer needed and was "
 "forgotten."
-msgstr "「%1」現在自身帶有立體標記，重新讀回時給出同樣的兩隻眼。本程式中為它保存的校正已不再需要，已被清除。"
+msgstr ""
+"「%1」現在自身帶有立體標記，重新讀回時給出同樣的兩隻眼。本程式中為它保存的校"
+"正已不再需要，已被清除。"
 
 #, kde-format
 msgctxt "@info %1 file name, %2 the reason, a sentence"
@@ -3280,26 +3974,15 @@ msgctxt "@info %1 is a file"
 msgid ""
 "“%1” was read as one picture, not as a pair: the file does not say how its "
 "two eyes are packed. Choose its packing under “Input packing”."
-msgstr "「%1」被讀取為一幅影像，而不是一對：檔案沒有說明它的兩隻眼如何排列。請在「輸入排列」下選擇它的排列方式。"
+msgstr ""
+"「%1」被讀取為一幅影像，而不是一對：檔案沒有說明它的兩隻眼如何排列。請在「輸"
+"入排列」下選擇它的排列方式。"
 
 #, kde-format
 msgctxt "@info %1 is a file"
 msgid ""
 "“%1” was written, and read back it is not the stereo picture that was "
 "exported. Do not rely on that file; export again."
-msgstr "「%1」已寫入，但重新讀回時它不是所匯出的立體影像。請不要依賴該檔案；請重新匯出。"
-
-#, kde-format
-#~ msgctxt "@info"
-#~ msgid "Open a werkkzeug3 project to begin."
-#~ msgstr "開啟一個 werkkzeug3 專案以開始。"
-
-#, kde-format
-#~ msgctxt "@info accessible name"
-#~ msgid "Picture of the selected operator"
-#~ msgstr "所選運算子的影像"
-
-#, kde-format
-#~ msgctxt "@info shown on an empty page"
-#~ msgid "This page has no operators."
-#~ msgstr "此頁面沒有運算子。"
+msgstr ""
+"「%1」已寫入，但重新讀回時它不是所匯出的立體影像。請不要依賴該檔案；請重新匯"
+"出。"

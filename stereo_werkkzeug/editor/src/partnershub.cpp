@@ -1,5 +1,6 @@
 // Licence: BSD 2-clause, see ../../LICENSE.txt. The operators are Farbrausch's.
 #include "partnershub.h"
+#include "fittool.h"
 #include "compareview.h"
 #include "core.h"
 #include "drawing.h"
@@ -135,6 +136,7 @@ struct PartnersHub::Host {
         host.limits.seconds = hub->m_seconds;
         host.limits.text_rule = 0;
         host.limits.apart = 1;
+        host.limits.canvas = uint32_t(hub->m_canvas);
         host.user = hub;
         host.ask = &PartnersHub::askThunk;
         host.suggestion_waits = &PartnersHub::waitsThunk;
@@ -346,6 +348,7 @@ void PartnersHub::accept()
         connect(socket, &QLocalSocket::disconnected, this, [this, socket] {
             const QString name = socket->property("partner").toString();
             m_buffers.remove(socket);
+            m_waiting.remove(socket);
             if (Drawing *drawing = m_draws.take(socket)) { // nobody is left to hear the answer
                 drawing->stop();
                 drawing->deleteLater();
@@ -370,7 +373,7 @@ void PartnersHub::drain()
         again = false;
         const QList<QLocalSocket *> sockets = m_buffers.keys();
         for (QLocalSocket *socket : sockets) {
-            if (!m_buffers.contains(socket) || m_draws.contains(socket)) {
+            if (!m_buffers.contains(socket) || m_draws.contains(socket) || m_waiting.contains(socket)) {
                 continue; // gone, or its picture is still being drawn: its next call waits for that answer
             }
             const qsizetype nl = m_buffers[socket].indexOf('\n');
@@ -388,7 +391,7 @@ void PartnersHub::drain()
             handle(socket, line);
             m_busy = false;
             const QString tool = QJsonDocument::fromJson(line).object().value(QLatin1String("tool")).toString();
-            if (tool == QLatin1String("draw_texture")) {
+            if (tool == QLatin1String("draw_texture") || tool == QLatin1String("draw_stereo") || tool == QLatin1String("fit_picture")) {
                 m_heldByDrawMs = qMax(m_heldByDrawMs, held.elapsed());
             } else if (held.elapsed() > m_heldMs && m_askDialog.isNull()) { // the person's own time to answer is not the tool's
                 m_heldMs = held.elapsed();
@@ -512,7 +515,7 @@ void PartnersHub::handleDraw(QLocalSocket *socket, const QString &partner, const
     connect(drawing, &Drawing::finished, this, [this, socket, partner, args, id, generation](const Drawn &d) {
         drawEnded(socket, partner, args, id, generation, d);
     });
-    drawing->start(graph, m_memoryMb, m_seconds, begun.text_rule != 0);
+    drawing->start(graph, m_memoryMb, m_seconds, begun.text_rule != 0, m_canvas);
 }
 
 void PartnersHub::drawEnded(QLocalSocket *socket, const QString &partner, const QByteArray &args, quint32 id, quint32 generation, const Drawn &d)
@@ -553,6 +556,130 @@ void PartnersHub::drawEnded(QLocalSocket *socket, const QString &partner, const 
     QTimer::singleShot(0, this, &PartnersHub::drain); // what that partner sent meanwhile has its turn now
 }
 
+// draw_stereo: the two eyes are drawn by swz-draw from the stereo job of this moment, like the preview's.
+void PartnersHub::handleStereo(QLocalSocket *socket, const QString &partner, const QByteArray &args)
+{
+    const Host hostHolder(this);
+    swz_partner_draw_t begun{};
+    const int rc = swz_partner_stereo_begin(m_doc->handle(), &hostHolder.host, partner.toUtf8().constData(), args.constData(), size_t(args.size()), &begun);
+    if (rc != 0) {
+        answer(socket, true, rc == 2 ? QByteArray("The call's arguments are not a JSON object.") : QByteArray("The editor ran out of memory for the answer."), QByteArray());
+        return;
+    }
+    if (begun.refused) {
+        answer(socket, true, QByteArray(begun.text, qsizetype(begun.text_len)), QByteArray());
+        swz_free(begun.text);
+        return;
+    }
+    const QByteArray job(reinterpret_cast<const char *>(begun.graph), qsizetype(begun.graph_len));
+    swz_free(begun.graph);
+    const quint32 generation = m_doc->generation();
+    auto *drawing = new Drawing(this);
+    m_draws.insert(socket, drawing);
+    connect(drawing, &Drawing::finished, this, [this, socket, partner, args, generation](const Drawn &d) {
+        Drawing *under = m_draws.value(socket);
+        if (!under) {
+            return; // the partner left meanwhile
+        }
+        QElapsedTimer held;
+        held.start();
+        if (!d.ok) {
+            answer(socket, true, d.refusalEnglish.toUtf8(), QByteArray());
+        } else if (generation != m_doc->generation() || !m_doc->isOpen()) {
+            answer(socket, true, "The person opened another project while the two eyes were being drawn; call draw_stereo again.", QByteArray());
+        } else {
+            const Host holder(this);
+            swz_pair_t pair{};
+            pair.pair.width = d.width;
+            pair.pair.height = d.height;
+            pair.pair.rgba = reinterpret_cast<uint8_t *>(const_cast<char *>(d.rgba.constData())); // read only by the second half
+            pair.pair.ops = d.ops;
+            pair.pair.text_handed_on = d.textHandedOn;
+            pair.pair.seconds = d.seconds;
+            pair.pair.peak_bytes = d.peakBytes;
+            pair.eye_width = d.eyeWidth != 0 ? d.eyeWidth : d.width / 2;
+            pair.cut = d.cut;
+            pair.behind_px = d.behindPx;
+            pair.front_px = d.frontPx;
+            swz_partner_answer_t out{};
+            if (swz_partner_stereo_end(m_doc->handle(), &holder.host, partner.toUtf8().constData(), args.constData(), size_t(args.size()), &pair, &out) != 0) {
+                answer(socket, true, "The editor ran out of memory for the answer.", QByteArray());
+            } else {
+                answer(socket, out.refused != 0, QByteArray(out.text, qsizetype(out.text_len)), out.png_base64 ? QByteArray(out.png_base64, qsizetype(out.png_base64_len)) : QByteArray());
+                swz_free(out.text);
+                swz_free(out.png_base64);
+            }
+        }
+        m_draws.remove(socket);
+        under->deleteLater();
+        m_heldByDrawMs = qMax(m_heldByDrawMs, held.elapsed());
+        QTimer::singleShot(0, this, &PartnersHub::drain);
+    });
+    drawing->start(job, m_memoryMb, m_seconds, begun.text_rule != 0, m_canvas);
+}
+
+// fit_picture: the fitter runs in the window's Fit tool, on the picture the person chose; what it finds is laid
+// on its page by the tool's second half, as the partner's step, taken the way the person chose.
+void PartnersHub::handleFit(QLocalSocket *socket, const QString &partner, const QByteArray &args)
+{
+    const Host hostHolder(this);
+    swz_partner_fit_t begun{};
+    const int rc = swz_partner_fit_begin(m_doc->handle(), &hostHolder.host, partner.toUtf8().constData(), args.constData(), size_t(args.size()), &begun);
+    if (rc != 0) {
+        answer(socket, true, rc == 2 ? QByteArray("The call's arguments are not a JSON object.") : QByteArray("The editor ran out of memory for the answer."), QByteArray());
+        return;
+    }
+    if (begun.refused) {
+        answer(socket, true, QByteArray(begun.text, qsizetype(begun.text_len)), QByteArray());
+        swz_free(begun.text);
+        afterChange(partner, QStringLiteral("fit_picture"), true, QByteArray(), m_doc->appliedSteps(), 0);
+        return;
+    }
+    if (!m_fitTool) {
+        answer(socket, true, "This editor has no Fit tool.", QByteArray());
+        return;
+    }
+    const quint32 generation = m_doc->generation();
+    const QString name = partner.isEmpty() ? i18nc("a partner that gave no name", "an unnamed partner") : partner;
+    m_waiting.insert(socket);
+    log(i18nc("@info activity line", "%1 started the fitter on the picture you chose.", name));
+    m_fitTool->startForPartner(name, begun.which == SWZ_FIT_PHOTOGRAPH, QString::fromLatin1(begun.name), [this, socket, partner, args, generation](bool ok, const QString &refusalEnglish, const QString &fitName, const QList<QByteArray> &scripts) {
+        if (!m_waiting.contains(socket)) {
+            return; // the partner left meanwhile
+        }
+        if (!ok) {
+            answer(socket, true, refusalEnglish.toUtf8(), QByteArray());
+        } else if (generation != m_doc->generation() || !m_doc->isOpen()) {
+            answer(socket, true, "The person opened another project while the picture was being fitted; nothing was placed.", QByteArray());
+        } else {
+            const Host holder(this);
+            const char *texts[2] = {nullptr, nullptr};
+            size_t lens[2] = {0, 0};
+            for (int k = 0; k < scripts.size() && k < 2; ++k) {
+                texts[k] = scripts.at(k).constData();
+                lens[k] = size_t(scripts.at(k).size());
+            }
+            const quint32 appliedBefore = m_doc->appliedSteps();
+            swz_partner_answer_t out{};
+            m_busy = true; // the person may be asked about the step: no second call until this one has answered
+            const int rc2 = swz_partner_fit_end(m_doc->handle(), &holder.host, partner.toUtf8().constData(), args.constData(), size_t(args.size()), fitName.toLatin1().constData(), texts, lens, quint32(qMin(qsizetype(2), scripts.size())), &out);
+            m_busy = false;
+            if (rc2 != 0) {
+                answer(socket, true, "The editor ran out of memory for the answer.", QByteArray());
+            } else {
+                const QByteArray text(out.text, qsizetype(out.text_len));
+                answer(socket, out.refused != 0, text, QByteArray());
+                swz_free(out.text);
+                swz_free(out.png_base64);
+                const QJsonObject o = QJsonDocument::fromJson(text).object();
+                afterChange(partner, QStringLiteral("fit_picture"), out.refused != 0, text, appliedBefore, quint32(o.value(QLatin1String("procedure")).toInteger(o.value(QLatin1String("left")).toInteger(0))));
+            }
+        }
+        m_waiting.remove(socket);
+        QTimer::singleShot(0, this, &PartnersHub::drain);
+    });
+}
+
 void PartnersHub::handle(QLocalSocket *socket, const QByteArray &line)
 {
     const QJsonObject request = QJsonDocument::fromJson(line).object();
@@ -589,6 +716,14 @@ void PartnersHub::handle(QLocalSocket *socket, const QByteArray &line)
         handleDraw(socket, partner, args); // answered when the picture is there; the window goes on meanwhile
         return;
     }
+    if (tool == QLatin1String("draw_stereo")) {
+        handleStereo(socket, partner, args); // the two eyes are drawn the same way, outside the window's thread
+        return;
+    }
+    if (tool == QLatin1String("fit_picture")) {
+        handleFit(socket, partner, args); // the fitter runs in a process of its own; the Fit panel shows it
+        return;
+    }
     const Host hostHolder(this);
     const swz_partner_host_t &host = hostHolder.host;
     const quint32 appliedBefore = m_doc->appliedSteps();
@@ -607,8 +742,14 @@ void PartnersHub::handle(QLocalSocket *socket, const QByteArray &line)
     if (swz_partner_tool_changes(tool.toUtf8().constData()) != 1) {
         return; // a reading tool leaves the window as it is
     }
+    afterChange(partner, tool, answer.refused != 0, text, appliedBefore, quint32(request.value(QLatin1String("arguments")).toObject().value(QLatin1String("id")).toInteger(0)));
+}
+
+// What the window does after a partner's changing call: the journal's line, and where the person is told.
+void PartnersHub::afterChange(const QString &partner, const QString &tool, bool refused, const QByteArray &text, quint32 appliedBefore, quint32 shownId)
+{
     const QString name = partner.isEmpty() ? i18nc("a partner that gave no name", "an unnamed partner") : partner;
-    if (answer.refused) {
+    if (refused) {
         log(i18nc("@info activity line: partner, tool", "%1: %2 was refused.", name, tool));
         m_doc->changedOutside();
         return;
@@ -624,7 +765,7 @@ void PartnersHub::handle(QLocalSocket *socket, const QByteArray &line)
     if (outcome == QLatin1String("applied") || outcome == QLatin1String("taken")) {
         log(outcome == QLatin1String("applied") ? i18nc("@info activity line: partner, step", "%1 changed the project: %2", name, label)
                                                 : i18nc("@info activity line: partner, step", "You took %1's suggestion: %2", name, label));
-        Q_EMIT applied(quint32(request.value(QLatin1String("arguments")).toObject().value(QLatin1String("id")).toInteger(0)), name, label);
+        Q_EMIT applied(shownId, name, label);
     } else if (outcome == QLatin1String("held") || outcome == QLatin1String("waiting")) {
         log(i18nc("@info activity line", "%1 made a suggestion; it waits for your answer.", name));
         Q_EMIT notice(i18nc("@info", "%1 made a suggestion. Take it or drop it in the Partners panel.", name));

@@ -101,6 +101,12 @@ void CompareView::setLimits(int memoryMb, double seconds)
     m_soon.start();
 }
 
+void CompareView::setCanvas(int pixels)
+{
+    m_canvas = pixels;
+    m_soon.start();
+}
+
 void CompareView::setTextHandsOn(bool on)
 {
     m_textHandsOn = on;
@@ -164,7 +170,7 @@ void CompareView::refresh()
     auto start = [this](bool before, bool ok, const QByteArray &graph, const QString &refusal) {
         if (ok) {
             (before ? m_beforeDone : m_afterDone) = false;
-            (before ? m_before : m_after).start(graph, m_memoryMb, m_seconds, m_textHandsOn);
+            (before ? m_before : m_after).start(graph, m_memoryMb, m_seconds, m_textHandsOn, m_canvas);
         } else {
             (before ? m_beforeFacts : m_afterFacts)->setText(refusal);
         }

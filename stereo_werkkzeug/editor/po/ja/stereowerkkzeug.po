@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: stereowerkkzeug\n"
 "Report-Msgid-Bugs-To: https://github.com/Sparky-OS/sparky-stereo-os/issues\n"
-"POT-Creation-Date: 2026-11-11 15:23+0000\n"
+"POT-Creation-Date: 2026-11-11 18:14+0000\n"
 "PO-Revision-Date: 2026-11-11 12:00+0000\n"
 "Last-Translator: Daniel Campos Ramos\n"
 "Language-Team: Sparky Stereo OS\n"
@@ -144,6 +144,13 @@ msgid_plural "%1 operators below take it."
 msgstr[0] "下の %1 個のオペレーターがこれを受け取ります。"
 
 #, kde-format
+msgctxt ""
+"@item:inlistbox a step the fitter kept: how many operators the procedure has "
+"so far (%1, always several) and its size in bytes (%2)"
+msgid "%1 operators, %2 bytes"
+msgstr "オペレーター %1 個、%2 バイト"
+
+#, kde-format
 msgctxt "@info"
 msgid "%1 other operator would be marked as an error."
 msgid_plural "%1 other operators would be marked as errors."
@@ -153,6 +160,20 @@ msgstr[0] "ほかに %1 個のオペレーターがエラーとして印され�
 msgid "%1 parameter words; a texture operator has at most 32"
 msgstr ""
 "パラメーターワードが %1 個あります。テクスチャオペレーターは最大 32 個です"
+
+#, kde-format
+msgctxt "@info activity line"
+msgid "%1 started the fitter on the picture you chose."
+msgstr "%1 が、あなたの選んだ画像でフィッターを開始しました。"
+
+#, kde-format
+msgctxt "@info %1 is a partner's name"
+msgid ""
+"%1 started the fitter on the picture you chose. The Fit panel shows it; Stop "
+"ends it."
+msgstr ""
+"%1 が、あなたの選んだ画像でフィッターを開始しました。「画像をフィット」パネル"
+"に表示されます。「停止」で終了します。"
 
 #, kde-format
 msgctxt "@info:tooltip %1 a partner or person, %2 the step"
@@ -200,6 +221,11 @@ msgid "%1 was moved."
 msgstr "%1 を移動しました。"
 
 #, kde-format
+msgctxt "@item:inmenu a picture's size; %1 is a number of pixels"
+msgid "%1 × %1 Pixels"
+msgstr "%1 × %1 ピクセル"
+
+#, kde-format
 msgctxt "an operator's class and its name"
 msgid "%1 “%2”"
 msgstr "%1「%2」"
@@ -208,6 +234,11 @@ msgstr "%1「%2」"
 msgctxt "an operator's class and its name, for the journal"
 msgid "%1 “%2”"
 msgstr "%1「%2」"
+
+#, kde-format
+msgctxt "@info %1 a file's name, %2 %3 its size"
+msgid "%1, %2 × %3 pixels."
+msgstr "%1、%2 × %3 ピクセル。"
 
 #, kde-format
 msgctxt "@label a parameter's name, as werkkzeug3 writes it, before its value"
@@ -268,6 +299,11 @@ msgid "0x%1 is not a class of werkkzeug3"
 msgstr "0x%1 は werkkzeug3 のクラスではありません"
 
 #, kde-format
+msgctxt "@option:radio show the two pictures pixel for pixel"
+msgid "1:1"
+msgstr "1:1"
+
+#, kde-format
 msgctxt ""
 "@info added to the line that says the size the picture is shown at; %1 "
 "width, %2 height"
@@ -278,6 +314,15 @@ msgstr "、3D では片目 %1 × %2"
 msgctxt "@action:inmenu a small starting project"
 msgid "A Brick Wall"
 msgstr "レンガの壁"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"A JPEG file's stereo mark is looked for in files whose name ends in .jps: "
+"give the file that name and save the correction again."
+msgstr ""
+"JPEG ファイルのステレオマークは、名前が .jps で終わるファイルで探されます。"
+"ファイルにその名前を付けて、もう一度補正を保存してください。"
 
 #, kde-format
 msgctxt "@action:inmenu a small starting project"
@@ -302,6 +347,11 @@ msgid ""
 msgstr ""
 "これを超える描画は止められ、その旨が表示されます。制限はプレビューと、パート"
 "ナーが描くテクスチャの両方に適用されます。"
+
+#, kde-format
+msgctxt "@info"
+msgid "A fit is already running. Wait for it, or stop it first."
+msgstr "フィットはすでに実行中です。終わるのを待つか、先に停止してください。"
 
 #, kde-format
 msgctxt "@label:textbox %1 an operator class"
@@ -337,8 +387,33 @@ msgstr ""
 
 #, kde-format
 msgctxt "@item:inlistbox"
+msgid "A picture and its depth map, side by side"
+msgstr "画像とその深度マップ、サイドバイサイド"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "A picture and its depth map, top and bottom"
+msgstr "画像とその深度マップ、トップアンドボトム"
+
+#, kde-format
+msgctxt "@item:inlistbox"
 msgid "A picture and its relief"
 msgstr "画像とそのレリーフ"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "A picture with its depth map in a file beside it"
+msgstr "画像と、隣のファイルにある深度マップ"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "A picture, its depth, a layer in front and its depth"
+msgstr "画像、その深度、前面のレイヤーとその深度"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "A picture, its depth, the background and its depth"
+msgstr "画像、その深度、背景とその深度"
 
 #, kde-format
 msgctxt "@item:inlistbox"
@@ -477,6 +552,11 @@ msgid "Behind the surface:"
 msgstr "表面より奥:"
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "Blocks, alternating"
+msgstr "ブロック、交互"
+
+#, kde-format
 msgctxt "@label:spinbox a brightness of the relief, 0 to 255"
 msgid "Brightness of the deepest point:"
 msgstr "最も深い点の明るさ:"
@@ -538,6 +618,16 @@ msgstr "画像のチェックサム"
 
 #, kde-format
 msgctxt "@title:window"
+msgid "Choose a Picture to Fit"
+msgstr "フィットする画像を選ぶ"
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Choose a Picture…"
+msgstr "画像を選ぶ…"
+
+#, kde-format
+msgctxt "@title:window"
 msgid "Choose a Stereo Photograph"
 msgstr "ステレオ写真を選ぶ"
 
@@ -586,7 +676,10 @@ msgctxt "@info"
 msgid ""
 "Display Settings could not be opened: the program kcmshell6 was not found or "
 "did not start. Open System Settings and choose Display & Monitor there."
-msgstr "ディスプレイ設定を開けませんでした。プログラム kcmshell6 が見つからないか、起動しませんでした。システム設定を開き、「ディスプレイとモニタ」を選んでください。"
+msgstr ""
+"ディスプレイ設定を開けませんでした。プログラム kcmshell6 が見つからないか、起"
+"動しませんでした。システム設定を開き、「ディスプレイとモニタ」を選んでくださ"
+"い。"
 
 #, kde-format
 msgctxt "@action:inmenu"
@@ -608,6 +701,11 @@ msgid "Draw Past Text Operators"
 msgstr "Text オペレーターを飛ばして描く"
 
 #, kde-format
+msgctxt "@title:menu"
+msgid "Draw Procedures Without a Size At"
+msgstr "サイズを持たないプロシージャの描画サイズ"
+
+#, kde-format
 msgctxt "@title:tab"
 msgid "Drawing"
 msgstr "描画"
@@ -616,6 +714,21 @@ msgstr "描画"
 msgctxt "@action:button drop a partner's suggestion"
 msgid "Drop"
 msgstr "破棄"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Each step the fitter kept, with the size of the procedure so far. Each is "
+"one step in the journal: Undo walks back to the simpler procedure."
+msgstr ""
+"フィッターが残した各ステップと、その時点のプロシージャのサイズです。それぞれ"
+"がジャーナルの 1 ステップになり、「元に戻す」でより単純なプロシージャに戻れま"
+"す。"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Ends the fit that is running. Nothing is placed."
+msgstr "実行中のフィットを終了します。何も配置されません。"
 
 #, kde-format
 msgctxt "@title:window"
@@ -632,7 +745,9 @@ msgctxt "@info %1 is a file, %2 and %3 a size"
 msgid ""
 "Exported “%1”: a stereo PNG, the left eye first, each eye %2 × %3 pixels. It "
 "was read back and its stereo mark is in place."
-msgstr "「%1」を書き出しました。ステレオ PNG、左目が先、片目 %2 × %3 ピクセルです。読み戻して、ステレオのマークが正しい位置にあることを確かめました。"
+msgstr ""
+"「%1」を書き出しました。ステレオ PNG、左目が先、片目 %2 × %3 ピクセルです。読"
+"み戻して、ステレオのマークが正しい位置にあることを確かめました。"
 
 #, kde-format
 msgctxt "@info:credit"
@@ -640,9 +755,65 @@ msgid "Farbrausch"
 msgstr "Farbrausch"
 
 #, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Finds a procedure for a picture you choose: the fitter reads the picture's "
+"pixels and lays operators that draw a picture like it on a new page."
+msgstr ""
+"選んだ画像に合うプロシージャを見つけます。フィッターが画像のピクセルを読み、"
+"似た画像を描くオペレーターを新しいページに並べます。"
+
+#, kde-format
+msgctxt "@title:window find a procedure for a picture"
+msgid "Fit a Picture"
+msgstr "画像をフィット"
+
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Fit a Picture…"
+msgstr "画像をフィット…"
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Fit the Picture"
+msgstr "画像をフィットする"
+
+#, kde-format
 msgctxt "@option:check show the picture as large as its room allows"
 msgid "Fit the Picture"
 msgstr "画像を合わせる"
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Fit the Stereo Photograph"
+msgstr "ステレオ写真をフィットする"
+
+#, kde-format
+msgctxt ""
+"a step in the journal; %1 the procedure's name, %2 the step's number, %3 how "
+"many steps"
+msgid "Fit “%1”: step %2 of %3"
+msgstr "フィット「%1」: ステップ %2 / %3"
+
+#, kde-format
+msgctxt "@info %1 a page's name, %2 seconds"
+msgid ""
+"Fitted in %2 s. The procedure is on the page “%1”. Every operator can be "
+"changed, and Undo walks back step by step."
+msgstr ""
+"%2 秒でフィットしました。プロシージャはページ「%1」にあります。どのオペレー"
+"ターも変更でき、「元に戻す」で 1 ステップずつ戻れます。"
+
+#, kde-format
+msgctxt "@info %1 %2 names of pages, %3 seconds"
+msgid ""
+"Fitted in %3 s. The left eye's procedure is on the page “%1”, the right "
+"eye's on “%2”; they are now the project's two procedures. Every operator can "
+"be changed, and Undo walks back step by step."
+msgstr ""
+"%3 秒でフィットしました。左目のプロシージャはページ「%1」、右目のプロシージャ"
+"は「%2」にあり、プロジェクトの 2 つのプロシージャになりました。どのオペレー"
+"ターも変更でき、「元に戻す」で 1 ステップずつ戻れます。"
 
 #, kde-format
 msgctxt "@info:tooltip"
@@ -650,7 +821,10 @@ msgid ""
 "For a photograph whose eyes are the wrong way round. Kept for this one file "
 "in this program; the file itself is not changed. The procedures the program "
 "draws have no swap: each is drawn for its own eye."
-msgstr "左右の目が逆になっている写真のための設定です。このファイルだけについて、このプログラムの中に保存されます。ファイル自体は変更されません。プログラムが描くプロシージャには入れ替えはありません。それぞれが自分の目のために描かれます。"
+msgstr ""
+"左右の目が逆になっている写真のための設定です。このファイルだけについて、この"
+"プログラムの中に保存されます。ファイル自体は変更されません。プログラムが描く"
+"プロシージャには入れ替えはありません。それぞれが自分の目のために描かれます。"
 
 msgid "GeloetTex is not built yet"
 msgstr "GeloetTex はまだ組み込まれていません"
@@ -681,15 +855,19 @@ msgid ""
 "How far the deepest point lies behind the picture's surface: pixels between "
 "the two eyes' pictures, for an eye 1920 pixels wide. It scales with the "
 "width of the eye the picture is shown in."
-msgstr "最も深い点が画像の表面からどれだけ奥にあるか。幅 1920 ピクセルの目に対する、左右の目の画像の間のピクセル数です。画像を表示する目の幅に合わせて拡大縮小されます。"
+msgstr ""
+"最も深い点が画像の表面からどれだけ奥にあるか。幅 1920 ピクセルの目に対する、"
+"左右の目の画像の間のピクセル数です。画像を表示する目の幅に合わせて拡大縮小さ"
+"れます。"
 
 #, kde-format
 msgctxt "@info:tooltip"
 msgid ""
 "How far the highest point stands in front of the picture's surface, in the "
-"same pixels. A texture lies mostly behind its surface; keep this to a few "
-"pixels."
-msgstr "最も高い点が画像の表面からどれだけ手前にあるか。単位は同じピクセルです。テクスチャはほとんどが表面より奥にあります。この値は数ピクセルにとどめてください。"
+"same pixels. A texture lies mostly behind its surface."
+msgstr ""
+"最も高い点が画像の表面よりどれだけ手前に出るかを、同じピクセル単位で指定しま"
+"す。テクスチャーの大部分は表面より奥にあります。"
 
 #, kde-format
 msgctxt "@info %1 is the way of working"
@@ -706,7 +884,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "How this file packs its two eyes. Kept for this one file in this program, "
 "beside its other settings; the file itself is not changed."
-msgstr "このファイルが 2 つの目をどう詰めているか。このファイルだけについて、ほかの設定と並べてこのプログラムの中に保存されます。ファイル自体は変更されません。"
+msgstr ""
+"このファイルが 2 つの目をどう詰めているか。このファイルだけについて、ほかの設"
+"定と並べてこのプログラムの中に保存されます。ファイル自体は変更されません。"
 
 #, kde-format
 msgctxt ""
@@ -729,12 +909,21 @@ msgid ""
 "In this view each eye would be %1 pixels, more than one surface holds, so "
 "the preview stays 2D. Choose a smaller render resolution per eye in the 3D "
 "menu, or show the picture once instead of three by three."
-msgstr "この表示では片目が %1 ピクセルになり、1 つのサーフェスに収まらないため、プレビューは 2D のままです。3D メニューで片目あたりのレンダリング解像度を小さくするか、3 × 3 ではなく画像を 1 枚で表示してください。"
+msgstr ""
+"この表示では片目が %1 ピクセルになり、1 つのサーフェスに収まらないため、プレ"
+"ビューは 2D のままです。3D メニューで片目あたりのレンダリング解像度を小さくす"
+"るか、3 × 3 ではなく画像を 1 枚で表示してください。"
 
 #, kde-format
 msgctxt "@label:listbox"
 msgid "Input packing:"
 msgstr "入力のパッキング:"
+
+#, kde-format
+msgctxt "@info %1 the side read, %2 the side before"
+msgid ""
+"It is read at %1 pixels on a side (a power of two), made smaller from %2."
+msgstr "一辺 %1 ピクセル (2 の累乗) で読み取られます。%2 から縮小されます。"
 
 #, kde-format
 msgctxt "@title:window every change with its author"
@@ -752,9 +941,19 @@ msgid "Larger"
 msgstr "拡大"
 
 #, kde-format
+msgctxt "@item:inlistbox which eye's picture and procedure are compared"
+msgid "Left eye"
+msgstr "左目"
+
+#, kde-format
 msgctxt "@label"
 msgid "Left eye:"
 msgstr "左目:"
+
+#, kde-format
+msgctxt "@item:inlistbox prefix"
+msgid "Left eye: "
+msgstr "左目: "
 
 #, kde-format
 msgctxt ""
@@ -778,21 +977,32 @@ msgid ""
 "Marked, the picture repeats at its edges and each eye keeps the picture's "
 "size. Unmarked, the same few columns are cut from both sides of both eyes, "
 "so that no strip shows in one eye only."
-msgstr "チェックを付けると、画像は端で繰り返し、片目ごとに画像の大きさを保ちます。チェックを外すと、両目の両側から同じ数列を切り落とし、片方の目だけに帯が見えないようにします。"
+msgstr ""
+"チェックを付けると、画像は端で繰り返し、片目ごとに画像の大きさを保ちます。"
+"チェックを外すと、両目の両側から同じ数列を切り落とし、片方の目だけに帯が見え"
+"ないようにします。"
 
 #, kde-format
 msgctxt "@info:tooltip"
 msgid ""
 "Marked, the preview shows a stereo project's picture with a picture for each "
-"eye, inside this window. Everything else in the window stays as it is."
-msgstr "チェックを付けると、プレビューはこのウィンドウの中で、ステレオのプロジェクトの画像を左右の目それぞれの画像で表示します。ウィンドウのほかの部分はそのままです。"
+"eye, inside this window. Everything else in the window stays as it is, and a "
+"project that is not stereo is shown as before. Unmark it to see stereo "
+"projects flat; the choice is kept."
+msgstr ""
+"チェックすると、プレビューはステレオプロジェクトの画像を、このウィンドウの中"
+"で目ごとに 1 枚ずつ表示します。ウィンドウのほかの部分はそのままで、ステレオで"
+"ないプロジェクトはこれまでどおり表示されます。ステレオプロジェクトを平面で見"
+"るにはチェックを外してください。この選択は保存されます。"
 
 #, kde-format
 msgctxt "@info:tooltip"
 msgid ""
 "Marked, the preview shows the stereo photograph the project works from, with "
 "the two procedures beside it once both eyes have one."
-msgstr "チェックを付けると、プレビューはプロジェクトの元になるステレオ写真を表示します。両目にプロシージャがあれば、その 2 つを隣に並べます。"
+msgstr ""
+"チェックを付けると、プレビューはプロジェクトの元になるステレオ写真を表示しま"
+"す。両目にプロシージャがあれば、その 2 つを隣に並べます。"
 
 #, kde-format
 msgctxt "@info:tooltip"
@@ -912,11 +1122,26 @@ msgstr ""
 #, kde-format
 msgctxt "@info"
 msgid ""
+"No picture is chosen. Choose the picture a procedure is to be found for."
+msgstr "画像が選ばれていません。プロシージャを見つけたい画像を選んでください。"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
 "No project is open to add an operator to. Start a new project or open one "
 "first."
 msgstr ""
 "オペレーターを追加するプロジェクトが開かれていません。先に新しいプロジェクト"
 "を開始するか、プロジェクトを開いてください。"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"No project is open to place a procedure in. Start a new project or open one "
+"first."
+msgstr ""
+"プロシージャを配置するプロジェクトが開かれていません。先に新しいプロジェクト"
+"を始めるか、プロジェクトを開いてください。"
 
 #, kde-format
 msgctxt "@info"
@@ -989,7 +1214,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "Opens the desktop's Display Settings, where each screen's 3D is turned on "
 "and its format, eye order and depth are set."
-msgstr "デスクトップのディスプレイ設定を開きます。そこで各画面の 3D を有効にし、形式、目の順序、奥行きを設定します。"
+msgstr ""
+"デスクトップのディスプレイ設定を開きます。そこで各画面の 3D を有効にし、形"
+"式、目の順序、奥行きを設定します。"
 
 #, kde-format
 msgctxt "@info accessible name"
@@ -1040,6 +1267,15 @@ msgstr "オペレーターの画像"
 msgctxt "@label"
 msgid "Picture:"
 msgstr "画像:"
+
+#, kde-format
+msgctxt "file dialog filters; keep the patterns in parentheses"
+msgid ""
+"Pictures (*.png *.jpg *.jpeg *.webp *.tif *.tiff *.bmp *.ppm *.avif *.heic "
+"*.jxl);;All files (*)"
+msgstr ""
+"画像 (*.png *.jpg *.jpeg *.webp *.tif *.tiff *.bmp *.ppm *.avif *.heic "
+"*.jxl);;すべてのファイル (*)"
 
 #, kde-format
 msgctxt "@option:check keep the preview on one operator"
@@ -1107,9 +1343,19 @@ msgid "Render Resolution per Eye"
 msgstr "片目あたりのレンダリング解像度"
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "Right eye"
+msgstr "右目"
+
+#, kde-format
 msgctxt "@label"
 msgid "Right eye:"
 msgstr "右目:"
+
+#, kde-format
+msgctxt "@item:inlistbox prefix"
+msgid "Right eye: "
+msgstr "右目: "
 
 #, kde-format
 msgctxt "@item:inlistbox"
@@ -1205,6 +1451,28 @@ msgstr ""
 "い。"
 
 #, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Starts the fitter on the chosen picture. It reads the picture's pixels and "
+"finds operators that draw a picture like it; what it finds is laid on a new "
+"page, where you can change every operator."
+msgstr ""
+"選んだ画像でフィッターを開始します。画像のピクセルを読み、似た画像を描くオペ"
+"レーターを見つけます。見つかったものは新しいページに配置され、どのオペレー"
+"ターも変更できます。"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Starts the fitter on the project's stereo photograph: once for the left "
+"eye's picture and once for the right eye's, each the regular way. The two "
+"procedures become the project's left and right procedures."
+msgstr ""
+"プロジェクトのステレオ写真でフィッターを開始します。左目の画像に 1 回、右目の"
+"画像に 1 回、どちらも通常の方法で行います。2 つのプロシージャがプロジェクトの"
+"左と右のプロシージャになります。"
+
+#, kde-format
 msgctxt "@title:column applied, undone or waiting"
 msgid "State"
 msgstr "状態"
@@ -1250,7 +1518,9 @@ msgctxt "file dialog filters; keep the patterns in parentheses"
 msgid ""
 "Stereo pictures (*.jps *.mpo *.pns *.png *.jpg *.jpeg *.tif *.tiff *.heic "
 "*.avif);;All files (*)"
-msgstr "ステレオ画像 (*.jps *.mpo *.pns *.png *.jpg *.jpeg *.tif *.tiff *.heic *.avif);;すべてのファイル (*)"
+msgstr ""
+"ステレオ画像 (*.jps *.mpo *.pns *.png *.jpg *.jpeg *.tif *.tiff *.heic "
+"*.avif);;すべてのファイル (*)"
 
 #, kde-format
 msgctxt "a step in the journal"
@@ -1286,6 +1556,16 @@ msgstr "ステレオ: レリーフの奥行き"
 msgctxt "a step in the journal; %1 is an operator"
 msgid "Stereo: the right eye is %1"
 msgstr "ステレオ: 右目は %1"
+
+#, kde-format
+msgctxt "a step in the journal"
+msgid "Stereo: the two eyes' procedures are the fitted ones"
+msgstr "ステレオ: 両目のプロシージャはフィットしたものです"
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Stop"
+msgstr "停止"
 
 #, kde-format
 msgctxt "a step in the journal: an operator"
@@ -1373,7 +1653,8 @@ msgstr "テクスチャ"
 #, kde-format
 msgctxt "@info"
 msgid "That is the project's own file. Choose another name for the picture."
-msgstr "それはプロジェクト自身のファイルです。画像には別の名前を選んでください。"
+msgstr ""
+"それはプロジェクト自身のファイルです。画像には別の名前を選んでください。"
 
 #, kde-format
 msgctxt "@item:inmenu render resolution per eye"
@@ -1394,11 +1675,80 @@ msgstr ""
 #, kde-format
 msgctxt "@info %1 is a file"
 msgid ""
-"The correction for “%1” was not written into the file: this version writes "
-"PNG's own stereo mark only, which holds two eyes side by side whose width is "
-"a multiple of 8. The file is untouched, and your correction stays kept for "
-"it in this program."
-msgstr "「%1」の補正はファイルに書き込まれませんでした。このバージョンが書き込めるのは PNG 自身のステレオのマークだけで、これは幅が 8 の倍数の 2 つの目を左右に並べたものを表します。ファイルは変更されておらず、補正はこのプログラムの中に保存されたままです。"
+"The correction for “%1” was not written into the file: a JPEG file's own "
+"stereo mark holds two eyes side by side, one over the other, or in "
+"alternating rows, and this picture is packed another way. The file is "
+"untouched, and your correction stays kept for it in this program."
+msgstr ""
+"「%1」の補正はファイルに書き込まれませんでした。JPEG ファイル自身のステレオ"
+"マークが表せるのは、サイドバイサイド、上下、または行交互の 2 つの目で、この画"
+"像は別の方法でパックされています。ファイルは変更されておらず、補正はこのプロ"
+"グラムにそのファイル用として保存されたままです。"
+
+#, kde-format
+msgctxt "@info %1 is a file"
+msgid ""
+"The correction for “%1” was not written into the file: a PNG file's own "
+"stereo mark holds two eyes side by side whose width is a multiple of 8, and "
+"this picture is not such a pair. The file is untouched, and your correction "
+"stays kept for it in this program."
+msgstr ""
+"「%1」の補正はファイルに書き込まれませんでした。PNG ファイル自身のステレオ"
+"マークが表せるのは、幅が 8 の倍数であるサイドバイサイドの 2 つの目で、この画"
+"像はそのようなペアではありません。ファイルは変更されておらず、補正はこのプロ"
+"グラムにそのファイル用として保存されたままです。"
+
+#, kde-format
+msgctxt "@info %1 is a file"
+msgid ""
+"The correction for “%1” was not written into the file: an MPO file holds two "
+"whole pictures, one for each eye, and its own mark says only which is which. "
+"A packing chosen by hand has no place in it. The file is untouched, and your "
+"correction stays kept for it in this program."
+msgstr ""
+"「%1」の補正はファイルに書き込まれませんでした。MPO ファイルは目ごとに 1 枚ず"
+"つ、2 枚の完全な画像を持ち、そのマークはどちらがどちらかを示すだけです。手で"
+"選んだパッキングを入れる場所はありません。ファイルは変更されておらず、補正は"
+"このプログラムにそのファイル用として保存されたままです。"
+
+#, kde-format
+msgctxt "@info %1 is a file"
+msgid ""
+"The correction for “%1” was not written into the file: how two eyes are made "
+"from a picture and its depth map is a choice of yours for viewing, and no "
+"picture format has a mark for it. The file is untouched, and your choice "
+"stays kept for it in this program."
+msgstr ""
+"「%1」の補正はファイルに書き込まれませんでした。画像とその深度マップから 2 つ"
+"の目をどう作るかは、表示のためのあなたの選択であり、それを表すマークを持つ画"
+"像形式はありません。ファイルは変更されておらず、選択はこのプログラムにその"
+"ファイル用として保存されたままです。"
+
+#, kde-format
+msgctxt "@info %1 is a file, %2 a number"
+msgid ""
+"The correction for “%1” was not written into the file: its two pictures "
+"should each carry a number that says whose eye's it is, and %2 such numbers "
+"were found. The file is untouched, and your correction stays kept for it in "
+"this program."
+msgstr ""
+"「%1」の補正はファイルに書き込まれませんでした。2 枚の画像はそれぞれ、どちら"
+"の目のものかを示す番号を持つはずですが、そのような番号は %2 個見つかりまし"
+"た。ファイルは変更されておらず、補正はこのプログラムにそのファイル用として保"
+"存されたままです。"
+
+#, kde-format
+msgctxt "@info %1 is a file"
+msgid ""
+"The correction for “%1” was not written into the file: this program writes "
+"the stereo marks of PNG, JPEG (JPS) and MPO files, and this file is none of "
+"them. The file is untouched, and your correction stays kept for it in this "
+"program."
+msgstr ""
+"「%1」の補正はファイルに書き込まれませんでした。このプログラムが書き込むのは "
+"PNG、JPEG (JPS)、MPO ファイルのステレオマークで、このファイルはそのどれでもあ"
+"りません。ファイルは変更されておらず、補正はこのプログラムにそのファイル用と"
+"して保存されたままです。"
 
 #, kde-format
 msgctxt "@info %1 is the system's reason"
@@ -1406,7 +1756,11 @@ msgid ""
 "The desktop offers stereo, and declaring this picture to it failed (%1), so "
 "the preview stays 2D. Turn 3D off and on again, or start the program again; "
 "if it fails again, the desktop's stereo support needs repair."
-msgstr "デスクトップはステレオに対応していますが、この画像の宣言に失敗しました (%1)。そのためプレビューは 2D のままです。3D をいったん切って入れ直すか、プログラムを起動し直してください。それでも失敗する場合は、デスクトップのステレオ対応の修復が必要です。"
+msgstr ""
+"デスクトップはステレオに対応していますが、この画像の宣言に失敗しました (%1)。"
+"そのためプレビューは 2D のままです。3D をいったん切って入れ直すか、プログラム"
+"を起動し直してください。それでも失敗する場合は、デスクトップのステレオ対応の"
+"修復が必要です。"
 
 #, kde-format
 msgctxt "@info"
@@ -1471,10 +1825,121 @@ msgid "The file does not say; by its shape it was read as: %1, %2."
 msgstr "ファイルには記述がありません。形から次のように読みました: %1、%2。"
 
 #, kde-format
+msgctxt "@info %1 a partner's name, %2 seconds"
+msgid ""
+"The fit %1 started has ended after %2 s; its procedure goes to the project "
+"the way you chose for partners."
+msgstr ""
+"%1 が開始したフィットは %2 秒で終わりました。そのプロシージャは、パートナーに"
+"ついてあなたが選んだ方法でプロジェクトに入ります。"
+
+#, kde-format
+msgctxt "@info %1 a partner's name"
+msgid ""
+"The fit %1 started has ended, and the fitter answered with several "
+"procedures for one picture. A partner's tool places one for each picture; "
+"start this fit yourself to place them all."
+msgstr ""
+"%1 が開始したフィットは終わりましたが、フィッターは 1 枚の画像に対して複数の"
+"プロシージャを返しました。パートナーのツールは画像 1 枚につき 1 つを配置しま"
+"す。すべてを配置するには、このフィットを自分で開始してください。"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The fit program (swz-fit) could not be started, so no picture can be fitted."
+msgstr ""
+"フィットプログラム (swz-fit) を開始できなかったため、画像をフィットできませ"
+"ん。"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The fit program (swz-fit) is not installed beside the editor, so no picture "
+"can be fitted. Install the package again."
+msgstr ""
+"フィットプログラム (swz-fit) がエディターの隣にインストールされていないため、"
+"画像をフィットできません。パッケージをインストールし直してください。"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The fit program ended on a fault of its own. It ran in a process of its own, "
+"so the project and the window are unharmed; nothing was placed."
+msgstr ""
+"フィットプログラムがそれ自身の障害で終了しました。独立したプロセスで動いてい"
+"たので、プロジェクトとウィンドウは無事です。何も配置されていません。"
+
+#, kde-format
+msgctxt "@info %1 is a number"
+msgid ""
+"The fit program ended without a procedure (exit status %1); nothing was "
+"placed."
+msgstr ""
+"フィットプログラムがプロシージャなしで終了しました (終了ステータス %1)。何も"
+"配置されていません。"
+
+#, kde-format
+msgctxt "@info %1 is the fitter's own sentence, in English"
+msgid "The fit was not made. The fitter says: %1"
+msgstr "フィットは行われませんでした。フィッターの説明: %1"
+
+#, kde-format
+msgctxt "@info"
+msgid "The fit was stopped. Nothing was placed."
+msgstr "フィットを停止しました。何も配置されていません。"
+
+#, kde-format
+msgctxt "@info %1 is a number of seconds"
+msgid "The fitter reads the left eye's picture: %1 s."
+msgstr "フィッターが左目の画像を読んでいます: %1 秒。"
+
+#, kde-format
+msgctxt "@info %1 is a number of seconds"
+msgid "The fitter reads the picture: %1 s."
+msgstr "フィッターが画像を読んでいます: %1 秒。"
+
+#, kde-format
+msgctxt "@info %1 is a number of seconds"
+msgid "The fitter reads the right eye's picture: %1 s."
+msgstr "フィッターが右目の画像を読んでいます: %1 秒。"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The fitter's own notes on what it measures in the picture and what it tries, "
+"as it writes them, in English."
+msgstr ""
+"フィッターが画像で測ったものと試したことについての、フィッター自身のメモで"
+"す。フィッターが書いたままの英語で表示されます。"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The fitter's procedure could not be placed; the reason is said in the "
+"window. Undo takes back what was placed of it."
+msgstr ""
+"フィッターのプロシージャを配置できませんでした。理由はウィンドウに表示されて"
+"います。「元に戻す」で、配置された分を取り消せます。"
+
+#, kde-format
 msgctxt "@info:credit"
 msgid ""
 "The maths the operators draw with: Rich Felker and the musl contributors"
 msgstr "オペレーターが描画に使う数学関数: Rich Felker と musl の貢献者"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The modern operators (Noise, Tiles, Ramp and the others the fitter builds "
+"with) draw at any size. This is the size the preview draws them at, in "
+"pixels on a side; werkkzeug3's own operators keep the size their parameters "
+"give."
+msgstr ""
+"モダンオペレーター (Noise、Tiles、Ramp など、フィッターが使うもの) はどのサイ"
+"ズでも描けます。これはプレビューがそれらを描くサイズで、一辺のピクセル数で"
+"す。werkkzeug3 自身のオペレーターは、パラメーターで指定されたサイズのままで"
+"す。"
 
 #, kde-format
 msgctxt "@info"
@@ -1518,6 +1983,61 @@ msgstr ""
 "ンドウに届きません。"
 
 #, kde-format
+msgctxt "@label the picture the fitter read"
+msgid "The picture"
+msgstr "画像"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The picture a procedure is to be found for: a photograph of a surface, or "
+"any picture. It is only read; nothing is written to it."
+msgstr ""
+"プロシージャを見つけたい画像です。表面の写真でも、どんな画像でもかまいませ"
+"ん。読み取られるだけで、何も書き込まれません。"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The picture and the procedure pixel for pixel, at the same place: scrolling "
+"one scrolls the other."
+msgstr ""
+"画像とプロシージャを同じ位置でピクセル等倍で表示します。一方をスクロールする"
+"と、もう一方もスクロールします。"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "The picture and the procedure, each whole, fitted to its room."
+msgstr "画像とプロシージャを、それぞれ全体が収まるように表示します。"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The picture could not be written for the fitter: no room in the folder for "
+"temporary files."
+msgstr ""
+"フィッター用に画像を書き出せませんでした。一時ファイルのフォルダーに空きがあ"
+"りません。"
+
+#, kde-format
+msgctxt "@info %1 %2 the picture's size, %3 the square's side"
+msgid ""
+"The picture is %1 × %2 pixels; the fitter reads its largest square, %3 "
+"pixels on a side, from the middle."
+msgstr ""
+"画像は %1 × %2 ピクセルです。フィッターは中央から、一辺 %3 ピクセルの最大の正"
+"方形を読み取ります。"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The picture is smaller than 64 pixels on a side. The fitter reads a square "
+"of 64 pixels or more."
+msgstr ""
+"画像の一辺が 64 ピクセル未満です。フィッターは 64 ピクセル以上の正方形を読み"
+"取ります。"
+
+#, kde-format
 msgctxt "@option:check"
 msgid "The picture tiles"
 msgstr "画像はタイル状に繰り返す"
@@ -1527,7 +2047,9 @@ msgctxt "@info"
 msgid ""
 "The preview is in a window of its own, where it cannot show 3D. Put it back "
 "into the main window to see the picture in 3D."
-msgstr "プレビューが独立したウィンドウにあり、そこでは 3D を表示できません。画像を 3D で見るには、メインウィンドウに戻してください。"
+msgstr ""
+"プレビューが独立したウィンドウにあり、そこでは 3D を表示できません。画像を "
+"3D で見るには、メインウィンドウに戻してください。"
 
 #, kde-format
 msgctxt "@info"
@@ -1543,12 +2065,38 @@ msgctxt "@info"
 msgid ""
 "The preview shows no stereo picture to export. Select the project's stereo "
 "picture (the Stereo panel names it) and try again."
-msgstr "プレビューには書き出せるステレオ画像が表示されていません。プロジェクトのステレオ画像 (「ステレオ」パネルに示されています) を選択して、もう一度試してください。"
+msgstr ""
+"プレビューには書き出せるステレオ画像が表示されていません。プロジェクトのステ"
+"レオ画像 (「ステレオ」パネルに示されています) を選択して、もう一度試してくだ"
+"さい。"
+
+#, kde-format
+msgctxt "@label the picture the found procedure draws"
+msgid "The procedure"
+msgstr "プロシージャ"
+
+#, kde-format
+msgctxt "@info %1 %2 a size, %3 a number of operators"
+msgid ""
+"The procedure is drawn at the picture's size, %1 × %2 pixels, from %3 "
+"operators."
+msgstr ""
+"プロシージャは画像のサイズ %1 × %2 ピクセルで、%3 個のオペレーターから描かれ"
+"ます。"
 
 #, kde-format
 msgctxt "@info"
 msgid "The project has changes that are not saved. Save them?"
 msgstr "プロジェクトに保存していない変更があります。保存しますか？"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The project has no stereo photograph with two eyes to fit. Choose one in the "
+"Stereo panel first."
+msgstr ""
+"プロジェクトには、フィットする 2 つの目を持つステレオ写真がありません。先に"
+"「ステレオ」パネルで選んでください。"
 
 #, kde-format
 msgctxt "@info %1 the reason, a sentence"
@@ -1576,7 +2124,24 @@ msgid ""
 "The size of each eye's picture as it is handed to the desktop. The picture's "
 "own size hands over every pixel as it was drawn; a smaller size makes large "
 "pictures lighter to show."
-msgstr "デスクトップに渡すときの片目の画像の大きさです。画像そのものの大きさでは、すべてのピクセルを描かれたとおりに渡します。小さくすると、大きな画像の表示が軽くなります。"
+msgstr ""
+"デスクトップに渡すときの片目の画像の大きさです。画像そのものの大きさでは、す"
+"べてのピクセルを描かれたとおりに渡します。小さくすると、大きな画像の表示が軽"
+"くなります。"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The square the fitter reads. The procedure is shown beside it once it is "
+"found."
+msgstr ""
+"フィッターが読み取る正方形です。プロシージャが見つかると、その隣に表示されま"
+"す。"
+
+#, kde-format
+msgctxt "@info accessible name"
+msgid "The steps the fitter kept"
+msgstr "フィッターが残したステップ"
 
 #, kde-format
 msgctxt "@info %1 is a file"
@@ -1584,7 +2149,10 @@ msgid ""
 "The stereo mark was written into “%1”, and read back the file did not give "
 "the same two eyes, so the file was put back as it was. Your correction stays "
 "kept for it in this program."
-msgstr "ステレオのマークを「%1」に書き込みましたが、読み戻すと同じ 2 つの目になりませんでした。そのためファイルを元に戻しました。補正はこのプログラムの中に保存されたままです。"
+msgstr ""
+"ステレオのマークを「%1」に書き込みましたが、読み戻すと同じ 2 つの目になりませ"
+"んでした。そのためファイルを元に戻しました。補正はこのプログラムの中に保存さ"
+"れたままです。"
 
 #, kde-format
 msgctxt "@info what the preview shows"
@@ -1601,7 +2169,9 @@ msgctxt "@info %1 is a file"
 msgid ""
 "The stereo photograph “%1” cannot be read: the file is not there, or may not "
 "be read. The project keeps its name; choose the photograph again."
-msgstr "ステレオ写真「%1」を読めません。ファイルがないか、読み取りが許可されていません。プロジェクトはその名前を保持しています。写真を選び直してください。"
+msgstr ""
+"ステレオ写真「%1」を読めません。ファイルがないか、読み取りが許可されていませ"
+"ん。プロジェクトはその名前を保持しています。写真を選び直してください。"
 
 #, kde-format
 msgctxt "@info"
@@ -1613,11 +2183,36 @@ msgstr ""
 "バイト文字 (Latin-1) で保持するため、この文字は扱えません。"
 
 #, kde-format
+msgctxt "@info"
+msgid ""
+"The two eyes are made from the picture and its depth map by the edition's "
+"shared library, its own way: for this layout it takes no other choice yet."
+msgstr ""
+"2 つの目は、画像とその深度マップから、エディションの共有ライブラリーがそれ自"
+"身の方法で作ります。このレイアウトでは、まだほかの選択を受け付けません。"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The two eyes are made from the picture and its depth map by the edition's "
+"shared library; how is chosen below."
+msgstr ""
+"2 つの目は、画像とその深度マップから、エディションの共有ライブラリーが作りま"
+"す。方法は下で選べます。"
+
+#, kde-format
+msgctxt "@title:group"
+msgid "The two eyes from the depth map"
+msgstr "深度マップから作る 2 つの目"
+
+#, kde-format
 msgctxt "@info %1 is a file"
 msgid ""
 "The two eyes of “%1” have two sizes; a pair needs eyes of one size, and "
 "nothing is resized."
-msgstr "「%1」の 2 つの目の大きさが異なります。ペアには同じ大きさの目が必要で、大きさの変更は行いません。"
+msgstr ""
+"「%1」の 2 つの目の大きさが異なります。ペアには同じ大きさの目が必要で、大きさ"
+"の変更は行いません。"
 
 #, kde-format
 msgctxt "@info"
@@ -1625,7 +2220,11 @@ msgid ""
 "This desktop takes no stereo declaration, so the preview stays 2D. 3D needs "
 "a desktop that shows each eye its own picture, as the Stereo KWin desktop "
 "does; there, Display Settings turn a screen's 3D on."
-msgstr "このデスクトップはステレオの宣言を受け付けないため、プレビューは 2D のままです。3D には、Stereo KWin デスクトップのように、左右の目それぞれに画像を表示するデスクトップが必要です。そこでは、ディスプレイ設定で画面の 3D を有効にします。"
+msgstr ""
+"このデスクトップはステレオの宣言を受け付けないため、プレビューは 2D のままで"
+"す。3D には、Stereo KWin デスクトップのように、左右の目それぞれに画像を表示す"
+"るデスクトップが必要です。そこでは、ディスプレイ設定で画面の 3D を有効にしま"
+"す。"
 
 #, kde-format
 msgctxt "@info"
@@ -1688,6 +2287,11 @@ msgstr "トップアンドボトム"
 msgctxt "@item:inlistbox"
 msgid "Two pictures in one file"
 msgstr "1 つのファイルに 2 枚の画像"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Two pictures, one after the other"
+msgstr "2 枚の画像、順番に"
 
 #, kde-format
 msgctxt "@item:inlistbox"
@@ -1756,12 +2360,24 @@ msgctxt "@info:tooltip"
 msgid ""
 "What makes this project stereo. It is a value of the project: changed by a "
 "step you can undo, and saved when you save."
-msgstr "このプロジェクトをステレオにするもの。プロジェクトの値です。元に戻せるステップで変更され、保存するときに保存されます。"
+msgstr ""
+"このプロジェクトをステレオにするもの。プロジェクトの値です。元に戻せるステッ"
+"プで変更され、保存するときに保存されます。"
 
 #, kde-format
 msgctxt "@info accessible name"
 msgid "What partners did"
 msgstr "パートナーが行ったこと"
+
+#, kde-format
+msgctxt "@option:check"
+msgid "What the Fitter Reads"
+msgstr "フィッターが読んだもの"
+
+#, kde-format
+msgctxt "@option:radio show the two pictures whole"
+msgid "Whole"
+msgstr "全体"
 
 #, kde-format
 msgctxt "@action:button"
@@ -1779,14 +2395,20 @@ msgid ""
 "Writes the packing and the eye order into the photograph itself, as its "
 "format's own stereo mark, so that every program reads it right. The file is "
 "changed only when you press this."
-msgstr "パッキングと目の順序を、写真の形式自身のステレオのマークとして写真そのものに書き込みます。どのプログラムでも正しく読めるようになります。ファイルが変更されるのは、このボタンを押したときだけです。"
+msgstr ""
+"パッキングと目の順序を、写真の形式自身のステレオのマークとして写真そのものに"
+"書き込みます。どのプログラムでも正しく読めるようになります。ファイルが変更さ"
+"れるのは、このボタンを押したときだけです。"
 
 #, kde-format
 msgctxt "@info:tooltip"
 msgid ""
 "Writes the two eyes the preview shows to a new file you name: a stereo PNG "
 "(.pns), the left eye first, marked so that stereo viewers show it in 3D."
-msgstr "プレビューに表示されている 2 つの目を、名前を付けた新しいファイルに書き込みます。ステレオ PNG (.pns) で、左目が先、ステレオ対応のビューアが 3D で表示できるようにマークされます。"
+msgstr ""
+"プレビューに表示されている 2 つの目を、名前を付けた新しいファイルに書き込みま"
+"す。ステレオ PNG (.pns) で、左目が先、ステレオ対応のビューアが 3D で表示でき"
+"るようにマークされます。"
 
 #, kde-format
 msgctxt "@info"
@@ -1876,6 +2498,9 @@ msgid ""
 "first"
 msgstr ""
 "パートナーの提案が人の返事を待っています。先に採用するか破棄してください"
+
+msgid "a placed procedure needs a name"
+msgstr "配置するプロシージャには名前が必要です"
 
 #, kde-format
 msgid "a spline counts %1 channels, more than the file can hold"
@@ -2033,10 +2658,6 @@ msgstr "%1 行目: \"%2\" は数ではありません"
 #, kde-format
 msgid "line %1: \"%2\" is not a word"
 msgstr "%1 行目: \"%2\" はワードではありません"
-
-#, kde-format
-msgid "line %1: \"%2\" is not a word in hexadecimal"
-msgstr "%1 行目: \"%2\" は 16 進のワードではありません"
 
 #, kde-format
 msgid "line %1: %2 %3: %4 values, the operator takes %5"
@@ -2317,11 +2938,11 @@ msgstr ""
 
 #, kde-format
 msgid ""
-"line %1: depth: sunk %2 and pop %3 must be 0 to 64 pixels (for an eye 1920 "
-"wide)"
+"line %1: depth: sunk %2 and pop %3 are distances: each must be 0 or more, "
+"and a number"
 msgstr ""
-"%1 行目: depth: 沈み %2 と飛び出し %3 は 0 から 64 ピクセル (片目の幅 1920 の"
-"場合) でなければなりません"
+"%1 行目: depth: 沈み %2 と飛び出し %3 は距離です。それぞれ 0 以上の数値でなけ"
+"ればなりません"
 
 #, kde-format
 msgid ""
@@ -2391,11 +3012,15 @@ msgstr "%1 行目: ページ %2 のスプラインですが、テキストは %3
 
 #, kde-format
 msgid "line %1: stereo kind is relief, pair or photograph, not %2"
-msgstr "%1 行目: ステレオの種類は relief、pair、photograph のいずれかで、%2 ではありません"
+msgstr ""
+"%1 行目: ステレオの種類は relief、pair、photograph のいずれかで、%2 ではあり"
+"ません"
 
 #, kde-format
 msgid "line %1: stereo names operator %2; the text has %3"
-msgstr "%1 行目: stereo がオペレーター %2 を指していますが、テキストには %3 個しかありません"
+msgstr ""
+"%1 行目: stereo がオペレーター %2 を指していますが、テキストには %3 個しかあ"
+"りません"
 
 #, kde-format
 msgid "line %1: text after the end line"
@@ -2408,10 +3033,6 @@ msgstr "%1 行目: file 行は最初に置きます"
 #, kde-format
 msgid "line %1: the name %2 is longer than %3 letters"
 msgstr "%1 行目: 名前 %2 は %3 文字より長いです"
-
-#, kde-format
-msgid "line %1: the name %2 is used twice"
-msgstr "%1 行目: 名前 %2 が 2 回使われています"
 
 #, kde-format
 msgid ""
@@ -2592,6 +3213,14 @@ msgid "operator %1 of %2 (%3): %4"
 msgstr "オペレーター %1 / %2 (%3): %4"
 
 #, kde-format
+msgid ""
+"operator %1 of %2 (%3): a picture of %4 by %5 pixels does not fit the memory "
+"limit of %6 MB"
+msgstr ""
+"オペレーター %1 / %2 (%3): %4 × %5 ピクセルの画像は、メモリー上限 %6 MB に収"
+"まりません"
+
+#, kde-format
 msgid "operator %1 says it is on page %2; the file has %3 pages"
 msgstr ""
 "オペレーター %1 はページ %2 にあるとしていますが、ファイルは %3 ページです"
@@ -2698,6 +3327,9 @@ msgstr "メモリが足りません: イベント"
 msgid "out of memory for the file"
 msgstr "メモリが足りません: ファイル"
 
+msgid "out of memory for the fitter's answer"
+msgstr "フィッターの答えのためのメモリーが足りません"
+
 msgid "out of memory for the graph"
 msgstr "メモリが足りません: グラフ"
 
@@ -2797,11 +3429,14 @@ msgid "takes no input and has %1"
 msgstr "入力を受け取りませんが、%1 個あります"
 
 msgid "the PNG has no stereo mark (sTER): it is one picture, not a pair"
-msgstr "PNG にステレオのマーク (sTER) がありません。1 枚の画像であり、ペアではありません"
+msgstr ""
+"PNG にステレオのマーク (sTER) がありません。1 枚の画像であり、ペアではありま"
+"せん"
 
 msgid ""
 "the PNG's stereo mark (sTER) or its width is not as the specification asks"
-msgstr "PNG のステレオのマーク (sTER) または幅が、仕様の求めるとおりではありません"
+msgstr ""
+"PNG のステレオのマーク (sTER) または幅が、仕様の求めるとおりではありません"
 
 msgid "the bytes are neither typed text nor a packed graph (STG2)"
 msgstr ""
@@ -2809,6 +3444,14 @@ msgstr ""
 
 msgid "the bytes are not a packed graph (STG2)"
 msgstr "このバイト列はパックされたグラフ (STG2) ではありません"
+
+#, kde-format
+msgid ""
+"the canvas is %1 pixels; operators without a size of their own are drawn at "
+"%2 to %3"
+msgstr ""
+"キャンバスは %1 ピクセルです。自分のサイズを持たないオペレーターは %2 から "
+"%3 で描かれます"
 
 #, kde-format
 msgid "the chunk is of kind 0x%1, a werkkzeug3 document is 0x%2"
@@ -2822,18 +3465,24 @@ msgstr "規約 0x%1 のパラメーターワードは %2 個ですが、%3 個�
 msgid ""
 "the deepest height (%1) must be below the surface's (%2) when something lies "
 "behind"
-msgstr "奥にあるものがあるとき、最も深い高さ (%1) は表面の高さ (%2) より低くなければなりません"
+msgstr ""
+"奥にあるものがあるとき、最も深い高さ (%1) は表面の高さ (%2) より低くなければ"
+"なりません"
 
 #, kde-format
 msgid ""
-"the depth behind (%1) and in front (%2) must be 0 to 64 pixels (for an eye "
-"1920 wide)"
-msgstr "奥 (%1) と手前 (%2) の奥行きは 0 から 64 ピクセルでなければなりません (幅 1920 の目に対して)"
+"the depth behind (%1) and in front (%2) are distances: each must be 0 or "
+"more, and a number"
+msgstr ""
+"奥の深度 (%1) と手前の深度 (%2) は距離です。それぞれ 0 以上の数値でなければな"
+"りません"
 
 msgid ""
 "the document is not stereo: it names no picture with a relief and no pair of "
 "eyes"
-msgstr "ドキュメントはステレオではありません。レリーフ付きの画像も、左右の目のペアも指定されていません"
+msgstr ""
+"ドキュメントはステレオではありません。レリーフ付きの画像も、左右の目のペアも"
+"指定されていません"
 
 #, kde-format
 msgid "the document is version %1; werkkzeug3 reads %2 to %3"
@@ -2882,7 +3531,9 @@ msgstr "描画プロセスが読み取れない応答を送りました"
 msgid ""
 "the edge cut of %1 columns on each side leaves nothing of a %2 pixel wide "
 "texture"
-msgstr "両側 %1 列ずつの端の切り落としでは、幅 %2 ピクセルのテクスチャが何も残りません"
+msgstr ""
+"両側 %1 列ずつの端の切り落としでは、幅 %2 ピクセルのテクスチャが何も残りませ"
+"ん"
 
 #, kde-format
 msgid "the eye width %1 is outside 8..16384"
@@ -3068,7 +3719,9 @@ msgstr "ファイルが途中で終わっています: 外側のヘッダー (�
 
 msgid ""
 "the file is not a whole PNG: a part of it is missing, damaged or out of place"
-msgstr "ファイルは完全な PNG ではありません。一部が欠けているか、壊れているか、位置がずれています"
+msgstr ""
+"ファイルは完全な PNG ではありません。一部が欠けているか、壊れているか、位置が"
+"ずれています"
 
 msgid "the file's stereo values are damaged"
 msgstr "ファイルのステレオの値が壊れています"
@@ -3076,7 +3729,96 @@ msgstr "ファイルのステレオの値が壊れています"
 #, kde-format
 msgid ""
 "the file's stereo values are written in form %1; this program reads form %2"
-msgstr "ファイルのステレオの値は形式 %1 で書かれています。このプログラムが読めるのは形式 %2 です"
+msgstr ""
+"ファイルのステレオの値は形式 %1 で書かれています。このプログラムが読めるのは"
+"形式 %2 です"
+
+#, kde-format
+msgid "the fitter's answer has more than %1 operators"
+msgstr "フィッターの答えには %1 個を超えるオペレーターがあります"
+
+msgid ""
+"the fitter's answer has no out line: it does not say which operator is the "
+"picture"
+msgstr ""
+"フィッターの答えに out 行がありません。どのオペレーターが画像なのかが示されて"
+"いません"
+
+#, kde-format
+msgid "the fitter's answer, line %1: \"%2\" is not a word in hexadecimal"
+msgstr "フィッターの答え、%1 行目: 「%2」は 16 進数のワードではありません"
+
+#, kde-format
+msgid ""
+"the fitter's answer, line %1: %2 carries a text, and placing an operator "
+"with a text is not built yet"
+msgstr ""
+"フィッターの答え、%1 行目: %2 はテキストを持っていますが、テキストを持つオペ"
+"レーターの配置はまだ作られていません"
+
+#, kde-format
+msgid "the fitter's answer, line %1: %2 does not make a picture"
+msgstr "フィッターの答え、%1 行目: %2 は画像を作りません"
+
+#, kde-format
+msgid ""
+"the fitter's answer, line %1: %2 gives more than the %3 parameter words %4 "
+"has"
+msgstr ""
+"フィッターの答え、%1 行目: %2 は、%4 が持つ %3 個のパラメーターワードより多く"
+"を指定しています"
+
+#, kde-format
+msgid "the fitter's answer, line %1: %2 has %3 inputs; %4 takes %5 to %6"
+msgstr ""
+"フィッターの答え、%1 行目: %2 の入力は %3 個です。%4 は %5 から %6 個を取りま"
+"す"
+
+#, kde-format
+msgid ""
+"the fitter's answer, line %1: %2 has %3 parameter words, more than a placed "
+"procedure holds"
+msgstr ""
+"フィッターの答え、%1 行目: %2 のパラメーターワードは %3 個で、配置するプロ"
+"シージャが持てる数を超えています"
+
+#, kde-format
+msgid "the fitter's answer, line %1: %2 has more than %3 inputs"
+msgstr "フィッターの答え、%1 行目: %2 の入力は %3 個を超えています"
+
+#, kde-format
+msgid ""
+"the fitter's answer, line %1: %2 takes %3, which no line before it makes"
+msgstr ""
+"フィッターの答え、%1 行目: %2 は %3 を取りますが、それより前の行はそれを作っ"
+"ていません"
+
+#, kde-format
+msgid ""
+"the fitter's answer, line %1: an operator line is NAME OPERATOR INPUTS WORDS"
+msgstr ""
+"フィッターの答え、%1 行目: オペレーターの行は NAME OPERATOR INPUTS WORDS の形"
+"です"
+
+#, kde-format
+msgid ""
+"the fitter's answer, line %1: out names %2, which no line before it makes"
+msgstr ""
+"フィッターの答え、%1 行目: out は %2 を指していますが、それより前の行はそれを"
+"作っていません"
+
+#, kde-format
+msgid "the fitter's answer, line %1: out names no operator"
+msgstr "フィッターの答え、%1 行目: out がオペレーターを指していません"
+
+#, kde-format
+msgid "the fitter's answer, line %1: the name %2 is used twice"
+msgstr "フィッターの答え、%1 行目: 名前 %2 が 2 回使われています"
+
+#, kde-format
+msgid "the fitter's answer, line %1: there is no operator %2 in this program"
+msgstr ""
+"フィッターの答え、%1 行目: このプログラムにオペレーター %2 はありません"
 
 msgid "the font renderer (the Text operator) is not built into this version"
 msgstr ""
@@ -3092,7 +3834,9 @@ msgstr "グラフにオペレーターがありません"
 
 msgid ""
 "the graph names no height picture, so there is no relief to give each eye"
-msgstr "グラフに高さの画像が指定されていないため、左右の目に与えるレリーフがありません"
+msgstr ""
+"グラフに高さの画像が指定されていないため、左右の目に与えるレリーフがありませ"
+"ん"
 
 #, kde-format
 msgid "the graph's result is operator %1; it has %2"
@@ -3113,7 +3857,8 @@ msgstr ""
 msgid ""
 "the heights of the deepest point, the surface and the highest point are "
 "whole numbers 0 to 255, not %1"
-msgstr "最も深い点、表面、最も高い点の高さは 0 から 255 の整数で、%1 ではありません"
+msgstr ""
+"最も深い点、表面、最も高い点の高さは 0 から 255 の整数で、%1 ではありません"
 
 #, kde-format
 msgid "the journal has %1 steps; step %2 does not exist"
@@ -3143,6 +3888,14 @@ msgstr "オペレーターのバイナリオブジェクトの前の印があり
 #, kde-format
 msgid "the memory limit is %1 MB; it must be 1 to 65536"
 msgstr "メモリ制限は %1 MB です。1 から 65536 でなければなりません"
+
+#, kde-format
+msgid ""
+"the name %1.%2 is longer than the %3 bytes werkkzeug3 gives a name; choose a "
+"shorter name for the procedure"
+msgstr ""
+"名前 %1.%2 は、werkkzeug3 が名前に与える %3 バイトより長くなっています。プロ"
+"シージャにもっと短い名前を選んでください"
 
 msgid "the number of operators above it is not what its class takes"
 msgstr "上にあるオペレーターの数が、そのクラスが受け取る数と違います"
@@ -3215,6 +3968,12 @@ msgstr "パックされたグラフの height オペレーター %1 はありま
 msgid "the packed graph's lit operator %1 does not exist"
 msgstr "パックされたグラフの lit オペレーター %1 はありません"
 
+msgid ""
+"the page already holds operators; a procedure is placed on an empty page"
+msgstr ""
+"ページにはすでにオペレーターがあります。プロシージャは空のページに配置されま"
+"す"
+
 #, kde-format
 msgid ""
 "the partner mode is 1 (apply and show), 2 (suggest only) or 3 (ask each "
@@ -3255,6 +4014,25 @@ msgstr ""
 "列 %1、行 %2、幅 %3 の場所はふさがっています: %4 が列 %5 に幅 %6 であります"
 
 #, kde-format
+msgid ""
+"the procedure is %1 columns wide and a page has %2; it cannot be laid on one "
+"page"
+msgstr ""
+"プロシージャの幅は %1 列で、ページは %2 列です。1 ページに並べられません"
+
+#, kde-format
+msgid "the procedure needs more than the %1 rows of a page"
+msgstr "プロシージャには、ページの %1 行より多くの行が必要です"
+
+#, kde-format
+msgid ""
+"the project already has an operator named %1; choose another name for the "
+"procedure"
+msgstr ""
+"プロジェクトにはすでに %1 という名前のオペレーターがあります。プロシージャに"
+"別の名前を選んでください"
+
+#, kde-format
 msgctxt "@info the order of a stereo file's eyes"
 msgid "the right eye first"
 msgstr "右目が先"
@@ -3265,17 +4043,23 @@ msgstr "ステレオの描画が、整合しない値で要求されました"
 #, kde-format
 msgid ""
 "the stereo kind is 0 (none), 1 (relief), 2 (pair) or 3 (photograph), not %1"
-msgstr "ステレオの種類は 0 (なし)、1 (レリーフ)、2 (ペア)、3 (写真) のいずれかで、%1 ではありません"
+msgstr ""
+"ステレオの種類は 0 (なし)、1 (レリーフ)、2 (ペア)、3 (写真) のいずれかで、%1 "
+"ではありません"
 
 msgid ""
 "the stereo picture is not complete: no operator of the document is named as "
 "the picture or as the left eye"
-msgstr "ステレオ画像が完成していません。ドキュメントのオペレーターが、画像または左目として指定されていません"
+msgstr ""
+"ステレオ画像が完成していません。ドキュメントのオペレーターが、画像または左目"
+"として指定されていません"
 
 msgid ""
 "the stereo picture is not complete: no operator of the document is named as "
 "the relief or as the right eye"
-msgstr "ステレオ画像が完成していません。ドキュメントのオペレーターが、レリーフまたは右目として指定されていません"
+msgstr ""
+"ステレオ画像が完成していません。ドキュメントのオペレーターが、レリーフまたは"
+"右目として指定されていません"
 
 #, kde-format
 msgid "the string has %1 bytes; werkkzeug3 reads at most %2"
@@ -3289,7 +4073,9 @@ msgstr ""
 msgid ""
 "the surface's height (%1) must be below the highest (%2) when something "
 "stands in front"
-msgstr "手前にあるものがあるとき、表面の高さ (%1) は最も高い高さ (%2) より低くなければなりません"
+msgstr ""
+"手前にあるものがあるとき、表面の高さ (%1) は最も高い高さ (%2) より低くなけれ"
+"ばなりません"
 
 msgid "the text has no end line: it was cut short"
 msgstr "テキストに end 行がありません。途中で切れています"
@@ -3308,7 +4094,9 @@ msgstr "時間制限は %1 秒です。0 より大きく、最大 1 日でなけ
 #, kde-format
 msgid ""
 "the two pictures are %1x%2 and %3x%4; they must match, nothing is resized"
-msgstr "2 枚の画像は %1x%2 と %3x%4 です。同じ大きさでなければならず、大きさの変更は行いません"
+msgstr ""
+"2 枚の画像は %1x%2 と %3x%4 です。同じ大きさでなければならず、大きさの変更は"
+"行いません"
 
 #, kde-format
 msgid "the wavelet needs even sides, the picture is %1x%2"
@@ -3404,9 +4192,25 @@ msgid "“%1” cannot be read, so nothing was written."
 msgstr "「%1」を読めないため、何も書き込みませんでした。"
 
 #, kde-format
+msgctxt "@info %1 a file, %2 the reader's reason"
+msgid "“%1” could not be read as a picture (%2). Nothing was changed."
+msgstr "「%1」を画像として読み込めませんでした (%2)。何も変更されていません。"
+
+#, kde-format
 msgctxt "@info %1 file name, %2 the system's reason"
 msgid "“%1” could not be read: %2"
 msgstr "「%1」を読み込めませんでした: %2"
+
+#, kde-format
+msgctxt "@info %1 is a file, %2 the packing the person chose"
+msgid ""
+"“%1” could not be taken apart as “%2”, the packing you chose: the shared "
+"reader finds no two eyes in it that way. Choose another packing, or “As the "
+"file says”."
+msgstr ""
+"「%1」を、あなたの選んだパッキング「%2」として分けられませんでした。共有リー"
+"ダーはその方法では 2 つの目を見つけられません。別のパッキングか「ファイルの記"
+"述どおり」を選んでください。"
 
 #, kde-format
 msgctxt "@info %1 is a file, %2 the system's reason"
@@ -3435,10 +4239,22 @@ msgstr ""
 #, kde-format
 msgctxt "@info %1 is a file"
 msgid ""
+"“%1” needs nothing written: an MPO file says itself which picture is which "
+"eye's, and you chose no swap for it."
+msgstr ""
+"「%1」には何も書き込む必要がありません。MPO ファイルは、どの画像がどちらの目"
+"のものかを自分で示しており、あなたは入れ替えを選んでいません。"
+
+#, kde-format
+msgctxt "@info %1 is a file"
+msgid ""
 "“%1” now carries its stereo mark itself, and read back it gives the same two "
 "eyes. The correction kept for it in this program is no longer needed and was "
 "forgotten."
-msgstr "「%1」は自分でステレオのマークを持つようになり、読み戻すと同じ 2 つの目になります。このプログラムの中に保存されていた補正は不要になったので、消去しました。"
+msgstr ""
+"「%1」は自分でステレオのマークを持つようになり、読み戻すと同じ 2 つの目になり"
+"ます。このプログラムの中に保存されていた補正は不要になったので、消去しまし"
+"た。"
 
 #, kde-format
 msgctxt "@info %1 file name, %2 the reason, a sentence"
@@ -3450,26 +4266,16 @@ msgctxt "@info %1 is a file"
 msgid ""
 "“%1” was read as one picture, not as a pair: the file does not say how its "
 "two eyes are packed. Choose its packing under “Input packing”."
-msgstr "「%1」は 1 枚の画像として読まれ、ペアとしては読まれませんでした。ファイルには 2 つの目の詰め方が記述されていません。「入力のパッキング」でパッキングを選んでください。"
+msgstr ""
+"「%1」は 1 枚の画像として読まれ、ペアとしては読まれませんでした。ファイルに"
+"は 2 つの目の詰め方が記述されていません。「入力のパッキング」でパッキングを選"
+"んでください。"
 
 #, kde-format
 msgctxt "@info %1 is a file"
 msgid ""
 "“%1” was written, and read back it is not the stereo picture that was "
 "exported. Do not rely on that file; export again."
-msgstr "「%1」を書き込みましたが、読み戻すと、書き出したステレオ画像ではありませんでした。このファイルは信用せず、もう一度書き出してください。"
-
-#, kde-format
-#~ msgctxt "@info"
-#~ msgid "Open a werkkzeug3 project to begin."
-#~ msgstr "werkkzeug3 プロジェクトを開いて始めてください。"
-
-#, kde-format
-#~ msgctxt "@info accessible name"
-#~ msgid "Picture of the selected operator"
-#~ msgstr "選択したオペレーターの画像"
-
-#, kde-format
-#~ msgctxt "@info shown on an empty page"
-#~ msgid "This page has no operators."
-#~ msgstr "このページにはオペレーターがありません。"
+msgstr ""
+"「%1」を書き込みましたが、読み戻すと、書き出したステレオ画像ではありませんで"
+"した。このファイルは信用せず、もう一度書き出してください。"

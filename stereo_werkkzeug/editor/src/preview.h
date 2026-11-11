@@ -33,6 +33,10 @@ public:
     bool pinned() const { return m_pinned; }
     void setLimits(int memoryMb, double seconds);
     void setTextHandsOn(bool on);
+    /// The side, in pixels, at which operators without a size of their own (the modern operators) are drawn: the
+    /// preview's picture, the two eyes, and what is exported from them. 512 is the first setting.
+    void setCanvas(int pixels);
+    int canvas() const { return m_canvas; }
     /// Off (the first setting): the colours as they are. On: the picture over a checked ground, through its alpha.
     void setShowAlpha(bool on);
     /// The SHA-256 of the picture now shown (width and height as two 32-bit numbers, then the RGBA bytes: the
@@ -96,6 +100,7 @@ private:
     int m_memoryMb = 256;
     double m_seconds = 30;
     bool m_textHandsOn = false;
+    int m_canvas = 512;
     Drawing m_drawing;
     QTimer m_soon;
     QImage m_image;

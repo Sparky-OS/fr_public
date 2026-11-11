@@ -12,6 +12,7 @@ target_include_directories(editor-proof PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
 target_link_libraries(editor-proof PRIVATE swzeditor Qt6::Test Qt6::DBus PkgConfig::WaylandClient)
 target_compile_definitions(editor-proof PRIVATE SWZ_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures" SWZ_REFERENCE_TABLE="${CMAKE_SOURCE_DIR}/../tests/reference/kkrieger-854.tsv")
 add_custom_command(TARGET editor-proof POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different "${SWZ_CORE_DIR}/swz-draw" "$<TARGET_FILE_DIR:editor-proof>/swz-draw")
+add_custom_command(TARGET editor-proof POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different "${SWZ_CORE_DIR}/swz-fit" "$<TARGET_FILE_DIR:editor-proof>/swz-fit")
 
 # the editor's catalogue is the one the built core prints
 add_test(NAME catalogue-current COMMAND ${CMAKE_COMMAND} -DWZ=${SWZ_CORE_DIR}/wz -DCATALOGUE=${CMAKE_SOURCE_DIR}/po/core-catalogue.tsv -DINC=${CMAKE_SOURCE_DIR}/src/coremessages.inc

@@ -19,6 +19,10 @@ struct Drawn {
     quint32 width = 0, height = 0, ops = 0, textHandedOn = 0;
     double seconds = 0;
     quint64 peakBytes = 0;
+    /// For the two eyes of a stereo job: the eye's width, the columns cut from each side of each eye, and the
+    /// parallax in pixels of the deepest and the highest point. 0 for a picture with one view.
+    quint32 eyeWidth = 0, cut = 0;
+    float behindPx = 0, frontPx = 0;
     /// The SHA-256 `wz manifest` prints: width and height as two 32-bit numbers, then every byte.
     QString checksum;
     /// When not ok: why, in the person's language, and as the core said it in English (for a partner).
@@ -35,7 +39,8 @@ public:
     ~Drawing() override;
 
     /// Draws a packed graph. A drawing still under way is ended first, without a word: a newer one replaced it.
-    void start(const QByteArray &graph, int memoryMb, double seconds, bool textHandsOn);
+    /// `canvas` is the side, in pixels, at which operators without a size of their own are drawn; 0 is 512.
+    void start(const QByteArray &graph, int memoryMb, double seconds, bool textHandsOn, int canvas = 0);
     void stop();
     bool busy() const { return m_process != nullptr; }
 

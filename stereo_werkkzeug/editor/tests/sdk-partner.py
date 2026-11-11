@@ -68,14 +68,77 @@ async def draws(c):
           [x["name"] for x in record["drawn"] if x["refused"]])
 
 
+async def fits(c):
+    """Start the fitter on the picture the person chose. Before the person has chosen one the call is refused; the
+    partner asks again until it is taken. It names no file and writes no procedure."""
+    refusals, r = 0, None
+    for _ in range(120):
+        r = await c.call_tool("fit_picture", {"picture": "chosen", "why": "the proof's partner starts the fitter"})
+        if not r.is_error:
+            break
+        refusals += 1
+        record["refusal"] = text(r)
+        open(SOCKET + ".first-refusal", "w").write(text(r))   # the proof's person chooses a picture once this is there
+        await asyncio.sleep(0.5)
+    record["refusals"] = refusals
+    d = data(r)
+    record["fit"] = d
+    check("before the person chose a picture the fit was refused, and the refusal says that only the person chooses it",
+          refusals > 0 and "Only the person chooses the picture" in record.get("refusal", ""), record.get("refusal"))
+    if SCENARIO == "fit-partner":
+        check("apply and show: the fit is applied under the partner's name, and the answer names the procedure and its page",
+              d.get("outcome") == "applied" and d.get("procedure", 0) > 0 and d.get("page") == 1 and d.get("author") == "sdk-partner", d)
+        o = data(await c.call_tool("read_operator", {"id": d.get("procedure", 0)}))
+        check("the procedure's picture is an operator the partner can read and change like any other: a Shade named wall", o.get("class") == "Shade" and o.get("name") == "wall", o)
+        p = data(await c.call_tool("draw_texture", {"texture": "wall", "picture": "none"}))
+        check("the partner draws the fitted texture: 512 by 512", p.get("width") == 512 and p.get("height") == 512 and p.get("sha256"), p)
+        record["fitted_sha256"] = p.get("sha256")
+        ch = await c.call_tool("set_parameters", {"id": d.get("procedure", 0), "values": {"strength": 1.0}, "why": "a stronger light on the fitted wall"})
+        check("the partner changes a fitted operator's parameter by its panel name, as a journalled step", not ch.is_error and data(ch).get("outcome") == "applied", text(ch)[:200])
+        u = await c.call_tool("undo", {})
+        record["undo"] = text(u)[:200]
+    else:
+        check("suggest only: the fit is kept as a suggestion", d.get("outcome") == "held", d)
+    r2 = await c.call_tool("fit_picture", {"picture": "photograph"})
+    check("a project without a stereo photograph: fitting it is refused, and only the person names one", r2.is_error and "only the person names one" in text(r2), text(r2))
+    r3 = await c.call_tool("fit_picture", {"picture": "/home/person/wall.png"})
+    check("a partner names no file", r3.is_error and "chosen" in text(r3), text(r3))
+    r4 = await c.call_tool("fit_picture", {"picture": "chosen", "name": "a name that is far too long"})
+    check("a name longer than 16 letters is refused with the reason", r4.is_error and "16 letters" in text(r4), text(r4))
+
+
+async def pairs(c):
+    """Draw the project's two eyes several times, as pictures: the editor draws them outside its window's thread."""
+    import time
+    record["pairs"] = []
+    for k in range(6):
+        t0 = time.monotonic()
+        r = await c.call_tool("draw_stereo", {"picture": "png" if k % 2 == 0 else "none"})
+        d = data(r)
+        picture = [x for x in r.content if getattr(x, "type", "") == "image"]
+        record["pairs"].append({"refused": bool(r.is_error), "sha256": d.get("sha256"), "eye_width": d.get("eye_width"), "eye_height": d.get("eye_height"), "behind": d.get("parallax_behind_px"),
+                                "call_seconds": round(time.monotonic() - t0, 4), "png_bytes": len(picture[0].data) * 3 // 4 if picture else 0, "said": text(r)[:200] if r.is_error else ""})
+    check("every call came back with the two eyes' checksum, and every second one with the stereo PNG",
+          all(not p["refused"] and p["sha256"] for p in record["pairs"]) and all(p["png_bytes"] > 1000 for p in record["pairs"][0::2]), record["pairs"])
+    check("the answers agree with each other", len(set(p["sha256"] for p in record["pairs"])) == 1 and len(set(p["eye_width"] for p in record["pairs"])) == 1, record["pairs"])
+
+
 async def main():
     record["file_sha256"] = hashlib.sha256(open(K, "rb").read()).hexdigest()
     params = StdioServerParameters(command=SERVER, args=["--attach", SOCKET])
     async with Client(params, mode="auto", client_info=mcp.Implementation(name="sdk-partner", version="1"), read_timeout_seconds=120) as c:
         record["protocol_version"] = c.protocol_version
         tools = (await c.list_tools()).tools
-        check("27 tools through the attached server", len(tools) == 27, len(tools))
+        check("28 tools through the attached server", len(tools) == 28, len(tools))
         info = data(await c.call_tool("project_info", {}))
+        if SCENARIO.startswith("fit-partner"):
+            await fits(c)
+            print(json.dumps(record))
+            return
+        if SCENARIO == "stereo-partner":
+            await pairs(c)
+            print(json.dumps(record))
+            return
         check("the project is the one the person has open, unchanged so far", info.get("sha256_as_it_would_be_written") == record["file_sha256"], info)
         record["partner_mode_at_start"] = info.get("partner_mode")
         if SCENARIO == "partner-draws":
