@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: stereowerkkzeug\n"
 "Report-Msgid-Bugs-To: https://github.com/Sparky-OS/sparky-stereo-os/issues\n"
-"POT-Creation-Date: 2026-11-11 08:38+0000\n"
+"POT-Creation-Date: 2026-11-11 13:07+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -43,6 +43,11 @@ msgid_plural ""
 "with a later version."
 msgstr[0] ""
 msgstr[1] ""
+
+#, kde-format
+msgctxt "@info %1 what was done, %2 the rules' reason"
+msgid "%1 The rules do not draw it there: %2."
+msgstr ""
 
 #, kde-format
 msgid "%1 bytes follow the packed graph"
@@ -80,11 +85,31 @@ msgid ""
 msgstr ""
 
 #, kde-format
+msgctxt "@info %1 an operator class"
+msgid "%1 has its new name."
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 an operator"
+msgid "%1 has its new width."
+msgstr ""
+
+#, kde-format
 msgid "%1 has nothing above it"
 msgstr ""
 
 #, kde-format
+msgctxt "@info %1 an operator"
+msgid "%1 is bypassed."
+msgstr ""
+
+#, kde-format
 msgid "%1 is its own input, through loads and stores"
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 an operator"
+msgid "%1 is no longer bypassed."
 msgstr ""
 
 #, kde-format
@@ -110,7 +135,41 @@ msgid "%1 names nothing to load"
 msgstr ""
 
 #, kde-format
+msgctxt "@info the operators in the row below a place"
+msgid "%1 operator below takes it."
+msgid_plural "%1 operators below take it."
+msgstr[0] ""
+msgstr[1] ""
+
+#, kde-format
+msgctxt "@info"
+msgid "%1 other operator would be marked as an error."
+msgid_plural "%1 other operators would be marked as errors."
+msgstr[0] ""
+msgstr[1] ""
+
+#, kde-format
 msgid "%1 parameter words; a texture operator has at most 32"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:tooltip %1 a partner or person, %2 the step"
+msgid "%1 suggests changing it: %2"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:tooltip %1 a partner or person, %2 the step"
+msgid "%1 suggests removing it: %2"
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 who, %2 what the step does"
+msgid "%1 suggests: %2. The project is as it was until you take it."
+msgstr ""
+
+#, kde-format
+msgctxt "@label:listbox %1 a parameter"
+msgid "%1 takes the operator named:"
 msgstr ""
 
 #, kde-format
@@ -129,6 +188,21 @@ msgid "%1 wants to: %2"
 msgstr ""
 
 #, kde-format
+msgctxt "@info %1 an operator class"
+msgid "%1 was added."
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 an operator"
+msgid "%1 was moved."
+msgstr ""
+
+#, kde-format
+msgctxt "an operator's class and its name"
+msgid "%1 “%2”"
+msgstr ""
+
+#, kde-format
 msgctxt "an operator's class and its name, for the journal"
 msgid "%1 “%2”"
 msgstr ""
@@ -139,8 +213,30 @@ msgid "%1:"
 msgstr ""
 
 #, kde-format
+msgctxt "@info %1 who, %2 what the step does"
+msgid "%1: %2"
+msgstr ""
+
+#, kde-format
 msgctxt "@info activity line: partner, tool"
 msgid "%1: %2 was refused."
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 an operator"
+msgid "%1: only one side has a picture; the other says why it has none."
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 an operator"
+msgid ""
+"%1: the two pictures are the same, byte for byte. This operator's picture "
+"does not depend on the step."
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 an operator"
+msgid "%1: the two pictures differ."
 msgstr ""
 
 #, kde-format
@@ -149,6 +245,10 @@ msgid "%2 × %3 pixels, %1 operator, %4 s"
 msgid_plural "%2 × %3 pixels, %1 operators, %4 s"
 msgstr[0] ""
 msgstr[1] ""
+
+#, kde-format
+msgid "&Page"
+msgstr ""
 
 #, kde-format
 msgid "&View"
@@ -164,6 +264,21 @@ msgid "0x%1 is not a class of werkkzeug3"
 msgstr ""
 
 #, kde-format
+msgctxt "@action:inmenu a small starting project"
+msgid "A Brick Wall"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:inmenu a small starting project"
+msgid "A Metal Plate"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:inmenu a small starting project"
+msgid "A Noise Surface"
+msgstr ""
+
+#, kde-format
 msgctxt "@title:window"
 msgid "A Partner Asks"
 msgstr ""
@@ -173,6 +288,18 @@ msgctxt "@info"
 msgid ""
 "A drawing that needs more is stopped and says so. The limits hold for the "
 "preview and for the textures a partner draws."
+msgstr ""
+
+#, kde-format
+msgctxt "@label:textbox %1 an operator class"
+msgid ""
+"A named operator is a texture others can link to. Name of this %1 (empty "
+"takes the name away):"
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 the reason, a sentence"
+msgid "A new project could not be started: %1."
 msgstr ""
 
 #, kde-format
@@ -209,6 +336,41 @@ msgctxt "@title:window what AI partners do in this project"
 msgid "AI Partners"
 msgstr ""
 
+#, kde-format
+msgctxt "a step in the journal: an operator class"
+msgid "Add %1"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Add a Page"
+msgstr ""
+
+#, kde-format
+msgctxt "@action"
+msgid "Add a Page…"
+msgstr ""
+
+#, kde-format
+msgctxt "@action"
+msgid "Add an Operator…"
+msgstr ""
+
+#, kde-format
+msgctxt "a step in the journal: a page's name"
+msgid "Add the page “%1”"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:tooltip %1 a partner or person, %2 the step"
+msgid "Added by %1: %2"
+msgstr ""
+
+#, kde-format
+msgctxt "@title the picture after a step"
+msgid "After"
+msgstr ""
+
 msgid "Altona's image class is not built into this version"
 msgstr ""
 
@@ -242,8 +404,33 @@ msgid "Ask each time"
 msgstr ""
 
 #, kde-format
+msgctxt "@title the picture before a step"
+msgid "Before"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:window the picture before and after a step"
+msgid "Before and After"
+msgstr ""
+
+#, kde-format
 msgctxt "@title:column who made the step"
 msgid "By"
+msgstr ""
+
+#, kde-format
+msgctxt "@action switch an operator's bypass on or off"
+msgid "Bypass"
+msgstr ""
+
+#, kde-format
+msgctxt "a step in the journal: an operator"
+msgid "Bypass %1"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Bypassed: it stands for the first operator it takes."
 msgstr ""
 
 #, kde-format
@@ -252,8 +439,23 @@ msgid "Change %1 of %2"
 msgstr ""
 
 #, kde-format
+msgctxt "a step in the journal: an operator"
+msgid "Change the width of %1"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:tooltip %1 a partner or person, %2 the step"
+msgid "Changed by %1: %2"
+msgstr ""
+
+#, kde-format
 msgctxt "@info accessible name"
 msgid "Checksum of the picture"
+msgstr ""
+
+#, kde-format
+msgctxt "@info accessible name, %1 a parameter"
+msgid "Choose the operator for %1"
 msgstr ""
 
 #, kde-format
@@ -282,6 +484,13 @@ msgid "Decide Later"
 msgstr ""
 
 #, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Drag an operator onto the page. Or click a place on the page, then press "
+"Enter or double-click here."
+msgstr ""
+
+#, kde-format
 msgctxt "@option:check"
 msgid "Draw Past Text Operators"
 msgstr ""
@@ -301,7 +510,27 @@ msgctxt "@info:credit"
 msgid "Farbrausch"
 msgstr ""
 
+#, kde-format
+msgctxt "@option:check show the picture as large as its room allows"
+msgid "Fit the Picture"
+msgstr ""
+
 msgid "GeloetTex is not built yet"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Hidden: the operators below do not take it."
+msgstr ""
+
+#, kde-format
+msgctxt "@action switch an operator's hide mark on or off"
+msgid "Hide"
+msgstr ""
+
+#, kde-format
+msgctxt "a step in the journal: an operator"
+msgid "Hide %1"
 msgstr ""
 
 #, kde-format
@@ -319,6 +548,13 @@ msgctxt "@info"
 msgid "How should AI partners work on your projects?"
 msgstr ""
 
+#, kde-format
+msgctxt ""
+"@item a group of operator classes, as werkkzeug3 names it: image post-"
+"processing"
+msgid "IPP"
+msgstr ""
+
 msgid "Import reads an image file, which is not built yet"
 msgstr ""
 
@@ -333,8 +569,56 @@ msgid "Journal of changes"
 msgstr ""
 
 #, kde-format
+msgctxt "@action"
+msgid "Larger"
+msgstr ""
+
+#, kde-format
+msgctxt ""
+"a step in the journal: parameter, operator, the linked operator's name"
+msgid "Link %1 of %2 to “%3”"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Link to a named operator of the project"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Link to an Operator"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Marked, the preview stays on the operator it shows now while you select and "
+"change others. Unmarked, it follows the selection."
+msgstr ""
+
+#, kde-format
 msgctxt "@label:spinbox"
 msgid "Memory one drawing may hold:"
+msgstr ""
+
+#, kde-format
+msgctxt "@item a group of operator classes, as werkkzeug3 names it"
+msgid "Mesh"
+msgstr ""
+
+#, kde-format
+msgctxt "@item a group of operator classes, as werkkzeug3 names it"
+msgid "MinMesh"
+msgstr ""
+
+#, kde-format
+msgctxt "@item a group of operator classes, as werkkzeug3 names it"
+msgid "Misc"
+msgstr ""
+
+#, kde-format
+msgctxt "a step in the journal: an operator"
+msgid "Move %1"
 msgstr ""
 
 #, kde-format
@@ -343,8 +627,53 @@ msgid "Name %1"
 msgstr ""
 
 #, kde-format
+msgctxt "a step in the journal: an operator, its new name"
+msgid "Name %1 “%2”"
+msgstr ""
+
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Name of the new page:"
+msgstr ""
+
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Name of the page:"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Name the Operator"
+msgstr ""
+
+#, kde-format
+msgctxt "@action"
+msgid "Name the Operator…"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Name the Page"
+msgstr ""
+
+#, kde-format
+msgctxt "@action"
+msgid "Name the Page…"
+msgstr ""
+
+#, kde-format
+msgctxt "a step in the journal: a page's old and new name"
+msgid "Name the page “%1” “%2”"
+msgstr ""
+
+#, kde-format
 msgctxt "@label:textbox the operator's name"
 msgid "Name:"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "New from an Example"
 msgstr ""
 
 #, kde-format
@@ -358,6 +687,13 @@ msgid "No operator is selected."
 msgstr ""
 
 #, kde-format
+msgctxt "@info"
+msgid ""
+"No operator of the project has a name yet, so there is nothing to link to. "
+"Name an operator first."
+msgstr ""
+
+#, kde-format
 msgctxt "@info %1 is a path"
 msgid "No partner is connected. A partner's server reaches this window at %1."
 msgstr ""
@@ -365,8 +701,22 @@ msgstr ""
 #, kde-format
 msgctxt "@info"
 msgid ""
+"No project is open to add an operator to. Start a new project or open one "
+"first."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
 "No runtime folder is set for this session (XDG_RUNTIME_DIR), so the "
 "partners' socket cannot be made. AI partners cannot reach this window."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"No step to compare yet. After a change, the picture before it and after it "
+"are shown here."
 msgstr ""
 
 #, kde-format
@@ -380,8 +730,18 @@ msgid "Not chosen yet"
 msgstr ""
 
 #, kde-format
+msgctxt "@info:tooltip %1 is the rules' reason"
+msgid "Not drawn: %1."
+msgstr ""
+
+#, kde-format
 msgctxt "@info a line of werkkzeug3's panel this version only names"
 msgid "Not edited in this version."
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 is the core's sentence about a place"
+msgid "Not here: %1."
 msgstr ""
 
 #, kde-format
@@ -402,6 +762,16 @@ msgstr ""
 #, kde-format
 msgctxt "@info"
 msgid "Open a werkkzeug3 project to begin."
+msgstr ""
+
+#, kde-format
+msgctxt "@info accessible name"
+msgid "Operator classes"
+msgstr ""
+
+#, kde-format
+msgctxt "@title:window the list of operator classes to build with"
+msgid "Operators"
 msgstr ""
 
 #, kde-format
@@ -426,7 +796,32 @@ msgstr ""
 
 #, kde-format
 msgctxt "@info accessible name"
-msgid "Picture of the selected operator"
+msgid "Picture after the step"
+msgstr ""
+
+#, kde-format
+msgctxt "@info accessible name"
+msgid "Picture before the step"
+msgstr ""
+
+#, kde-format
+msgctxt "@info accessible name"
+msgid "Picture of the operator"
+msgstr ""
+
+#, kde-format
+msgctxt "@option:check keep the preview on one operator"
+msgid "Pin the Preview"
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 is an operator"
+msgid "Pinned to %1"
+msgstr ""
+
+#, kde-format
+msgctxt "@action one screen pixel for each pixel of the picture"
+msgid "Pixel for Pixel"
 msgstr ""
 
 #, kde-format
@@ -437,6 +832,26 @@ msgstr ""
 #, kde-format
 msgctxt "@info one line about the program"
 msgid "Procedural textures, built by people and AI partners together"
+msgstr ""
+
+#, kde-format
+msgctxt "a step in the journal: an operator"
+msgid "Remove %1"
+msgstr ""
+
+#, kde-format
+msgctxt "@action"
+msgid "Remove the Operator"
+msgstr ""
+
+#, kde-format
+msgctxt "@action"
+msgid "Remove the Page"
+msgstr ""
+
+#, kde-format
+msgctxt "a step in the journal: a page's name"
+msgid "Remove the page “%1”"
 msgstr ""
 
 #, kde-format
@@ -452,13 +867,45 @@ msgid "Save the Project As"
 msgstr ""
 
 #, kde-format
+msgctxt "@item a group of operator classes, as werkkzeug3 names it"
+msgid "Scene"
+msgstr ""
+
+#, kde-format
+msgctxt "@info accessible name"
+msgid "Search the operators"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Search the operators…"
+msgstr ""
+
+#, kde-format
 msgctxt "@info"
 msgid "Select an operator on the page to see its parameters."
 msgstr ""
 
 #, kde-format
+msgctxt "a step in the journal: an operator"
+msgid "Show %1 again"
+msgstr ""
+
+#, kde-format
 msgctxt "@option:check"
 msgid "Show the Picture Through Its Alpha"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Shows the picture three by three, side by side, so that a seam between its "
+"edges can be seen."
+msgstr ""
+
+#, kde-format
+msgctxt "@action"
+msgid "Smaller"
 msgstr ""
 
 #, kde-format
@@ -490,6 +937,11 @@ msgid ""
 msgstr ""
 
 #, kde-format
+msgctxt "a step in the journal: an operator"
+msgid "Stop bypassing %1"
+msgstr ""
+
+#, kde-format
 msgctxt "@option:radio a way AI partners work"
 msgid "Suggest only"
 msgstr ""
@@ -511,9 +963,53 @@ msgid ""
 "Drop it and the project stays as it is."
 msgstr ""
 
+#, kde-format
+msgctxt "a step in the journal: parameter, operator"
+msgid "Take the link %1 from %2"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Take the link away"
+msgstr ""
+
+#, kde-format
+msgctxt "@info accessible name, %1 a parameter"
+msgid "Take the link away from %1"
+msgstr ""
+
+#, kde-format
+msgctxt "a step in the journal: an operator"
+msgid "Take the name from %1"
+msgstr ""
+
+#, kde-format
+msgctxt "@info the operators in the row above a place"
+msgid "Takes %1 operator above."
+msgid_plural "Takes %1 operators above."
+msgstr[0] ""
+msgstr[1] ""
+
+#, kde-format
+msgctxt "@info:tooltip how many operators a class takes"
+msgid "Takes %1 operator."
+msgid_plural "Takes %1 operators."
+msgstr[0] ""
+msgstr[1] ""
+
+#, kde-format
+msgctxt "@info:tooltip how many operators a class takes"
+msgid "Takes %1 to %2 operators."
+msgstr ""
+
 msgid ""
 "Text is not built yet: it needs the font renderer that comes with a later "
 "version"
+msgstr ""
+
+#, kde-format
+msgctxt "@item a group of operator classes, as werkkzeug3 names it"
+msgid "Texture"
 msgstr ""
 
 #, kde-format
@@ -561,6 +1057,18 @@ msgid "The editor's rules do not draw this operator: %1."
 msgstr ""
 
 #, kde-format
+msgctxt "@info %1 an example's name"
+msgid ""
+"The example “%1” is not inside this program, so it cannot be opened. Install "
+"the package again."
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 an example's name, %2 the reason, a sentence"
+msgid "The example “%1” was not opened: %2."
+msgstr ""
+
+#, kde-format
 msgctxt "@info:credit"
 msgid ""
 "The maths the operators draw with: Rich Felker and the musl contributors"
@@ -574,9 +1082,24 @@ msgid ""
 msgstr ""
 
 #, kde-format
+msgctxt "@info"
+msgid ""
+"The operator the preview was pinned to is no longer in the project. The "
+"preview follows the selection again."
+msgstr ""
+
+#, kde-format
 msgctxt "@info:status"
 msgid "The operators are Farbrausch's."
 msgstr ""
+
+#, kde-format
+msgctxt "@info %2 a page's name"
+msgid "The page “%2” was removed with its %1 operator. Undo brings both back."
+msgid_plural ""
+"The page “%2” was removed with its %1 operators. Undo brings them back."
+msgstr[0] ""
+msgstr[1] ""
 
 #, kde-format
 msgctxt "@info %1 is a path, %2 the system's reason"
@@ -587,12 +1110,24 @@ msgstr ""
 
 #, kde-format
 msgctxt "@info"
+msgid ""
+"The preview shows no operator, so there is nothing to pin it to. Select an "
+"operator first."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
 msgid "The project has changes that are not saved. Save them?"
 msgstr ""
 
 #, kde-format
 msgctxt "@info %1 the reason, a sentence"
 msgid "The project was not saved: %1."
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 is the rules' reason"
+msgid "The rules would not draw it here: %1."
 msgstr ""
 
 #, kde-format
@@ -611,12 +1146,43 @@ msgstr ""
 
 #, kde-format
 msgctxt "@info shown on an empty page"
-msgid "This page has no operators."
+msgid ""
+"This page has no operators. Drag one here from the operator list, or click a "
+"place and choose an operator in the list."
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "This step touched no operator, so there is no picture to compare."
+msgstr ""
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"This version does not draw it yet. It can be placed and is kept in the "
+"project."
+msgstr ""
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"This version draws textures only. It can be placed and is kept in the "
+"project."
+msgstr ""
+
+#, kde-format
+msgctxt "@option:check show the picture three by three"
+msgid "Tile Three by Three"
 msgstr ""
 
 #, kde-format
 msgctxt "@label:spinbox"
 msgid "Time one drawing may take:"
+msgstr ""
+
+#, kde-format
+msgctxt "@action:button undo the step that is compared"
+msgid "Undo This Step"
 msgstr ""
 
 #, kde-format
@@ -642,6 +1208,11 @@ msgctxt "@info"
 msgid ""
 "Until you choose, every change of a partner is refused. Partners can still "
 "read and draw the project."
+msgstr ""
+
+#, kde-format
+msgctxt "@title the name shown for a project that has no file yet"
+msgid "Untitled"
 msgstr ""
 
 msgid "VectorPath is not built yet"
@@ -758,6 +1329,9 @@ msgid "a step is open; commit or cancel it before redoing"
 msgstr ""
 
 msgid "a step is open; commit or cancel it before the document is written"
+msgstr ""
+
+msgid "a step is open; commit or cancel it before trying a place"
 msgstr ""
 
 msgid "a step is open; commit or cancel it before undoing"
@@ -1530,6 +2104,9 @@ msgstr ""
 msgid "out of memory for the text's words"
 msgstr ""
 
+msgid "out of memory for the trial"
+msgstr ""
+
 msgid "out of memory for the typed text"
 msgstr ""
 
@@ -1543,6 +2120,16 @@ msgstr ""
 
 #, kde-format
 msgid "page %1: version %2 has no splines"
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 is a percentage"
+msgid "shown at %1 %"
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 is a percentage"
+msgid "shown at %1 %, three by three"
 msgstr ""
 
 #, kde-format
@@ -1885,6 +2472,18 @@ msgid ""
 msgstr ""
 
 #, kde-format
+msgid ""
+"the place at column %1, row %2, %3 wide, is outside the page: a page has %4 "
+"columns and %5 rows"
+msgstr ""
+
+#, kde-format
+msgid ""
+"the place at column %1, row %2, %3 wide, is taken: %4 stands at column %5, "
+"%6 wide"
+msgstr ""
+
+#, kde-format
 msgid "the string has %1 bytes; werkkzeug3 reads at most %2"
 msgstr ""
 
@@ -1923,6 +2522,11 @@ msgstr ""
 
 #, kde-format
 msgid "there is no page %1"
+msgstr ""
+
+msgid ""
+"there is no step to compare with: the journal has no applied step and no "
+"suggestion waits"
 msgstr ""
 
 msgid "there is nothing to do again"

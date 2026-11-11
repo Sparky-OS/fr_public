@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A partner for the window's proof, under the official MCP SDK's client.
 
-  sdk-partner.py SWZ_MCP FR_PUBLIC_DIR SOCKET SCENARIO
+  sdk-partner.py SWZ_MCP FR_PUBLIC_DIR SOCKET SCENARIO [PAGE,PAGE...]
 
 Starts SWZ_MCP attached to the editor's socket (swz-mcp --attach SOCKET), as an assistant would, and works on
 the project the person has open: reads it, draws one texture, and halves the Brightness of the HSCB operator above it.
@@ -37,6 +37,37 @@ def text(result):
     return result.content[0].text if result.content else ""
 
 
+async def draws(c):
+    """Draw every texture of some pages (their numbers are the sixth word), then the project's heaviest ones, as
+    pictures, and say what each took: the editor draws them while its person goes on working."""
+    import time
+    pages = [int(x) for x in sys.argv[5].split(",")]
+    textures, offset = [], 0
+    while True:
+        r = data(await c.call_tool("list_textures", {"offset": offset, "limit": 1000}))
+        textures += r["textures"]
+        if "next_offset" not in r:
+            break
+        offset = r["next_offset"]
+    on_page = [t for t in textures if t["page"] in pages]
+    heavy = sorted(textures, key=lambda t: -t["operators"])[:20]
+    record["textures_in_project"] = len(textures)
+    record["drawn"] = []
+    started = time.monotonic()
+    for t in on_page + heavy:
+        t0 = time.monotonic()
+        r = await c.call_tool("draw_texture", {"texture": t["id"], "picture": "png", "text_hands_on": True})
+        d = data(r)
+        picture = [x for x in r.content if getattr(x, "type", "") == "image"]
+        record["drawn"].append({"name": t["name"], "id": t["id"], "page": t["page"], "operators": t["operators"], "refused": bool(r.is_error), "sha256": d.get("sha256"),
+                                "seconds": d.get("seconds"), "width": d.get("width"), "call_seconds": round(time.monotonic() - t0, 4), "png_bytes": len(picture[0].data) * 3 // 4 if picture else 0,
+                                "said": text(r)[:200] if r.is_error else ""})
+    record["wall_seconds"] = round(time.monotonic() - started, 3)
+    record["on_page"] = len(on_page)
+    check("every texture of the page and the twenty heaviest came back as a picture", all(not x["refused"] and x["sha256"] and x["png_bytes"] > 100 for x in record["drawn"]),
+          [x["name"] for x in record["drawn"] if x["refused"]])
+
+
 async def main():
     record["file_sha256"] = hashlib.sha256(open(K, "rb").read()).hexdigest()
     params = StdioServerParameters(command=SERVER, args=["--attach", SOCKET])
@@ -47,6 +78,10 @@ async def main():
         info = data(await c.call_tool("project_info", {}))
         check("the project is the one the person has open, unchanged so far", info.get("sha256_as_it_would_be_written") == record["file_sha256"], info)
         record["partner_mode_at_start"] = info.get("partner_mode")
+        if SCENARIO == "partner-draws":
+            await draws(c)
+            print(json.dumps(record))
+            return
         tex = [t for t in data(await c.call_tool("list_textures", {"contains": TEXTURE}))["textures"] if t["name"] == TEXTURE][0]["id"]
         queue, seen, hscb = [tex], set(), None
         while queue and hscb is None:

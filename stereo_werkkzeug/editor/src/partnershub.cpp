@@ -12,6 +12,7 @@
 #include <QButtonGroup>
 #include <QDialog>
 #include <QDialogButtonBox>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QGroupBox>
 #include <QJsonDocument>
@@ -381,8 +382,17 @@ void PartnersHub::drain()
             const QByteArray line = m_buffers[socket].left(nl);
             m_buffers[socket].remove(0, nl + 1);
             m_busy = true;
+            QElapsedTimer held;
+            held.start();
             handle(socket, line);
             m_busy = false;
+            const QString tool = QJsonDocument::fromJson(line).object().value(QLatin1String("tool")).toString();
+            if (tool == QLatin1String("draw_texture")) {
+                m_heldByDrawMs = qMax(m_heldByDrawMs, held.elapsed());
+            } else if (held.elapsed() > m_heldMs && m_askDialog.isNull()) { // the person's own time to answer is not the tool's
+                m_heldMs = held.elapsed();
+                m_heldBy = tool;
+            }
             again = true;
         }
     }
@@ -506,11 +516,12 @@ void PartnersHub::handleDraw(QLocalSocket *socket, const QString &partner, const
 
 void PartnersHub::drawEnded(QLocalSocket *socket, const QString &partner, const QByteArray &args, quint32 id, quint32 generation, const Drawn &d)
 {
-    Drawing *drawing = m_draws.take(socket);
+    Drawing *drawing = m_draws.value(socket);
     if (!drawing) {
         return; // the partner left meanwhile
     }
-    drawing->deleteLater();
+    QElapsedTimer held;
+    held.start();
     if (!d.ok) {
         answer(socket, true, d.refusalEnglish.toUtf8(), QByteArray());
     } else if (generation != m_doc->generation() || !m_doc->isOpen()) {
@@ -535,6 +546,9 @@ void PartnersHub::drawEnded(QLocalSocket *socket, const QString &partner, const 
             swz_free(out.png_base64);
         }
     }
+    m_draws.remove(socket);
+    drawing->deleteLater();
+    m_heldByDrawMs = qMax(m_heldByDrawMs, held.elapsed());
     QTimer::singleShot(0, this, &PartnersHub::drain); // what that partner sent meanwhile has its turn now
 }
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: stereowerkkzeug\n"
 "Report-Msgid-Bugs-To: https://github.com/Sparky-OS/sparky-stereo-os/issues\n"
-"POT-Creation-Date: 2026-11-11 08:38+0000\n"
+"POT-Creation-Date: 2026-11-11 13:07+0000\n"
 "PO-Revision-Date: 2026-11-11 12:00+0000\n"
 "Last-Translator: Daniel Campos Ramos\n"
 "Language-Team: Sparky Stereo OS\n"
@@ -34,9 +34,20 @@ msgstr "%1(AI 파트너)"
 
 #, kde-format
 msgctxt "@info"
-msgid "%1 Text operator handed its input on undrawn: the Text operator comes with a later version."
-msgid_plural "%1 Text operators handed their input on undrawn: the Text operator comes with a later version."
-msgstr[0] "Text 연산자 %1개가 입력을 그리지 않고 넘겼습니다. Text 연산자는 이후 버전에서 지원됩니다."
+msgid ""
+"%1 Text operator handed its input on undrawn: the Text operator comes with a "
+"later version."
+msgid_plural ""
+"%1 Text operators handed their input on undrawn: the Text operator comes "
+"with a later version."
+msgstr[0] ""
+"Text 연산자 %1개가 입력을 그리지 않고 넘겼습니다. Text 연산자는 이후 버전에"
+"서 지원됩니다."
+
+#, kde-format
+msgctxt "@info %1 what was done, %2 the rules' reason"
+msgid "%1 The rules do not draw it there: %2."
+msgstr "%1 규칙에 따라 그곳에서는 그려지지 않습니다: %2."
 
 #, kde-format
 msgid "%1 bytes follow the packed graph"
@@ -68,16 +79,40 @@ msgstr "%1은(는) 텍스처를 만들지 않습니다"
 
 #, kde-format
 msgctxt "@info %1 is a path"
-msgid "%1 exists and is not a socket. It was left as it is, so the partners' socket cannot be made and AI partners cannot reach this window."
-msgstr "%1이(가) 있지만 소켓이 아닙니다. 그대로 두었으므로 파트너 소켓을 만들 수 없고, AI 파트너가 이 창에 접근할 수 없습니다."
+msgid ""
+"%1 exists and is not a socket. It was left as it is, so the partners' socket "
+"cannot be made and AI partners cannot reach this window."
+msgstr ""
+"%1이(가) 있지만 소켓이 아닙니다. 그대로 두었으므로 파트너 소켓을 만들 수 없"
+"고, AI 파트너가 이 창에 접근할 수 없습니다."
+
+#, kde-format
+msgctxt "@info %1 an operator class"
+msgid "%1 has its new name."
+msgstr "%1에 새 이름이 붙었습니다."
+
+#, kde-format
+msgctxt "@info %1 an operator"
+msgid "%1 has its new width."
+msgstr "%1의 너비가 바뀌었습니다."
 
 #, kde-format
 msgid "%1 has nothing above it"
 msgstr "%1 위에 아무것도 없습니다"
 
 #, kde-format
+msgctxt "@info %1 an operator"
+msgid "%1 is bypassed."
+msgstr "%1이(가) 바이패스되었습니다."
+
+#, kde-format
 msgid "%1 is its own input, through loads and stores"
 msgstr "%1이(가) load와 store를 거쳐 자기 자신의 입력이 됩니다"
+
+#, kde-format
+msgctxt "@info %1 an operator"
+msgid "%1 is no longer bypassed."
+msgstr "%1의 바이패스가 해제되었습니다."
 
 #, kde-format
 msgid "%1 is not drawn: %2"
@@ -102,8 +137,40 @@ msgid "%1 names nothing to load"
 msgstr "%1이(가) 불러올 대상을 지정하지 않았습니다"
 
 #, kde-format
+msgctxt "@info the operators in the row below a place"
+msgid "%1 operator below takes it."
+msgid_plural "%1 operators below take it."
+msgstr[0] "아래의 연산자 %1개가 이것을 받습니다."
+
+#, kde-format
+msgctxt "@info"
+msgid "%1 other operator would be marked as an error."
+msgid_plural "%1 other operators would be marked as errors."
+msgstr[0] "다른 연산자 %1개가 오류로 표시됩니다."
+
+#, kde-format
 msgid "%1 parameter words; a texture operator has at most 32"
 msgstr "매개변수 워드가 %1개입니다. 텍스처 연산자는 최대 32개입니다"
+
+#, kde-format
+msgctxt "@info:tooltip %1 a partner or person, %2 the step"
+msgid "%1 suggests changing it: %2"
+msgstr "%1이(가) 변경을 제안합니다: %2"
+
+#, kde-format
+msgctxt "@info:tooltip %1 a partner or person, %2 the step"
+msgid "%1 suggests removing it: %2"
+msgstr "%1이(가) 삭제를 제안합니다: %2"
+
+#, kde-format
+msgctxt "@info %1 who, %2 what the step does"
+msgid "%1 suggests: %2. The project is as it was until you take it."
+msgstr "%1의 제안: %2. 수락하기 전까지 프로젝트는 그대로입니다."
+
+#, kde-format
+msgctxt "@label:listbox %1 a parameter"
+msgid "%1 takes the operator named:"
+msgstr "%1이(가) 받을 연산자의 이름:"
 
 #, kde-format
 msgctxt "@info"
@@ -121,6 +188,21 @@ msgid "%1 wants to: %2"
 msgstr "%1의 요청: %2"
 
 #, kde-format
+msgctxt "@info %1 an operator class"
+msgid "%1 was added."
+msgstr "%1을(를) 추가했습니다."
+
+#, kde-format
+msgctxt "@info %1 an operator"
+msgid "%1 was moved."
+msgstr "%1을(를) 옮겼습니다."
+
+#, kde-format
+msgctxt "an operator's class and its name"
+msgid "%1 “%2”"
+msgstr "%1 “%2”"
+
+#, kde-format
 msgctxt "an operator's class and its name, for the journal"
 msgid "%1 “%2”"
 msgstr "%1 “%2”"
@@ -131,15 +213,44 @@ msgid "%1:"
 msgstr "%1:"
 
 #, kde-format
+msgctxt "@info %1 who, %2 what the step does"
+msgid "%1: %2"
+msgstr "%1: %2"
+
+#, kde-format
 msgctxt "@info activity line: partner, tool"
 msgid "%1: %2 was refused."
 msgstr "%1: %2이(가) 거부되었습니다."
+
+#, kde-format
+msgctxt "@info %1 an operator"
+msgid "%1: only one side has a picture; the other says why it has none."
+msgstr ""
+"%1: 한쪽에만 그림이 있습니다. 다른 쪽은 그림이 없는 이유를 알려 줍니다."
+
+#, kde-format
+msgctxt "@info %1 an operator"
+msgid ""
+"%1: the two pictures are the same, byte for byte. This operator's picture "
+"does not depend on the step."
+msgstr ""
+"%1: 두 그림은 바이트 단위로 같습니다. 이 연산자의 그림은 이 단계와 관계가 없"
+"습니다."
+
+#, kde-format
+msgctxt "@info %1 an operator"
+msgid "%1: the two pictures differ."
+msgstr "%1: 두 그림이 다릅니다."
 
 #, kde-format
 msgctxt "@info %2 width, %3 height, %4 seconds; %1 operators"
 msgid "%2 × %3 pixels, %1 operator, %4 s"
 msgid_plural "%2 × %3 pixels, %1 operators, %4 s"
 msgstr[0] "%2 × %3 픽셀, 연산자 %1개, %4초"
+
+#, kde-format
+msgid "&Page"
+msgstr "페이지(&P)"
 
 #, kde-format
 msgid "&View"
@@ -155,24 +266,64 @@ msgid "0x%1 is not a class of werkkzeug3"
 msgstr "0x%1은(는) werkkzeug3의 클래스가 아닙니다"
 
 #, kde-format
+msgctxt "@action:inmenu a small starting project"
+msgid "A Brick Wall"
+msgstr "벽돌 벽"
+
+#, kde-format
+msgctxt "@action:inmenu a small starting project"
+msgid "A Metal Plate"
+msgstr "금속판"
+
+#, kde-format
+msgctxt "@action:inmenu a small starting project"
+msgid "A Noise Surface"
+msgstr "노이즈 표면"
+
+#, kde-format
 msgctxt "@title:window"
 msgid "A Partner Asks"
 msgstr "파트너의 질문"
 
 #, kde-format
 msgctxt "@info"
-msgid "A drawing that needs more is stopped and says so. The limits hold for the preview and for the textures a partner draws."
-msgstr "이보다 더 필요한 그리기는 중지되고 그 사실을 알립니다. 제한은 미리 보기와 파트너가 그리는 텍스처에 모두 적용됩니다."
+msgid ""
+"A drawing that needs more is stopped and says so. The limits hold for the "
+"preview and for the textures a partner draws."
+msgstr ""
+"이보다 더 필요한 그리기는 중지되고 그 사실을 알립니다. 제한은 미리 보기와 파"
+"트너가 그리는 텍스처에 모두 적용됩니다."
+
+#, kde-format
+msgctxt "@label:textbox %1 an operator class"
+msgid ""
+"A named operator is a texture others can link to. Name of this %1 (empty "
+"takes the name away):"
+msgstr ""
+"이름이 있는 연산자는 다른 연산자가 연결할 수 있는 텍스처입니다. 이 %1의 이름"
+"(비우면 이름을 없앱니다):"
+
+#, kde-format
+msgctxt "@info %1 the reason, a sentence"
+msgid "A new project could not be started: %1."
+msgstr "새 프로젝트를 시작할 수 없습니다: %1."
 
 #, kde-format
 msgctxt "@info"
-msgid "A partner's change is applied at once, under the partner's name, and shown. You undo it like any other step."
-msgstr "파트너의 변경은 파트너 이름으로 즉시 적용되고 표시됩니다. 다른 단계처럼 실행 취소할 수 있습니다."
+msgid ""
+"A partner's change is applied at once, under the partner's name, and shown. "
+"You undo it like any other step."
+msgstr ""
+"파트너의 변경은 파트너 이름으로 즉시 적용되고 표시됩니다. 다른 단계처럼 실행 "
+"취소할 수 있습니다."
 
 #, kde-format
 msgctxt "@info"
-msgid "A partner's change is kept as a suggestion. The project stays as it is until you take it."
-msgstr "파트너의 변경은 제안으로 보관됩니다. 수락하기 전까지 프로젝트는 그대로입니다."
+msgid ""
+"A partner's change is kept as a suggestion. The project stays as it is until "
+"you take it."
+msgstr ""
+"파트너의 변경은 제안으로 보관됩니다. 수락하기 전까지 프로젝트는 그대로입니다."
 
 #, kde-format
 msgctxt "@title:group"
@@ -194,18 +345,61 @@ msgctxt "@title:window what AI partners do in this project"
 msgid "AI Partners"
 msgstr "AI 파트너"
 
+#, kde-format
+msgctxt "a step in the journal: an operator class"
+msgid "Add %1"
+msgstr "%1 추가"
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Add a Page"
+msgstr "페이지 추가"
+
+#, kde-format
+msgctxt "@action"
+msgid "Add a Page…"
+msgstr "페이지 추가…"
+
+#, kde-format
+msgctxt "@action"
+msgid "Add an Operator…"
+msgstr "연산자 추가…"
+
+#, kde-format
+msgctxt "a step in the journal: a page's name"
+msgid "Add the page “%1”"
+msgstr "페이지 “%1” 추가"
+
+#, kde-format
+msgctxt "@info:tooltip %1 a partner or person, %2 the step"
+msgid "Added by %1: %2"
+msgstr "%1이(가) 추가함: %2"
+
+#, kde-format
+msgctxt "@title the picture after a step"
+msgid "After"
+msgstr "이후"
+
 msgid "Altona's image class is not built into this version"
 msgstr "Altona의 이미지 클래스는 이 버전에 들어 있지 않습니다"
 
 #, kde-format
 msgctxt "@info %1 is the partner's name"
-msgid "An AI partner has connected: %1. How should AI partners work on your projects?"
-msgstr "AI 파트너가 연결했습니다: %1. AI 파트너가 프로젝트에서 어떻게 작업해야 합니까?"
+msgid ""
+"An AI partner has connected: %1. How should AI partners work on your "
+"projects?"
+msgstr ""
+"AI 파트너가 연결했습니다: %1. AI 파트너가 프로젝트에서 어떻게 작업해야 합니"
+"까?"
 
 #, kde-format
 msgctxt "@info %1 is a path"
-msgid "Another Stereo Werkkzeug window holds the partners' socket (%1). AI partners work in that window; this one does not hear them."
-msgstr "다른 Stereo Werkkzeug 창이 파트너 소켓(%1)을 사용 중입니다. AI 파트너는 그 창에서 작업하며, 이 창에는 닿지 않습니다."
+msgid ""
+"Another Stereo Werkkzeug window holds the partners' socket (%1). AI partners "
+"work in that window; this one does not hear them."
+msgstr ""
+"다른 Stereo Werkkzeug 창이 파트너 소켓(%1)을 사용 중입니다. AI 파트너는 그 창"
+"에서 작업하며, 이 창에는 닿지 않습니다."
 
 #, kde-format
 msgctxt "@item a step's state"
@@ -223,9 +417,34 @@ msgid "Ask each time"
 msgstr "매번 묻기"
 
 #, kde-format
+msgctxt "@title the picture before a step"
+msgid "Before"
+msgstr "이전"
+
+#, kde-format
+msgctxt "@title:window the picture before and after a step"
+msgid "Before and After"
+msgstr "이전과 이후"
+
+#, kde-format
 msgctxt "@title:column who made the step"
 msgid "By"
 msgstr "작성자"
+
+#, kde-format
+msgctxt "@action switch an operator's bypass on or off"
+msgid "Bypass"
+msgstr "바이패스"
+
+#, kde-format
+msgctxt "a step in the journal: an operator"
+msgid "Bypass %1"
+msgstr "%1 바이패스"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Bypassed: it stands for the first operator it takes."
+msgstr "바이패스됨: 처음으로 받는 연산자를 대신합니다."
 
 #, kde-format
 msgctxt "a step in the journal: parameter, operator"
@@ -233,9 +452,24 @@ msgid "Change %1 of %2"
 msgstr "%2의 %1 변경"
 
 #, kde-format
+msgctxt "a step in the journal: an operator"
+msgid "Change the width of %1"
+msgstr "%1의 너비 변경"
+
+#, kde-format
+msgctxt "@info:tooltip %1 a partner or person, %2 the step"
+msgid "Changed by %1: %2"
+msgstr "%1이(가) 변경함: %2"
+
+#, kde-format
 msgctxt "@info accessible name"
 msgid "Checksum of the picture"
 msgstr "그림의 체크섬"
+
+#, kde-format
+msgctxt "@info accessible name, %1 a parameter"
+msgid "Choose the operator for %1"
+msgstr "%1에 쓸 연산자 선택"
 
 #, kde-format
 msgctxt "@action:button"
@@ -263,6 +497,15 @@ msgid "Decide Later"
 msgstr "나중에 결정"
 
 #, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Drag an operator onto the page. Or click a place on the page, then press "
+"Enter or double-click here."
+msgstr ""
+"연산자를 페이지로 끌어다 놓으십시오. 또는 페이지에서 자리를 클릭한 다음 여기"
+"에서 Enter 키를 누르거나 두 번 클릭하십시오."
+
+#, kde-format
 msgctxt "@option:check"
 msgid "Draw Past Text Operators"
 msgstr "Text 연산자를 건너뛰고 그리기"
@@ -282,8 +525,28 @@ msgctxt "@info:credit"
 msgid "Farbrausch"
 msgstr "Farbrausch"
 
+#, kde-format
+msgctxt "@option:check show the picture as large as its room allows"
+msgid "Fit the Picture"
+msgstr "그림 맞추기"
+
 msgid "GeloetTex is not built yet"
 msgstr "GeloetTex는 아직 들어 있지 않습니다"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Hidden: the operators below do not take it."
+msgstr "숨김: 아래의 연산자가 이것을 받지 않습니다."
+
+#, kde-format
+msgctxt "@action switch an operator's hide mark on or off"
+msgid "Hide"
+msgstr "숨기기"
+
+#, kde-format
+msgctxt "a step in the journal: an operator"
+msgid "Hide %1"
+msgstr "%1 숨기기"
 
 #, kde-format
 msgctxt "@title:window"
@@ -300,6 +563,13 @@ msgctxt "@info"
 msgid "How should AI partners work on your projects?"
 msgstr "AI 파트너가 프로젝트에서 어떻게 작업해야 합니까?"
 
+#, kde-format
+msgctxt ""
+"@item a group of operator classes, as werkkzeug3 names it: image post-"
+"processing"
+msgid "IPP"
+msgstr "IPP"
+
 msgid "Import reads an image file, which is not built yet"
 msgstr "Import는 이미지 파일을 읽는데, 아직 들어 있지 않습니다"
 
@@ -314,9 +584,59 @@ msgid "Journal of changes"
 msgstr "변경 저널"
 
 #, kde-format
+msgctxt "@action"
+msgid "Larger"
+msgstr "크게"
+
+#, kde-format
+msgctxt ""
+"a step in the journal: parameter, operator, the linked operator's name"
+msgid "Link %1 of %2 to “%3”"
+msgstr "%2의 %1을(를) “%3”에 연결"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Link to a named operator of the project"
+msgstr "프로젝트의 이름 있는 연산자에 연결"
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Link to an Operator"
+msgstr "연산자에 연결"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Marked, the preview stays on the operator it shows now while you select and "
+"change others. Unmarked, it follows the selection."
+msgstr ""
+"표시하면 다른 연산자를 선택하고 변경하는 동안에도 미리 보기가 지금 보여 주는 "
+"연산자에 머뭅니다. 표시하지 않으면 선택을 따라갑니다."
+
+#, kde-format
 msgctxt "@label:spinbox"
 msgid "Memory one drawing may hold:"
 msgstr "그리기 한 번이 쓸 수 있는 메모리:"
+
+#, kde-format
+msgctxt "@item a group of operator classes, as werkkzeug3 names it"
+msgid "Mesh"
+msgstr "메시"
+
+#, kde-format
+msgctxt "@item a group of operator classes, as werkkzeug3 names it"
+msgid "MinMesh"
+msgstr "MinMesh"
+
+#, kde-format
+msgctxt "@item a group of operator classes, as werkkzeug3 names it"
+msgid "Misc"
+msgstr "기타"
+
+#, kde-format
+msgctxt "a step in the journal: an operator"
+msgid "Move %1"
+msgstr "%1 옮기기"
 
 #, kde-format
 msgctxt "a step in the journal: the operator"
@@ -324,9 +644,54 @@ msgid "Name %1"
 msgstr "%1 이름 지정"
 
 #, kde-format
+msgctxt "a step in the journal: an operator, its new name"
+msgid "Name %1 “%2”"
+msgstr "%1에 “%2”(이)라는 이름 붙이기"
+
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Name of the new page:"
+msgstr "새 페이지의 이름:"
+
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Name of the page:"
+msgstr "페이지의 이름:"
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Name the Operator"
+msgstr "연산자에 이름 붙이기"
+
+#, kde-format
+msgctxt "@action"
+msgid "Name the Operator…"
+msgstr "연산자에 이름 붙이기…"
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Name the Page"
+msgstr "페이지에 이름 붙이기"
+
+#, kde-format
+msgctxt "@action"
+msgid "Name the Page…"
+msgstr "페이지에 이름 붙이기…"
+
+#, kde-format
+msgctxt "a step in the journal: a page's old and new name"
+msgid "Name the page “%1” “%2”"
+msgstr "페이지 “%1”의 이름을 “%2”(으)로 바꾸기"
+
+#, kde-format
 msgctxt "@label:textbox the operator's name"
 msgid "Name:"
 msgstr "이름:"
+
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "New from an Example"
+msgstr "예제에서 새로 만들기"
 
 #, kde-format
 msgctxt "@option:radio take back the choice of how AI partners work"
@@ -339,14 +704,45 @@ msgid "No operator is selected."
 msgstr "선택된 연산자가 없습니다."
 
 #, kde-format
+msgctxt "@info"
+msgid ""
+"No operator of the project has a name yet, so there is nothing to link to. "
+"Name an operator first."
+msgstr ""
+"프로젝트에 아직 이름이 있는 연산자가 없어서 연결할 대상이 없습니다. 먼저 연산"
+"자에 이름을 붙이십시오."
+
+#, kde-format
 msgctxt "@info %1 is a path"
 msgid "No partner is connected. A partner's server reaches this window at %1."
 msgstr "연결된 파트너가 없습니다. 파트너의 서버는 %1에서 이 창에 연결합니다."
 
 #, kde-format
 msgctxt "@info"
-msgid "No runtime folder is set for this session (XDG_RUNTIME_DIR), so the partners' socket cannot be made. AI partners cannot reach this window."
-msgstr "이 세션에 런타임 폴더(XDG_RUNTIME_DIR)가 설정되지 않아 파트너 소켓을 만들 수 없습니다. AI 파트너가 이 창에 접근할 수 없습니다."
+msgid ""
+"No project is open to add an operator to. Start a new project or open one "
+"first."
+msgstr ""
+"연산자를 추가할 프로젝트가 열려 있지 않습니다. 먼저 새 프로젝트를 시작하거나 "
+"프로젝트를 여십시오."
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"No runtime folder is set for this session (XDG_RUNTIME_DIR), so the "
+"partners' socket cannot be made. AI partners cannot reach this window."
+msgstr ""
+"이 세션에 런타임 폴더(XDG_RUNTIME_DIR)가 설정되지 않아 파트너 소켓을 만들 수 "
+"없습니다. AI 파트너가 이 창에 접근할 수 없습니다."
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"No step to compare yet. After a change, the picture before it and after it "
+"are shown here."
+msgstr ""
+"아직 비교할 단계가 없습니다. 변경하면 그 이전과 이후의 그림이 여기에 표시됩니"
+"다."
 
 #, kde-format
 msgctxt "@action:button close without choosing"
@@ -359,9 +755,19 @@ msgid "Not chosen yet"
 msgstr "아직 선택 안 함"
 
 #, kde-format
+msgctxt "@info:tooltip %1 is the rules' reason"
+msgid "Not drawn: %1."
+msgstr "그려지지 않음: %1."
+
+#, kde-format
 msgctxt "@info a line of werkkzeug3's panel this version only names"
 msgid "Not edited in this version."
 msgstr "이 버전에서는 편집할 수 없습니다."
+
+#, kde-format
+msgctxt "@info %1 is the core's sentence about a place"
+msgid "Not here: %1."
+msgstr "여기는 안 됩니다: %1."
 
 #, kde-format
 msgctxt "@info a link or text the saved operator does not have"
@@ -382,6 +788,16 @@ msgstr "werkkzeug3 프로젝트 열기"
 msgctxt "@info"
 msgid "Open a werkkzeug3 project to begin."
 msgstr "시작하려면 werkkzeug3 프로젝트를 여십시오."
+
+#, kde-format
+msgctxt "@info accessible name"
+msgid "Operator classes"
+msgstr "연산자 클래스"
+
+#, kde-format
+msgctxt "@title:window the list of operator classes to build with"
+msgid "Operators"
+msgstr "연산자"
 
 #, kde-format
 msgctxt "@info accessible name of the page view"
@@ -405,8 +821,33 @@ msgstr "매개변수"
 
 #, kde-format
 msgctxt "@info accessible name"
-msgid "Picture of the selected operator"
-msgstr "선택한 연산자의 그림"
+msgid "Picture after the step"
+msgstr "단계 이후의 그림"
+
+#, kde-format
+msgctxt "@info accessible name"
+msgid "Picture before the step"
+msgstr "단계 이전의 그림"
+
+#, kde-format
+msgctxt "@info accessible name"
+msgid "Picture of the operator"
+msgstr "연산자의 그림"
+
+#, kde-format
+msgctxt "@option:check keep the preview on one operator"
+msgid "Pin the Preview"
+msgstr "미리 보기 고정"
+
+#, kde-format
+msgctxt "@info %1 is an operator"
+msgid "Pinned to %1"
+msgstr "%1에 고정됨"
+
+#, kde-format
+msgctxt "@action one screen pixel for each pixel of the picture"
+msgid "Pixel for Pixel"
+msgstr "픽셀 그대로"
 
 #, kde-format
 msgctxt "@title:window the picture of the selected operator"
@@ -419,9 +860,33 @@ msgid "Procedural textures, built by people and AI partners together"
 msgstr "사람과 AI 파트너가 함께 만드는 절차적 텍스처"
 
 #, kde-format
+msgctxt "a step in the journal: an operator"
+msgid "Remove %1"
+msgstr "%1 삭제"
+
+#, kde-format
+msgctxt "@action"
+msgid "Remove the Operator"
+msgstr "연산자 삭제"
+
+#, kde-format
+msgctxt "@action"
+msgid "Remove the Page"
+msgstr "페이지 삭제"
+
+#, kde-format
+msgctxt "a step in the journal: a page's name"
+msgid "Remove the page “%1”"
+msgstr "페이지 “%1” 삭제"
+
+#, kde-format
 msgctxt "@info:tooltip"
-msgid "SHA-256 of the picture: its width and height, then every byte. The same procedure gives the same checksum on every system."
-msgstr "그림의 SHA-256: 너비와 높이, 그다음 모든 바이트. 같은 절차는 어느 시스템에서나 같은 체크섬을 냅니다."
+msgid ""
+"SHA-256 of the picture: its width and height, then every byte. The same "
+"procedure gives the same checksum on every system."
+msgstr ""
+"그림의 SHA-256: 너비와 높이, 그다음 모든 바이트. 같은 절차는 어느 시스템에서"
+"나 같은 체크섬을 냅니다."
 
 #, kde-format
 msgctxt "@title:window"
@@ -429,14 +894,47 @@ msgid "Save the Project As"
 msgstr "다른 이름으로 프로젝트 저장"
 
 #, kde-format
+msgctxt "@item a group of operator classes, as werkkzeug3 names it"
+msgid "Scene"
+msgstr "장면"
+
+#, kde-format
+msgctxt "@info accessible name"
+msgid "Search the operators"
+msgstr "연산자 검색"
+
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Search the operators…"
+msgstr "연산자 검색…"
+
+#, kde-format
 msgctxt "@info"
 msgid "Select an operator on the page to see its parameters."
 msgstr "페이지에서 연산자를 선택하면 매개변수가 표시됩니다."
 
 #, kde-format
+msgctxt "a step in the journal: an operator"
+msgid "Show %1 again"
+msgstr "%1 다시 표시"
+
+#, kde-format
 msgctxt "@option:check"
 msgid "Show the Picture Through Its Alpha"
 msgstr "알파를 통해 그림 표시"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Shows the picture three by three, side by side, so that a seam between its "
+"edges can be seen."
+msgstr ""
+"그림을 3 × 3으로 나란히 보여 주어 가장자리 사이의 이음매를 볼 수 있게 합니다."
+
+#, kde-format
+msgctxt "@action"
+msgid "Smaller"
+msgstr "작게"
 
 #, kde-format
 msgctxt "@title:column applied, undone or waiting"
@@ -460,8 +958,19 @@ msgstr "Stereo Werkkzeug"
 
 #, kde-format
 msgctxt "@info"
-msgid "Stereo Werkkzeug is the work of Sparky Stereo OS on Farbrausch's werkkzeug. It is not a Farbrausch release. The texture operators are Farbrausch's own code, unchanged."
-msgstr "Stereo Werkkzeug는 Farbrausch의 werkkzeug에 대한 Sparky Stereo OS의 작업입니다. Farbrausch의 릴리스가 아닙니다. 텍스처 연산자는 Farbrausch의 코드 그대로이며 변경하지 않았습니다."
+msgid ""
+"Stereo Werkkzeug is the work of Sparky Stereo OS on Farbrausch's werkkzeug. "
+"It is not a Farbrausch release. The texture operators are Farbrausch's own "
+"code, unchanged."
+msgstr ""
+"Stereo Werkkzeug는 Farbrausch의 werkkzeug에 대한 Sparky Stereo OS의 작업입니"
+"다. Farbrausch의 릴리스가 아닙니다. 텍스처 연산자는 Farbrausch의 코드 그대로"
+"이며 변경하지 않았습니다."
+
+#, kde-format
+msgctxt "a step in the journal: an operator"
+msgid "Stop bypassing %1"
+msgstr "%1의 바이패스 해제"
 
 #, kde-format
 msgctxt "@option:radio a way AI partners work"
@@ -480,26 +989,87 @@ msgstr "수락"
 
 #, kde-format
 msgctxt "@info"
-msgid "Take it and the change is made under the partner's name; you can undo it. Drop it and the project stays as it is."
-msgstr "수락하면 변경이 파트너 이름으로 이루어지며 실행 취소할 수 있습니다. 버리면 프로젝트는 그대로입니다."
+msgid ""
+"Take it and the change is made under the partner's name; you can undo it. "
+"Drop it and the project stays as it is."
+msgstr ""
+"수락하면 변경이 파트너 이름으로 이루어지며 실행 취소할 수 있습니다. 버리면 프"
+"로젝트는 그대로입니다."
 
-msgid "Text is not built yet: it needs the font renderer that comes with a later version"
-msgstr "Text는 아직 들어 있지 않습니다. 이후 버전에 들어올 글꼴 렌더러가 필요합니다"
+#, kde-format
+msgctxt "a step in the journal: parameter, operator"
+msgid "Take the link %1 from %2"
+msgstr "%2에서 연결 %1 없애기"
 
 #, kde-format
 msgctxt "@info:tooltip"
-msgid "The Text operator comes with a later version. Unmarked, a texture that has one is not drawn, and that is said. Marked, a Text operator hands its input on undrawn, and the preview says how many did."
-msgstr "Text 연산자는 이후 버전에서 지원됩니다. 선택하지 않으면 Text가 있는 텍스처는 그려지지 않고 그 사실을 알립니다. 선택하면 Text 연산자가 입력을 그리지 않고 넘기며, 미리 보기에 그 수가 표시됩니다."
+msgid "Take the link away"
+msgstr "연결 없애기"
+
+#, kde-format
+msgctxt "@info accessible name, %1 a parameter"
+msgid "Take the link away from %1"
+msgstr "%1의 연결 없애기"
+
+#, kde-format
+msgctxt "a step in the journal: an operator"
+msgid "Take the name from %1"
+msgstr "%1의 이름 없애기"
+
+#, kde-format
+msgctxt "@info the operators in the row above a place"
+msgid "Takes %1 operator above."
+msgid_plural "Takes %1 operators above."
+msgstr[0] "위의 연산자 %1개를 받습니다."
+
+#, kde-format
+msgctxt "@info:tooltip how many operators a class takes"
+msgid "Takes %1 operator."
+msgid_plural "Takes %1 operators."
+msgstr[0] "연산자 %1개를 받습니다."
+
+#, kde-format
+msgctxt "@info:tooltip how many operators a class takes"
+msgid "Takes %1 to %2 operators."
+msgstr "연산자 %1~%2개를 받습니다."
+
+msgid ""
+"Text is not built yet: it needs the font renderer that comes with a later "
+"version"
+msgstr ""
+"Text는 아직 들어 있지 않습니다. 이후 버전에 들어올 글꼴 렌더러가 필요합니다"
+
+#, kde-format
+msgctxt "@item a group of operator classes, as werkkzeug3 names it"
+msgid "Texture"
+msgstr "텍스처"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The Text operator comes with a later version. Unmarked, a texture that has "
+"one is not drawn, and that is said. Marked, a Text operator hands its input "
+"on undrawn, and the preview says how many did."
+msgstr ""
+"Text 연산자는 이후 버전에서 지원됩니다. 선택하지 않으면 Text가 있는 텍스처는 "
+"그려지지 않고 그 사실을 알립니다. 선택하면 Text 연산자가 입력을 그리지 않고 "
+"넘기며, 미리 보기에 그 수가 표시됩니다."
 
 #, kde-format
 msgctxt "@info"
-msgid "The drawing program (swz-draw) could not be started, so no picture can be drawn."
+msgid ""
+"The drawing program (swz-draw) could not be started, so no picture can be "
+"drawn."
 msgstr "그리기 프로그램(swz-draw)을 시작할 수 없어 그림을 그릴 수 없습니다."
 
 #, kde-format
 msgctxt "@info"
-msgid "The drawing program (swz-draw) is not installed beside the editor, so no picture can be drawn. Install the package again."
-msgstr "그리기 프로그램(swz-draw)이 편집기와 함께 설치되어 있지 않아 그림을 그릴 수 없습니다. 패키지를 다시 설치하십시오."
+msgid ""
+"The drawing program (swz-draw) is not installed beside the editor, so no "
+"picture can be drawn. Install the package again."
+msgstr ""
+"그리기 프로그램(swz-draw)이 편집기와 함께 설치되어 있지 않아 그림을 그릴 수 "
+"없습니다. 패키지를 다시 설치하십시오."
 
 #, kde-format
 msgctxt "@info %1 is a number"
@@ -513,8 +1083,11 @@ msgstr "그리기 프로그램의 응답이 온전한 그림이 아닙니다."
 
 #, kde-format
 msgctxt "@info"
-msgid "The drawing was stopped: it ran longer than the limit of %1 seconds. The limit is in the settings."
-msgstr "그리기를 중지했습니다. 제한인 %1초를 넘겼습니다. 제한은 설정에 있습니다."
+msgid ""
+"The drawing was stopped: it ran longer than the limit of %1 seconds. The "
+"limit is in the settings."
+msgstr ""
+"그리기를 중지했습니다. 제한인 %1초를 넘겼습니다. 제한은 설정에 있습니다."
 
 #, kde-format
 msgctxt "@info %1 is the reason, a sentence"
@@ -522,14 +1095,42 @@ msgid "The editor's rules do not draw this operator: %1."
 msgstr "편집기의 규칙은 이 연산자를 그리지 않습니다: %1."
 
 #, kde-format
+msgctxt "@info %1 an example's name"
+msgid ""
+"The example “%1” is not inside this program, so it cannot be opened. Install "
+"the package again."
+msgstr ""
+"예제 “%1”이(가) 이 프로그램 안에 없어서 열 수 없습니다. 패키지를 다시 설치하"
+"십시오."
+
+#, kde-format
+msgctxt "@info %1 an example's name, %2 the reason, a sentence"
+msgid "The example “%1” was not opened: %2."
+msgstr "예제 “%1”을(를) 열지 못했습니다: %2."
+
+#, kde-format
 msgctxt "@info:credit"
-msgid "The maths the operators draw with: Rich Felker and the musl contributors"
+msgid ""
+"The maths the operators draw with: Rich Felker and the musl contributors"
 msgstr "연산자가 그릴 때 쓰는 수학 함수: Rich Felker와 musl 기여자들"
 
 #, kde-format
 msgctxt "@info"
-msgid "The operator code crashed while drawing. It ran in a process of its own, so the project and the window are unharmed."
-msgstr "그리는 중 연산자 코드가 충돌했습니다. 별도의 프로세스에서 실행되었으므로 프로젝트와 창은 무사합니다."
+msgid ""
+"The operator code crashed while drawing. It ran in a process of its own, so "
+"the project and the window are unharmed."
+msgstr ""
+"그리는 중 연산자 코드가 충돌했습니다. 별도의 프로세스에서 실행되었으므로 프로"
+"젝트와 창은 무사합니다."
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The operator the preview was pinned to is no longer in the project. The "
+"preview follows the selection again."
+msgstr ""
+"미리 보기를 고정했던 연산자가 더 이상 프로젝트에 없습니다. 미리 보기가 다시 "
+"선택을 따라갑니다."
 
 #, kde-format
 msgctxt "@info:status"
@@ -537,9 +1138,31 @@ msgid "The operators are Farbrausch's."
 msgstr "연산자는 Farbrausch의 것입니다."
 
 #, kde-format
+msgctxt "@info %2 a page's name"
+msgid "The page “%2” was removed with its %1 operator. Undo brings both back."
+msgid_plural ""
+"The page “%2” was removed with its %1 operators. Undo brings them back."
+msgstr[0] ""
+"페이지 “%2”을(를) 연산자 %1개와 함께 삭제했습니다. 실행 취소하면 되돌아옵니"
+"다."
+
+#, kde-format
 msgctxt "@info %1 is a path, %2 the system's reason"
-msgid "The partners' socket could not be made at %1: %2. AI partners cannot reach this window."
-msgstr "%1에 파트너 소켓을 만들 수 없습니다: %2. AI 파트너가 이 창에 접근할 수 없습니다."
+msgid ""
+"The partners' socket could not be made at %1: %2. AI partners cannot reach "
+"this window."
+msgstr ""
+"%1에 파트너 소켓을 만들 수 없습니다: %2. AI 파트너가 이 창에 접근할 수 없습니"
+"다."
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The preview shows no operator, so there is nothing to pin it to. Select an "
+"operator first."
+msgstr ""
+"미리 보기에 연산자가 없어서 고정할 대상이 없습니다. 먼저 연산자를 선택하십시"
+"오."
 
 #, kde-format
 msgctxt "@info"
@@ -552,24 +1175,71 @@ msgid "The project was not saved: %1."
 msgstr "프로젝트를 저장하지 못했습니다: %1."
 
 #, kde-format
-msgctxt "@info"
-msgid "The text holds the character “%1”. A werkkzeug3 project keeps text as single bytes (Latin-1), which cannot hold it."
-msgstr "텍스트에 “%1” 문자가 있습니다. werkkzeug3 프로젝트는 텍스트를 1바이트 문자(Latin-1)로 보관하므로 이 문자를 담을 수 없습니다."
+msgctxt "@info %1 is the rules' reason"
+msgid "The rules would not draw it here: %1."
+msgstr "규칙에 따라 여기에서는 그려지지 않습니다: %1."
 
 #, kde-format
 msgctxt "@info"
-msgid "This operator's class is not one of werkkzeug3's table; its parameters are kept as they are."
-msgstr "이 연산자의 클래스는 werkkzeug3의 표에 없습니다. 매개변수는 그대로 유지됩니다."
+msgid ""
+"The text holds the character “%1”. A werkkzeug3 project keeps text as single "
+"bytes (Latin-1), which cannot hold it."
+msgstr ""
+"텍스트에 “%1” 문자가 있습니다. werkkzeug3 프로젝트는 텍스트를 1바이트 문자"
+"(Latin-1)로 보관하므로 이 문자를 담을 수 없습니다."
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"This operator's class is not one of werkkzeug3's table; its parameters are "
+"kept as they are."
+msgstr ""
+"이 연산자의 클래스는 werkkzeug3의 표에 없습니다. 매개변수는 그대로 유지됩니"
+"다."
 
 #, kde-format
 msgctxt "@info shown on an empty page"
-msgid "This page has no operators."
-msgstr "이 페이지에는 연산자가 없습니다."
+msgid ""
+"This page has no operators. Drag one here from the operator list, or click a "
+"place and choose an operator in the list."
+msgstr ""
+"이 페이지에는 연산자가 없습니다. 연산자 목록에서 여기로 끌어다 놓거나, 자리"
+"를 클릭한 뒤 목록에서 연산자를 고르십시오."
+
+#, kde-format
+msgctxt "@info"
+msgid "This step touched no operator, so there is no picture to compare."
+msgstr "이 단계는 어떤 연산자도 건드리지 않아서 비교할 그림이 없습니다."
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"This version does not draw it yet. It can be placed and is kept in the "
+"project."
+msgstr ""
+"이 버전은 아직 이것을 그리지 않습니다. 배치할 수 있고 프로젝트에 보존됩니다."
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"This version draws textures only. It can be placed and is kept in the "
+"project."
+msgstr "이 버전은 텍스처만 그립니다. 배치할 수 있고 프로젝트에 보존됩니다."
+
+#, kde-format
+msgctxt "@option:check show the picture three by three"
+msgid "Tile Three by Three"
+msgstr "3 × 3으로 나란히"
 
 #, kde-format
 msgctxt "@label:spinbox"
 msgid "Time one drawing may take:"
 msgstr "그리기 한 번에 걸릴 수 있는 시간:"
+
+#, kde-format
+msgctxt "@action:button undo the step that is compared"
+msgid "Undo This Step"
+msgstr "이 단계 실행 취소"
 
 #, kde-format
 msgctxt "@item a step's state"
@@ -578,8 +1248,14 @@ msgstr "실행 취소됨"
 
 #, kde-format
 msgctxt "@info:tooltip"
-msgid "Unmarked, the preview shows the colours as they are: many textures keep nothing in their alpha. Marked, it shows the picture through its alpha, over a checked ground."
-msgstr "선택하지 않으면 미리 보기가 색을 그대로 표시합니다. 많은 텍스처는 알파에 아무것도 담지 않습니다. 선택하면 체크무늬 배경 위에 알파를 통해 그림을 표시합니다."
+msgid ""
+"Unmarked, the preview shows the colours as they are: many textures keep "
+"nothing in their alpha. Marked, it shows the picture through its alpha, over "
+"a checked ground."
+msgstr ""
+"선택하지 않으면 미리 보기가 색을 그대로 표시합니다. 많은 텍스처는 알파에 아무"
+"것도 담지 않습니다. 선택하면 체크무늬 배경 위에 알파를 통해 그림을 표시합니"
+"다."
 
 #, kde-format
 msgctxt "@title:window"
@@ -588,8 +1264,17 @@ msgstr "저장하지 않은 변경"
 
 #, kde-format
 msgctxt "@info"
-msgid "Until you choose, every change of a partner is refused. Partners can still read and draw the project."
-msgstr "선택하기 전까지 파트너의 모든 변경은 거부됩니다. 파트너는 여전히 프로젝트를 읽고 그릴 수 있습니다."
+msgid ""
+"Until you choose, every change of a partner is refused. Partners can still "
+"read and draw the project."
+msgstr ""
+"선택하기 전까지 파트너의 모든 변경은 거부됩니다. 파트너는 여전히 프로젝트를 "
+"읽고 그릴 수 있습니다."
+
+#, kde-format
+msgctxt "@title the name shown for a project that has no file yet"
+msgid "Untitled"
+msgstr "제목 없음"
 
 msgid "VectorPath is not built yet"
 msgstr "VectorPath는 아직 들어 있지 않습니다"
@@ -619,7 +1304,9 @@ msgstr "연 파일을 덮어쓰시겠습니까?"
 
 #, kde-format
 msgctxt "@info"
-msgid "You are asked about each change at once, and the partner waits for your answer."
+msgid ""
+"You are asked about each change at once, and the partner waits for your "
+"answer."
 msgstr "변경마다 즉시 묻고, 파트너는 사용자의 답을 기다립니다."
 
 #, kde-format
@@ -639,19 +1326,31 @@ msgstr "%1의 제안을 수락했습니다: %2"
 
 #, kde-format
 msgctxt "@info"
-msgid "Your choice is kept and used from now on. You can change it at any time in the settings. Until you choose, every change of a partner is refused."
-msgstr "선택은 보관되어 지금부터 적용됩니다. 설정에서 언제든지 바꿀 수 있습니다. 선택하기 전까지 파트너의 모든 변경은 거부됩니다."
+msgid ""
+"Your choice is kept and used from now on. You can change it at any time in "
+"the settings. Until you choose, every change of a partner is refused."
+msgstr ""
+"선택은 보관되어 지금부터 적용됩니다. 설정에서 언제든지 바꿀 수 있습니다. 선택"
+"하기 전까지 파트너의 모든 변경은 거부됩니다."
 
 #, kde-format
-msgid "a %1x%2 picture is too small for the operators (they work four pixels at a time)"
+msgid ""
+"a %1x%2 picture is too small for the operators (they work four pixels at a "
+"time)"
 msgstr "%1x%2 그림은 연산자에게 너무 작습니다(한 번에 4픽셀씩 처리합니다)"
 
 #, kde-format
-msgid "a %1x%2 picture needs about %3 MB while it is made and the drawing already holds %4 MB; the limit is %5 MB"
-msgstr "%1x%2 그림은 만드는 동안 약 %3 MB가 필요하고, 그리기가 이미 %4 MB를 쓰고 있습니다. 제한은 %5 MB입니다"
+msgid ""
+"a %1x%2 picture needs about %3 MB while it is made and the drawing already "
+"holds %4 MB; the limit is %5 MB"
+msgstr ""
+"%1x%2 그림은 만드는 동안 약 %3 MB가 필요하고, 그리기가 이미 %4 MB를 쓰고 있습"
+"니다. 제한은 %5 MB입니다"
 
 msgid "a change needs an open step, so that it has an author and can be undone"
-msgstr "변경에는 열린 단계가 필요합니다. 작성자가 있고 실행 취소할 수 있어야 하기 때문입니다"
+msgstr ""
+"변경에는 열린 단계가 필요합니다. 작성자가 있고 실행 취소할 수 있어야 하기 때"
+"문입니다"
 
 msgid "a document keeps at least one page"
 msgstr "문서에는 페이지가 하나 이상 있어야 합니다"
@@ -672,12 +1371,17 @@ msgstr "페이지에는 이름이 필요합니다"
 
 #, kde-format
 msgid "a page's name has at most %1 bytes in werkkzeug3; \"%2\" has %3"
-msgstr "페이지의 이름은 werkkzeug3에서 최대 %1바이트입니다. \"%2\"은(는) %3바이트입니다"
+msgstr ""
+"페이지의 이름은 werkkzeug3에서 최대 %1바이트입니다. \"%2\"은(는) %3바이트입니"
+"다"
 
 msgid "a page's name holds a zero byte, which would end it in werkkzeug3"
-msgstr "페이지의 이름에 0 바이트가 있습니다. werkkzeug3에서는 거기서 끝나 버립니다"
+msgstr ""
+"페이지의 이름에 0 바이트가 있습니다. werkkzeug3에서는 거기서 끝나 버립니다"
 
-msgid "a partner's suggestion waits for the person's answer; take it or drop it first"
+msgid ""
+"a partner's suggestion waits for the person's answer; take it or drop it "
+"first"
 msgstr "파트너의 제안이 사람의 답을 기다립니다. 먼저 수락하거나 버리십시오"
 
 #, kde-format
@@ -697,6 +1401,9 @@ msgstr "단계가 열려 있습니다. 다시 실행하기 전에 확정하거�
 msgid "a step is open; commit or cancel it before the document is written"
 msgstr "단계가 열려 있습니다. 문서를 쓰기 전에 확정하거나 취소하십시오"
 
+msgid "a step is open; commit or cancel it before trying a place"
+msgstr "단계가 열려 있습니다. 자리를 시험하기 전에 확정하거나 취소하십시오"
+
 msgid "a step is open; commit or cancel it before undoing"
 msgstr "단계가 열려 있습니다. 실행 취소하기 전에 확정하거나 취소하십시오"
 
@@ -707,7 +1414,8 @@ msgid "a step needs its author's name"
 msgstr "단계에는 작성자의 이름이 필요합니다"
 
 #, kde-format
-msgid "a version %1 document keeps strings in an old form that cannot be added to"
+msgid ""
+"a version %1 document keeps strings in an old form that cannot be added to"
 msgstr "버전 %1 문서는 문자열을 옛 형식으로 보관하므로 추가할 수 없습니다"
 
 #, kde-format
@@ -726,10 +1434,13 @@ msgstr "연산자의 너비는 1셀 이상이며, %1이(가) 아닙니다"
 
 #, kde-format
 msgid "an operator's name has at most %1 bytes in werkkzeug3; \"%2\" has %3"
-msgstr "연산자의 이름은 werkkzeug3에서 최대 %1바이트입니다. \"%2\"은(는) %3바이트입니다"
+msgstr ""
+"연산자의 이름은 werkkzeug3에서 최대 %1바이트입니다. \"%2\"은(는) %3바이트입니"
+"다"
 
 msgid "an operator's name holds a zero byte, which would end it in werkkzeug3"
-msgstr "연산자의 이름에 0 바이트가 있습니다. werkkzeug3에서는 거기서 끝나 버립니다"
+msgstr ""
+"연산자의 이름에 0 바이트가 있습니다. werkkzeug3에서는 거기서 끝나 버립니다"
 
 #, kde-format
 msgctxt "a partner that gave no name"
@@ -1039,8 +1750,10 @@ msgid "line %1: a tail line holds one run of hexadecimal digits"
 msgstr "%1행: tail 행에는 16진 숫자열 하나가 들어갑니다"
 
 #, kde-format
-msgid "line %1: after the string, ~ and its %2 padding bytes are wanted, not \"%3\""
-msgstr "%1행: 문자열 뒤에는 ~와 %2바이트의 채움이 필요하며, \"%3\"이(가) 아닙니다"
+msgid ""
+"line %1: after the string, ~ and its %2 padding bytes are wanted, not \"%3\""
+msgstr ""
+"%1행: 문자열 뒤에는 ~와 %2바이트의 채움이 필요하며, \"%3\"이(가) 아닙니다"
 
 #, kde-format
 msgid "line %1: an animation operator has at most 4 extra words"
@@ -1067,8 +1780,12 @@ msgid "line %1: bad padding"
 msgstr "%1행: 채움이 잘못되었습니다"
 
 #, kde-format
-msgid "line %1: depth takes five numbers: sunk and pop in pixels for an eye 1920 wide, then the heights of black, surface and white"
-msgstr "%1행: depth는 수 다섯 개를 받습니다: 한쪽 눈 너비 1920 기준의 가라앉음과 튀어나옴 픽셀 수, 그다음 검정, 표면, 흰색의 높이"
+msgid ""
+"line %1: depth takes five numbers: sunk and pop in pixels for an eye 1920 "
+"wide, then the heights of black, surface and white"
+msgstr ""
+"%1행: depth는 수 다섯 개를 받습니다: 한쪽 눈 너비 1920 기준의 가라앉음과 튀어"
+"나옴 픽셀 수, 그다음 검정, 표면, 흰색의 높이"
 
 #, kde-format
 msgid "line %1: depth: \"%2\" is not a finite number"
@@ -1079,28 +1796,43 @@ msgid "line %1: depth: \"%2\" is not a number"
 msgstr "%1행: depth: \"%2\"은(는) 수가 아닙니다"
 
 #, kde-format
-msgid "line %1: depth: black (%2) must be below surface (%3) when something sinks"
-msgstr "%1행: depth: 무언가 가라앉을 때 검정(%2)은 표면(%3)보다 아래여야 합니다"
+msgid ""
+"line %1: depth: black (%2) must be below surface (%3) when something sinks"
+msgstr ""
+"%1행: depth: 무언가 가라앉을 때 검정(%2)은 표면(%3)보다 아래여야 합니다"
 
 #, kde-format
-msgid "line %1: depth: sunk %2 and pop %3 must be 0 to 64 pixels (for an eye 1920 wide)"
-msgstr "%1행: depth: 가라앉음 %2와(과) 튀어나옴 %3은(는) 0에서 64픽셀이어야 합니다(한쪽 눈 너비 1920 기준)"
+msgid ""
+"line %1: depth: sunk %2 and pop %3 must be 0 to 64 pixels (for an eye 1920 "
+"wide)"
+msgstr ""
+"%1행: depth: 가라앉음 %2와(과) 튀어나옴 %3은(는) 0에서 64픽셀이어야 합니다(한"
+"쪽 눈 너비 1920 기준)"
 
 #, kde-format
-msgid "line %1: depth: surface (%2) must be below white (%3) when something pops"
-msgstr "%1행: depth: 무언가 튀어나올 때 표면(%2)은 흰색(%3)보다 아래여야 합니다"
+msgid ""
+"line %1: depth: surface (%2) must be below white (%3) when something pops"
+msgstr ""
+"%1행: depth: 무언가 튀어나올 때 표면(%2)은 흰색(%3)보다 아래여야 합니다"
 
 #, kde-format
-msgid "line %1: depth: the levels black, surface and white are whole numbers 0 to 255, not %2"
-msgstr "%1행: depth: 검정, 표면, 흰색 수준은 0에서 255의 정수이며, %2이(가) 아닙니다"
+msgid ""
+"line %1: depth: the levels black, surface and white are whole numbers 0 to "
+"255, not %2"
+msgstr ""
+"%1행: depth: 검정, 표면, 흰색 수준은 0에서 255의 정수이며, %2이(가) 아닙니다"
 
 #, kde-format
 msgid "line %1: edge is wrap or cut, not %2"
 msgstr "%1행: edge는 wrap 또는 cut이며, %2이(가) 아닙니다"
 
 #, kde-format
-msgid "line %1: event for operator %2; the text has %3 (write raw:%4 to keep such a number)"
-msgstr "%1행: 연산자 %2의 이벤트인데, 텍스트에는 %3개가 있습니다(이 수를 유지하려면 raw:%4라고 쓰십시오)"
+msgid ""
+"line %1: event for operator %2; the text has %3 (write raw:%4 to keep such a "
+"number)"
+msgstr ""
+"%1행: 연산자 %2의 이벤트인데, 텍스트에는 %3개가 있습니다(이 수를 유지하려면 "
+"raw:%4라고 쓰십시오)"
 
 #, kde-format
 msgid "line %1: list=%2 on a page without a scratch list"
@@ -1155,8 +1887,12 @@ msgid "line %1: the name %2 is used twice"
 msgstr "%1행: 이름 %2이(가) 두 번 쓰였습니다"
 
 #, kde-format
-msgid "line %1: the operator before this line says blobsize=%2 and has %3 blob bytes (%4 wanted, padded to whole words)"
-msgstr "%1행: 이 행 앞의 연산자는 blobsize=%2라고 하는데 blob은 %3바이트입니다(워드 단위로 채워 %4바이트 필요)"
+msgid ""
+"line %1: the operator before this line says blobsize=%2 and has %3 blob "
+"bytes (%4 wanted, padded to whole words)"
+msgstr ""
+"%1행: 이 행 앞의 연산자는 blobsize=%2라고 하는데 blob은 %3바이트입니다(워드 "
+"단위로 채워 %4바이트 필요)"
 
 #, kde-format
 msgid "line %1: the outer form has version 1 only, not %2"
@@ -1258,8 +1994,12 @@ msgid "operator %1 (%2): value %3 does not read back as the same number"
 msgstr "연산자 %1 (%2): 값 %3이(가) 다시 읽으면 같은 수가 되지 않습니다"
 
 #, kde-format
-msgid "operator %1 (%2): value %3 is not a finite number, which typed text cannot say"
-msgstr "연산자 %1 (%2): 값 %3은(는) 유한한 수가 아니어서 형식 있는 텍스트로 나타낼 수 없습니다"
+msgid ""
+"operator %1 (%2): value %3 is not a finite number, which typed text cannot "
+"say"
+msgstr ""
+"연산자 %1 (%2): 값 %3은(는) 유한한 수가 아니어서 형식 있는 텍스트로 나타낼 "
+"수 없습니다"
 
 #, kde-format
 msgid "operator %1 (%2): value %3 is too long to type"
@@ -1267,7 +2007,8 @@ msgstr "연산자 %1 (%2): 값 %3이(가) 너무 길어 쓸 수 없습니다"
 
 #, kde-format
 msgid "operator %1 counts %2 animation operators, more than the file can hold"
-msgstr "연산자 %1의 애니메이션 연산자 수가 %2로, 파일에 담을 수 있는 수를 넘습니다"
+msgstr ""
+"연산자 %1의 애니메이션 연산자 수가 %2로, 파일에 담을 수 있는 수를 넘습니다"
 
 #, kde-format
 msgid "operator %1 counts %2 strings, more than the file can hold"
@@ -1286,8 +2027,12 @@ msgid "operator %1 has %2 strings; string %3 does not exist"
 msgstr "연산자 %1의 문자열은 %2개입니다. 문자열 %3은(는) 없습니다"
 
 #, kde-format
-msgid "operator %1 has list number %2; a page has its own list (0) and a scratch list (1)"
-msgstr "연산자 %1의 목록 번호는 %2입니다. 페이지에는 자체 목록(0)과 스크래치 목록(1)이 있습니다"
+msgid ""
+"operator %1 has list number %2; a page has its own list (0) and a scratch "
+"list (1)"
+msgstr ""
+"연산자 %1의 목록 번호는 %2입니다. 페이지에는 자체 목록(0)과 스크래치 목록(1)"
+"이 있습니다"
 
 #, kde-format
 msgid "operator %1 is of class 0x%2, which the portable forms do not have"
@@ -1295,7 +2040,9 @@ msgstr "연산자 %1은(는) 클래스 0x%2인데, 이식 가능한 형식에는
 
 #, kde-format
 msgid "operator %1 is on the scratch list of page %2, which has none"
-msgstr "연산자 %1은(는) 페이지 %2의 스크래치 목록에 있는데, 그 페이지에는 스크래치 목록이 없습니다"
+msgstr ""
+"연산자 %1은(는) 페이지 %2의 스크래치 목록에 있는데, 그 페이지에는 스크래치 목"
+"록이 없습니다"
 
 #, kde-format
 msgid "operator %1 of %2 (%3): %4"
@@ -1303,7 +2050,8 @@ msgstr "연산자 %1/%2 (%3): %4"
 
 #, kde-format
 msgid "operator %1 says it is on page %2; the file has %3 pages"
-msgstr "연산자 %1은(는) 페이지 %2에 있다고 하는데, 파일에는 페이지가 %3개입니다"
+msgstr ""
+"연산자 %1은(는) 페이지 %2에 있다고 하는데, 파일에는 페이지가 %3개입니다"
 
 #, kde-format
 msgid "operator %1 takes operator %2, which is not before it"
@@ -1322,8 +2070,11 @@ msgid "operator %1: %2 spline names, its convention 0x%3 says %4"
 msgstr "연산자 %1: 스플라인 이름 %2개, 규약 0x%3은(는) %4개라고 합니다"
 
 #, kde-format
-msgid "operator %1: an animation operator of kind %2 with the wrong extra words or name"
-msgstr "연산자 %1: 종류 %2의 애니메이션 연산자에 추가 워드나 이름이 잘못되었습니다"
+msgid ""
+"operator %1: an animation operator of kind %2 with the wrong extra words or "
+"name"
+msgstr ""
+"연산자 %1: 종류 %2의 애니메이션 연산자에 추가 워드나 이름이 잘못되었습니다"
 
 #, kde-format
 msgid "operator %1: an oldstring line holds 32 words"
@@ -1346,8 +2097,12 @@ msgid "operator %1: version %2 has no string lines"
 msgstr "연산자 %1: 버전 %2에는 string 행이 없습니다"
 
 #, kde-format
-msgid "operator %1: version %2 wants an oldstring line exactly when the convention has a string"
-msgstr "연산자 %1: 버전 %2에서는 규약에 문자열이 있을 때에만 oldstring 행이 필요합니다"
+msgid ""
+"operator %1: version %2 wants an oldstring line exactly when the convention "
+"has a string"
+msgstr ""
+"연산자 %1: 버전 %2에서는 규약에 문자열이 있을 때에만 oldstring 행이 필요합니"
+"다"
 
 msgid "operators with a binary object cannot be added yet"
 msgstr "이진 객체가 있는 연산자는 아직 추가할 수 없습니다"
@@ -1445,6 +2200,9 @@ msgstr "메모리가 부족합니다: 텍스트의 바이트"
 msgid "out of memory for the text's words"
 msgstr "메모리가 부족합니다: 텍스트의 워드"
 
+msgid "out of memory for the trial"
+msgstr "시험에 쓸 메모리가 부족합니다"
+
 msgid "out of memory for the typed text"
 msgstr "메모리가 부족합니다: 형식 있는 텍스트"
 
@@ -1461,8 +2219,19 @@ msgid "page %1: version %2 has no splines"
 msgstr "페이지 %1: 버전 %2에는 스플라인이 없습니다"
 
 #, kde-format
+msgctxt "@info %1 is a percentage"
+msgid "shown at %1 %"
+msgstr "%1 %로 표시"
+
+#, kde-format
+msgctxt "@info %1 is a percentage"
+msgid "shown at %1 %, three by three"
+msgstr "%1 %로 표시, 3 × 3"
+
+#, kde-format
 msgid "size exponents %1 and %2 are outside 0..13 (a side of 1 to 8192 pixels)"
-msgstr "크기 지수 %1와(과) %2이(가) 0..13 범위를 벗어났습니다(한 변 1에서 8192픽셀)"
+msgstr ""
+"크기 지수 %1와(과) %2이(가) 0..13 범위를 벗어났습니다(한 변 1에서 8192픽셀)"
 
 #, kde-format
 msgid "takes %1 input(s) and has %2"
@@ -1505,11 +2274,16 @@ msgid "the document's parts end at byte %1 and its header says byte %2"
 msgstr "문서의 각 부분은 바이트 %1에서 끝나는데, 헤더는 바이트 %2라고 합니다"
 
 #, kde-format
-msgid "the drawing was stopped after %1 seconds, before operator %2 of %3 (%4); the limit is %5 seconds"
-msgstr "그리기가 %1초 뒤, 연산자 %2/%3 (%4) 앞에서 중지되었습니다. 제한은 %5초입니다"
+msgid ""
+"the drawing was stopped after %1 seconds, before operator %2 of %3 (%4); the "
+"limit is %5 seconds"
+msgstr ""
+"그리기가 %1초 뒤, 연산자 %2/%3 (%4) 앞에서 중지되었습니다. 제한은 %5초입니다"
 
 #, kde-format
-msgid "the drawing was stopped after %1 seconds, inside an operator; the limit is %2 seconds"
+msgid ""
+"the drawing was stopped after %1 seconds, inside an operator; the limit is "
+"%2 seconds"
 msgstr "그리기가 %1초 뒤, 연산자 안에서 중지되었습니다. 제한은 %2초입니다"
 
 msgid "the drawing's process could not be started (fork failed)"
@@ -1535,7 +2309,8 @@ msgstr "파일이 중간에서 끝납니다: 페이지의 스플라인 (바이�
 
 #, kde-format
 msgid "the file ends inside a page: a string of %1 bytes starts at byte %2"
-msgstr "파일이 중간에서 끝납니다: 페이지. %1바이트 문자열이 바이트 %2에서 시작합니다"
+msgstr ""
+"파일이 중간에서 끝납니다: 페이지. %1바이트 문자열이 바이트 %2에서 시작합니다"
 
 #, kde-format
 msgid "the file ends inside a spline (at byte %1)"
@@ -1551,15 +2326,21 @@ msgstr "파일이 중간에서 끝납니다: 스플라인의 키 (바이트 %1, 
 
 #, kde-format
 msgid "the file ends inside a spline: a string of %1 bytes starts at byte %2"
-msgstr "파일이 중간에서 끝납니다: 스플라인. %1바이트 문자열이 바이트 %2에서 시작합니다"
+msgstr ""
+"파일이 중간에서 끝납니다: 스플라인. %1바이트 문자열이 바이트 %2에서 시작합니"
+"다"
 
 #, kde-format
 msgid "the file ends inside an animation operator (at byte %1)"
 msgstr "파일이 중간에서 끝납니다: 애니메이션 연산자 (바이트 %1)"
 
 #, kde-format
-msgid "the file ends inside an animation operator: a string of %1 bytes starts at byte %2"
-msgstr "파일이 중간에서 끝납니다: 애니메이션 연산자. %1바이트 문자열이 바이트 %2에서 시작합니다"
+msgid ""
+"the file ends inside an animation operator: a string of %1 bytes starts at "
+"byte %2"
+msgstr ""
+"파일이 중간에서 끝납니다: 애니메이션 연산자. %1바이트 문자열이 바이트 %2에서 "
+"시작합니다"
 
 #, kde-format
 msgid "the file ends inside an event (at byte %1)"
@@ -1567,7 +2348,8 @@ msgstr "파일이 중간에서 끝납니다: 이벤트 (바이트 %1)"
 
 #, kde-format
 msgid "the file ends inside an event: a string of %1 bytes starts at byte %2"
-msgstr "파일이 중간에서 끝납니다: 이벤트. %1바이트 문자열이 바이트 %2에서 시작합니다"
+msgstr ""
+"파일이 중간에서 끝납니다: 이벤트. %1바이트 문자열이 바이트 %2에서 시작합니다"
 
 #, kde-format
 msgid "the file ends inside an operator (at byte %1)"
@@ -1578,23 +2360,32 @@ msgid "the file ends inside an operator's links (at byte %1)"
 msgstr "파일이 중간에서 끝납니다: 연산자의 링크 (바이트 %1)"
 
 #, kde-format
-msgid "the file ends inside an operator's links: a string of %1 bytes starts at byte %2"
-msgstr "파일이 중간에서 끝납니다: 연산자의 링크. %1바이트 문자열이 바이트 %2에서 시작합니다"
+msgid ""
+"the file ends inside an operator's links: a string of %1 bytes starts at "
+"byte %2"
+msgstr ""
+"파일이 중간에서 끝납니다: 연산자의 링크. %1바이트 문자열이 바이트 %2에서 시작"
+"합니다"
 
 #, kde-format
 msgid "the file ends inside an operator's name (at byte %1)"
 msgstr "파일이 중간에서 끝납니다: 연산자의 이름 (바이트 %1)"
 
 #, kde-format
-msgid "the file ends inside an operator's name: a string of %1 bytes starts at byte %2"
-msgstr "파일이 중간에서 끝납니다: 연산자의 이름. %1바이트 문자열이 바이트 %2에서 시작합니다"
+msgid ""
+"the file ends inside an operator's name: a string of %1 bytes starts at byte "
+"%2"
+msgstr ""
+"파일이 중간에서 끝납니다: 연산자의 이름. %1바이트 문자열이 바이트 %2에서 시작"
+"합니다"
 
 #, kde-format
 msgid "the file ends inside an operator's parameters (at byte %1)"
 msgstr "파일이 중간에서 끝납니다: 연산자의 매개변수 (바이트 %1)"
 
 #, kde-format
-msgid "the file ends inside an operator's parameters (at byte %1, %2 words wanted)"
+msgid ""
+"the file ends inside an operator's parameters (at byte %1, %2 words wanted)"
 msgstr "파일이 중간에서 끝납니다: 연산자의 매개변수 (바이트 %1, %2워드 필요)"
 
 #, kde-format
@@ -1602,8 +2393,12 @@ msgid "the file ends inside an operator's splines (at byte %1)"
 msgstr "파일이 중간에서 끝납니다: 연산자의 스플라인 (바이트 %1)"
 
 #, kde-format
-msgid "the file ends inside an operator's splines: a string of %1 bytes starts at byte %2"
-msgstr "파일이 중간에서 끝납니다: 연산자의 스플라인. %1바이트 문자열이 바이트 %2에서 시작합니다"
+msgid ""
+"the file ends inside an operator's splines: a string of %1 bytes starts at "
+"byte %2"
+msgstr ""
+"파일이 중간에서 끝납니다: 연산자의 스플라인. %1바이트 문자열이 바이트 %2에서 "
+"시작합니다"
 
 #, kde-format
 msgid "the file ends inside an operator's string (at byte %1)"
@@ -1618,8 +2413,12 @@ msgid "the file ends inside an operator's strings (at byte %1)"
 msgstr "파일이 중간에서 끝납니다: 연산자의 문자열들 (바이트 %1)"
 
 #, kde-format
-msgid "the file ends inside an operator's strings: a string of %1 bytes starts at byte %2"
-msgstr "파일이 중간에서 끝납니다: 연산자의 문자열들. %1바이트 문자열이 바이트 %2에서 시작합니다"
+msgid ""
+"the file ends inside an operator's strings: a string of %1 bytes starts at "
+"byte %2"
+msgstr ""
+"파일이 중간에서 끝납니다: 연산자의 문자열들. %1바이트 문자열이 바이트 %2에서 "
+"시작합니다"
 
 #, kde-format
 msgid "the file ends inside the binary object of operator %1 (%2 bytes)"
@@ -1634,8 +2433,12 @@ msgid "the file ends inside the demo's settings (at byte %1)"
 msgstr "파일이 중간에서 끝납니다: 데모 설정 (바이트 %1)"
 
 #, kde-format
-msgid "the file ends inside the demo's settings: a string of %1 bytes starts at byte %2"
-msgstr "파일이 중간에서 끝납니다: 데모 설정. %1바이트 문자열이 바이트 %2에서 시작합니다"
+msgid ""
+"the file ends inside the demo's settings: a string of %1 bytes starts at "
+"byte %2"
+msgstr ""
+"파일이 중간에서 끝납니다: 데모 설정. %1바이트 문자열이 바이트 %2에서 시작합니"
+"다"
 
 #, kde-format
 msgid "the file ends inside the document header (at byte %1)"
@@ -1682,8 +2485,12 @@ msgid "the graph's result was not drawn"
 msgstr "그래프의 결과가 그려지지 않았습니다"
 
 #, kde-format
-msgid "the header counts %1 pages, %2 operators and %3 events, more than the file can hold"
-msgstr "헤더는 페이지 %1개, 연산자 %2개, 이벤트 %3개라고 하는데, 파일에 담을 수 있는 수를 넘습니다"
+msgid ""
+"the header counts %1 pages, %2 operators and %3 events, more than the file "
+"can hold"
+msgstr ""
+"헤더는 페이지 %1개, 연산자 %2개, 이벤트 %3개라고 하는데, 파일에 담을 수 있는 "
+"수를 넘습니다"
 
 #, kde-format
 msgid "the journal has %1 steps; step %2 does not exist"
@@ -1713,24 +2520,34 @@ msgid "the number of operators above it is not what its class takes"
 msgstr "위에 있는 연산자의 수가 그 클래스가 받는 수와 다릅니다"
 
 #, kde-format
-msgid "the operator code crashed while drawing (signal %1); it ran in a process of its own, so nothing else was harmed"
-msgstr "그리는 중 연산자 코드가 충돌했습니다(신호 %1). 별도의 프로세스에서 실행되었으므로 다른 것은 영향을 받지 않았습니다"
+msgid ""
+"the operator code crashed while drawing (signal %1); it ran in a process of "
+"its own, so nothing else was harmed"
+msgstr ""
+"그리는 중 연산자 코드가 충돌했습니다(신호 %1). 별도의 프로세스에서 실행되었으"
+"므로 다른 것은 영향을 받지 않았습니다"
 
 #, kde-format
 msgid "the operator code reported a fatal error (%1)"
 msgstr "연산자 코드가 치명적 오류를 보고했습니다(%1)"
 
-msgid "the operator code reported no fatal error where one was expected: the operator file changed"
-msgstr "연산자 코드가 예상된 곳에서 치명적 오류를 보고하지 않았습니다. 연산자 파일이 바뀌었습니다"
+msgid ""
+"the operator code reported no fatal error where one was expected: the "
+"operator file changed"
+msgstr ""
+"연산자 코드가 예상된 곳에서 치명적 오류를 보고하지 않았습니다. 연산자 파일이 "
+"바뀌었습니다"
 
 #, kde-format
-msgid "the operator code stopped on its own check (%1, wz3_bitmap_code.cpp line %2)"
+msgid ""
+"the operator code stopped on its own check (%1, wz3_bitmap_code.cpp line %2)"
 msgstr "연산자 코드가 자체 검사에서 멈췄습니다(%1, wz3_bitmap_code.cpp %2행)"
 
 msgid "the operator its link names is marked as an error"
 msgstr "링크가 가리키는 연산자가 오류로 표시되어 있습니다"
 
-msgid "the operator its link names makes another kind of thing than the link takes"
+msgid ""
+"the operator its link names makes another kind of thing than the link takes"
 msgstr "링크가 가리키는 연산자가 링크가 받는 것과 다른 종류를 만듭니다"
 
 #, kde-format
@@ -1764,11 +2581,35 @@ msgid "the packed graph's lit operator %1 does not exist"
 msgstr "압축된 그래프의 lit 연산자 %1이(가) 없습니다"
 
 #, kde-format
-msgid "the partner mode is 1 (apply and show), 2 (suggest only) or 3 (ask each time), not %1"
-msgstr "파트너 모드는 1(적용하고 표시), 2(제안만), 3(매번 묻기) 중 하나이며, %1이(가) 아닙니다"
+msgid ""
+"the partner mode is 1 (apply and show), 2 (suggest only) or 3 (ask each "
+"time), not %1"
+msgstr ""
+"파트너 모드는 1(적용하고 표시), 2(제안만), 3(매번 묻기) 중 하나이며, %1이"
+"(가) 아닙니다"
 
-msgid "the person has not yet chosen how partners work here; ask once, offering all three ways (apply and show, suggest only, ask each time), and keep the answer"
-msgstr "여기서 파트너가 어떻게 작업할지 사람이 아직 선택하지 않았습니다. 세 가지 방식(적용하고 표시, 제안만, 매번 묻기)을 모두 제시하여 한 번 묻고, 그 답을 보관하십시오"
+msgid ""
+"the person has not yet chosen how partners work here; ask once, offering all "
+"three ways (apply and show, suggest only, ask each time), and keep the answer"
+msgstr ""
+"여기서 파트너가 어떻게 작업할지 사람이 아직 선택하지 않았습니다. 세 가지 방식"
+"(적용하고 표시, 제안만, 매번 묻기)을 모두 제시하여 한 번 묻고, 그 답을 보관하"
+"십시오"
+
+#, kde-format
+msgid ""
+"the place at column %1, row %2, %3 wide, is outside the page: a page has %4 "
+"columns and %5 rows"
+msgstr ""
+"열 %1, 행 %2, 너비 %3인 자리는 페이지 밖입니다: 페이지는 %4열 %5행입니다"
+
+#, kde-format
+msgid ""
+"the place at column %1, row %2, %3 wide, is taken: %4 stands at column %5, "
+"%6 wide"
+msgstr ""
+"열 %1, 행 %2, 너비 %3인 자리는 차 있습니다: %4이(가) 열 %5에 너비 %6(으)로 있"
+"습니다"
 
 #, kde-format
 msgid "the string has %1 bytes; werkkzeug3 reads at most %2"
@@ -1811,6 +2652,12 @@ msgstr "위치 %1에 연산자가 없습니다. 문서에는 %2개가 있습니�
 msgid "there is no page %1"
 msgstr "페이지 %1이(가) 없습니다"
 
+msgid ""
+"there is no step to compare with: the journal has no applied step and no "
+"suggestion waits"
+msgstr ""
+"비교할 단계가 없습니다: 저널에 적용된 단계가 없고 기다리는 제안도 없습니다"
+
 msgid "there is nothing to do again"
 msgstr "다시 실행할 것이 없습니다"
 
@@ -1819,16 +2666,23 @@ msgstr "실행 취소할 것이 없습니다"
 
 #, kde-format
 msgid "these bytes are a packed graph of another version (%1); this reads STG2"
-msgstr "이 바이트는 다른 버전(%1)의 압축된 그래프입니다. 여기서는 STG2를 읽습니다"
+msgstr ""
+"이 바이트는 다른 버전(%1)의 압축된 그래프입니다. 여기서는 STG2를 읽습니다"
 
-msgid "this is not a werkkzeug3 project: it starts with neither \"nova\" nor \"<<<<\""
-msgstr "werkkzeug3 프로젝트가 아닙니다. \"nova\"로도 \"<<<<\"로도 시작하지 않습니다"
+msgid ""
+"this is not a werkkzeug3 project: it starts with neither \"nova\" nor "
+"\"<<<<\""
+msgstr ""
+"werkkzeug3 프로젝트가 아닙니다. \"nova\"로도 \"<<<<\"로도 시작하지 않습니다"
 
 msgid "this operator draws a 3D scene into the texture, which is not built yet"
 msgstr "이 연산자는 3D 장면을 텍스처에 그리는데, 아직 들어 있지 않습니다"
 
-msgid "two sentences of this build share one number; one of them must be worded differently"
-msgstr "이 빌드의 두 문장이 같은 번호를 씁니다. 둘 중 하나의 문구를 바꿔야 합니다"
+msgid ""
+"two sentences of this build share one number; one of them must be worded "
+"differently"
+msgstr ""
+"이 빌드의 두 문장이 같은 번호를 씁니다. 둘 중 하나의 문구를 바꿔야 합니다"
 
 #, kde-format
 msgid "wavelet steps %1 are outside 0..16"
@@ -1836,8 +2690,13 @@ msgstr "웨이블릿 단계 %1이(가) 0..16 범위를 벗어났습니다"
 
 #, kde-format
 msgctxt "@info:credit"
-msgid "werkkzeug3 and Werkkzeug4, the operators and the project format: Dierk Ohlerich, Fabian Giesen, Thomas Mahlke, Christoph Muetze, Tammo Hinrichs, Bastian Zuehlke"
-msgstr "werkkzeug3와 Werkkzeug4, 연산자와 프로젝트 형식: Dierk Ohlerich, Fabian Giesen, Thomas Mahlke, Christoph Muetze, Tammo Hinrichs, Bastian Zuehlke"
+msgid ""
+"werkkzeug3 and Werkkzeug4, the operators and the project format: Dierk "
+"Ohlerich, Fabian Giesen, Thomas Mahlke, Christoph Muetze, Tammo Hinrichs, "
+"Bastian Zuehlke"
+msgstr ""
+"werkkzeug3와 Werkkzeug4, 연산자와 프로젝트 형식: Dierk Ohlerich, Fabian "
+"Giesen, Thomas Mahlke, Christoph Muetze, Tammo Hinrichs, Bastian Zuehlke"
 
 #, kde-format
 msgctxt "@info:status the open project: file format version, pages, operators"
@@ -1866,10 +2725,24 @@ msgstr "“%1”을(를) 쓸 수 없습니다: %2"
 
 #, kde-format
 msgctxt "@info %1 file name"
-msgid "“%1” is the file you opened. Write the changed project over it? The file as it was is then gone."
-msgstr "“%1”은(는) 사용자가 연 파일입니다. 변경된 프로젝트로 덮어쓰시겠습니까? 원래 파일은 사라집니다."
+msgid ""
+"“%1” is the file you opened. Write the changed project over it? The file as "
+"it was is then gone."
+msgstr ""
+"“%1”은(는) 사용자가 연 파일입니다. 변경된 프로젝트로 덮어쓰시겠습니까? 원래 "
+"파일은 사라집니다."
 
 #, kde-format
 msgctxt "@info %1 file name, %2 the reason, a sentence"
 msgid "“%1” was not opened: %2."
 msgstr "“%1”을(를) 열지 않았습니다: %2."
+
+#, kde-format
+#~ msgctxt "@info accessible name"
+#~ msgid "Picture of the selected operator"
+#~ msgstr "선택한 연산자의 그림"
+
+#, kde-format
+#~ msgctxt "@info shown on an empty page"
+#~ msgid "This page has no operators."
+#~ msgstr "이 페이지에는 연산자가 없습니다."

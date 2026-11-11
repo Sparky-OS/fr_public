@@ -78,6 +78,7 @@ private:
     void reloadPages();
     void say(const QString &sentence, bool isRefusal);
     void applyLimits();
+    QString journalState() const;
     bool load(const QByteArray &bytes, const QUrl &url, const QString &shownName, QString *refusal);
     void showMarks();
     void canvasMenu(const QPoint &pos);
@@ -93,6 +94,7 @@ private:
     CompareView *m_compare;
     QDockWidget *m_compareDock = nullptr;
     QString m_shownName; // what the title says for a project without a file
+    QString m_messageState; // the journal's state when the window's message was said
     KMessageWidget *m_message;
     QListWidget *m_pages;
     QLabel *m_facts;

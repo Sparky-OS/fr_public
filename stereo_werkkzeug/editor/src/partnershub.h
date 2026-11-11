@@ -65,6 +65,11 @@ public:
     void setPreview(Preview *preview) { m_preview = preview; }
     /// How many pictures are being drawn for partners right now, each in a process of its own.
     int drawingsUnderWay() const { return int(m_draws.size()); }
+    /// The longest the window's own thread was held by one call of a partner's so far, in milliseconds, and by
+    /// which tool; and the longest by the two halves of a drawing (finding the texture, making the answer).
+    qint64 longestHeldMs() const { return m_heldMs; }
+    QString longestHeldBy() const { return m_heldBy; }
+    qint64 longestHeldByDrawingMs() const { return m_heldByDrawMs; }
 
 Q_SIGNALS:
     /// A partner's step was applied or taken: the operator it changed, when the call named one.
@@ -102,6 +107,8 @@ private:
     QPointer<QDialog> m_askDialog;
     Preview *m_preview = nullptr;
     QHash<QLocalSocket *, Drawing *> m_draws; // a partner's picture under way; its next call waits for the answer
+    qint64 m_heldMs = 0, m_heldByDrawMs = 0;
+    QString m_heldBy;
 
     KMessageWidget *m_problem;
     QLabel *m_listenLabel;

@@ -49,13 +49,14 @@ MainWindow::MainWindow(QWidget *parent)
     m_message->setObjectName(QStringLiteral("windowMessage"));
     m_message->setWordWrap(true);
     m_message->hide();
-    layout->addWidget(m_message);
     m_canvas = new PageCanvas(m_doc, centre);
     m_canvas->setObjectName(QStringLiteral("pageCanvas"));
     m_scroll = new QScrollArea(centre);
     m_scroll->setWidget(m_canvas);
     m_scroll->setFrameShape(QFrame::NoFrame);
     layout->addWidget(m_scroll, 1);
+    // under the page, so that the page does not move under the person's pointer when something is said
+    layout->addWidget(m_message);
     setCentralWidget(centre);
 
     auto dock = [this](const QString &name, const QString &title, QWidget *widget, Qt::DockWidgetArea area) {
@@ -114,6 +115,7 @@ MainWindow::MainWindow(QWidget *parent)
             statusBar()->clearMessage();
         } else {
             statusBar()->showMessage(sentence);
+            m_message->animatedHide(); // what was said before is about an earlier try
         }
     });
     connect(m_canvas, &PageCanvas::wantVisible, this, [this](const QRect &r) {
@@ -275,8 +277,15 @@ void MainWindow::configure()
     dialog->open();
 }
 
+QString MainWindow::journalState() const
+{
+    const QList<StepView> j = m_doc->journal();
+    return QStringLiteral("%1/%2/%3/%4").arg(m_doc->generation()).arg(m_doc->appliedSteps()).arg(j.size()).arg(m_doc->suggestionWaits());
+}
+
 void MainWindow::say(const QString &sentence, bool isRefusal)
 {
+    m_messageState = journalState(); // the message is about the project as it stands now
     m_message->setMessageType(isRefusal ? KMessageWidget::Error : KMessageWidget::Information);
     m_message->setText(sentence);
     m_message->animatedShow();
@@ -318,6 +327,9 @@ void MainWindow::projectChanged()
     }
     for (QAction *a : std::as_const(m_operatorActions)) {
         a->setEnabled(open && m_canvas->selected() != 0);
+    }
+    if (m_message->isVisible() && m_messageState != journalState()) {
+        m_message->animatedHide(); // the project moved on (a step, an undo): what was said is about an earlier state
     }
     const QString name = !m_url.isEmpty() ? m_url.fileName() : open ? m_shownName : QString();
     setCaption(name, modified());

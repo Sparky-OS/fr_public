@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: stereowerkkzeug\n"
 "Report-Msgid-Bugs-To: https://github.com/Sparky-OS/sparky-stereo-os/issues\n"
-"POT-Creation-Date: 2026-11-11 08:38+0000\n"
+"POT-Creation-Date: 2026-11-11 13:07+0000\n"
 "PO-Revision-Date: 2026-11-11 12:00+0000\n"
 "Last-Translator: Daniel Campos Ramos\n"
 "Language-Team: Sparky Stereo OS\n"
@@ -34,9 +34,19 @@ msgstr "%1（AI 伙伴）"
 
 #, kde-format
 msgctxt "@info"
-msgid "%1 Text operator handed its input on undrawn: the Text operator comes with a later version."
-msgid_plural "%1 Text operators handed their input on undrawn: the Text operator comes with a later version."
-msgstr[0] "%1 个 Text 操作符未绘制就传递了输入：Text 操作符将在以后的版本中提供。"
+msgid ""
+"%1 Text operator handed its input on undrawn: the Text operator comes with a "
+"later version."
+msgid_plural ""
+"%1 Text operators handed their input on undrawn: the Text operator comes "
+"with a later version."
+msgstr[0] ""
+"%1 个 Text 操作符未绘制就传递了输入：Text 操作符将在以后的版本中提供。"
+
+#, kde-format
+msgctxt "@info %1 what was done, %2 the rules' reason"
+msgid "%1 The rules do not draw it there: %2."
+msgstr "%1 按规则在那里不会绘制它：%2。"
 
 #, kde-format
 msgid "%1 bytes follow the packed graph"
@@ -68,16 +78,40 @@ msgstr "%1 不生成纹理"
 
 #, kde-format
 msgctxt "@info %1 is a path"
-msgid "%1 exists and is not a socket. It was left as it is, so the partners' socket cannot be made and AI partners cannot reach this window."
-msgstr "%1 已存在，但不是套接字。它保持原样，因此无法创建伙伴套接字，AI 伙伴无法访问此窗口。"
+msgid ""
+"%1 exists and is not a socket. It was left as it is, so the partners' socket "
+"cannot be made and AI partners cannot reach this window."
+msgstr ""
+"%1 已存在，但不是套接字。它保持原样，因此无法创建伙伴套接字，AI 伙伴无法访问"
+"此窗口。"
+
+#, kde-format
+msgctxt "@info %1 an operator class"
+msgid "%1 has its new name."
+msgstr "%1 有了新名称。"
+
+#, kde-format
+msgctxt "@info %1 an operator"
+msgid "%1 has its new width."
+msgstr "%1 有了新宽度。"
 
 #, kde-format
 msgid "%1 has nothing above it"
 msgstr "%1 上方没有任何东西"
 
 #, kde-format
+msgctxt "@info %1 an operator"
+msgid "%1 is bypassed."
+msgstr "%1 已被旁路。"
+
+#, kde-format
 msgid "%1 is its own input, through loads and stores"
 msgstr "%1 经由 load 和 store 成了自己的输入"
+
+#, kde-format
+msgctxt "@info %1 an operator"
+msgid "%1 is no longer bypassed."
+msgstr "%1 不再被旁路。"
 
 #, kde-format
 msgid "%1 is not drawn: %2"
@@ -102,8 +136,40 @@ msgid "%1 names nothing to load"
 msgstr "%1 没有指明要加载什么"
 
 #, kde-format
+msgctxt "@info the operators in the row below a place"
+msgid "%1 operator below takes it."
+msgid_plural "%1 operators below take it."
+msgstr[0] "下方有 %1 个操作符接受它。"
+
+#, kde-format
+msgctxt "@info"
+msgid "%1 other operator would be marked as an error."
+msgid_plural "%1 other operators would be marked as errors."
+msgstr[0] "另有 %1 个操作符会被标记为错误。"
+
+#, kde-format
 msgid "%1 parameter words; a texture operator has at most 32"
 msgstr "有 %1 个参数字；纹理操作符最多 32 个"
+
+#, kde-format
+msgctxt "@info:tooltip %1 a partner or person, %2 the step"
+msgid "%1 suggests changing it: %2"
+msgstr "%1 建议更改它：%2"
+
+#, kde-format
+msgctxt "@info:tooltip %1 a partner or person, %2 the step"
+msgid "%1 suggests removing it: %2"
+msgstr "%1 建议移除它：%2"
+
+#, kde-format
+msgctxt "@info %1 who, %2 what the step does"
+msgid "%1 suggests: %2. The project is as it was until you take it."
+msgstr "%1 建议：%2。在您采纳之前，项目保持原样。"
+
+#, kde-format
+msgctxt "@label:listbox %1 a parameter"
+msgid "%1 takes the operator named:"
+msgstr "%1 接受的操作符名称："
 
 #, kde-format
 msgctxt "@info"
@@ -121,6 +187,21 @@ msgid "%1 wants to: %2"
 msgstr "%1 想要：%2"
 
 #, kde-format
+msgctxt "@info %1 an operator class"
+msgid "%1 was added."
+msgstr "已添加 %1。"
+
+#, kde-format
+msgctxt "@info %1 an operator"
+msgid "%1 was moved."
+msgstr "已移动 %1。"
+
+#, kde-format
+msgctxt "an operator's class and its name"
+msgid "%1 “%2”"
+msgstr "%1“%2”"
+
+#, kde-format
 msgctxt "an operator's class and its name, for the journal"
 msgid "%1 “%2”"
 msgstr "%1“%2”"
@@ -131,15 +212,41 @@ msgid "%1:"
 msgstr "%1："
 
 #, kde-format
+msgctxt "@info %1 who, %2 what the step does"
+msgid "%1: %2"
+msgstr "%1：%2"
+
+#, kde-format
 msgctxt "@info activity line: partner, tool"
 msgid "%1: %2 was refused."
 msgstr "%1：%2 被拒绝。"
+
+#, kde-format
+msgctxt "@info %1 an operator"
+msgid "%1: only one side has a picture; the other says why it has none."
+msgstr "%1：只有一侧有图片；另一侧说明了没有图片的原因。"
+
+#, kde-format
+msgctxt "@info %1 an operator"
+msgid ""
+"%1: the two pictures are the same, byte for byte. This operator's picture "
+"does not depend on the step."
+msgstr "%1：两张图片逐字节相同。此操作符的图片与该步骤无关。"
+
+#, kde-format
+msgctxt "@info %1 an operator"
+msgid "%1: the two pictures differ."
+msgstr "%1：两张图片不同。"
 
 #, kde-format
 msgctxt "@info %2 width, %3 height, %4 seconds; %1 operators"
 msgid "%2 × %3 pixels, %1 operator, %4 s"
 msgid_plural "%2 × %3 pixels, %1 operators, %4 s"
 msgstr[0] "%2 × %3 像素，%1 个操作符，%4 秒"
+
+#, kde-format
+msgid "&Page"
+msgstr "页面(&P)"
 
 #, kde-format
 msgid "&View"
@@ -155,23 +262,59 @@ msgid "0x%1 is not a class of werkkzeug3"
 msgstr "0x%1 不是 werkkzeug3 的类"
 
 #, kde-format
+msgctxt "@action:inmenu a small starting project"
+msgid "A Brick Wall"
+msgstr "砖墙"
+
+#, kde-format
+msgctxt "@action:inmenu a small starting project"
+msgid "A Metal Plate"
+msgstr "金属板"
+
+#, kde-format
+msgctxt "@action:inmenu a small starting project"
+msgid "A Noise Surface"
+msgstr "噪声表面"
+
+#, kde-format
 msgctxt "@title:window"
 msgid "A Partner Asks"
 msgstr "伙伴询问"
 
 #, kde-format
 msgctxt "@info"
-msgid "A drawing that needs more is stopped and says so. The limits hold for the preview and for the textures a partner draws."
-msgstr "需要更多资源的绘制会被停止并说明原因。这些限制适用于预览和伙伴绘制的纹理。"
+msgid ""
+"A drawing that needs more is stopped and says so. The limits hold for the "
+"preview and for the textures a partner draws."
+msgstr ""
+"需要更多资源的绘制会被停止并说明原因。这些限制适用于预览和伙伴绘制的纹理。"
+
+#, kde-format
+msgctxt "@label:textbox %1 an operator class"
+msgid ""
+"A named operator is a texture others can link to. Name of this %1 (empty "
+"takes the name away):"
+msgstr ""
+"有名称的操作符是其他操作符可以链接的纹理。此 %1 的名称（留空则去掉名称）："
+
+#, kde-format
+msgctxt "@info %1 the reason, a sentence"
+msgid "A new project could not be started: %1."
+msgstr "无法开始新项目：%1。"
 
 #, kde-format
 msgctxt "@info"
-msgid "A partner's change is applied at once, under the partner's name, and shown. You undo it like any other step."
-msgstr "伙伴的更改会立即以伙伴的名义应用并显示。您可以像撤销其他步骤一样撤销它。"
+msgid ""
+"A partner's change is applied at once, under the partner's name, and shown. "
+"You undo it like any other step."
+msgstr ""
+"伙伴的更改会立即以伙伴的名义应用并显示。您可以像撤销其他步骤一样撤销它。"
 
 #, kde-format
 msgctxt "@info"
-msgid "A partner's change is kept as a suggestion. The project stays as it is until you take it."
+msgid ""
+"A partner's change is kept as a suggestion. The project stays as it is until "
+"you take it."
 msgstr "伙伴的更改会作为建议保留。在您采纳之前，项目保持不变。"
 
 #, kde-format
@@ -194,18 +337,59 @@ msgctxt "@title:window what AI partners do in this project"
 msgid "AI Partners"
 msgstr "AI 伙伴"
 
+#, kde-format
+msgctxt "a step in the journal: an operator class"
+msgid "Add %1"
+msgstr "添加 %1"
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Add a Page"
+msgstr "添加页面"
+
+#, kde-format
+msgctxt "@action"
+msgid "Add a Page…"
+msgstr "添加页面…"
+
+#, kde-format
+msgctxt "@action"
+msgid "Add an Operator…"
+msgstr "添加操作符…"
+
+#, kde-format
+msgctxt "a step in the journal: a page's name"
+msgid "Add the page “%1”"
+msgstr "添加页面“%1”"
+
+#, kde-format
+msgctxt "@info:tooltip %1 a partner or person, %2 the step"
+msgid "Added by %1: %2"
+msgstr "由 %1 添加：%2"
+
+#, kde-format
+msgctxt "@title the picture after a step"
+msgid "After"
+msgstr "之后"
+
 msgid "Altona's image class is not built into this version"
 msgstr "此版本未包含 Altona 的图像类"
 
 #, kde-format
 msgctxt "@info %1 is the partner's name"
-msgid "An AI partner has connected: %1. How should AI partners work on your projects?"
+msgid ""
+"An AI partner has connected: %1. How should AI partners work on your "
+"projects?"
 msgstr "有 AI 伙伴已连接：%1。AI 伙伴应如何在您的项目上工作？"
 
 #, kde-format
 msgctxt "@info %1 is a path"
-msgid "Another Stereo Werkkzeug window holds the partners' socket (%1). AI partners work in that window; this one does not hear them."
-msgstr "另一个 Stereo Werkkzeug 窗口占用着伙伴套接字 (%1)。AI 伙伴在那个窗口中工作；此窗口收不到它们的请求。"
+msgid ""
+"Another Stereo Werkkzeug window holds the partners' socket (%1). AI partners "
+"work in that window; this one does not hear them."
+msgstr ""
+"另一个 Stereo Werkkzeug 窗口占用着伙伴套接字 (%1)。AI 伙伴在那个窗口中工作；"
+"此窗口收不到它们的请求。"
 
 #, kde-format
 msgctxt "@item a step's state"
@@ -223,9 +407,34 @@ msgid "Ask each time"
 msgstr "每次询问"
 
 #, kde-format
+msgctxt "@title the picture before a step"
+msgid "Before"
+msgstr "之前"
+
+#, kde-format
+msgctxt "@title:window the picture before and after a step"
+msgid "Before and After"
+msgstr "之前和之后"
+
+#, kde-format
 msgctxt "@title:column who made the step"
 msgid "By"
 msgstr "作者"
+
+#, kde-format
+msgctxt "@action switch an operator's bypass on or off"
+msgid "Bypass"
+msgstr "旁路"
+
+#, kde-format
+msgctxt "a step in the journal: an operator"
+msgid "Bypass %1"
+msgstr "旁路 %1"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Bypassed: it stands for the first operator it takes."
+msgstr "已旁路：它代表它接受的第一个操作符。"
 
 #, kde-format
 msgctxt "a step in the journal: parameter, operator"
@@ -233,9 +442,24 @@ msgid "Change %1 of %2"
 msgstr "更改 %2 的 %1"
 
 #, kde-format
+msgctxt "a step in the journal: an operator"
+msgid "Change the width of %1"
+msgstr "更改 %1 的宽度"
+
+#, kde-format
+msgctxt "@info:tooltip %1 a partner or person, %2 the step"
+msgid "Changed by %1: %2"
+msgstr "由 %1 更改：%2"
+
+#, kde-format
 msgctxt "@info accessible name"
 msgid "Checksum of the picture"
 msgstr "图像的校验和"
+
+#, kde-format
+msgctxt "@info accessible name, %1 a parameter"
+msgid "Choose the operator for %1"
+msgstr "为 %1 选择操作符"
 
 #, kde-format
 msgctxt "@action:button"
@@ -263,6 +487,14 @@ msgid "Decide Later"
 msgstr "稍后决定"
 
 #, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Drag an operator onto the page. Or click a place on the page, then press "
+"Enter or double-click here."
+msgstr ""
+"把操作符拖到页面上。或者先点击页面上的一个位置，再在这里按 Enter 或双击。"
+
+#, kde-format
 msgctxt "@option:check"
 msgid "Draw Past Text Operators"
 msgstr "越过 Text 操作符绘制"
@@ -282,8 +514,28 @@ msgctxt "@info:credit"
 msgid "Farbrausch"
 msgstr "Farbrausch"
 
+#, kde-format
+msgctxt "@option:check show the picture as large as its room allows"
+msgid "Fit the Picture"
+msgstr "适合图片"
+
 msgid "GeloetTex is not built yet"
 msgstr "GeloetTex 尚未包含"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Hidden: the operators below do not take it."
+msgstr "已隐藏：下方的操作符不接受它。"
+
+#, kde-format
+msgctxt "@action switch an operator's hide mark on or off"
+msgid "Hide"
+msgstr "隐藏"
+
+#, kde-format
+msgctxt "a step in the journal: an operator"
+msgid "Hide %1"
+msgstr "隐藏 %1"
 
 #, kde-format
 msgctxt "@title:window"
@@ -300,6 +552,13 @@ msgctxt "@info"
 msgid "How should AI partners work on your projects?"
 msgstr "AI 伙伴应如何在您的项目上工作？"
 
+#, kde-format
+msgctxt ""
+"@item a group of operator classes, as werkkzeug3 names it: image post-"
+"processing"
+msgid "IPP"
+msgstr "IPP"
+
 msgid "Import reads an image file, which is not built yet"
 msgstr "Import 读取图像文件，此功能尚未包含"
 
@@ -314,9 +573,59 @@ msgid "Journal of changes"
 msgstr "更改日志"
 
 #, kde-format
+msgctxt "@action"
+msgid "Larger"
+msgstr "放大"
+
+#, kde-format
+msgctxt ""
+"a step in the journal: parameter, operator, the linked operator's name"
+msgid "Link %1 of %2 to “%3”"
+msgstr "将 %2 的 %1 链接到“%3”"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Link to a named operator of the project"
+msgstr "链接到项目中有名称的操作符"
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Link to an Operator"
+msgstr "链接到操作符"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Marked, the preview stays on the operator it shows now while you select and "
+"change others. Unmarked, it follows the selection."
+msgstr ""
+"选中时，在您选择和更改其他操作符期间，预览停留在它现在显示的操作符上。未选中"
+"时，预览跟随选择。"
+
+#, kde-format
 msgctxt "@label:spinbox"
 msgid "Memory one drawing may hold:"
 msgstr "一次绘制可占用的内存："
+
+#, kde-format
+msgctxt "@item a group of operator classes, as werkkzeug3 names it"
+msgid "Mesh"
+msgstr "网格"
+
+#, kde-format
+msgctxt "@item a group of operator classes, as werkkzeug3 names it"
+msgid "MinMesh"
+msgstr "MinMesh"
+
+#, kde-format
+msgctxt "@item a group of operator classes, as werkkzeug3 names it"
+msgid "Misc"
+msgstr "其他"
+
+#, kde-format
+msgctxt "a step in the journal: an operator"
+msgid "Move %1"
+msgstr "移动 %1"
 
 #, kde-format
 msgctxt "a step in the journal: the operator"
@@ -324,9 +633,54 @@ msgid "Name %1"
 msgstr "命名 %1"
 
 #, kde-format
+msgctxt "a step in the journal: an operator, its new name"
+msgid "Name %1 “%2”"
+msgstr "将 %1 命名为“%2”"
+
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Name of the new page:"
+msgstr "新页面的名称："
+
+#, kde-format
+msgctxt "@label:textbox"
+msgid "Name of the page:"
+msgstr "页面的名称："
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Name the Operator"
+msgstr "为操作符命名"
+
+#, kde-format
+msgctxt "@action"
+msgid "Name the Operator…"
+msgstr "为操作符命名…"
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Name the Page"
+msgstr "为页面命名"
+
+#, kde-format
+msgctxt "@action"
+msgid "Name the Page…"
+msgstr "为页面命名…"
+
+#, kde-format
+msgctxt "a step in the journal: a page's old and new name"
+msgid "Name the page “%1” “%2”"
+msgstr "将页面“%1”命名为“%2”"
+
+#, kde-format
 msgctxt "@label:textbox the operator's name"
 msgid "Name:"
 msgstr "名称："
+
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "New from an Example"
+msgstr "从示例新建"
 
 #, kde-format
 msgctxt "@option:radio take back the choice of how AI partners work"
@@ -339,14 +693,40 @@ msgid "No operator is selected."
 msgstr "未选择操作符。"
 
 #, kde-format
+msgctxt "@info"
+msgid ""
+"No operator of the project has a name yet, so there is nothing to link to. "
+"Name an operator first."
+msgstr ""
+"项目中还没有带名称的操作符，因此没有可链接的对象。请先为一个操作符命名。"
+
+#, kde-format
 msgctxt "@info %1 is a path"
 msgid "No partner is connected. A partner's server reaches this window at %1."
 msgstr "没有伙伴连接。伙伴的服务器通过 %1 访问此窗口。"
 
 #, kde-format
 msgctxt "@info"
-msgid "No runtime folder is set for this session (XDG_RUNTIME_DIR), so the partners' socket cannot be made. AI partners cannot reach this window."
-msgstr "此会话未设置运行时文件夹 (XDG_RUNTIME_DIR)，因此无法创建伙伴套接字。AI 伙伴无法访问此窗口。"
+msgid ""
+"No project is open to add an operator to. Start a new project or open one "
+"first."
+msgstr "没有打开可添加操作符的项目。请先开始一个新项目或打开一个项目。"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"No runtime folder is set for this session (XDG_RUNTIME_DIR), so the "
+"partners' socket cannot be made. AI partners cannot reach this window."
+msgstr ""
+"此会话未设置运行时文件夹 (XDG_RUNTIME_DIR)，因此无法创建伙伴套接字。AI 伙伴无"
+"法访问此窗口。"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"No step to compare yet. After a change, the picture before it and after it "
+"are shown here."
+msgstr "还没有可比较的步骤。更改之后，这里会显示更改前和更改后的图片。"
 
 #, kde-format
 msgctxt "@action:button close without choosing"
@@ -359,9 +739,19 @@ msgid "Not chosen yet"
 msgstr "尚未选择"
 
 #, kde-format
+msgctxt "@info:tooltip %1 is the rules' reason"
+msgid "Not drawn: %1."
+msgstr "不绘制：%1。"
+
+#, kde-format
 msgctxt "@info a line of werkkzeug3's panel this version only names"
 msgid "Not edited in this version."
 msgstr "此版本中不可编辑。"
+
+#, kde-format
+msgctxt "@info %1 is the core's sentence about a place"
+msgid "Not here: %1."
+msgstr "这里不行：%1。"
 
 #, kde-format
 msgctxt "@info a link or text the saved operator does not have"
@@ -382,6 +772,16 @@ msgstr "打开 werkkzeug3 项目"
 msgctxt "@info"
 msgid "Open a werkkzeug3 project to begin."
 msgstr "打开一个 werkkzeug3 项目以开始。"
+
+#, kde-format
+msgctxt "@info accessible name"
+msgid "Operator classes"
+msgstr "操作符类"
+
+#, kde-format
+msgctxt "@title:window the list of operator classes to build with"
+msgid "Operators"
+msgstr "操作符"
 
 #, kde-format
 msgctxt "@info accessible name of the page view"
@@ -405,8 +805,33 @@ msgstr "参数"
 
 #, kde-format
 msgctxt "@info accessible name"
-msgid "Picture of the selected operator"
-msgstr "所选操作符的图像"
+msgid "Picture after the step"
+msgstr "步骤之后的图片"
+
+#, kde-format
+msgctxt "@info accessible name"
+msgid "Picture before the step"
+msgstr "步骤之前的图片"
+
+#, kde-format
+msgctxt "@info accessible name"
+msgid "Picture of the operator"
+msgstr "操作符的图片"
+
+#, kde-format
+msgctxt "@option:check keep the preview on one operator"
+msgid "Pin the Preview"
+msgstr "固定预览"
+
+#, kde-format
+msgctxt "@info %1 is an operator"
+msgid "Pinned to %1"
+msgstr "已固定到 %1"
+
+#, kde-format
+msgctxt "@action one screen pixel for each pixel of the picture"
+msgid "Pixel for Pixel"
+msgstr "像素对像素"
 
 #, kde-format
 msgctxt "@title:window the picture of the selected operator"
@@ -419,9 +844,33 @@ msgid "Procedural textures, built by people and AI partners together"
 msgstr "由人和 AI 伙伴共同构建的程序化纹理"
 
 #, kde-format
+msgctxt "a step in the journal: an operator"
+msgid "Remove %1"
+msgstr "移除 %1"
+
+#, kde-format
+msgctxt "@action"
+msgid "Remove the Operator"
+msgstr "移除操作符"
+
+#, kde-format
+msgctxt "@action"
+msgid "Remove the Page"
+msgstr "移除页面"
+
+#, kde-format
+msgctxt "a step in the journal: a page's name"
+msgid "Remove the page “%1”"
+msgstr "移除页面“%1”"
+
+#, kde-format
 msgctxt "@info:tooltip"
-msgid "SHA-256 of the picture: its width and height, then every byte. The same procedure gives the same checksum on every system."
-msgstr "图像的 SHA-256：先是宽度和高度，然后是每个字节。相同的过程在任何系统上都得到相同的校验和。"
+msgid ""
+"SHA-256 of the picture: its width and height, then every byte. The same "
+"procedure gives the same checksum on every system."
+msgstr ""
+"图像的 SHA-256：先是宽度和高度，然后是每个字节。相同的过程在任何系统上都得到"
+"相同的校验和。"
 
 #, kde-format
 msgctxt "@title:window"
@@ -429,14 +878,46 @@ msgid "Save the Project As"
 msgstr "将项目另存为"
 
 #, kde-format
+msgctxt "@item a group of operator classes, as werkkzeug3 names it"
+msgid "Scene"
+msgstr "场景"
+
+#, kde-format
+msgctxt "@info accessible name"
+msgid "Search the operators"
+msgstr "搜索操作符"
+
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Search the operators…"
+msgstr "搜索操作符…"
+
+#, kde-format
 msgctxt "@info"
 msgid "Select an operator on the page to see its parameters."
 msgstr "在页面上选择一个操作符以查看其参数。"
 
 #, kde-format
+msgctxt "a step in the journal: an operator"
+msgid "Show %1 again"
+msgstr "重新显示 %1"
+
+#, kde-format
 msgctxt "@option:check"
 msgid "Show the Picture Through Its Alpha"
 msgstr "透过 Alpha 显示图像"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Shows the picture three by three, side by side, so that a seam between its "
+"edges can be seen."
+msgstr "把图片按三乘三并排显示，以便看出其边缘之间的接缝。"
+
+#, kde-format
+msgctxt "@action"
+msgid "Smaller"
+msgstr "缩小"
 
 #, kde-format
 msgctxt "@title:column applied, undone or waiting"
@@ -460,8 +941,19 @@ msgstr "Stereo Werkkzeug"
 
 #, kde-format
 msgctxt "@info"
-msgid "Stereo Werkkzeug is the work of Sparky Stereo OS on Farbrausch's werkkzeug. It is not a Farbrausch release. The texture operators are Farbrausch's own code, unchanged."
-msgstr "Stereo Werkkzeug 是 Sparky Stereo OS 在 Farbrausch 的 werkkzeug 上所做的工作。它不是 Farbrausch 的发行版。纹理操作符是 Farbrausch 自己的代码，未作改动。"
+msgid ""
+"Stereo Werkkzeug is the work of Sparky Stereo OS on Farbrausch's werkkzeug. "
+"It is not a Farbrausch release. The texture operators are Farbrausch's own "
+"code, unchanged."
+msgstr ""
+"Stereo Werkkzeug 是 Sparky Stereo OS 在 Farbrausch 的 werkkzeug 上所做的工"
+"作。它不是 Farbrausch 的发行版。纹理操作符是 Farbrausch 自己的代码，未作改"
+"动。"
+
+#, kde-format
+msgctxt "a step in the journal: an operator"
+msgid "Stop bypassing %1"
+msgstr "取消旁路 %1"
 
 #, kde-format
 msgctxt "@option:radio a way AI partners work"
@@ -480,26 +972,82 @@ msgstr "采纳"
 
 #, kde-format
 msgctxt "@info"
-msgid "Take it and the change is made under the partner's name; you can undo it. Drop it and the project stays as it is."
+msgid ""
+"Take it and the change is made under the partner's name; you can undo it. "
+"Drop it and the project stays as it is."
 msgstr "采纳后，更改会以伙伴的名义进行，您可以撤销。放弃后，项目保持不变。"
 
-msgid "Text is not built yet: it needs the font renderer that comes with a later version"
-msgstr "Text 尚未包含：它需要以后的版本才有的字体渲染器"
+#, kde-format
+msgctxt "a step in the journal: parameter, operator"
+msgid "Take the link %1 from %2"
+msgstr "从 %2 去掉链接 %1"
 
 #, kde-format
 msgctxt "@info:tooltip"
-msgid "The Text operator comes with a later version. Unmarked, a texture that has one is not drawn, and that is said. Marked, a Text operator hands its input on undrawn, and the preview says how many did."
-msgstr "Text 操作符将在以后的版本中提供。未勾选时，含有它的纹理不会绘制，并会说明原因。勾选时，Text 操作符不绘制而直接传递输入，预览会显示有多少个这样做。"
+msgid "Take the link away"
+msgstr "去掉链接"
+
+#, kde-format
+msgctxt "@info accessible name, %1 a parameter"
+msgid "Take the link away from %1"
+msgstr "去掉 %1 的链接"
+
+#, kde-format
+msgctxt "a step in the journal: an operator"
+msgid "Take the name from %1"
+msgstr "去掉 %1 的名称"
+
+#, kde-format
+msgctxt "@info the operators in the row above a place"
+msgid "Takes %1 operator above."
+msgid_plural "Takes %1 operators above."
+msgstr[0] "接受上方的 %1 个操作符。"
+
+#, kde-format
+msgctxt "@info:tooltip how many operators a class takes"
+msgid "Takes %1 operator."
+msgid_plural "Takes %1 operators."
+msgstr[0] "接受 %1 个操作符。"
+
+#, kde-format
+msgctxt "@info:tooltip how many operators a class takes"
+msgid "Takes %1 to %2 operators."
+msgstr "接受 %1 到 %2 个操作符。"
+
+msgid ""
+"Text is not built yet: it needs the font renderer that comes with a later "
+"version"
+msgstr "Text 尚未包含：它需要以后的版本才有的字体渲染器"
+
+#, kde-format
+msgctxt "@item a group of operator classes, as werkkzeug3 names it"
+msgid "Texture"
+msgstr "纹理"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The Text operator comes with a later version. Unmarked, a texture that has "
+"one is not drawn, and that is said. Marked, a Text operator hands its input "
+"on undrawn, and the preview says how many did."
+msgstr ""
+"Text 操作符将在以后的版本中提供。未勾选时，含有它的纹理不会绘制，并会说明原"
+"因。勾选时，Text 操作符不绘制而直接传递输入，预览会显示有多少个这样做。"
 
 #, kde-format
 msgctxt "@info"
-msgid "The drawing program (swz-draw) could not be started, so no picture can be drawn."
+msgid ""
+"The drawing program (swz-draw) could not be started, so no picture can be "
+"drawn."
 msgstr "无法启动绘制程序 (swz-draw)，因此无法绘制图像。"
 
 #, kde-format
 msgctxt "@info"
-msgid "The drawing program (swz-draw) is not installed beside the editor, so no picture can be drawn. Install the package again."
-msgstr "绘制程序 (swz-draw) 未与编辑器一同安装，因此无法绘制图像。请重新安装软件包。"
+msgid ""
+"The drawing program (swz-draw) is not installed beside the editor, so no "
+"picture can be drawn. Install the package again."
+msgstr ""
+"绘制程序 (swz-draw) 未与编辑器一同安装，因此无法绘制图像。请重新安装软件包。"
 
 #, kde-format
 msgctxt "@info %1 is a number"
@@ -513,7 +1061,9 @@ msgstr "绘制程序的答复不是完整的图像。"
 
 #, kde-format
 msgctxt "@info"
-msgid "The drawing was stopped: it ran longer than the limit of %1 seconds. The limit is in the settings."
+msgid ""
+"The drawing was stopped: it ran longer than the limit of %1 seconds. The "
+"limit is in the settings."
 msgstr "绘制已停止：运行时间超过了 %1 秒的限制。该限制可在设置中更改。"
 
 #, kde-format
@@ -522,14 +1072,36 @@ msgid "The editor's rules do not draw this operator: %1."
 msgstr "编辑器的规则不绘制此操作符：%1。"
 
 #, kde-format
+msgctxt "@info %1 an example's name"
+msgid ""
+"The example “%1” is not inside this program, so it cannot be opened. Install "
+"the package again."
+msgstr "示例“%1”不在此程序中，因此无法打开。请重新安装软件包。"
+
+#, kde-format
+msgctxt "@info %1 an example's name, %2 the reason, a sentence"
+msgid "The example “%1” was not opened: %2."
+msgstr "未打开示例“%1”：%2。"
+
+#, kde-format
 msgctxt "@info:credit"
-msgid "The maths the operators draw with: Rich Felker and the musl contributors"
+msgid ""
+"The maths the operators draw with: Rich Felker and the musl contributors"
 msgstr "操作符绘制所用的数学函数：Rich Felker 和 musl 的贡献者"
 
 #, kde-format
 msgctxt "@info"
-msgid "The operator code crashed while drawing. It ran in a process of its own, so the project and the window are unharmed."
+msgid ""
+"The operator code crashed while drawing. It ran in a process of its own, so "
+"the project and the window are unharmed."
 msgstr "操作符代码在绘制时崩溃。它在独立的进程中运行，因此项目和窗口未受影响。"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The operator the preview was pinned to is no longer in the project. The "
+"preview follows the selection again."
+msgstr "预览所固定的操作符已不在项目中。预览重新跟随选择。"
 
 #, kde-format
 msgctxt "@info:status"
@@ -537,9 +1109,25 @@ msgid "The operators are Farbrausch's."
 msgstr "操作符来自 Farbrausch。"
 
 #, kde-format
+msgctxt "@info %2 a page's name"
+msgid "The page “%2” was removed with its %1 operator. Undo brings both back."
+msgid_plural ""
+"The page “%2” was removed with its %1 operators. Undo brings them back."
+msgstr[0] "页面“%2”已连同其 %1 个操作符一起移除。撤销可将它们恢复。"
+
+#, kde-format
 msgctxt "@info %1 is a path, %2 the system's reason"
-msgid "The partners' socket could not be made at %1: %2. AI partners cannot reach this window."
+msgid ""
+"The partners' socket could not be made at %1: %2. AI partners cannot reach "
+"this window."
 msgstr "无法在 %1 创建伙伴套接字：%2。AI 伙伴无法访问此窗口。"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"The preview shows no operator, so there is nothing to pin it to. Select an "
+"operator first."
+msgstr "预览没有显示任何操作符，因此没有可固定的对象。请先选择一个操作符。"
 
 #, kde-format
 msgctxt "@info"
@@ -552,24 +1140,68 @@ msgid "The project was not saved: %1."
 msgstr "项目未保存：%1。"
 
 #, kde-format
-msgctxt "@info"
-msgid "The text holds the character “%1”. A werkkzeug3 project keeps text as single bytes (Latin-1), which cannot hold it."
-msgstr "文本含有字符“%1”。werkkzeug3 项目以单字节 (Latin-1) 保存文本，无法容纳该字符。"
+msgctxt "@info %1 is the rules' reason"
+msgid "The rules would not draw it here: %1."
+msgstr "按规则在这里不会绘制它：%1。"
 
 #, kde-format
 msgctxt "@info"
-msgid "This operator's class is not one of werkkzeug3's table; its parameters are kept as they are."
+msgid ""
+"The text holds the character “%1”. A werkkzeug3 project keeps text as single "
+"bytes (Latin-1), which cannot hold it."
+msgstr ""
+"文本含有字符“%1”。werkkzeug3 项目以单字节 (Latin-1) 保存文本，无法容纳该字"
+"符。"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"This operator's class is not one of werkkzeug3's table; its parameters are "
+"kept as they are."
 msgstr "此操作符的类不在 werkkzeug3 的表中；其参数保持原样。"
 
 #, kde-format
 msgctxt "@info shown on an empty page"
-msgid "This page has no operators."
-msgstr "此页面没有操作符。"
+msgid ""
+"This page has no operators. Drag one here from the operator list, or click a "
+"place and choose an operator in the list."
+msgstr ""
+"此页面没有操作符。从操作符列表拖一个到这里，或者点击一个位置，然后在列表中选"
+"择操作符。"
+
+#, kde-format
+msgctxt "@info"
+msgid "This step touched no operator, so there is no picture to compare."
+msgstr "此步骤没有触及任何操作符，因此没有可比较的图片。"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"This version does not draw it yet. It can be placed and is kept in the "
+"project."
+msgstr "此版本尚不绘制它。它可以放置，并保留在项目中。"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"This version draws textures only. It can be placed and is kept in the "
+"project."
+msgstr "此版本只绘制纹理。它可以放置，并保留在项目中。"
+
+#, kde-format
+msgctxt "@option:check show the picture three by three"
+msgid "Tile Three by Three"
+msgstr "三乘三平铺"
 
 #, kde-format
 msgctxt "@label:spinbox"
 msgid "Time one drawing may take:"
 msgstr "一次绘制可用的时间："
+
+#, kde-format
+msgctxt "@action:button undo the step that is compared"
+msgid "Undo This Step"
+msgstr "撤销此步骤"
 
 #, kde-format
 msgctxt "@item a step's state"
@@ -578,8 +1210,13 @@ msgstr "已撤销"
 
 #, kde-format
 msgctxt "@info:tooltip"
-msgid "Unmarked, the preview shows the colours as they are: many textures keep nothing in their alpha. Marked, it shows the picture through its alpha, over a checked ground."
-msgstr "未勾选时，预览按原样显示颜色：许多纹理的 Alpha 中没有内容。勾选时，在棋盘格背景上透过 Alpha 显示图像。"
+msgid ""
+"Unmarked, the preview shows the colours as they are: many textures keep "
+"nothing in their alpha. Marked, it shows the picture through its alpha, over "
+"a checked ground."
+msgstr ""
+"未勾选时，预览按原样显示颜色：许多纹理的 Alpha 中没有内容。勾选时，在棋盘格背"
+"景上透过 Alpha 显示图像。"
 
 #, kde-format
 msgctxt "@title:window"
@@ -588,8 +1225,15 @@ msgstr "未保存的更改"
 
 #, kde-format
 msgctxt "@info"
-msgid "Until you choose, every change of a partner is refused. Partners can still read and draw the project."
+msgid ""
+"Until you choose, every change of a partner is refused. Partners can still "
+"read and draw the project."
 msgstr "在您选择之前，伙伴的每项更改都会被拒绝。伙伴仍可读取和绘制项目。"
+
+#, kde-format
+msgctxt "@title the name shown for a project that has no file yet"
+msgid "Untitled"
+msgstr "未命名"
 
 msgid "VectorPath is not built yet"
 msgstr "VectorPath 尚未包含"
@@ -619,7 +1263,9 @@ msgstr "要覆盖已打开的文件吗？"
 
 #, kde-format
 msgctxt "@info"
-msgid "You are asked about each change at once, and the partner waits for your answer."
+msgid ""
+"You are asked about each change at once, and the partner waits for your "
+"answer."
 msgstr "每项更改都会立即询问您，伙伴会等待您的答复。"
 
 #, kde-format
@@ -639,15 +1285,23 @@ msgstr "您采纳了 %1 的建议：%2"
 
 #, kde-format
 msgctxt "@info"
-msgid "Your choice is kept and used from now on. You can change it at any time in the settings. Until you choose, every change of a partner is refused."
-msgstr "您的选择会被保留，并从现在起生效。您可以随时在设置中更改。在您选择之前，伙伴的每项更改都会被拒绝。"
+msgid ""
+"Your choice is kept and used from now on. You can change it at any time in "
+"the settings. Until you choose, every change of a partner is refused."
+msgstr ""
+"您的选择会被保留，并从现在起生效。您可以随时在设置中更改。在您选择之前，伙伴"
+"的每项更改都会被拒绝。"
 
 #, kde-format
-msgid "a %1x%2 picture is too small for the operators (they work four pixels at a time)"
+msgid ""
+"a %1x%2 picture is too small for the operators (they work four pixels at a "
+"time)"
 msgstr "%1x%2 的图像对操作符来说太小（它们一次处理四个像素）"
 
 #, kde-format
-msgid "a %1x%2 picture needs about %3 MB while it is made and the drawing already holds %4 MB; the limit is %5 MB"
+msgid ""
+"a %1x%2 picture needs about %3 MB while it is made and the drawing already "
+"holds %4 MB; the limit is %5 MB"
 msgstr "%1x%2 的图像在生成时需要约 %3 MB，而绘制已占用 %4 MB；限制为 %5 MB"
 
 msgid "a change needs an open step, so that it has an author and can be undone"
@@ -677,7 +1331,9 @@ msgstr "页面的名称在 werkkzeug3 中最多 %1 字节；\"%2\" 有 %3 字节
 msgid "a page's name holds a zero byte, which would end it in werkkzeug3"
 msgstr "页面的名称含有零字节，在 werkkzeug3 中会就此结束"
 
-msgid "a partner's suggestion waits for the person's answer; take it or drop it first"
+msgid ""
+"a partner's suggestion waits for the person's answer; take it or drop it "
+"first"
 msgstr "伙伴的建议在等待此人的答复；请先采纳或放弃"
 
 #, kde-format
@@ -697,6 +1353,9 @@ msgstr "有一个步骤打开；重做之前请先提交或取消"
 msgid "a step is open; commit or cancel it before the document is written"
 msgstr "有一个步骤打开；写出文档之前请先提交或取消"
 
+msgid "a step is open; commit or cancel it before trying a place"
+msgstr "有一个步骤尚未结束；请先提交或取消它，再试放位置"
+
 msgid "a step is open; commit or cancel it before undoing"
 msgstr "有一个步骤打开；撤销之前请先提交或取消"
 
@@ -707,7 +1366,8 @@ msgid "a step needs its author's name"
 msgstr "步骤需要其作者的名称"
 
 #, kde-format
-msgid "a version %1 document keeps strings in an old form that cannot be added to"
+msgid ""
+"a version %1 document keeps strings in an old form that cannot be added to"
 msgstr "版本 %1 的文档以旧形式保存字符串，无法向其添加"
 
 #, kde-format
@@ -1039,7 +1699,8 @@ msgid "line %1: a tail line holds one run of hexadecimal digits"
 msgstr "第 %1 行：tail 行包含一串十六进制数字"
 
 #, kde-format
-msgid "line %1: after the string, ~ and its %2 padding bytes are wanted, not \"%3\""
+msgid ""
+"line %1: after the string, ~ and its %2 padding bytes are wanted, not \"%3\""
 msgstr "第 %1 行：字符串之后需要 ~ 及其 %2 个填充字节，而不是 \"%3\""
 
 #, kde-format
@@ -1067,8 +1728,12 @@ msgid "line %1: bad padding"
 msgstr "第 %1 行：填充不正确"
 
 #, kde-format
-msgid "line %1: depth takes five numbers: sunk and pop in pixels for an eye 1920 wide, then the heights of black, surface and white"
-msgstr "第 %1 行：depth 接受五个数：按单眼宽 1920 计的下沉和凸出像素数，然后是黑、表面和白的高度"
+msgid ""
+"line %1: depth takes five numbers: sunk and pop in pixels for an eye 1920 "
+"wide, then the heights of black, surface and white"
+msgstr ""
+"第 %1 行：depth 接受五个数：按单眼宽 1920 计的下沉和凸出像素数，然后是黑、表"
+"面和白的高度"
 
 #, kde-format
 msgid "line %1: depth: \"%2\" is not a finite number"
@@ -1079,19 +1744,26 @@ msgid "line %1: depth: \"%2\" is not a number"
 msgstr "第 %1 行：depth：\"%2\" 不是数"
 
 #, kde-format
-msgid "line %1: depth: black (%2) must be below surface (%3) when something sinks"
+msgid ""
+"line %1: depth: black (%2) must be below surface (%3) when something sinks"
 msgstr "第 %1 行：depth：有内容下沉时，黑 (%2) 必须低于表面 (%3)"
 
 #, kde-format
-msgid "line %1: depth: sunk %2 and pop %3 must be 0 to 64 pixels (for an eye 1920 wide)"
-msgstr "第 %1 行：depth：下沉 %2 和凸出 %3 必须为 0 到 64 像素（按单眼宽 1920 计）"
+msgid ""
+"line %1: depth: sunk %2 and pop %3 must be 0 to 64 pixels (for an eye 1920 "
+"wide)"
+msgstr ""
+"第 %1 行：depth：下沉 %2 和凸出 %3 必须为 0 到 64 像素（按单眼宽 1920 计）"
 
 #, kde-format
-msgid "line %1: depth: surface (%2) must be below white (%3) when something pops"
+msgid ""
+"line %1: depth: surface (%2) must be below white (%3) when something pops"
 msgstr "第 %1 行：depth：有内容凸出时，表面 (%2) 必须低于白 (%3)"
 
 #, kde-format
-msgid "line %1: depth: the levels black, surface and white are whole numbers 0 to 255, not %2"
+msgid ""
+"line %1: depth: the levels black, surface and white are whole numbers 0 to "
+"255, not %2"
 msgstr "第 %1 行：depth：黑、表面和白的级别是 0 到 255 的整数，而不是 %2"
 
 #, kde-format
@@ -1099,8 +1771,11 @@ msgid "line %1: edge is wrap or cut, not %2"
 msgstr "第 %1 行：edge 是 wrap 或 cut，而不是 %2"
 
 #, kde-format
-msgid "line %1: event for operator %2; the text has %3 (write raw:%4 to keep such a number)"
-msgstr "第 %1 行：事件对应操作符 %2；文本只有 %3 个（写 raw:%4 可保留这样的数）"
+msgid ""
+"line %1: event for operator %2; the text has %3 (write raw:%4 to keep such a "
+"number)"
+msgstr ""
+"第 %1 行：事件对应操作符 %2；文本只有 %3 个（写 raw:%4 可保留这样的数）"
 
 #, kde-format
 msgid "line %1: list=%2 on a page without a scratch list"
@@ -1155,8 +1830,12 @@ msgid "line %1: the name %2 is used twice"
 msgstr "第 %1 行：名称 %2 用了两次"
 
 #, kde-format
-msgid "line %1: the operator before this line says blobsize=%2 and has %3 blob bytes (%4 wanted, padded to whole words)"
-msgstr "第 %1 行：此行之前的操作符写着 blobsize=%2，却有 %3 个 blob 字节（需要 %4 个，填充到整字）"
+msgid ""
+"line %1: the operator before this line says blobsize=%2 and has %3 blob "
+"bytes (%4 wanted, padded to whole words)"
+msgstr ""
+"第 %1 行：此行之前的操作符写着 blobsize=%2，却有 %3 个 blob 字节（需要 %4 "
+"个，填充到整字）"
 
 #, kde-format
 msgid "line %1: the outer form has version 1 only, not %2"
@@ -1258,7 +1937,9 @@ msgid "operator %1 (%2): value %3 does not read back as the same number"
 msgstr "操作符 %1 (%2)：值 %3 读回后不是同一个数"
 
 #, kde-format
-msgid "operator %1 (%2): value %3 is not a finite number, which typed text cannot say"
+msgid ""
+"operator %1 (%2): value %3 is not a finite number, which typed text cannot "
+"say"
 msgstr "操作符 %1 (%2)：值 %3 不是有限的数，类型化文本无法表示"
 
 #, kde-format
@@ -1286,7 +1967,9 @@ msgid "operator %1 has %2 strings; string %3 does not exist"
 msgstr "操作符 %1 有 %2 个字符串；字符串 %3 不存在"
 
 #, kde-format
-msgid "operator %1 has list number %2; a page has its own list (0) and a scratch list (1)"
+msgid ""
+"operator %1 has list number %2; a page has its own list (0) and a scratch "
+"list (1)"
 msgstr "操作符 %1 的列表编号是 %2；页面有自己的列表 (0) 和草稿列表 (1)"
 
 #, kde-format
@@ -1322,7 +2005,9 @@ msgid "operator %1: %2 spline names, its convention 0x%3 says %4"
 msgstr "操作符 %1：有 %2 个样条名称，其约定 0x%3 写的是 %4 个"
 
 #, kde-format
-msgid "operator %1: an animation operator of kind %2 with the wrong extra words or name"
+msgid ""
+"operator %1: an animation operator of kind %2 with the wrong extra words or "
+"name"
 msgstr "操作符 %1：种类为 %2 的动画操作符的附加字或名称不正确"
 
 #, kde-format
@@ -1346,7 +2031,9 @@ msgid "operator %1: version %2 has no string lines"
 msgstr "操作符 %1：版本 %2 没有 string 行"
 
 #, kde-format
-msgid "operator %1: version %2 wants an oldstring line exactly when the convention has a string"
+msgid ""
+"operator %1: version %2 wants an oldstring line exactly when the convention "
+"has a string"
 msgstr "操作符 %1：版本 %2 当且仅当约定有字符串时才需要 oldstring 行"
 
 msgid "operators with a binary object cannot be added yet"
@@ -1445,6 +2132,9 @@ msgstr "内存不足：文本的字节"
 msgid "out of memory for the text's words"
 msgstr "内存不足：文本的字"
 
+msgid "out of memory for the trial"
+msgstr "试放时内存不足"
+
 msgid "out of memory for the typed text"
 msgstr "内存不足：类型化文本"
 
@@ -1459,6 +2149,16 @@ msgstr "页面 %1：样条写着 %2 个通道，却有 %3 个 chan 行"
 #, kde-format
 msgid "page %1: version %2 has no splines"
 msgstr "页面 %1：版本 %2 没有样条"
+
+#, kde-format
+msgctxt "@info %1 is a percentage"
+msgid "shown at %1 %"
+msgstr "以 %1 % 显示"
+
+#, kde-format
+msgctxt "@info %1 is a percentage"
+msgid "shown at %1 %, three by three"
+msgstr "以 %1 % 显示，三乘三"
 
 #, kde-format
 msgid "size exponents %1 and %2 are outside 0..13 (a side of 1 to 8192 pixels)"
@@ -1505,11 +2205,15 @@ msgid "the document's parts end at byte %1 and its header says byte %2"
 msgstr "文档各部分在字节 %1 结束，而其头部写的是字节 %2"
 
 #, kde-format
-msgid "the drawing was stopped after %1 seconds, before operator %2 of %3 (%4); the limit is %5 seconds"
+msgid ""
+"the drawing was stopped after %1 seconds, before operator %2 of %3 (%4); the "
+"limit is %5 seconds"
 msgstr "绘制在 %1 秒后停止，停在操作符 %2/%3 (%4) 之前；限制为 %5 秒"
 
 #, kde-format
-msgid "the drawing was stopped after %1 seconds, inside an operator; the limit is %2 seconds"
+msgid ""
+"the drawing was stopped after %1 seconds, inside an operator; the limit is "
+"%2 seconds"
 msgstr "绘制在 %1 秒后停止，停在一个操作符内部；限制为 %2 秒"
 
 msgid "the drawing's process could not be started (fork failed)"
@@ -1558,7 +2262,9 @@ msgid "the file ends inside an animation operator (at byte %1)"
 msgstr "文件在中途结束：动画操作符（字节 %1）"
 
 #, kde-format
-msgid "the file ends inside an animation operator: a string of %1 bytes starts at byte %2"
+msgid ""
+"the file ends inside an animation operator: a string of %1 bytes starts at "
+"byte %2"
 msgstr "文件在中途结束：动画操作符；一个 %1 字节的字符串从字节 %2 开始"
 
 #, kde-format
@@ -1578,7 +2284,9 @@ msgid "the file ends inside an operator's links (at byte %1)"
 msgstr "文件在中途结束：操作符的链接（字节 %1）"
 
 #, kde-format
-msgid "the file ends inside an operator's links: a string of %1 bytes starts at byte %2"
+msgid ""
+"the file ends inside an operator's links: a string of %1 bytes starts at "
+"byte %2"
 msgstr "文件在中途结束：操作符的链接；一个 %1 字节的字符串从字节 %2 开始"
 
 #, kde-format
@@ -1586,7 +2294,9 @@ msgid "the file ends inside an operator's name (at byte %1)"
 msgstr "文件在中途结束：操作符的名称（字节 %1）"
 
 #, kde-format
-msgid "the file ends inside an operator's name: a string of %1 bytes starts at byte %2"
+msgid ""
+"the file ends inside an operator's name: a string of %1 bytes starts at byte "
+"%2"
 msgstr "文件在中途结束：操作符的名称；一个 %1 字节的字符串从字节 %2 开始"
 
 #, kde-format
@@ -1594,7 +2304,8 @@ msgid "the file ends inside an operator's parameters (at byte %1)"
 msgstr "文件在中途结束：操作符的参数（字节 %1）"
 
 #, kde-format
-msgid "the file ends inside an operator's parameters (at byte %1, %2 words wanted)"
+msgid ""
+"the file ends inside an operator's parameters (at byte %1, %2 words wanted)"
 msgstr "文件在中途结束：操作符的参数（字节 %1，需要 %2 个字）"
 
 #, kde-format
@@ -1602,7 +2313,9 @@ msgid "the file ends inside an operator's splines (at byte %1)"
 msgstr "文件在中途结束：操作符的样条（字节 %1）"
 
 #, kde-format
-msgid "the file ends inside an operator's splines: a string of %1 bytes starts at byte %2"
+msgid ""
+"the file ends inside an operator's splines: a string of %1 bytes starts at "
+"byte %2"
 msgstr "文件在中途结束：操作符的样条；一个 %1 字节的字符串从字节 %2 开始"
 
 #, kde-format
@@ -1618,7 +2331,9 @@ msgid "the file ends inside an operator's strings (at byte %1)"
 msgstr "文件在中途结束：操作符的各字符串（字节 %1）"
 
 #, kde-format
-msgid "the file ends inside an operator's strings: a string of %1 bytes starts at byte %2"
+msgid ""
+"the file ends inside an operator's strings: a string of %1 bytes starts at "
+"byte %2"
 msgstr "文件在中途结束：操作符的各字符串；一个 %1 字节的字符串从字节 %2 开始"
 
 #, kde-format
@@ -1634,7 +2349,9 @@ msgid "the file ends inside the demo's settings (at byte %1)"
 msgstr "文件在中途结束：演示的设置（字节 %1）"
 
 #, kde-format
-msgid "the file ends inside the demo's settings: a string of %1 bytes starts at byte %2"
+msgid ""
+"the file ends inside the demo's settings: a string of %1 bytes starts at "
+"byte %2"
 msgstr "文件在中途结束：演示的设置；一个 %1 字节的字符串从字节 %2 开始"
 
 #, kde-format
@@ -1682,7 +2399,9 @@ msgid "the graph's result was not drawn"
 msgstr "图的结果没有绘制"
 
 #, kde-format
-msgid "the header counts %1 pages, %2 operators and %3 events, more than the file can hold"
+msgid ""
+"the header counts %1 pages, %2 operators and %3 events, more than the file "
+"can hold"
 msgstr "头部记有 %1 个页面、%2 个操作符和 %3 个事件，超过文件所能容纳的数量"
 
 #, kde-format
@@ -1713,24 +2432,32 @@ msgid "the number of operators above it is not what its class takes"
 msgstr "它上方的操作符数量不是其类所接受的数量"
 
 #, kde-format
-msgid "the operator code crashed while drawing (signal %1); it ran in a process of its own, so nothing else was harmed"
-msgstr "操作符代码在绘制时崩溃（信号 %1）；它在独立的进程中运行，因此没有影响到别的东西"
+msgid ""
+"the operator code crashed while drawing (signal %1); it ran in a process of "
+"its own, so nothing else was harmed"
+msgstr ""
+"操作符代码在绘制时崩溃（信号 %1）；它在独立的进程中运行，因此没有影响到别的东"
+"西"
 
 #, kde-format
 msgid "the operator code reported a fatal error (%1)"
 msgstr "操作符代码报告了致命错误 (%1)"
 
-msgid "the operator code reported no fatal error where one was expected: the operator file changed"
+msgid ""
+"the operator code reported no fatal error where one was expected: the "
+"operator file changed"
 msgstr "操作符代码在预期之处没有报告致命错误：操作符文件已改变"
 
 #, kde-format
-msgid "the operator code stopped on its own check (%1, wz3_bitmap_code.cpp line %2)"
+msgid ""
+"the operator code stopped on its own check (%1, wz3_bitmap_code.cpp line %2)"
 msgstr "操作符代码停在自己的检查上（%1，wz3_bitmap_code.cpp 第 %2 行）"
 
 msgid "the operator its link names is marked as an error"
 msgstr "其链接所指的操作符被标记为错误"
 
-msgid "the operator its link names makes another kind of thing than the link takes"
+msgid ""
+"the operator its link names makes another kind of thing than the link takes"
 msgstr "其链接所指的操作符生成的东西与链接接受的种类不同"
 
 #, kde-format
@@ -1764,11 +2491,29 @@ msgid "the packed graph's lit operator %1 does not exist"
 msgstr "打包图的 lit 操作符 %1 不存在"
 
 #, kde-format
-msgid "the partner mode is 1 (apply and show), 2 (suggest only) or 3 (ask each time), not %1"
+msgid ""
+"the partner mode is 1 (apply and show), 2 (suggest only) or 3 (ask each "
+"time), not %1"
 msgstr "伙伴模式是 1（应用并显示）、2（仅建议）或 3（每次询问），而不是 %1"
 
-msgid "the person has not yet chosen how partners work here; ask once, offering all three ways (apply and show, suggest only, ask each time), and keep the answer"
-msgstr "此人尚未选择伙伴在这里如何工作；请询问一次，提供全部三种方式（应用并显示、仅建议、每次询问），并保留答复"
+msgid ""
+"the person has not yet chosen how partners work here; ask once, offering all "
+"three ways (apply and show, suggest only, ask each time), and keep the answer"
+msgstr ""
+"此人尚未选择伙伴在这里如何工作；请询问一次，提供全部三种方式（应用并显示、仅"
+"建议、每次询问），并保留答复"
+
+#, kde-format
+msgid ""
+"the place at column %1, row %2, %3 wide, is outside the page: a page has %4 "
+"columns and %5 rows"
+msgstr "第 %1 列、第 %2 行、宽 %3 的位置在页面之外：页面有 %4 列 %5 行"
+
+#, kde-format
+msgid ""
+"the place at column %1, row %2, %3 wide, is taken: %4 stands at column %5, "
+"%6 wide"
+msgstr "第 %1 列、第 %2 行、宽 %3 的位置已被占用：%4 位于第 %5 列，宽 %6"
 
 #, kde-format
 msgid "the string has %1 bytes; werkkzeug3 reads at most %2"
@@ -1811,6 +2556,11 @@ msgstr "位置 %1 上没有操作符；文档有 %2 个"
 msgid "there is no page %1"
 msgstr "没有页面 %1"
 
+msgid ""
+"there is no step to compare with: the journal has no applied step and no "
+"suggestion waits"
+msgstr "没有可比较的步骤：日志中没有已应用的步骤，也没有等待中的建议"
+
 msgid "there is nothing to do again"
 msgstr "没有可重做的内容"
 
@@ -1821,13 +2571,17 @@ msgstr "没有可撤销的内容"
 msgid "these bytes are a packed graph of another version (%1); this reads STG2"
 msgstr "这些字节是另一版本 (%1) 的打包图；这里读取的是 STG2"
 
-msgid "this is not a werkkzeug3 project: it starts with neither \"nova\" nor \"<<<<\""
+msgid ""
+"this is not a werkkzeug3 project: it starts with neither \"nova\" nor "
+"\"<<<<\""
 msgstr "这不是 werkkzeug3 项目：它既不以 \"nova\" 也不以 \"<<<<\" 开头"
 
 msgid "this operator draws a 3D scene into the texture, which is not built yet"
 msgstr "此操作符把 3D 场景绘制到纹理中，此功能尚未包含"
 
-msgid "two sentences of this build share one number; one of them must be worded differently"
+msgid ""
+"two sentences of this build share one number; one of them must be worded "
+"differently"
 msgstr "此构建中有两个句子共用一个编号；其中一个必须换一种说法"
 
 #, kde-format
@@ -1836,8 +2590,13 @@ msgstr "小波步数 %1 超出 0..16"
 
 #, kde-format
 msgctxt "@info:credit"
-msgid "werkkzeug3 and Werkkzeug4, the operators and the project format: Dierk Ohlerich, Fabian Giesen, Thomas Mahlke, Christoph Muetze, Tammo Hinrichs, Bastian Zuehlke"
-msgstr "werkkzeug3 和 Werkkzeug4、操作符和项目格式：Dierk Ohlerich、Fabian Giesen、Thomas Mahlke、Christoph Muetze、Tammo Hinrichs、Bastian Zuehlke"
+msgid ""
+"werkkzeug3 and Werkkzeug4, the operators and the project format: Dierk "
+"Ohlerich, Fabian Giesen, Thomas Mahlke, Christoph Muetze, Tammo Hinrichs, "
+"Bastian Zuehlke"
+msgstr ""
+"werkkzeug3 和 Werkkzeug4、操作符和项目格式：Dierk Ohlerich、Fabian Giesen、"
+"Thomas Mahlke、Christoph Muetze、Tammo Hinrichs、Bastian Zuehlke"
 
 #, kde-format
 msgctxt "@info:status the open project: file format version, pages, operators"
@@ -1866,10 +2625,22 @@ msgstr "无法写入“%1”：%2"
 
 #, kde-format
 msgctxt "@info %1 file name"
-msgid "“%1” is the file you opened. Write the changed project over it? The file as it was is then gone."
+msgid ""
+"“%1” is the file you opened. Write the changed project over it? The file as "
+"it was is then gone."
 msgstr "“%1”是您打开的文件。要用更改后的项目覆盖它吗？原来的文件将不复存在。"
 
 #, kde-format
 msgctxt "@info %1 file name, %2 the reason, a sentence"
 msgid "“%1” was not opened: %2."
 msgstr "未打开“%1”：%2。"
+
+#, kde-format
+#~ msgctxt "@info accessible name"
+#~ msgid "Picture of the selected operator"
+#~ msgstr "所选操作符的图像"
+
+#, kde-format
+#~ msgctxt "@info shown on an empty page"
+#~ msgid "This page has no operators."
+#~ msgstr "此页面没有操作符。"
