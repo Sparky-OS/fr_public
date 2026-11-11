@@ -43,6 +43,9 @@ int main(int argc, char **argv)
     window->show();
     if (!parser.positionalArguments().isEmpty()) {
         window->openUrl(QUrl::fromUserInput(parser.positionalArguments().constFirst(), QDir::currentPath(), QUrl::AssumeLocalFile));
+    } else {
+        // started without a file, the person is on an empty page and can build at once
+        window->newProject();
     }
     return app.exec();
 }

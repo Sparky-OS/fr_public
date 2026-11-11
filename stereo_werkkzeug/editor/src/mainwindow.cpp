@@ -386,6 +386,7 @@ bool MainWindow::load(const QByteArray &bytes, const QUrl &url, const QString &s
     m_savedSteps = 0;
     m_message->hide();
     m_hub->setProjectName(url.isEmpty() ? shownName : url.fileName());
+    m_preview->setPinned(false); // a pin is to an operator of the project that was open
     reloadPages();
     m_canvas->select(0);
     m_canvas->setPage(0);

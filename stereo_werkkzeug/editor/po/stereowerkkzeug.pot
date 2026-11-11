@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: stereowerkkzeug\n"
 "Report-Msgid-Bugs-To: https://github.com/Sparky-OS/sparky-stereo-os/issues\n"
-"POT-Creation-Date: 2026-11-11 13:07+0000\n"
+"POT-Creation-Date: 2026-11-11 13:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -760,11 +760,6 @@ msgid "Open a werkkzeug3 Project"
 msgstr ""
 
 #, kde-format
-msgctxt "@info"
-msgid "Open a werkkzeug3 project to begin."
-msgstr ""
-
-#, kde-format
 msgctxt "@info accessible name"
 msgid "Operator classes"
 msgstr ""
@@ -906,6 +901,11 @@ msgstr ""
 #, kde-format
 msgctxt "@action"
 msgid "Smaller"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "Start a new project or open a werkkzeug3 project to begin."
 msgstr ""
 
 #, kde-format

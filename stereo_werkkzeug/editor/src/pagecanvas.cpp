@@ -622,7 +622,8 @@ bool PageCanvas::event(QEvent *event)
 
 void PageCanvas::dragEnterEvent(QDragEnterEvent *event)
 {
-    if (m_doc->isOpen() && event->mimeData()->hasFormat(classMimeType())) {
+    if (event->mimeData()->hasFormat(classMimeType())) {
+        // taken also without a project, so that the drop can say why nothing is added
         m_ghostClass = event->mimeData()->data(classMimeType()).toUInt();
         event->acceptProposedAction();
     }
@@ -631,6 +632,10 @@ void PageCanvas::dragEnterEvent(QDragEnterEvent *event)
 void PageCanvas::dragMoveEvent(QDragMoveEvent *event)
 {
     if (m_ghostClass == 0) {
+        return;
+    }
+    if (!m_doc->isOpen()) {
+        event->acceptProposedAction();
         return;
     }
     // the pointer holds the new operator by its middle cell
@@ -655,5 +660,9 @@ void PageCanvas::dropEvent(QDropEvent *event)
     endDrag();
     event->acceptProposedAction();
     setFocus();
+    if (!m_doc->isOpen()) {
+        Q_EMIT m_doc->refused(i18nc("@info", "No project is open to add an operator to. Start a new project or open one first."));
+        return;
+    }
     addOperator(classId, qMax(0, cell.x() - 1), cell.y(), 3);
 }

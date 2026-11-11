@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: stereowerkkzeug\n"
 "Report-Msgid-Bugs-To: https://github.com/Sparky-OS/sparky-stereo-os/issues\n"
-"POT-Creation-Date: 2026-11-11 13:07+0000\n"
+"POT-Creation-Date: 2026-11-11 13:24+0000\n"
 "PO-Revision-Date: 2026-11-11 12:00+0000\n"
 "Last-Translator: Daniel Campos Ramos\n"
 "Language-Team: Sparky Stereo OS\n"
@@ -769,11 +769,6 @@ msgid "Open a werkkzeug3 Project"
 msgstr "打开 werkkzeug3 项目"
 
 #, kde-format
-msgctxt "@info"
-msgid "Open a werkkzeug3 project to begin."
-msgstr "打开一个 werkkzeug3 项目以开始。"
-
-#, kde-format
 msgctxt "@info accessible name"
 msgid "Operator classes"
 msgstr "操作符类"
@@ -918,6 +913,11 @@ msgstr "把图片按三乘三并排显示，以便看出其边缘之间的接缝
 msgctxt "@action"
 msgid "Smaller"
 msgstr "缩小"
+
+#, kde-format
+msgctxt "@info"
+msgid "Start a new project or open a werkkzeug3 project to begin."
+msgstr "开始一个新项目或打开一个 werkkzeug3 项目以开始。"
 
 #, kde-format
 msgctxt "@title:column applied, undone or waiting"
@@ -2634,6 +2634,11 @@ msgstr "“%1”是您打开的文件。要用更改后的项目覆盖它吗？�
 msgctxt "@info %1 file name, %2 the reason, a sentence"
 msgid "“%1” was not opened: %2."
 msgstr "未打开“%1”：%2。"
+
+#, kde-format
+#~ msgctxt "@info"
+#~ msgid "Open a werkkzeug3 project to begin."
+#~ msgstr "打开一个 werkkzeug3 项目以开始。"
 
 #, kde-format
 #~ msgctxt "@info accessible name"

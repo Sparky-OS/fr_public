@@ -343,7 +343,7 @@ void ParamPanel::rebuild()
     m_classIndex = there ? op.classIndex : -2;
     m_words = there ? op.words.size() : -1;
     if (!there) {
-        auto *hint = new QLabel(m_doc->isOpen() ? i18nc("@info", "Select an operator on the page to see its parameters.") : i18nc("@info", "Open a werkkzeug3 project to begin."), m_body);
+        auto *hint = new QLabel(m_doc->isOpen() ? i18nc("@info", "Select an operator on the page to see its parameters.") : i18nc("@info", "Start a new project or open a werkkzeug3 project to begin."), m_body);
         hint->setWordWrap(true);
         hint->setEnabled(false);
         form->addRow(hint);

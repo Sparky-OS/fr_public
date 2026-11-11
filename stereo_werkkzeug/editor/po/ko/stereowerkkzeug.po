@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: stereowerkkzeug\n"
 "Report-Msgid-Bugs-To: https://github.com/Sparky-OS/sparky-stereo-os/issues\n"
-"POT-Creation-Date: 2026-11-11 13:07+0000\n"
+"POT-Creation-Date: 2026-11-11 13:24+0000\n"
 "PO-Revision-Date: 2026-11-11 12:00+0000\n"
 "Last-Translator: Daniel Campos Ramos\n"
 "Language-Team: Sparky Stereo OS\n"
@@ -785,11 +785,6 @@ msgid "Open a werkkzeug3 Project"
 msgstr "werkkzeug3 프로젝트 열기"
 
 #, kde-format
-msgctxt "@info"
-msgid "Open a werkkzeug3 project to begin."
-msgstr "시작하려면 werkkzeug3 프로젝트를 여십시오."
-
-#, kde-format
 msgctxt "@info accessible name"
 msgid "Operator classes"
 msgstr "연산자 클래스"
@@ -935,6 +930,11 @@ msgstr ""
 msgctxt "@action"
 msgid "Smaller"
 msgstr "작게"
+
+#, kde-format
+msgctxt "@info"
+msgid "Start a new project or open a werkkzeug3 project to begin."
+msgstr "시작하려면 새 프로젝트를 시작하거나 werkkzeug3 프로젝트를 여십시오."
 
 #, kde-format
 msgctxt "@title:column applied, undone or waiting"
@@ -2736,6 +2736,11 @@ msgstr ""
 msgctxt "@info %1 file name, %2 the reason, a sentence"
 msgid "“%1” was not opened: %2."
 msgstr "“%1”을(를) 열지 않았습니다: %2."
+
+#, kde-format
+#~ msgctxt "@info"
+#~ msgid "Open a werkkzeug3 project to begin."
+#~ msgstr "시작하려면 werkkzeug3 프로젝트를 여십시오."
 
 #, kde-format
 #~ msgctxt "@info accessible name"
