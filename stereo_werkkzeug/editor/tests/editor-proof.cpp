@@ -810,6 +810,23 @@ int build(MainWindow *w, const QString &fr)
     });
     check(QStringLiteral("b again: the bypass is off and the picture is the one before"), !opOf(doc, blur).bypass && previewSettled(w, [&] { return w->preview()->checksum() == mergeTwo; }), w->preview()->checksum());
 
+    // ---- hide by the key; Insert puts the keyboard into the list's search line ----
+    runInput([&](RealInput &in) {
+        in.key({RealInput::H});
+        in.wait(200);
+    });
+    check(QStringLiteral("h hides the selected Blur: the Merge takes the Perlin alone"), opOf(doc, blur).hide && doc->inputs(merge) == QList<quint32>{perlin2}, QString::number(doc->inputs(merge).size()));
+    runInput([&](RealInput &in) {
+        in.key({RealInput::H});
+        in.wait(200);
+    });
+    check(QStringLiteral("h again shows it"), !opOf(doc, blur).hide && doc->inputs(merge).size() == 2);
+    runInput([&](RealInput &in) {
+        in.key({RealInput::Insert});
+        in.wait(200);
+    });
+    check(QStringLiteral("Insert puts the keyboard into the operator list's search line"), pal->searchLine()->hasFocus());
+
     // ---- hide from the page's own menu ----
     bool menuPictured = false;
     runInput([&](RealInput &in) {
