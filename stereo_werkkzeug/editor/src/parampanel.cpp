@@ -10,6 +10,8 @@
 #include <QDoubleSpinBox>
 #include <QFormLayout>
 #include <QGridLayout>
+#include <QHBoxLayout>
+#include <QInputDialog>
 #include <QLabel>
 #include <QLineEdit>
 #include <QSignalBlocker>
@@ -36,18 +38,6 @@ quint32 asWord(float f)
     return w;
 }
 
-/// A text for the project, which keeps text as single bytes (Latin-1). False names the character it cannot hold.
-bool projectText(const QString &text, QByteArray *bytes, QString *refusal)
-{
-    for (const QChar ch : text) {
-        if (ch.unicode() > 0xff || ch.unicode() == 0) {
-            *refusal = i18nc("@info", "The text holds the character “%1”. A werkkzeug3 project keeps text as single bytes (Latin-1), which cannot hold it.", QString(ch));
-            return false;
-        }
-    }
-    *bytes = text.toLatin1();
-    return true;
-}
 }
 
 ParamPanel::ParamPanel(Document *doc, QWidget *parent)
@@ -68,7 +58,7 @@ void ParamPanel::setOperator(quint32 id)
 
 QString ParamPanel::title(const OpView &op) const
 {
-    return op.name.isEmpty() ? op.className : i18nc("an operator's class and its name, for the journal", "%1 “%2”", op.className, op.name);
+    return Document::title(op);
 }
 
 bool ParamPanel::setWord(quint32 word, quint32 value, const QString &label)
@@ -261,7 +251,7 @@ QWidget *ParamPanel::fieldWidget(const OpView &op, quint32 f, const QString &lin
             }
             QByteArray bytes;
             QString refusal;
-            if (!projectText(edit->text(), &bytes, &refusal)) {
+            if (!Document::projectText(edit->text(), &bytes, &refusal)) {
                 Q_EMIT m_doc->refused(refusal);
                 edit->setText(old);
                 return;
@@ -278,7 +268,62 @@ QWidget *ParamPanel::fieldWidget(const OpView &op, quint32 f, const QString &lin
                 edit->setText(text);
             }
         };
-        return edit;
+        if (!link) {
+            return edit;
+        }
+        // a link names another operator: chosen from the project's named operators, or taken away
+        edit->setObjectName(QStringLiteral("link_%1").arg(word));
+        auto *row = new QWidget(m_body);
+        auto *h = new QHBoxLayout(row);
+        h->setContentsMargins(0, 0, 0, 0);
+        h->addWidget(edit, 1);
+        auto *choose = new QToolButton(row);
+        choose->setObjectName(QStringLiteral("linkChoose_%1").arg(word));
+        choose->setIcon(QIcon::fromTheme(QStringLiteral("insert-link")));
+        choose->setToolTip(i18nc("@info:tooltip", "Link to a named operator of the project"));
+        choose->setAccessibleName(i18nc("@info accessible name, %1 a parameter", "Choose the operator for %1", lineLabel));
+        auto *unlink = new QToolButton(row);
+        unlink->setObjectName(QStringLiteral("linkClear_%1").arg(word));
+        unlink->setIcon(QIcon::fromTheme(QStringLiteral("remove-link")));
+        unlink->setToolTip(i18nc("@info:tooltip", "Take the link away"));
+        unlink->setAccessibleName(i18nc("@info accessible name, %1 a parameter", "Take the link away from %1", lineLabel));
+        h->addWidget(choose);
+        h->addWidget(unlink);
+        auto setLink = [this, word, lineLabel](const QString &name) {
+            OpView now;
+            if (!m_doc->op(m_id, &now) || m_doc->opLink(m_id, word) == name) {
+                return;
+            }
+            QByteArray bytes;
+            QString refusal;
+            if (!Document::projectText(name, &bytes, &refusal)) {
+                Q_EMIT m_doc->refused(refusal);
+                return;
+            }
+            const quint32 id = m_id;
+            const QString label = name.isEmpty() ? i18nc("a step in the journal: parameter, operator", "Take the link %1 from %2", lineLabel, title(now))
+                                                 : i18nc("a step in the journal: parameter, operator, the linked operator's name", "Link %1 of %2 to “%3”", lineLabel, title(now), name);
+            m_doc->change(label, [id, word, bytes](swz_doc *d) {
+                return swz_set_link(d, id, word, bytes.constData(), uint32_t(bytes.size())) == 0;
+            });
+        };
+        connect(unlink, &QToolButton::clicked, this, [setLink] {
+            setLink(QString());
+        });
+        connect(choose, &QToolButton::clicked, this, [this, setLink, word, lineLabel] {
+            const QStringList names = m_doc->namedOperators();
+            if (names.isEmpty()) {
+                Q_EMIT m_doc->refused(i18nc("@info", "No operator of the project has a name yet, so there is nothing to link to. Name an operator first."));
+                return;
+            }
+            bool ok = false;
+            const QString now = m_doc->opLink(m_id, word);
+            const QString name = QInputDialog::getItem(this, i18nc("@title:window", "Link to an Operator"), i18nc("@label:listbox %1 a parameter", "%1 takes the operator named:", lineLabel), names, qMax(0, int(names.indexOf(now))), false, &ok);
+            if (ok) {
+                setLink(name);
+            }
+        });
+        return row;
     }
     default: {
         auto *note = new QLabel(i18nc("@info a line of werkkzeug3's panel this version only names", "Not edited in this version."), m_body);
@@ -329,7 +374,7 @@ void ParamPanel::rebuild()
         }
         QByteArray bytes;
         QString refusal;
-        if (!projectText(name->text(), &bytes, &refusal)) {
+        if (!Document::projectText(name->text(), &bytes, &refusal)) {
             Q_EMIT m_doc->refused(refusal);
             name->setText(now.name);
             return;

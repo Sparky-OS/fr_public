@@ -7,6 +7,7 @@
 #include <QApplication>
 #include <QCommandLineParser>
 #include <QDir>
+#include <QIcon>
 #include <QUrl>
 
 #include "config-stereowerkkzeug.h"
@@ -29,7 +30,8 @@ int main(int argc, char **argv)
     about.addCredit(i18nc("@info:credit", "musl"), i18nc("@info:credit", "The maths the operators draw with: Rich Felker and the musl contributors"), QString(), QStringLiteral("https://musl.libc.org"));
     about.setDesktopFileName(QStringLiteral("org.sparkylinux.sparkystereo.werkkzeug"));
     KAboutData::setApplicationData(about);
-    QApplication::setWindowIcon(QIcon::fromTheme(QStringLiteral("applications-graphics")));
+    // the program's own icon: from the desktop's theme when the package is installed, else the copy inside the program
+    QApplication::setWindowIcon(MainWindow::programIcon());
 
     QCommandLineParser parser;
     about.setupCommandLine(&parser);

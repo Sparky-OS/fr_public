@@ -21,6 +21,9 @@ class QGroupBox;
 class QWidget;
 class QDialog;
 class KMessageWidget;
+class Drawing;
+class Preview;
+struct Drawn;
 
 class PartnersHub : public QObject
 {
@@ -55,6 +58,14 @@ public:
 
     QStringList partners() const { return m_partners; }
 
+    /// The person's answer to the suggestion that waits, from wherever in the window it is given.
+    void takeSuggestion();
+    void dropSuggestion();
+    /// The window's preview, so that a question about a suggestion can show the picture before and after.
+    void setPreview(Preview *preview) { m_preview = preview; }
+    /// How many pictures are being drawn for partners right now, each in a process of its own.
+    int drawingsUnderWay() const { return int(m_draws.size()); }
+
 Q_SIGNALS:
     /// A partner's step was applied or taken: the operator it changed, when the call named one.
     void applied(quint32 operatorId, const QString &partner, const QString &label);
@@ -66,6 +77,9 @@ private:
     void accept();
     void drain();
     void handle(QLocalSocket *socket, const QByteArray &line);
+    void handleDraw(QLocalSocket *socket, const QString &partner, const QByteArray &args);
+    void drawEnded(QLocalSocket *socket, const QString &partner, const QByteArray &args, quint32 id, quint32 generation, const Drawn &d);
+    struct Host;
     void refreshPanel();
     void log(const QString &line);
     quint32 askNow();
@@ -86,6 +100,8 @@ private:
     double m_seconds = 30;
     QPointer<QDialog> m_modeDialog;
     QPointer<QDialog> m_askDialog;
+    Preview *m_preview = nullptr;
+    QHash<QLocalSocket *, Drawing *> m_draws; // a partner's picture under way; its next call waits for the answer
 
     KMessageWidget *m_problem;
     QLabel *m_listenLabel;

@@ -35,6 +35,21 @@ struct StepView {
     bool waiting = false; // a partner's suggestion that waits for the person's answer
 };
 
+/// What the core's rules make of a place before it is taken (swz_place_check).
+struct PlaceTrial {
+    bool allowed = false;
+    QString refusal; // when not allowed: the core's sentence
+    quint32 why = 0; // allowed, but the rules would not draw the operator there: why
+    quint32 inputs = 0, takers = 0, newlyMarked = 0, newlyCleared = 0;
+    QList<quint32> inputIds, takerIds, markedIds;
+};
+
+/// What a step did to an operator (SWZ_TOUCH_*).
+struct Touched {
+    quint32 id = 0;
+    int kind = 0;
+};
+
 class Document : public QObject
 {
     Q_OBJECT
@@ -44,8 +59,12 @@ public:
 
     /// Reads a werkkzeug3 project. False with `refusal` set to the core's sentence when it is refused.
     bool open(const QByteArray &bytes, QString *refusal);
+    /// An empty project with one page, in the form werkkzeug3 itself saves.
+    bool openNew(QString *refusal);
     void close();
     bool isOpen() const { return m_doc != nullptr; }
+    /// Another number for every project opened or closed: what was asked of one project is not answered from another.
+    quint32 generation() const { return m_generation; }
     swz_doc *handle() const { return m_doc; }
 
     /// The project as the bytes of a .k file, as it stands now.
@@ -60,6 +79,8 @@ public:
     QString opLink(quint32 id, quint32 k) const;
     QString opString(quint32 id, quint32 k) const;
     QList<quint32> inputs(quint32 id) const;
+    /// The names of every named operator, sorted: what a link can name.
+    QStringList namedOperators() const;
 
     /// One step of the person's: `body` makes the changes through the swz_* functions and returns false when
     /// the core refused one. A refused step is cancelled whole and said (refused()).
@@ -77,6 +98,21 @@ public:
 
     /// The operator's texture as a packed graph for the drawing process. False with the core's sentence.
     bool packedGraph(quint32 id, QByteArray *graph, QString *refusal) const;
+    /// The same on the other side of the compared step: with a waiting suggestion, as it would be when taken;
+    /// otherwise as it was before the last applied step.
+    bool packedGraphAcross(quint32 id, QByteArray *graph, QString *refusal) const;
+    /// The step a comparison is about (a waiting suggestion, else the last applied step), or -1.
+    int comparedStep() const;
+    /// The operators a step touches, with what it does to each.
+    QList<Touched> stepOps(int step) const;
+
+    /// Tries a place without taking it: for the operator `id`, or with id 0 for a new one of `opClass` on `page`.
+    PlaceTrial tryPlace(quint32 id, quint32 opClass, int page, int x, int y, int width) const;
+
+    /// A text for the project, which keeps text as single bytes (Latin-1). False names the character it cannot hold.
+    static bool projectText(const QString &text, QByteArray *bytes, QString *refusal);
+    /// An operator as the journal and the window name it: its class, and its name when it has one.
+    static QString title(const OpView &op);
 
     QString personName() const { return m_person; }
 
@@ -91,5 +127,6 @@ Q_SIGNALS:
 
 private:
     swz_doc *m_doc = nullptr;
+    quint32 m_generation = 0;
     QString m_person;
 };

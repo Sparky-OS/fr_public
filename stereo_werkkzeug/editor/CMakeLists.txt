@@ -7,7 +7,7 @@
 #
 # Licence: BSD 2-clause, see ../LICENSE.txt. The operators are Farbrausch's.
 cmake_minimum_required(VERSION 3.22)
-project(stereowerkkzeug VERSION 0.4 LANGUAGES CXX)
+project(stereowerkkzeug VERSION 0.5 LANGUAGES CXX)
 
 set(QT_MIN_VERSION "6.8.0")
 set(KF_MIN_VERSION "6.10.0")
@@ -21,7 +21,8 @@ include(KDECMakeSettings)
 include(KDECompilerSettings NO_POLICY_SCOPE)
 include(FeatureSummary)
 
-find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Widgets Network)
+find_package(Qt6 ${QT_MIN_VERSION} REQUIRED COMPONENTS Widgets Network Svg)
+find_package(SharedMimeInfo 1.3 REQUIRED)
 find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS CoreAddons Config ConfigWidgets I18n KIO WidgetsAddons XmlGui)
 
 set(SWZ_CORE_DIR "" CACHE PATH "The folder the core's build.sh wrote: libstereo_werkkzeug.a, libswz_front.a, their headers, swz-draw, swz-mcp, wz")
@@ -39,22 +40,39 @@ configure_file(src/config-stereowerkkzeug.h.in config-stereowerkkzeug.h @ONLY)
 
 # everything but main(), so that the proofs drive the same window the person gets
 add_library(swzeditor STATIC
+    src/compareview.cpp
     src/core.cpp
     src/document.cpp
+    src/drawing.cpp
     src/journalview.cpp
     src/mainwindow.cpp
+    src/oppalette.cpp
     src/pagecanvas.cpp
     src/parampanel.cpp
     src/partnershub.cpp
+    src/pictureview.cpp
     src/preview.cpp
     src/settingsdialog.cpp
 )
+# The small starting projects are kept as text a person can read and change (examples/*.txt); the core's own
+# command packs each into the project file the editor opens. They travel inside the program, with its icon.
+set(SWZ_EXAMPLES noise-surface brick-wall metal-plate)
+set(example_files)
+foreach(example ${SWZ_EXAMPLES})
+    add_custom_command(OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/examples/${example}.k
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/examples
+        COMMAND ${SWZ_CORE_DIR}/wz pack ${CMAKE_CURRENT_SOURCE_DIR}/examples/${example}.txt ${CMAKE_CURRENT_BINARY_DIR}/examples/${example}.k
+        DEPENDS examples/${example}.txt ${SWZ_CORE_DIR}/wz VERBATIM)
+    list(APPEND example_files ${CMAKE_CURRENT_BINARY_DIR}/examples/${example}.k)
+endforeach()
+qt_add_resources(swzeditor "swzeditor_examples" PREFIX "/stereowerkkzeug/examples" BASE ${CMAKE_CURRENT_BINARY_DIR}/examples FILES ${example_files})
+qt_add_resources(swzeditor "swzeditor_icon" PREFIX "/stereowerkkzeug" BASE data FILES data/stereowerkkzeug.svg)
 # the menu file travels inside the program, so that the window is whole wherever it is started from
 qt_add_resources(swzeditor "swzeditor_ui" PREFIX "/kxmlgui5/stereowerkkzeug" BASE src FILES src/stereowerkkzeugui.rc)
 target_include_directories(swzeditor PUBLIC src ${CMAKE_CURRENT_BINARY_DIR})
 target_compile_definitions(swzeditor PUBLIC TRANSLATION_DOMAIN="stereowerkkzeug")
 target_link_libraries(swzeditor PUBLIC
-    Qt6::Widgets Qt6::Network
+    Qt6::Widgets Qt6::Network Qt6::Svg
     KF6::CoreAddons KF6::ConfigCore KF6::ConfigGui KF6::ConfigWidgets KF6::I18n KF6::KIOCore KF6::WidgetsAddons KF6::XmlGui
     swz_front swz_core)
 
@@ -65,6 +83,12 @@ target_link_libraries(stereowerkkzeug PRIVATE swzeditor)
 install(TARGETS stereowerkkzeug ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
 install(FILES data/org.sparkylinux.sparkystereo.werkkzeug.desktop DESTINATION ${KDE_INSTALL_APPDIR})
 install(FILES data/org.sparkylinux.sparkystereo.werkkzeug.metainfo.xml DESTINATION ${KDE_INSTALL_METAINFODIR})
+# the program's own icon, and the type of werkkzeug3's project files
+install(FILES data/stereowerkkzeug.svg DESTINATION ${KDE_INSTALL_ICONDIR}/hicolor/scalable/apps)
+install(FILES data/stereowerkkzeug.xml DESTINATION ${KDE_INSTALL_MIMEDIR})
+update_xdg_mimetypes(${KDE_INSTALL_MIMEDIR})
+# the starting projects as the text they are kept in, for a person who wants to read one
+install(FILES examples/noise-surface.txt examples/brick-wall.txt examples/metal-plate.txt DESTINATION ${KDE_INSTALL_DATADIR}/stereowerkkzeug/examples)
 # the drawing process of the preview, found beside the editor's own helpers
 install(PROGRAMS "${SWZ_CORE_DIR}/swz-draw" DESTINATION ${KDE_INSTALL_LIBEXECDIR}/stereowerkkzeug)
 # the partners' server an assistant starts, and the core's command

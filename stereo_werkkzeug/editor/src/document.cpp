@@ -2,6 +2,7 @@
 #include "document.h"
 #include "core.h"
 
+#include <KLocalizedString>
 #include <KUser>
 
 #include <stereo_werkkzeug_front.h>
@@ -65,6 +66,7 @@ Document::~Document()
 
 void Document::close()
 {
+    ++m_generation;
     if (m_doc) {
         swz_close(m_doc);
         m_doc = nullptr;
@@ -82,6 +84,97 @@ bool Document::open(const QByteArray &bytes, QString *refusal)
     m_doc = doc;
     Q_EMIT changed();
     return true;
+}
+
+bool Document::openNew(QString *refusal)
+{
+    swz_doc *doc = swz_new();
+    if (!doc) {
+        *refusal = Core::said();
+        return false;
+    }
+    close();
+    m_doc = doc;
+    Q_EMIT changed();
+    return true;
+}
+
+bool Document::projectText(const QString &text, QByteArray *bytes, QString *refusal)
+{
+    for (const QChar ch : text) {
+        if (ch.unicode() > 0xff || ch.unicode() == 0) {
+            *refusal = i18nc("@info", "The text holds the character “%1”. A werkkzeug3 project keeps text as single bytes (Latin-1), which cannot hold it.", QString(ch));
+            return false;
+        }
+    }
+    *bytes = text.toLatin1();
+    return true;
+}
+
+QString Document::title(const OpView &op)
+{
+    return op.name.isEmpty() ? op.className : i18nc("an operator's class and its name, for the journal", "%1 “%2”", op.className, op.name);
+}
+
+bool Document::packedGraphAcross(quint32 id, QByteArray *graph, QString *refusal) const
+{
+    uint8_t *bytes = nullptr;
+    size_t len = 0;
+    if (!m_doc || swz_graph_pack_across(m_doc, id, &bytes, &len) != 0) {
+        *refusal = Core::said();
+        return false;
+    }
+    *graph = QByteArray(reinterpret_cast<const char *>(bytes), qsizetype(len));
+    swz_free(bytes);
+    return true;
+}
+
+int Document::comparedStep() const
+{
+    return m_doc ? int(swz_compared_step(m_doc)) : -1;
+}
+
+QList<Touched> Document::stepOps(int step) const
+{
+    QList<Touched> list;
+    if (!m_doc || step < 0) {
+        return list;
+    }
+    uint32_t ids[64], kinds[64];
+    const int64_t n = swz_step_ops(m_doc, quint32(step), ids, kinds, 64);
+    for (int64_t i = 0; i < qMin<int64_t>(n, 64); ++i) {
+        list << Touched{ids[i], int(kinds[i])};
+    }
+    return list;
+}
+
+PlaceTrial Document::tryPlace(quint32 id, quint32 opClass, int page, int x, int y, int width) const
+{
+    PlaceTrial t;
+    if (!m_doc) {
+        return t;
+    }
+    swz_place_check_t c;
+    if (swz_place_check(m_doc, id, opClass, quint32(page), x, y, width, &c) != 0) {
+        t.refusal = Core::said();
+        return t;
+    }
+    t.allowed = true;
+    t.why = c.why;
+    t.inputs = c.inputs;
+    t.takers = c.takers;
+    t.newlyMarked = c.newly_marked;
+    t.newlyCleared = c.newly_cleared;
+    for (quint32 i = 0; i < qMin<quint32>(c.inputs, 8); ++i) {
+        t.inputIds << c.input_ids[i];
+    }
+    for (quint32 i = 0; i < qMin<quint32>(c.takers, 8); ++i) {
+        t.takerIds << c.taker_ids[i];
+    }
+    for (quint32 i = 0; i < qMin<quint32>(c.newly_marked, 8); ++i) {
+        t.markedIds << c.marked_ids[i];
+    }
+    return t;
 }
 
 bool Document::write(QByteArray *bytes, QString *refusal)
@@ -191,6 +284,21 @@ QList<quint32> Document::inputs(quint32 id) const
         list << ids[i];
     }
     return list;
+}
+
+QStringList Document::namedOperators() const
+{
+    QStringList names;
+    const quint32 n = info().ops;
+    for (quint32 i = 0; i < n; ++i) {
+        swz_op_info_t o;
+        if (swz_op_at(m_doc, i, &o) == 0 && o.name_len != 0) {
+            names << latin1(o.name, o.name_len);
+        }
+    }
+    names.sort();
+    names.removeDuplicates();
+    return names;
 }
 
 bool Document::change(const QString &label, const std::function<bool(swz_doc *)> &body)

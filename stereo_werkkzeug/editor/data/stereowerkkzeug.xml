@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The project file of Farbrausch's werkkzeug3 (.k), which Stereo Werkkzeug reads and writes.
+     The two outer forms are WerkkzeugApp::Write and WerkDoc::Write in werkkzeug3/werkkzeug.cpp: the word
+     "nova", the number 1 and the document, or the document alone; a document begins with "<<<<" and the
+     class number of the editor (sCID_WERKKZEUG, 0x01000100). -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-werkkzeug3-project">
+    <comment>werkkzeug3 project</comment>
+    <comment xml:lang="pl">projekt werkkzeug3</comment>
+    <comment xml:lang="pt_BR">projeto do werkkzeug3</comment>
+    <comment xml:lang="fr">projet werkkzeug3</comment>
+    <comment xml:lang="de">werkkzeug3-Projekt</comment>
+    <comment xml:lang="es">proyecto de werkkzeug3</comment>
+    <comment xml:lang="ja">werkkzeug3 プロジェクト</comment>
+    <comment xml:lang="ko">werkkzeug3 프로젝트</comment>
+    <comment xml:lang="zh_CN">werkkzeug3 项目</comment>
+    <comment xml:lang="zh_TW">werkkzeug3 專案</comment>
+    <icon name="stereowerkkzeug"/>
+    <magic priority="60">
+      <match type="string" offset="0" value="nova\x01\x00\x00\x00&lt;&lt;&lt;&lt;"/>
+      <match type="string" offset="0" value="&lt;&lt;&lt;&lt;\x00\x01\x00\x01"/>
+    </magic>
+    <glob pattern="*.k" weight="40"/>
+  </mime-type>
+</mime-info>

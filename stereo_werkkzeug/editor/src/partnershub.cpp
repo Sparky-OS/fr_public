@@ -1,6 +1,9 @@
 // Licence: BSD 2-clause, see ../../LICENSE.txt. The operators are Farbrausch's.
 #include "partnershub.h"
+#include "compareview.h"
 #include "core.h"
+#include "drawing.h"
+#include "preview.h"
 
 #include <KConfigGroup>
 #include <KLocalizedString>
@@ -80,25 +83,8 @@ PartnersHub::PartnersHub(Document *doc, QWidget *window)
     buttons->addStretch(1);
     sl->addLayout(buttons);
     layout->addWidget(m_suggestion);
-    connect(m_take, &QPushButton::clicked, this, [this] {
-        const QList<StepView> j = m_doc->journal();
-        QString partner, label;
-        for (const StepView &s : j) {
-            if (s.waiting) {
-                partner = s.author;
-                label = s.label;
-            }
-        }
-        if (m_doc->take()) {
-            log(i18nc("@info activity line: partner, step", "You took %1's suggestion: %2", partner, label));
-            Q_EMIT applied(0, partner, label);
-        }
-    });
-    connect(m_drop, &QPushButton::clicked, this, [this] {
-        if (m_doc->drop()) {
-            log(i18nc("@info activity line", "You dropped the suggestion."));
-        }
-    });
+    connect(m_take, &QPushButton::clicked, this, &PartnersHub::takeSuggestion);
+    connect(m_drop, &QPushButton::clicked, this, &PartnersHub::dropSuggestion);
 
     m_activity = new QListWidget(m_panel);
     m_activity->setObjectName(QStringLiteral("partnersActivity"));
@@ -109,6 +95,49 @@ PartnersHub::PartnersHub(Document *doc, QWidget *window)
     connect(doc, &Document::changed, this, &PartnersHub::refreshPanel);
     refreshPanel();
 }
+
+void PartnersHub::takeSuggestion()
+{
+    const QList<StepView> j = m_doc->journal();
+    QString partner, label;
+    for (const StepView &s : j) {
+        if (s.waiting) {
+            partner = s.author;
+            label = s.label;
+        }
+    }
+    if (m_doc->take()) {
+        log(i18nc("@info activity line: partner, step", "You took %1's suggestion: %2", partner, label));
+        Q_EMIT applied(0, partner, label);
+    }
+}
+
+void PartnersHub::dropSuggestion()
+{
+    if (m_doc->drop()) {
+        log(i18nc("@info activity line", "You dropped the suggestion."));
+    }
+}
+
+/// What the tools are told about this window; the texts it points to live as long as it does.
+struct PartnersHub::Host {
+    QByteArray projectName;
+    swz_partner_host_t host{};
+    Host(PartnersHub *hub)
+        : projectName(hub->m_projectName.toUtf8())
+    {
+        host.mode = hub->mode();
+        host.project_name = projectName.constData();
+        host.how_to_choose = "The person's editor asks once, offering all three, and keeps the answer; the person can change it in the editor's settings. A partner cannot choose for the person.";
+        host.limits.memory_mb = uint32_t(hub->m_memoryMb);
+        host.limits.seconds = hub->m_seconds;
+        host.limits.text_rule = 0;
+        host.limits.apart = 1;
+        host.user = hub;
+        host.ask = &PartnersHub::askThunk;
+        host.suggestion_waits = &PartnersHub::waitsThunk;
+    }
+};
 
 PartnersHub::~PartnersHub()
 {
@@ -315,6 +344,10 @@ void PartnersHub::accept()
         connect(socket, &QLocalSocket::disconnected, this, [this, socket] {
             const QString name = socket->property("partner").toString();
             m_buffers.remove(socket);
+            if (Drawing *drawing = m_draws.take(socket)) { // nobody is left to hear the answer
+                drawing->stop();
+                drawing->deleteLater();
+            }
             socket->deleteLater();
             if (!name.isEmpty()) {
                 m_partners.removeOne(name);
@@ -335,8 +368,8 @@ void PartnersHub::drain()
         again = false;
         const QList<QLocalSocket *> sockets = m_buffers.keys();
         for (QLocalSocket *socket : sockets) {
-            if (!m_buffers.contains(socket)) {
-                continue;
+            if (!m_buffers.contains(socket) || m_draws.contains(socket)) {
+                continue; // gone, or its picture is still being drawn: its next call waits for that answer
             }
             const qsizetype nl = m_buffers[socket].indexOf('\n');
             if (nl < 0) {
@@ -387,6 +420,14 @@ quint32 PartnersHub::askNow()
     auto *explain = new QLabel(i18nc("@info", "Take it and the change is made under the partner's name; you can undo it. Drop it and the project stays as it is."), &dialog);
     explain->setWordWrap(true);
     layout->addWidget(explain);
+    if (m_preview) {
+        // the picture as it is and as it would be, drawn while the question waits
+        auto *compare = new CompareView(m_doc, m_preview, false, &dialog);
+        compare->setObjectName(QStringLiteral("askCompare"));
+        compare->setLimits(m_memoryMb, m_seconds);
+        compare->setMinimumHeight(260);
+        layout->addWidget(compare, 1);
+    }
     auto *box = new QDialogButtonBox(&dialog);
     QPushButton *take = box->addButton(i18nc("@action:button take a partner's suggestion into the project", "Take"), QDialogButtonBox::AcceptRole);
     take->setObjectName(QStringLiteral("askTake"));
@@ -420,6 +461,83 @@ quint32 PartnersHub::askNow()
     return answer;
 }
 
+namespace
+{
+void answer(QLocalSocket *socket, bool refused, const QByteArray &text, const QByteArray &png)
+{
+    QJsonObject o;
+    o.insert(QLatin1String("refused"), refused);
+    o.insert(QLatin1String("text"), QString::fromUtf8(text));
+    if (!png.isEmpty()) {
+        o.insert(QLatin1String("png"), QString::fromLatin1(png));
+    }
+    socket->write(QJsonDocument(o).toJson(QJsonDocument::Compact) + '\n');
+    socket->flush();
+}
+}
+
+// A partner's picture is drawn like the preview's: by swz-draw, in a process of its own, while the window goes
+// on answering the person. The tool's own two halves stand around the drawing (the front library), so the
+// answer is the one draw_texture gives everywhere.
+void PartnersHub::handleDraw(QLocalSocket *socket, const QString &partner, const QByteArray &args)
+{
+    const Host hostHolder(this);
+    swz_partner_draw_t begun{};
+    const int rc = swz_partner_draw_begin(m_doc->handle(), &hostHolder.host, partner.toUtf8().constData(), args.constData(), size_t(args.size()), &begun);
+    if (rc != 0) {
+        answer(socket, true, rc == 2 ? QByteArray("The call's arguments are not a JSON object.") : QByteArray("The editor ran out of memory for the answer."), QByteArray());
+        return;
+    }
+    if (begun.refused) {
+        answer(socket, true, QByteArray(begun.text, qsizetype(begun.text_len)), QByteArray());
+        swz_free(begun.text);
+        return;
+    }
+    const QByteArray graph(reinterpret_cast<const char *>(begun.graph), qsizetype(begun.graph_len));
+    swz_free(begun.graph);
+    const quint32 id = begun.id, generation = m_doc->generation();
+    auto *drawing = new Drawing(this);
+    m_draws.insert(socket, drawing);
+    connect(drawing, &Drawing::finished, this, [this, socket, partner, args, id, generation](const Drawn &d) {
+        drawEnded(socket, partner, args, id, generation, d);
+    });
+    drawing->start(graph, m_memoryMb, m_seconds, begun.text_rule != 0);
+}
+
+void PartnersHub::drawEnded(QLocalSocket *socket, const QString &partner, const QByteArray &args, quint32 id, quint32 generation, const Drawn &d)
+{
+    Drawing *drawing = m_draws.take(socket);
+    if (!drawing) {
+        return; // the partner left meanwhile
+    }
+    drawing->deleteLater();
+    if (!d.ok) {
+        answer(socket, true, d.refusalEnglish.toUtf8(), QByteArray());
+    } else if (generation != m_doc->generation() || !m_doc->isOpen()) {
+        answer(socket, true, "The person opened another project while the picture was being drawn; call draw_texture again.", QByteArray());
+    } else {
+        const Host hostHolder(this);
+        swz_picture_t picture{};
+        picture.width = d.width;
+        picture.height = d.height;
+        picture.rgba = reinterpret_cast<uint8_t *>(const_cast<char *>(d.rgba.constData())); // read only by the second half
+        picture.ops = d.ops;
+        picture.text_handed_on = d.textHandedOn;
+        picture.seconds = d.seconds;
+        picture.peak_bytes = d.peakBytes;
+        swz_partner_answer_t out{};
+        const int rc = swz_partner_draw_end(m_doc->handle(), &hostHolder.host, partner.toUtf8().constData(), args.constData(), size_t(args.size()), id, &picture, &out);
+        if (rc != 0) {
+            answer(socket, true, "The editor ran out of memory for the answer.", QByteArray());
+        } else {
+            answer(socket, out.refused != 0, QByteArray(out.text, qsizetype(out.text_len)), out.png_base64 ? QByteArray(out.png_base64, qsizetype(out.png_base64_len)) : QByteArray());
+            swz_free(out.text);
+            swz_free(out.png_base64);
+        }
+    }
+    QTimer::singleShot(0, this, &PartnersHub::drain); // what that partner sent meanwhile has its turn now
+}
+
 void PartnersHub::handle(QLocalSocket *socket, const QByteArray &line)
 {
     const QJsonObject request = QJsonDocument::fromJson(line).object();
@@ -441,14 +559,7 @@ void PartnersHub::handle(QLocalSocket *socket, const QByteArray &line)
     const QString tool = request.value(QLatin1String("tool")).toString();
     const QByteArray args = QJsonDocument(request.value(QLatin1String("arguments")).toObject()).toJson(QJsonDocument::Compact);
     auto reply = [socket](bool refused, const QByteArray &text, const QByteArray &png) {
-        QJsonObject o;
-        o.insert(QLatin1String("refused"), refused);
-        o.insert(QLatin1String("text"), QString::fromUtf8(text));
-        if (!png.isEmpty()) {
-            o.insert(QLatin1String("png"), QString::fromLatin1(png));
-        }
-        socket->write(QJsonDocument(o).toJson(QJsonDocument::Compact) + '\n');
-        socket->flush();
+        answer(socket, refused, text, png);
     };
     // What a partner reads is English: its reader is a model, like the tools' own sentences.
     if (tool.isEmpty()) {
@@ -459,18 +570,12 @@ void PartnersHub::handle(QLocalSocket *socket, const QByteArray &line)
         reply(true, "The person's editor is open, but no project is open in it. The person opens a werkkzeug3 project; then call again.", QByteArray());
         return;
     }
-    const QByteArray projectName = m_projectName.toUtf8();
-    swz_partner_host_t host{};
-    host.mode = mode();
-    host.project_name = projectName.constData();
-    host.how_to_choose = "The person's editor asks once, offering all three, and keeps the answer; the person can change it in the editor's settings. A partner cannot choose for the person.";
-    host.limits.memory_mb = uint32_t(m_memoryMb);
-    host.limits.seconds = m_seconds;
-    host.limits.text_rule = 0;
-    host.limits.apart = 1;
-    host.user = this;
-    host.ask = &PartnersHub::askThunk;
-    host.suggestion_waits = &PartnersHub::waitsThunk;
+    if (tool == QLatin1String("draw_texture")) {
+        handleDraw(socket, partner, args); // answered when the picture is there; the window goes on meanwhile
+        return;
+    }
+    const Host hostHolder(this);
+    const swz_partner_host_t &host = hostHolder.host;
     const quint32 appliedBefore = m_doc->appliedSteps();
     swz_partner_answer_t answer{};
     const int rc = swz_partner_call(m_doc->handle(), &host, partner.toUtf8().constData(), tool.toUtf8().constData(), args.constData(), size_t(args.size()), &answer);

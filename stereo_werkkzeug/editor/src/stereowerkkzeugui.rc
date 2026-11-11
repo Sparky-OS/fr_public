@@ -1,25 +1,54 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<gui name="stereowerkkzeug" version="3" xmlns="http://www.kde.org/standards/kxmlgui/1.0"
+<gui name="stereowerkkzeug" version="5" xmlns="http://www.kde.org/standards/kxmlgui/1.0"
      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
      xsi:schemaLocation="http://www.kde.org/standards/kxmlgui/1.0 http://www.kde.org/standards/kxmlgui/1.0/kxmlgui.xsd">
   <MenuBar>
+    <Menu name="file">
+      <Action name="file_new_example" append="new_merge"/>
+    </Menu>
+    <Menu name="edit">
+      <Separator/>
+      <Action name="op_add"/>
+      <Action name="op_rename"/>
+      <Action name="op_bypass"/>
+      <Action name="op_hide"/>
+      <Action name="op_delete"/>
+    </Menu>
+    <Menu name="page"><text>&amp;Page</text>
+      <Action name="page_add"/>
+      <Action name="page_rename"/>
+      <Action name="page_remove"/>
+    </Menu>
     <Menu name="view"><text>&amp;View</text>
+      <Action name="view_operators"/>
       <Action name="view_pages"/>
       <Action name="view_preview"/>
       <Action name="view_parameters"/>
       <Action name="view_journal"/>
       <Action name="view_partners"/>
+      <Action name="view_compare"/>
+      <Separator/>
+      <Action name="preview_pin"/>
+      <Action name="preview_fit"/>
+      <Action name="preview_actual"/>
+      <Action name="preview_larger"/>
+      <Action name="preview_smaller"/>
+      <Action name="preview_tiled"/>
       <Separator/>
       <Action name="view_text_hands_on"/>
       <Action name="view_show_alpha"/>
     </Menu>
   </MenuBar>
   <ToolBar name="mainToolBar">
+    <Action name="file_new"/>
     <Action name="file_open"/>
     <Action name="file_save"/>
     <Action name="file_save_as"/>
     <Separator/>
     <Action name="edit_undo"/>
     <Action name="edit_redo"/>
+    <Separator/>
+    <Action name="op_add"/>
+    <Action name="op_delete"/>
   </ToolBar>
 </gui>

@@ -1,6 +1,9 @@
 // Licence: BSD 2-clause, see ../../LICENSE.txt. The operators are Farbrausch's.
 #include "mainwindow.h"
+#include "compareview.h"
 #include "core.h"
+#include "oppalette.h"
+#include "pictureview.h"
 #include "document.h"
 #include "journalview.h"
 #include "pagecanvas.h"
@@ -10,6 +13,7 @@
 #include "settingsdialog.h"
 
 #include <KActionCollection>
+#include <KActionMenu>
 #include <KConfigGroup>
 #include <KIO/StoredTransferJob>
 #include <KLocalizedString>
@@ -21,7 +25,12 @@
 #include <KStandardGuiItem>
 #include <KToggleAction>
 #include <QDockWidget>
+#include <QFile>
 #include <QFileDialog>
+#include <QInputDialog>
+#include <QMenu>
+#include <QPainter>
+#include <QSvgRenderer>
 #include <QLabel>
 #include <QListWidget>
 #include <QScrollArea>
@@ -61,6 +70,8 @@ MainWindow::MainWindow(QWidget *parent)
     m_pages->setObjectName(QStringLiteral("pageList"));
     m_pages->setAccessibleName(i18nc("@info accessible name", "Pages of the project"));
     QDockWidget *pagesDock = dock(QStringLiteral("pages"), i18nc("@title:window the list of the project's pages", "Pages"), m_pages, Qt::LeftDockWidgetArea);
+    m_palette = new OpPalette(this);
+    QDockWidget *operatorsDock = dock(QStringLiteral("operators"), i18nc("@title:window the list of operator classes to build with", "Operators"), m_palette, Qt::LeftDockWidgetArea);
     m_preview = new Preview(m_doc, this);
     QDockWidget *previewDock = dock(QStringLiteral("preview"), i18nc("@title:window the picture of the selected operator", "Preview"), m_preview, Qt::RightDockWidgetArea);
     m_panel = new ParamPanel(m_doc, this);
@@ -70,6 +81,11 @@ MainWindow::MainWindow(QWidget *parent)
     m_hub = new PartnersHub(m_doc, this);
     QDockWidget *partnersDock = dock(QStringLiteral("partners"), i18nc("@title:window what AI partners do in this project", "AI Partners"), m_hub->panel(), Qt::BottomDockWidgetArea);
     splitDockWidget(journalDock, partnersDock, Qt::Horizontal);
+    m_hub->setPreview(m_preview);
+    m_compare = new CompareView(m_doc, m_preview, true, this);
+    m_compareDock = dock(QStringLiteral("compare"), i18nc("@title:window the picture before and after a step", "Before and After"), m_compare, Qt::RightDockWidgetArea);
+    tabifyDockWidget(parametersDock, m_compareDock); // one place, two tabs: the parameters, or the two sides of a step
+    parametersDock->raise();
 
     m_facts = new QLabel(this);
     statusBar()->addPermanentWidget(m_facts);
@@ -84,10 +100,46 @@ MainWindow::MainWindow(QWidget *parent)
             const QSignalBlocker b(m_pages);
             m_pages->setCurrentRow(page);
         }
+        // the page's operators in view: its grid is werkkzeug3's whole page, and a project may use any part of it
+        const QRect content = m_canvas->contentRect();
+        m_scroll->horizontalScrollBar()->setValue(content.isEmpty() ? 0 : qMax(0, content.left() - 24));
+        m_scroll->verticalScrollBar()->setValue(content.isEmpty() ? 0 : qMax(0, content.top() - 24));
     });
+    connect(m_canvas, &PageCanvas::said, this, [this](const QString &sentence) {
+        say(sentence, false);
+    });
+    connect(m_canvas, &PageCanvas::dragSaid, this, [this](const QString &sentence) {
+        // what the connection rules make of the place under the drag, also where a screen reader finds it
+        if (sentence.isEmpty()) {
+            statusBar()->clearMessage();
+        } else {
+            statusBar()->showMessage(sentence);
+        }
+    });
+    connect(m_canvas, &PageCanvas::wantVisible, this, [this](const QRect &r) {
+        m_scroll->ensureVisible(r.center().x(), r.center().y(), r.width() / 2 + 8, r.height() / 2 + 8);
+    });
+    connect(m_canvas, &PageCanvas::addAsked, m_palette, &OpPalette::focusSearch);
+    m_canvas->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(m_canvas, &QWidget::customContextMenuRequested, this, &MainWindow::canvasMenu);
+    connect(m_palette, &OpPalette::chosen, this, [this](quint32 classId) {
+        if (!m_doc->isOpen()) {
+            say(i18nc("@info", "No project is open to add an operator to. Start a new project or open one first."), true);
+            return;
+        }
+        if (m_canvas->addAtCursor(classId)) {
+            m_canvas->setFocus(); // the next key goes to the page: b, h, Delete, the arrows
+        }
+    });
+    connect(m_compare, &CompareView::takeAsked, m_hub, &PartnersHub::takeSuggestion);
+    connect(m_compare, &CompareView::dropAsked, m_hub, &PartnersHub::dropSuggestion);
+    connect(m_compare, &CompareView::undoAsked, m_doc, &Document::undo);
     connect(m_canvas, &PageCanvas::selectionChanged, this, [this](quint32 id) {
         m_panel->setOperator(id);
         m_preview->setOperator(id);
+        for (QAction *a : std::as_const(m_operatorActions)) {
+            a->setEnabled(id != 0);
+        }
         if (id != 0) {
             m_scroll->ensureVisible(m_canvas->opRect(id).center().x(), m_canvas->opRect(id).center().y(), 80, 60);
         }
@@ -98,18 +150,25 @@ MainWindow::MainWindow(QWidget *parent)
     });
     connect(m_hub, &PartnersHub::notice, this, [this](const QString &text) {
         say(text, false);
+        if (m_doc->suggestionWaits()) {
+            m_compareDock->show();
+            m_compareDock->raise();
+        }
     });
     connect(m_hub, &PartnersHub::applied, this, [this](quint32 id, const QString &partner, const QString &label) {
         if (id != 0) {
             m_canvas->select(id); // "apply and show": the window goes to what the partner changed
         }
         say(i18nc("@info %1 is a partner's name, %2 what the step does", "%1 changed the project: %2. Undo takes it back.", partner, label), false);
+        m_compareDock->show(); // the picture before and after, beside the marked operators
+        m_compareDock->raise();
     });
 
     setupActions();
     // the first sizes; the person's own arrangement is kept and restored from then on
-    resizeDocks({pagesDock, previewDock}, {190, 340}, Qt::Horizontal);
+    resizeDocks({pagesDock, previewDock}, {200, 340}, Qt::Horizontal);
     resizeDocks({previewDock, parametersDock, journalDock}, {330, 260, 150}, Qt::Vertical);
+    resizeDocks({pagesDock, operatorsDock}, {150, 320}, Qt::Vertical);
     setupGUI(QSize(1200, 760), Default, QStringLiteral(":/kxmlgui5/stereowerkkzeug/stereowerkkzeugui.rc"));
     applyLimits();
     m_hub->listen();
@@ -121,6 +180,17 @@ MainWindow::~MainWindow() = default;
 void MainWindow::setupActions()
 {
     KActionCollection *ac = actionCollection();
+    KStandardAction::openNew(this, &MainWindow::newProject, ac);
+    auto *examples = new KActionMenu(QIcon::fromTheme(QStringLiteral("document-new-from-template")), i18nc("@action:inmenu", "New from an Example"), this);
+    ac->addAction(QStringLiteral("file_new_example"), examples);
+    for (const QString &name : exampleNames()) {
+        auto *a = new QAction(exampleTitle(name), this);
+        ac->addAction(QStringLiteral("file_new_example_") + name, a);
+        examples->addAction(a);
+        connect(a, &QAction::triggered, this, [this, name] {
+            newFromExample(name);
+        });
+    }
     KStandardAction::open(this, &MainWindow::fileOpen, ac);
     m_recent = KStandardAction::openRecent(this, &MainWindow::openUrl, ac);
     m_recent->loadEntries(KSharedConfig::openConfig()->group(QStringLiteral("Recent Files")));
@@ -131,6 +201,38 @@ void MainWindow::setupActions()
     KStandardAction::quit(this, &QWidget::close, ac);
     KStandardAction::preferences(this, &MainWindow::configure, ac);
 
+    // building on the page
+    auto add = [this, ac](const QString &name, const QString &icon, const QString &text, const QKeySequence &key, auto slot, bool needsOperator) {
+        auto *a = new QAction(QIcon::fromTheme(icon), text, this);
+        ac->addAction(name, a);
+        if (!key.isEmpty()) {
+            ac->setDefaultShortcut(a, key);
+        }
+        connect(a, &QAction::triggered, this, slot);
+        (needsOperator ? m_operatorActions : m_projectActions) << a;
+        a->setEnabled(false);
+        return a;
+    };
+    add(QStringLiteral("op_add"), QStringLiteral("list-add"), i18nc("@action", "Add an Operator…"), QKeySequence(Qt::Key_Insert), [this] { m_palette->focusSearch(); }, false);
+    add(QStringLiteral("op_rename"), QStringLiteral("edit-rename"), i18nc("@action", "Name the Operator…"), QKeySequence(Qt::Key_F2), [this] { renameOperator(); }, true);
+    add(QStringLiteral("op_bypass"), QStringLiteral("media-skip-forward"), i18nc("@action switch an operator's bypass on or off", "Bypass"), QKeySequence(), [this] { m_canvas->toggleBypass(); }, true);
+    add(QStringLiteral("op_hide"), QStringLiteral("view-hidden"), i18nc("@action switch an operator's hide mark on or off", "Hide"), QKeySequence(), [this] { m_canvas->toggleHide(); }, true);
+    add(QStringLiteral("op_delete"), QStringLiteral("edit-delete"), i18nc("@action", "Remove the Operator"), QKeySequence(), [this] { m_canvas->removeSelected(); }, true);
+    add(QStringLiteral("page_add"), QStringLiteral("list-add"), i18nc("@action", "Add a Page…"), QKeySequence(), [this] { addPage(); }, false);
+    add(QStringLiteral("page_rename"), QStringLiteral("edit-rename"), i18nc("@action", "Name the Page…"), QKeySequence(), [this] { renamePage(); }, false);
+    add(QStringLiteral("page_remove"), QStringLiteral("list-remove"), i18nc("@action", "Remove the Page"), QKeySequence(), [this] { removePage(); }, false);
+
+    // looking: the preview's own switches, also in the View menu
+    ac->addAction(QStringLiteral("preview_pin"), m_preview->pinAction());
+    ac->addAction(QStringLiteral("preview_fit"), m_preview->fitAction());
+    ac->addAction(QStringLiteral("preview_actual"), m_preview->actualSizeAction());
+    ac->addAction(QStringLiteral("preview_larger"), m_preview->zoomInAction());
+    ac->addAction(QStringLiteral("preview_smaller"), m_preview->zoomOutAction());
+    ac->addAction(QStringLiteral("preview_tiled"), m_preview->tiledAction());
+    ac->setDefaultShortcut(m_preview->pinAction(), QKeySequence(Qt::CTRL | Qt::Key_P));
+    ac->setDefaultShortcut(m_preview->tiledAction(), QKeySequence(Qt::CTRL | Qt::Key_T));
+    ac->setDefaultShortcut(m_preview->actualSizeAction(), QKeySequence(Qt::CTRL | Qt::Key_1));
+
     m_textHandsOn = new KToggleAction(i18nc("@option:check", "Draw Past Text Operators"), this);
     m_textHandsOn->setToolTip(i18nc("@info:tooltip", "The Text operator comes with a later version. Unmarked, a texture that has one is not drawn, and that is said. Marked, a Text operator hands its input on undrawn, and the preview says how many did."));
     m_textHandsOn->setChecked(KSharedConfig::openConfig()->group(QStringLiteral("Drawing")).readEntry("TextHandsOn", false));
@@ -140,7 +242,9 @@ void MainWindow::setupActions()
         group.writeEntry("TextHandsOn", on);
         group.sync();
         m_preview->setTextHandsOn(on);
+        m_compare->setTextHandsOn(on);
     });
+    m_compare->setTextHandsOn(m_textHandsOn->isChecked());
     m_preview->setTextHandsOn(m_textHandsOn->isChecked());
 
     m_showAlpha = new KToggleAction(i18nc("@option:check", "Show the Picture Through Its Alpha"), this);
@@ -160,6 +264,7 @@ void MainWindow::applyLimits()
 {
     m_preview->setLimits(SettingsDialog::memoryMb(), SettingsDialog::seconds());
     m_hub->setLimits(SettingsDialog::memoryMb(), SettingsDialog::seconds());
+    m_compare->setLimits(SettingsDialog::memoryMb(), SettingsDialog::seconds());
 }
 
 void MainWindow::configure()
@@ -208,8 +313,15 @@ void MainWindow::projectChanged()
     m_redo->setEnabled(m_doc->canRedo());
     m_save->setEnabled(open);
     m_saveAs->setEnabled(open);
-    const QString name = m_url.isEmpty() ? QString() : m_url.fileName();
+    for (QAction *a : std::as_const(m_projectActions)) {
+        a->setEnabled(open);
+    }
+    for (QAction *a : std::as_const(m_operatorActions)) {
+        a->setEnabled(open && m_canvas->selected() != 0);
+    }
+    const QString name = !m_url.isEmpty() ? m_url.fileName() : open ? m_shownName : QString();
     setCaption(name, modified());
+    showMarks();
     if (open) {
         const swz_doc_info_t info = m_doc->info();
         m_facts->setText(i18nc("@info:status the open project: file format version, pages, operators", "werkkzeug3 project, version %1: %2 pages, %3 operators", QString::number(info.version), QLocale().toString(info.pages),
@@ -239,24 +351,203 @@ bool MainWindow::openUrl(const QUrl &url)
         return false;
     }
     QString refusal;
-    if (!m_doc->open(job->data(), &refusal)) {
+    if (!load(job->data(), url, QString(), &refusal)) {
         // the file is not a project this program reads: the core's own sentence says why, and nothing else changes
         KMessageBox::error(this, i18nc("@info %1 file name, %2 the reason, a sentence", "“%1” was not opened: %2.", url.toDisplayString(QUrl::PreferLocalFile), refusal));
         return false;
     }
+    m_recent->addUrl(url);
+    m_recent->saveEntries(KSharedConfig::openConfig()->group(QStringLiteral("Recent Files")));
+    return true;
+}
+
+/// Puts a project into the window: read from `url`, or with an empty url one that has no file yet.
+bool MainWindow::load(const QByteArray &bytes, const QUrl &url, const QString &shownName, QString *refusal)
+{
+    if (bytes.isNull() ? !m_doc->openNew(refusal) : !m_doc->open(bytes, refusal)) {
+        return false;
+    }
     m_url = url;
     m_openedUrl = url;
+    m_shownName = shownName;
     m_overwriteAllowed = false;
     m_savedSteps = 0;
     m_message->hide();
-    m_recent->addUrl(url);
-    m_recent->saveEntries(KSharedConfig::openConfig()->group(QStringLiteral("Recent Files")));
-    m_hub->setProjectName(url.fileName());
+    m_hub->setProjectName(url.isEmpty() ? shownName : url.fileName());
     reloadPages();
     m_canvas->select(0);
     m_canvas->setPage(0);
     projectChanged();
     return true;
+}
+
+bool MainWindow::newProject()
+{
+    if (modified() && !queryClose()) {
+        return false;
+    }
+    QString refusal;
+    if (!load(QByteArray(), QUrl(), i18nc("@title the name shown for a project that has no file yet", "Untitled"), &refusal)) {
+        KMessageBox::error(this, i18nc("@info %1 the reason, a sentence", "A new project could not be started: %1.", refusal));
+        return false;
+    }
+    return true;
+}
+
+QIcon MainWindow::programIcon()
+{
+    if (QIcon::hasThemeIcon(QStringLiteral("stereowerkkzeug"))) {
+        return QIcon::fromTheme(QStringLiteral("stereowerkkzeug"));
+    }
+    // drawn here from the SVG inside the program, so that it needs no plugin of the desktop's
+    QIcon icon;
+    QSvgRenderer svg(QStringLiteral(":/stereowerkkzeug/stereowerkkzeug.svg"));
+    if (svg.isValid()) {
+        for (int size : {16, 22, 32, 48, 64, 128, 256}) {
+            QPixmap pixmap(size, size);
+            pixmap.fill(Qt::transparent);
+            QPainter painter(&pixmap);
+            svg.render(&painter);
+            painter.end();
+            icon.addPixmap(pixmap);
+        }
+    }
+    return icon;
+}
+
+QStringList MainWindow::exampleNames()
+{
+    return {QStringLiteral("noise-surface"), QStringLiteral("brick-wall"), QStringLiteral("metal-plate")};
+}
+
+QString MainWindow::exampleTitle(const QString &name)
+{
+    if (name == QLatin1String("noise-surface")) {
+        return i18nc("@action:inmenu a small starting project", "A Noise Surface");
+    }
+    if (name == QLatin1String("brick-wall")) {
+        return i18nc("@action:inmenu a small starting project", "A Brick Wall");
+    }
+    return i18nc("@action:inmenu a small starting project", "A Metal Plate");
+}
+
+bool MainWindow::newFromExample(const QString &name)
+{
+    if (modified() && !queryClose()) {
+        return false;
+    }
+    QFile f(QStringLiteral(":/stereowerkkzeug/examples/%1.k").arg(name));
+    QString refusal;
+    if (!f.open(QIODevice::ReadOnly)) {
+        KMessageBox::error(this, i18nc("@info %1 an example's name", "The example “%1” is not inside this program, so it cannot be opened. Install the package again.", exampleTitle(name)));
+        return false;
+    }
+    // the example opens as a project of the person's own, without a file: saving asks for a name
+    if (!load(f.readAll(), QUrl(), exampleTitle(name), &refusal)) {
+        KMessageBox::error(this, i18nc("@info %1 an example's name, %2 the reason, a sentence", "The example “%1” was not opened: %2.", exampleTitle(name), refusal));
+        return false;
+    }
+    // the page with the operators, and the finished texture selected
+    for (int page = 0; page < m_doc->pageCount(); ++page) {
+        const QList<OpView> ops = m_doc->pageOps(page);
+        for (const OpView &op : ops) {
+            if (!op.name.isEmpty()) {
+                m_canvas->select(op.id);
+            }
+        }
+    }
+    return true;
+}
+
+void MainWindow::showMarks()
+{
+    // what a partner did or suggests, on the operators themselves; the person's own steps are not marked
+    const int step = m_doc->isOpen() ? m_doc->comparedStep() : -1;
+    const QList<StepView> journal = m_doc->journal();
+    if (step >= 0 && step < journal.size() && journal[step].partner) {
+        m_canvas->setMarks(m_doc->stepOps(step), journal[step].author, journal[step].label, journal[step].waiting);
+    } else {
+        m_canvas->setMarks({}, QString(), QString(), false);
+    }
+}
+
+void MainWindow::canvasMenu(const QPoint &pos)
+{
+    QMenu menu(this);
+    KActionCollection *ac = actionCollection();
+    for (const char *name : {"op_add", "op_rename", "op_bypass", "op_hide", "op_delete"}) {
+        menu.addAction(ac->action(QLatin1String(name)));
+    }
+    menu.addSeparator();
+    menu.addAction(m_preview->pinAction());
+    menu.exec(m_canvas->mapToGlobal(pos));
+}
+
+void MainWindow::renameOperator()
+{
+    OpView op;
+    if (m_canvas->selected() == 0 || !m_doc->op(m_canvas->selected(), &op)) {
+        return;
+    }
+    bool ok = false;
+    const QString name = QInputDialog::getText(this, i18nc("@title:window", "Name the Operator"),
+                                               i18nc("@label:textbox %1 an operator class", "A named operator is a texture others can link to. Name of this %1 (empty takes the name away):", op.className), QLineEdit::Normal, op.name, &ok);
+    if (ok) {
+        m_canvas->renameSelected(name);
+    }
+}
+
+void MainWindow::addPage()
+{
+    bool ok = false;
+    const QString name = QInputDialog::getText(this, i18nc("@title:window", "Add a Page"), i18nc("@label:textbox", "Name of the new page:"), QLineEdit::Normal, QString(), &ok);
+    if (!ok) {
+        return;
+    }
+    QByteArray bytes;
+    QString refusal;
+    if (!Document::projectText(name, &bytes, &refusal)) {
+        say(refusal, true);
+        return;
+    }
+    quint32 index = 0;
+    if (m_doc->change(i18nc("a step in the journal: a page's name", "Add the page “%1”", name), [&index, bytes](swz_doc *d) {
+            return swz_add_page(d, bytes.constData(), uint32_t(bytes.size()), &index) == 0;
+        })) {
+        m_canvas->setPage(int(index));
+    }
+}
+
+void MainWindow::renamePage()
+{
+    const int page = m_canvas->page();
+    bool ok = false;
+    const QString name = QInputDialog::getText(this, i18nc("@title:window", "Name the Page"), i18nc("@label:textbox", "Name of the page:"), QLineEdit::Normal, m_doc->pageName(page), &ok);
+    if (!ok) {
+        return;
+    }
+    QByteArray bytes;
+    QString refusal;
+    if (!Document::projectText(name, &bytes, &refusal)) {
+        say(refusal, true);
+        return;
+    }
+    m_doc->change(i18nc("a step in the journal: a page's old and new name", "Name the page “%1” “%2”", m_doc->pageName(page), name), [page, bytes](swz_doc *d) {
+        return swz_rename_page(d, quint32(page), bytes.constData(), uint32_t(bytes.size())) == 0;
+    });
+}
+
+void MainWindow::removePage()
+{
+    const int page = m_canvas->page();
+    const QString name = m_doc->pageName(page);
+    const int ops = int(m_doc->pageOps(page).size());
+    if (m_doc->change(i18nc("a step in the journal: a page's name", "Remove the page “%1”", name), [page](swz_doc *d) {
+            return swz_remove_page(d, quint32(page)) == 0;
+        })) {
+        m_canvas->setPage(qMin(page, m_doc->pageCount() - 1));
+        say(i18ncp("@info %2 a page's name", "The page “%2” was removed with its %1 operator. Undo brings both back.", "The page “%2” was removed with its %1 operators. Undo brings them back.", ops, name), false);
+    }
 }
 
 bool MainWindow::writeTo(const QUrl &url)
@@ -273,6 +564,7 @@ bool MainWindow::writeTo(const QUrl &url)
         return false;
     }
     m_url = url;
+    m_shownName.clear();
     m_savedSteps = m_doc->appliedSteps();
     m_recent->addUrl(url);
     m_recent->saveEntries(KSharedConfig::openConfig()->group(QStringLiteral("Recent Files")));
@@ -289,7 +581,7 @@ bool MainWindow::fileSave()
     if (m_url.isEmpty()) {
         return fileSaveAs();
     }
-    if (m_url == m_openedUrl && !m_overwriteAllowed) {
+    if (!m_openedUrl.isEmpty() && m_url == m_openedUrl && !m_overwriteAllowed) {
         // the file the person opened is never written over without the person's word
         const auto answer = KMessageBox::warningTwoActionsCancel(
             this,
@@ -317,7 +609,7 @@ bool MainWindow::fileSaveAs()
     if (url.isEmpty()) {
         return false;
     }
-    if (url == m_openedUrl) {
+    if (!m_openedUrl.isEmpty() && url == m_openedUrl) {
         m_overwriteAllowed = true; // the person named the opened file in the dialog, which asked before replacing it
     }
     return writeTo(url);
