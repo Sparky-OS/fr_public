@@ -613,6 +613,143 @@ export fn swz_remove_page(h: *Handle, page: u32) c_int {
     return ok(h.s.removePage(page));
 }
 
+// ---- a place, tried before it is taken ---------------------------------------------------------------------------------
+
+pub const PlaceCheck = extern struct {
+    /// What the editor's rules would say of the operator at that place: 0, or why it would not be drawn.
+    why: u32,
+    /// How many operators it would take (the row right above), and how many would take it (the row right below).
+    inputs: u32,
+    takers: u32,
+    /// How many other operators the rules would then mark that they do not mark now, and how many they would
+    /// no longer mark.
+    newly_marked: u32,
+    newly_cleared: u32,
+    /// The first eight ids of each, for a front end that shows them.
+    input_ids: [8]u32,
+    taker_ids: [8]u32,
+    marked_ids: [8]u32,
+};
+
+/// Try a place without taking it: for the operator `id`, or with id 0 for a new operator of `class` on
+/// `page`. Returns 1 with the sentence when werkkzeug3's editor refuses the place itself (outside the page,
+/// or a cell another operator stands on). Otherwise 0, and *out says what the connection rules would make of
+/// it there. The document is as it was when the call returns; nothing is journalled.
+export fn swz_place_check(h: *Handle, id: u32, class: u32, page: u32, x: i32, y: i32, width: i32, out: *PlaceCheck) c_int {
+    const d = &h.s.doc;
+    out.* = std.mem.zeroes(PlaceCheck);
+    if (h.s.open != null) {
+        msg.set("a step is open; commit or cancel it before trying a place", .{});
+        return 1;
+    }
+    var at: usize = undefined;
+    var saved: [3]u32 = undefined;
+    if (id != 0) { // ids start at 1
+        at = d.indexOfId(id) orelse {
+            msg.set("there is no operator {d}", .{id});
+            return 1;
+        };
+        const o = d.ops.items[at];
+        journal.checkPlace(d, o.page, o.scratch, at, x, y, width) catch return 1;
+    } else {
+        const cls = table.byId(class) orelse {
+            msg.set("0x{x} is not a class of werkkzeug3", .{class});
+            return 1;
+        };
+        if (page >= d.pages.items.len) {
+            msg.set("there is no page {d}", .{page});
+            return 1;
+        }
+        const scratch: u32 = if (d.version >= 3 and d.pages.items[page].showsScratch()) 1 else 0;
+        journal.checkPlace(d, page, scratch, null, x, y, width) catch return 1;
+        at = d.ops.items.len;
+        d.ops.append(d.a, .{ .id = 0xffffffff, .class = class, .page = page, .conv = cls.conv, .scratch = scratch }) catch {
+            msg.set("out of memory for the trial", .{});
+            return 1;
+        };
+    }
+    const before = h.connected() catch {
+        if (id == 0) _ = d.ops.pop();
+        return 1;
+    };
+    {
+        const o = &d.ops.items[at];
+        saved = .{ o.x, o.y, o.width };
+        o.x = @bitCast(x);
+        o.y = @bitCast(y);
+        o.width = @bitCast(width);
+    }
+    var trial_or = graph.connect(d);
+    {
+        const o = &d.ops.items[at];
+        o.x = saved[0];
+        o.y = saved[1];
+        o.width = saved[2];
+    }
+    if (trial_or) |*trial| {
+        defer trial.deinit();
+        out.why = @intFromEnum(trial.why[at]);
+        const ins = trial.inputs(at);
+        out.inputs = @intCast(ins.len);
+        for (ins[0..@min(ins.len, 8)], 0..) |q, k| out.input_ids[k] = d.ops.items[q].id;
+        const known = before.why.len; // without the trial operator itself
+        for (0..d.ops.items.len) |j| {
+            if (j == at) continue;
+            for (trial.inputs(j)) |q| {
+                if (q != at) continue;
+                if (out.takers < 8) out.taker_ids[out.takers] = d.ops.items[j].id;
+                out.takers += 1;
+                break;
+            }
+            if (j >= known) continue;
+            const was = before.why[j] != .none;
+            const is = trial.why[j] != .none;
+            if (is and !was) {
+                if (out.newly_marked < 8) out.marked_ids[out.newly_marked] = d.ops.items[j].id;
+                out.newly_marked += 1;
+            } else if (was and !is) out.newly_cleared += 1;
+        }
+    } else |_| {
+        if (id == 0) _ = d.ops.pop();
+        return 1;
+    }
+    if (id == 0) _ = d.ops.pop();
+    return 0;
+}
+
+/// The operators that step `step` of the journal touches, each once: ids[k] with kinds[k] 1 changed, 2 added,
+/// 3 removed. Returns how many there are (it may be more than `max`), or -1 with a message.
+export fn swz_step_ops(h: *Handle, step: u32, ids: [*]u32, kinds: [*]u32, max: u32) i64 {
+    if (step >= h.s.steps.items.len) {
+        msg.set("the journal has {d} steps; step {d} does not exist", .{ h.s.steps.items.len, step });
+        return -1;
+    }
+    const k: [*]journal.Touch = @ptrCast(kinds);
+    return @intCast(h.s.touched(step, ids[0..max], k[0..max]));
+}
+
+/// The step a comparison is about: a waiting suggestion, else the last applied step; -1 when there is none.
+export fn swz_compared_step(h: *Handle) i64 {
+    return if (h.s.compared()) |i| @intCast(i) else -1;
+}
+
+/// The texture's operators as a packed graph on the other side of that step: with a waiting suggestion, as
+/// they would be when it is taken; otherwise as they were before the last applied step. The document is as it
+/// was when the call returns.
+export fn swz_graph_pack_across(h: *Handle, id: u32, out: *?[*]u8, len: *usize) c_int {
+    h.s.acrossBegin() catch return 1;
+    h.stale();
+    defer {
+        h.s.acrossEnd();
+        h.stale();
+    }
+    var f = flatOf(h, id) catch return 1;
+    defer f.deinit();
+    const t = stg.pack(&f) catch return 1;
+    give(t, out, len);
+    return 0;
+}
+
 // ---- textures -------------------------------------------------------------------------------------------------------------
 
 /// The ids of the named operators that stand for a texture the editor's rules allow to be drawn, in the order

@@ -30,10 +30,37 @@ pub const PartnerMode = enum(u8) {
 
 pub const Committed = enum(u32) { nothing = 0, applied = 1, held = 2 };
 
+/// A page's grid: PAGESX and PAGESY in werkkzeug3/winpage.cpp.
+pub const grid_columns = 192;
+pub const grid_rows = 96;
+
+/// What a step did to an operator, for a front end that marks it on the page.
+pub const Touch = enum(u32) { changed = 1, added = 2, removed = 3 };
+
+/// werkkzeug3's own rule for a place (WinPage::CheckDest and MoveDest): inside the page's grid, and no cell
+/// shared with another operator of the same list. `skip` is the operator that is being moved.
+pub fn checkPlace(d: *const Doc, page: u32, scratch: u32, skip: ?usize, x: i32, y: i32, width: i32) Refused!void {
+    if (width < 1) return msg.refuse("an operator is at least one cell wide, not {d}", .{width});
+    if (x < 0 or y < 0 or y >= grid_rows or x > grid_columns - width)
+        return msg.refuse("the place at column {d}, row {d}, {d} wide, is outside the page: a page has {d} columns and {d} rows", .{ x, y, width, grid_columns, grid_rows });
+    for (d.ops.items, 0..) |o, i| {
+        if (o.page != page or o.scratch != scratch) continue;
+        if (skip) |k| if (k == i) continue;
+        const oy: i32 = @bitCast(o.y);
+        const ox: i32 = @bitCast(o.x);
+        const ow: i32 = @bitCast(o.width);
+        if (oy == y and ox < x + width and ox + ow > x) {
+            const cls = @import("table.zig").byId(o.class);
+            const what = if (o.name.len != 0) o.name.text() else if (cls) |c| c.name else "an operator of an unknown class";
+            return msg.refuse("the place at column {d}, row {d}, {d} wide, is taken: {s} stands at column {d}, {d} wide", .{ x, y, width, what, ox, ow });
+        }
+    }
+}
+
 const Change = union(enum) {
-    op_insert: struct { index: usize, op: Op },
-    op_remove: struct { index: usize, op: Op },
-    op_replace: struct { index: usize, before: Op, after: Op },
+    op_insert: struct { index: usize, op: Op, id: u32 },
+    op_remove: struct { index: usize, op: Op, id: u32 },
+    op_replace: struct { index: usize, before: Op, after: Op, id: u32 },
     page_insert: struct { index: usize, page: Page },
     page_remove: struct { index: usize, page: Page },
     page_replace: struct { index: usize, before: Page, after: Page },
@@ -190,6 +217,55 @@ pub const Session = struct {
         s.applied += 1;
     }
 
+    // ---- the other side of the last step ----------------------------------------------------------------
+
+    /// Which step a comparison is about: a waiting suggestion, else the last applied step.
+    pub fn compared(s: *const Session) ?usize {
+        if (s.open != null) return null;
+        if (s.held) return s.applied;
+        return if (s.applied > 0) s.applied - 1 else null;
+    }
+
+    /// Put the document on the other side of that step for a look: with a waiting suggestion, as it would be
+    /// when taken; otherwise as it was before the last applied step. Nothing is allocated and the journal is
+    /// not changed; `acrossEnd` must follow before anything else is done.
+    pub fn acrossBegin(s: *Session) Refused!void {
+        const i = s.compared() orelse return msg.refuse("there is no step to compare with: the journal has no applied step and no suggestion waits", .{});
+        if (s.held) replay(&s.doc, s.steps.items[i].changes.items) else revert(&s.doc, s.steps.items[i].changes.items);
+    }
+    pub fn acrossEnd(s: *Session) void {
+        const i = s.compared().?;
+        if (s.held) revert(&s.doc, s.steps.items[i].changes.items) else replay(&s.doc, s.steps.items[i].changes.items);
+    }
+
+    /// The operators step `i` touches, each once, with what the step does to it; returns how many there are
+    /// and writes the first `ids.len` of them.
+    pub fn touched(s: *const Session, i: usize, ids: []u32, kinds: []Touch) usize {
+        var n: usize = 0;
+        for (s.steps.items[i].changes.items) |ch| {
+            const id: u32, const kind: Touch = switch (ch) {
+                .op_insert => |c| .{ c.id, .added },
+                .op_remove => |c| .{ c.id, .removed },
+                .op_replace => |c| .{ c.id, .changed },
+                else => continue,
+            };
+            var seen = false;
+            for (ids[0..@min(n, ids.len)], 0..) |x, k| {
+                if (x != id) continue;
+                seen = true;
+                // added and then changed is still added; anything and then removed is removed
+                if (kind == .removed) kinds[k] = if (kinds[k] == .added) .added else .removed;
+            }
+            if (seen) continue;
+            if (n < ids.len) {
+                ids[n] = id;
+                kinds[n] = kind;
+            }
+            n += 1;
+        }
+        return n;
+    }
+
     // ---- the changes --------------------------------------------------------------------------------------
 
     fn record(s: *Session, c: Change) Refused!void {
@@ -217,7 +293,7 @@ pub const Session = struct {
             return;
         }
         // the journal takes the operator as it was; the document takes the changed one
-        try s.record(.{ .op_replace = .{ .index = i, .before = s.doc.ops.items[i], .after = .{} } });
+        try s.record(.{ .op_replace = .{ .index = i, .before = s.doc.ops.items[i], .after = .{}, .id = id } });
         s.doc.ops.items[i] = after;
     }
 
@@ -270,9 +346,13 @@ pub const Session = struct {
         }.f);
     }
 
-    /// Move or resize an operator on its page's grid.
+    /// Move or resize an operator on its page's grid. A place werkkzeug3's own editor refuses is refused here.
     pub fn place(s: *Session, id: u32, x: i32, y: i32, width: i32) Refused!void {
-        if (width < 1) return msg.refuse("an operator is at least one cell wide, not {d}", .{width});
+        try s.needOpen();
+        const at = try s.opIndex(id);
+        const now = s.doc.ops.items[at];
+        if (@as(i32, @bitCast(now.x)) == x and @as(i32, @bitCast(now.y)) == y and @as(i32, @bitCast(now.width)) == width) return;
+        try checkPlace(&s.doc, now.page, now.scratch, at, x, y, width);
         const C = struct { x: i32, y: i32, w: i32 };
         try s.replaceOp(id, C{ .x = x, .y = y, .w = width }, struct {
             fn f(c: C, o: *Op, _: Alloc) Refused!void {
@@ -316,12 +396,12 @@ pub const Session = struct {
         const a = s.doc.a;
         const d = &s.doc;
         if (n.page >= d.pages.items.len) return msg.refuse("there is no page {d}", .{n.page});
-        if (n.width < 1) return msg.refuse("an operator is at least one cell wide, not {d}", .{n.width});
         if (n.words.len != kfile.convData(n.conv)) return msg.refuse("the convention 0x{x:0>8} has {d} parameter words, {d} were given", .{ n.conv, kfile.convData(n.conv), n.words.len });
         if (n.conv & 0x00080000 != 0) return msg.refuse("operators with a binary object cannot be added yet", .{});
         if (d.version < 6 and n.conv & 0x000f0000 != 0) return msg.refuse("a version {d} document keeps strings in an old form that cannot be added to", .{d.version});
         try checkName(n.name, "an operator's name");
         const scratch: u32 = if (d.version >= 3 and d.pages.items[n.page].showsScratch()) 1 else 0;
+        try checkPlace(d, n.page, scratch, null, n.x, n.y, n.width);
         var o: Op = .{ .id = d.next_id, .class = n.class, .x = @bitCast(n.x), .y = @bitCast(n.y), .width = @bitCast(n.width), .page = n.page, .conv = n.conv, .scratch = scratch };
         errdefer o.free(a);
         o.name = try kfile.Str.make(a, n.name);
@@ -341,7 +421,7 @@ pub const Session = struct {
             at = i - 1;
         }
         d.ops.insert(a, at, o) catch return msg.oom("the operators");
-        s.record(.{ .op_insert = .{ .index = at, .op = .{} } }) catch |e| {
+        s.record(.{ .op_insert = .{ .index = at, .op = .{}, .id = o.id } }) catch |e| {
             _ = d.ops.orderedRemove(at); // `o` is freed on the way out
             return e;
         };
@@ -352,7 +432,7 @@ pub const Session = struct {
     pub fn removeOp(s: *Session, id: u32) Refused!void {
         try s.needOpen();
         const i = try s.opIndex(id);
-        try s.record(.{ .op_remove = .{ .index = i, .op = s.doc.ops.items[i] } });
+        try s.record(.{ .op_remove = .{ .index = i, .op = s.doc.ops.items[i], .id = id } });
         _ = s.doc.ops.orderedRemove(i);
     }
 
@@ -404,7 +484,7 @@ pub const Session = struct {
         var i: usize = d.ops.items.len;
         while (i > 0) : (i -= 1) {
             if (d.ops.items[i - 1].page != index) continue;
-            try s.record(.{ .op_remove = .{ .index = i - 1, .op = d.ops.items[i - 1] } });
+            try s.record(.{ .op_remove = .{ .index = i - 1, .op = d.ops.items[i - 1], .id = d.ops.items[i - 1].id } });
             _ = d.ops.orderedRemove(i - 1);
         }
         try s.record(.{ .page_remove = .{ .index = index, .page = d.pages.items[index] } });

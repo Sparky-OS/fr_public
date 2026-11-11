@@ -337,7 +337,7 @@ fn edits(path: []const u8, seed: u64, count: usize, control: bool) u8 {
                     const nm = std.fmt.bufPrint(&nb, "r{x}", .{r.next() & 0xffffff}) catch unreachable;
                     break :blk s.setName(id, nm);
                 } else {},
-                3 => if (pick) |id| s.place(id, @intCast(r.below(60)), @intCast(r.below(200)), @intCast(1 + r.below(9))) else {},
+                3 => if (pick) |id| s.place(id, @intCast(r.below(60)), @intCast(r.below(110)), @intCast(1 + r.below(9))) else {},
                 4 => if (pick) |id| s.setBypass(id, r.below(2) == 0) else {},
                 5 => if (pick) |id| s.setHide(id, r.below(2) == 0) else {},
                 6 => if (pick) |id| s.removeOp(id) else {},
@@ -346,7 +346,7 @@ fn edits(path: []const u8, seed: u64, count: usize, control: bool) u8 {
                     var w: [64]u32 = undefined;
                     const nw = kfile.convData(cls.conv);
                     table.defaultWords(cls, w[0..nw]);
-                    _ = s.addOp(.{ .class = cls.id, .conv = cls.conv, .page = @intCast(r.below(d.pages.items.len)), .x = @intCast(r.below(60)), .y = @intCast(r.below(200)), .width = 3, .words = w[0..nw] }) catch |e| break :blk e;
+                    _ = s.addOp(.{ .class = cls.id, .conv = cls.conv, .page = @intCast(r.below(d.pages.items.len)), .x = @intCast(r.below(60)), .y = @intCast(r.below(110)), .width = 3, .words = w[0..nw] }) catch |e| break :blk e;
                 },
                 9 => blk: {
                     var nb: [40]u8 = undefined;

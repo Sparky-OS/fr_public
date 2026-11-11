@@ -138,6 +138,46 @@ int main(int argc, char **argv)
   CHECK(swz_partner_call(d, &host, "front-test", "draw_texture", "{\"texture\":\"f.wall.bricks.01\"}", 30, &a) == 0 && a.refused == 0 && a.png_base64 != NULL && a.png_base64_len > 1000 && memcmp(a.png_base64, "iVBOR", 5) == 0);
   swz_free(a.text);
   swz_free(a.png_base64);
+  /* the same picture in two halves: the graph out, drawn here as a front end's drawing process draws it, the
+     picture handed back; the answer is the whole tool's, to the last byte of the PNG */
+  {
+    const char *dargs = "{\"texture\":\"f.wall.bricks.01\"}";
+    swz_partner_answer_t whole, halves;
+    CHECK(swz_partner_call(d, &host, "front-test", "draw_texture", dargs, strlen(dargs), &whole) == 0 && whole.refused == 0);
+    swz_partner_draw_t begun;
+    CHECK(swz_partner_draw_begin(d, &host, "front-test", dargs, strlen(dargs), &begun) == 0 && begun.refused == 0 && begun.graph != NULL && begun.graph_len > 8 && memcmp(begun.graph, "STG2", 4) == 0 && begun.id != 0);
+    swz_picture_t pic = { 0 };
+    const swz_limits_t lim = { 256, 30.0, 0, 0 };
+    CHECK(swz_draw_graph(begun.graph, begun.graph_len, &lim, &pic) == 0);
+    CHECK(swz_partner_draw_end(d, &host, "front-test", dargs, strlen(dargs), begun.id, &pic, &halves) == 0 && halves.refused == 0);
+    CHECK(halves.png_base64 != NULL && halves.png_base64_len == whole.png_base64_len && memcmp(halves.png_base64, whole.png_base64, whole.png_base64_len) == 0);
+    /* the texts agree up to the time the drawing took */
+    const char *w = strstr(whole.text, "\"sha256\":\""), *h = strstr(halves.text, "\"sha256\":\"");
+    CHECK(w != NULL && h != NULL && memcmp(w, h, 76) == 0 && (size_t)(w - whole.text) == (size_t)(h - halves.text) && memcmp(whole.text, halves.text, (size_t)(w - whole.text)) == 0);
+    /* a first half that is refused says why and gives no graph */
+    swz_partner_draw_t none;
+    CHECK(swz_partner_draw_begin(d, &host, "front-test", "{\"texture\":\"no such texture\"}", 29, &none) == 0 && none.refused == 1 && none.graph == NULL && strstr(none.text, "no named texture"));
+    swz_free(none.text);
+    /* a second half for another operator than the first half found is refused, and says the project changed */
+    swz_partner_answer_t other;
+    CHECK(swz_partner_draw_end(d, &host, "front-test", dargs, strlen(dargs), begun.id + 1, &pic, &other) == 0 && other.refused == 1 && strstr(other.text, "changed while the picture was being drawn"));
+    swz_free(other.text);
+    swz_free(pic.rgba); swz_free(begun.graph);
+    swz_free(whole.text); swz_free(whole.png_base64); swz_free(halves.text); swz_free(halves.png_base64);
+  }
+  /* werkkzeug3's own menus: Flat is a texture operator, Load is in the first menu, a mesh operator in its own */
+  {
+    int groups[SWZ_GROUP_COUNT] = { 0 }, total = 0;
+    for (uint32_t i = 0; i < swz_class_count(); i++) {
+      int g = swz_class_group(i);
+      CHECK(g >= 0 && g < SWZ_GROUP_COUNT);
+      if (g >= 0 && g < SWZ_GROUP_COUNT) { groups[g]++; total++; }
+    }
+    CHECK(total == 218 && swz_class_group(218) == -1);
+    CHECK(swz_class_group((uint32_t) class_named("Flat", 1)) == SWZ_GROUP_TEXTURE);
+    for (int g = 0; g < SWZ_GROUP_COUNT; g++) CHECK(groups[g] > 0);
+    printf("classes by werkkzeug3's menus: misc %d, texture %d, mesh %d, scene %d, ipp %d, minmesh %d\n", groups[0], groups[1], groups[2], groups[3], groups[4], groups[5]);
+  }
   swz_close(d);
   free(bytes);
 

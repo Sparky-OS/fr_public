@@ -338,12 +338,7 @@ fn dupeOut(bytes: []const u8, ptr: *?[*]u8, len: *usize) bool {
     return true;
 }
 
-/// One call of a partner's tool on the document a front end holds. `partner` is the partner's own name (the
-/// client's name), `tool` one of the partners' tools, `args` its arguments as JSON text (an object; empty text
-/// stands for none). Returns 0 with the answer in *out; 1 when no tool has that name; 2 when the arguments are
-/// not a JSON object; 3 when memory ran out. One call at a time: a front end that is asked in the middle of a
-/// call (the ask function) lets no second call in until the first has returned.
-export fn swz_partner_call(doc: *c.swz_doc, host: *const Host, partner: [*:0]const u8, tool: [*:0]const u8, args: [*]const u8, args_len: usize, out: *AnswerC) c_int {
+fn runTool(doc: *c.swz_doc, host: *const Host, partner: [*:0]const u8, tool: [*:0]const u8, args: [*]const u8, args_len: usize, split: ?*partners.Split, out: *AnswerC) c_int {
     out.* = .{ .refused = 0, .text = null, .text_len = 0, .png_base64 = null, .png_base64_len = 0 };
     const t = partners.toolByName(std.mem.sliceTo(tool, 0)) orelse return 1;
     var arena_state = std.heap.ArenaAllocator.init(gpa);
@@ -367,6 +362,7 @@ export fn swz_partner_call(doc: *c.swz_doc, host: *const Host, partner: [*:0]con
         .read_mode = hostMode,
         .ask = hostAsk,
         .suggestion_waits = hostWaits,
+        .split = split,
     };
     const name = std.mem.sliceTo(partner, 0);
     const answer = partners.call(a, if (name.len != 0) name else "an unnamed partner", t, obj);
@@ -377,6 +373,84 @@ export fn swz_partner_call(doc: *c.swz_doc, host: *const Host, partner: [*:0]con
         if (!dupeOut(b64, &out.png_base64, &out.png_base64_len)) return 3;
     }
     return 0;
+}
+
+/// One call of a partner's tool on the document a front end holds. `partner` is the partner's own name (the
+/// client's name), `tool` one of the partners' tools, `args` its arguments as JSON text (an object; empty text
+/// stands for none). Returns 0 with the answer in *out; 1 when no tool has that name; 2 when the arguments are
+/// not a JSON object; 3 when memory ran out. One call at a time: a front end that is asked in the middle of a
+/// call (the ask function) lets no second call in until the first has returned.
+export fn swz_partner_call(doc: *c.swz_doc, host: *const Host, partner: [*:0]const u8, tool: [*:0]const u8, args: [*]const u8, args_len: usize, out: *AnswerC) c_int {
+    return runTool(doc, host, partner, tool, args, args_len, null, out);
+}
+
+pub const DrawBegun = extern struct {
+    /// 1: the tool refused before any drawing; `text` is the reason as a sentence, and there is no graph.
+    refused: u32,
+    text: ?[*]u8,
+    text_len: usize,
+    /// The texture's operator, to hand to swz_partner_draw_end.
+    id: u32,
+    /// 1 when the partner asked that Text operators hand their input on.
+    text_rule: u32,
+    /// The texture as a packed graph for the drawing process. Free with swz_free.
+    graph: ?[*]u8,
+    graph_len: usize,
+};
+
+/// draw_texture in two halves, for a front end that must not stand still while a picture is drawn. The first
+/// half finds the texture the arguments name and gives its packed graph; the front end draws that outside
+/// its own thread (swz-draw) and hands the picture to swz_partner_draw_end, which answers as the tool does.
+/// Returns as swz_partner_call does.
+export fn swz_partner_draw_begin(doc: *c.swz_doc, host: *const Host, partner: [*:0]const u8, args: [*]const u8, args_len: usize, out: *DrawBegun) c_int {
+    out.* = std.mem.zeroes(DrawBegun);
+    var split: partners.Split = .{ .phase = .prepare };
+    var answer: AnswerC = undefined;
+    const rc = runTool(doc, host, partner, "draw_texture", args, args_len, &split, &answer);
+    if (rc != 0) return rc;
+    if (answer.png_base64) |p| c.swz_free(p);
+    if (answer.refused != 0) {
+        out.refused = 1;
+        out.text = answer.text;
+        out.text_len = answer.text_len;
+        return 0;
+    }
+    if (answer.text) |p| c.swz_free(p);
+    var bytes: [*c]u8 = null;
+    var len: usize = 0;
+    if (c.swz_graph_pack(doc, split.id, &bytes, &len) != 0) {
+        out.refused = 1;
+        if (!dupeOut(std.mem.sliceTo(c.swz_message(), 0), &out.text, &out.text_len)) return 3;
+        return 0;
+    }
+    out.id = split.id;
+    out.text_rule = split.text_rule;
+    out.graph = bytes;
+    out.graph_len = len;
+    return 0;
+}
+
+/// The second half: `picture` is what the drawing process made of the graph of the first half (its rgba stays
+/// the caller's). The answer is the one draw_texture gives. When the project changed meanwhile so that the
+/// arguments now name another operator, the answer is a refusal that says so.
+export fn swz_partner_draw_end(doc: *c.swz_doc, host: *const Host, partner: [*:0]const u8, args: [*]const u8, args_len: usize, id: u32, picture: *const c.swz_picture_t, out: *AnswerC) c_int {
+    var split: partners.Split = .{ .phase = .finish, .id = id, .pic = picture };
+    return runTool(doc, host, partner, "draw_texture", args, args_len, &split, out);
+}
+
+/// Where werkkzeug3's own "add operator" menus put a class (WinPage::AddOps in winpage.cpp): by what it makes.
+/// SWZ_GROUP_*; -1 when there is no class with that number.
+export fn swz_class_group(class_index: u32) i32 {
+    var ci: c.swz_class_info_t = undefined;
+    if (c.swz_class_at(class_index, &ci) != 0) return -1;
+    return switch (ci.output) {
+        1 => 1, // KC_BITMAP: Texture
+        6 => 2, // KC_MESH: Mesh
+        3 => 3, // KC_SCENE: Scene
+        8 => 4, // KC_IPP: IPP
+        2 => 5, // KC_MINMESH: MinMesh
+        else => 0, // Misc
+    };
 }
 
 /// 1 when the tool of that name changes the project, 0 when it only reads, -1 when no tool has that name.

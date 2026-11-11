@@ -49,6 +49,10 @@ typedef struct {
 
 /* The class's number in the table (what the functions below take) from its werkkzeug3 id, or -1. */
 int32_t swz_class_index(uint32_t class_id);
+/* Where werkkzeug3's own "add operator" menus put a class (WinPage::AddOps): by what it makes. -1 when there is
+ * no class with that number. */
+enum { SWZ_GROUP_MISC = 0, SWZ_GROUP_TEXTURE = 1, SWZ_GROUP_MESH = 2, SWZ_GROUP_SCENE = 3, SWZ_GROUP_IPP = 4, SWZ_GROUP_MINMESH = 5, SWZ_GROUP_COUNT = 6 };
+int32_t swz_class_group(uint32_t class_index);
 uint32_t swz_panel_lines(uint32_t class_index);
 int swz_panel_line(uint32_t class_index, uint32_t k, swz_panel_line_t *out);
 int swz_panel_field(uint32_t class_index, uint32_t f, swz_field_t *out);
@@ -87,6 +91,26 @@ int swz_partner_call(swz_doc *doc, const swz_partner_host_t *host, const char *p
                      const char *args_json, size_t args_len, swz_partner_answer_t *out);
 /* 1 when that tool changes the project, 0 when it only reads, -1 when there is no such tool. */
 int swz_partner_tool_changes(const char *tool);
+
+/* draw_texture in two halves, for a front end that must not stand still while a picture is drawn. The first
+ * half finds the texture the arguments name and gives its packed graph; the front end draws that outside its
+ * own thread (swz-draw) and hands the picture to the second half, which answers as the tool does. Both return
+ * as swz_partner_call does. */
+typedef struct {
+  uint32_t refused;           /* 1: refused before any drawing; `text` is the reason, and there is no graph */
+  char *text;                 /* swz_free */
+  size_t text_len;
+  uint32_t id;                /* the texture's operator, for swz_partner_draw_end */
+  uint32_t text_rule;         /* 1 when the partner asked that Text operators hand their input on */
+  uint8_t *graph;             /* the texture as a packed graph; swz_free */
+  size_t graph_len;
+} swz_partner_draw_t;
+int swz_partner_draw_begin(swz_doc *doc, const swz_partner_host_t *host, const char *partner, const char *args_json,
+                           size_t args_len, swz_partner_draw_t *out);
+/* `picture` is what the drawing process made of that graph; its rgba stays the caller's. When the project
+ * changed meanwhile so that the arguments name another operator, the answer is a refusal that says so. */
+int swz_partner_draw_end(swz_doc *doc, const swz_partner_host_t *host, const char *partner, const char *args_json,
+                         size_t args_len, uint32_t id, const swz_picture_t *picture, swz_partner_answer_t *out);
 
 #ifdef __cplusplus
 }

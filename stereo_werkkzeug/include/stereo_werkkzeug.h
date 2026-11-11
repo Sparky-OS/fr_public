@@ -72,7 +72,7 @@ typedef struct { const char *name; uint32_t name_len, ops, shows_scratch, has_sc
 int swz_page_info(swz_doc *doc, uint32_t page, swz_page_info_t *out);
 
 typedef struct {
-  uint32_t id;          /* stable while the document is open */
+  uint32_t id;          /* stable while the document is open; ids start at 1, 0 never names an operator */
   uint32_t op_class;    /* werkkzeug3's class id, for example 0x22 for Perlin */
   uint32_t page;
   int32_t x, y, width;  /* place on the page's grid */
@@ -172,6 +172,37 @@ int swz_remove_op(swz_doc *doc, uint32_t id);
 int swz_add_page(swz_doc *doc, const char *name, uint32_t len, uint32_t *index);
 int swz_rename_page(swz_doc *doc, uint32_t page, const char *name, uint32_t len);
 int swz_remove_page(swz_doc *doc, uint32_t page);
+
+/* ---- a place, tried before it is taken ---------------------------------------------------------------------------- */
+
+/* A page's grid, as werkkzeug3's editor has it. */
+enum { SWZ_PAGE_COLUMNS = 192, SWZ_PAGE_ROWS = 96 };
+
+typedef struct {
+  uint32_t why;            /* what the rules would say of the operator there: 0, or why it would not be drawn */
+  uint32_t inputs;         /* how many operators it would take (the row right above) */
+  uint32_t takers;         /* how many operators would take it (the row right below) */
+  uint32_t newly_marked;   /* other operators the rules would then mark that they do not mark now */
+  uint32_t newly_cleared;  /* other operators the rules would no longer mark */
+  uint32_t input_ids[8], taker_ids[8], marked_ids[8];  /* the first eight of each */
+} swz_place_check_t;
+/* Try a place without taking it: for the operator `id`, or with id 0 for a new operator of op_class on `page`.
+ * 1 with the sentence when werkkzeug3's editor refuses the place itself: outside the page, or on a cell another
+ * operator stands on. swz_place and swz_add_op refuse the same places. Otherwise 0, and *out says what the
+ * connection rules would make of it there. Nothing is changed and nothing is journalled. */
+int swz_place_check(swz_doc *doc, uint32_t id, uint32_t op_class, uint32_t page, int32_t x, int32_t y, int32_t width, swz_place_check_t *out);
+
+/* ---- what a step did, and the other side of it -------------------------------------------------------------------- */
+
+enum { SWZ_TOUCH_CHANGED = 1, SWZ_TOUCH_ADDED = 2, SWZ_TOUCH_REMOVED = 3 };
+/* The operators step `step` touches, each once, with what the step does to each. Returns how many there are
+ * (it may be more than max), or -1 with a message. */
+int64_t swz_step_ops(swz_doc *doc, uint32_t step, uint32_t *ids, uint32_t *kinds, uint32_t max);
+/* The step a comparison is about: a waiting suggestion, else the last applied step; -1 when there is none. */
+int64_t swz_compared_step(swz_doc *doc);
+/* The texture's operators as a packed graph on the other side of that step: with a waiting suggestion, as they
+ * would be when it is taken; otherwise as they were before the last applied step. Nothing is changed. */
+int swz_graph_pack_across(swz_doc *doc, uint32_t id, uint8_t **bytes, size_t *len);
 
 /* ---- textures ---------------------------------------------------------------------------------------------------------- */
 

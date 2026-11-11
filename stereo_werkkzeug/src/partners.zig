@@ -40,6 +40,18 @@ pub const Session = struct {
     ask: *const fn () Asked,
     /// "Suggest only": tell the person that a suggestion waits.
     suggestion_waits: *const fn () void,
+    /// A holder with a window draws a partner's picture outside its own thread: draw_texture then runs in two
+    /// halves around the holder's own drawing (see front.zig, swz_partner_draw_begin).
+    split: ?*Split = null,
+};
+
+/// draw_texture in two halves. `prepare` only finds the texture and says which it is; `finish` is handed the
+/// picture the holder drew meanwhile and answers as the whole tool does.
+pub const Split = struct {
+    phase: enum { prepare, finish },
+    id: u32 = 0,
+    text_rule: u32 = 0,
+    pic: ?*const c.swz_picture_t = null,
 };
 
 pub var st: Session = undefined;
@@ -850,8 +862,21 @@ fn toolDrawTexture(cx: *Ctx, g: Args) Refusal!void {
     var lim = st.limits;
     lim.text_rule = if (try g.flagOr("text_hands_on", false)) 1 else 0;
     var pic: c.swz_picture_t = undefined;
-    if (c.swz_draw(st.doc, id, &lim, &pic) != 0) return cx.core();
-    defer c.swz_free(pic.rgba);
+    var own = true;
+    if (st.split) |sp| switch (sp.phase) {
+        .prepare => {
+            sp.id = id;
+            sp.text_rule = lim.text_rule;
+            return;
+        },
+        .finish => {
+            // the picture was drawn from the texture as it stood at the first half
+            if (sp.id != id) return cx.fail("the project changed while the picture was being drawn, and the texture asked for is now another operator; call draw_texture again", .{});
+            pic = sp.pic.?.*;
+            own = false;
+        },
+    } else if (c.swz_draw(st.doc, id, &lim, &pic) != 0) return cx.core();
+    defer if (own) c.swz_free(pic.rgba);
     const n = @as(usize, pic.width) * pic.height * 4;
     var h = std.crypto.hash.sha2.Sha256.init(.{});
     var hd: [8]u8 = undefined;

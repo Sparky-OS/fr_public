@@ -319,7 +319,8 @@ pub const Doc = struct {
     sample_name: Str = .{}, // version 11
     /// What follows the document in the file: the nova player's document, or nothing. Kept as read.
     tail: []u8 = &.{},
-    next_id: u32 = 0,
+    /// The id the next new operator gets. Ids start at 1, so that 0 can stand for "no operator" in every front end.
+    next_id: u32 = 1,
 
     pub fn deinit(d: *Doc) void {
         const a = d.a;
@@ -452,7 +453,7 @@ pub fn read(a: Alloc, bytes: []const u8) Refused!Doc {
 
     d.ops.ensureTotalCapacity(a, oc) catch return msg.oom("the operators");
     for (0..oc) |i| {
-        var o: Op = .{ .id = @intCast(i) };
+        var o: Op = .{ .id = @intCast(i + 1) }; // ids start at 1: 0 never names an operator
         errdefer o.free(a);
         var h: [8]u32 = undefined;
         try r.words(&h, "an operator");
@@ -523,14 +524,14 @@ pub fn read(a: Alloc, bytes: []const u8) Refused!Doc {
         } else o.anim_count_old = anim_count;
         d.ops.appendAssumeCapacity(o);
     }
-    d.next_id = oc;
+    d.next_id = oc + 1;
 
     d.events.ensureTotalCapacity(a, ec) catch return msg.oom("the events");
     for (0..ec) |_| {
         var e: Event = .{};
         errdefer e.free(a);
         const t = try r.word("an event");
-        e.target = if (t == 0xffffffff) .none else if (t < oc) .{ .id = t } else .{ .index_as_read = t };
+        e.target = if (t == 0xffffffff) .none else if (t < oc) .{ .id = t + 1 } else .{ .index_as_read = t };
         try r.words(e.a[0..7], "an event");
         if (v >= 2) try r.words(e.a[7..11], "an event");
         e.name = try r.str("an event");

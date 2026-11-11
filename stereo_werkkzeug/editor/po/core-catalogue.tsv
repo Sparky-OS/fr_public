@@ -144,6 +144,7 @@
 1721011215	has %1 parameter words; this operator reads %2
 1730756369	operator %1: version %2 has no binary objects
 1738261420	operator %1 (%2) has %3 inputs; an operator takes at most %4
+1741523226	there is no step to compare with: the journal has no applied step and no suggestion waits
 1748081271	the mark after the operators' binary objects is missing (at byte %1)
 1748690028	line %1: %2 line without name=
 1776001688	line %1: %2 %3: takes %4 input(s), the graph gives %5
@@ -170,6 +171,7 @@
 2008721732	line %1: pages come before the operators
 2017800017	line %1: %2: "%3" is not a finite number
 2019790289	the loads and stores from %1 lead back to themselves
+2027001392	a step is open; commit or cancel it before trying a place
 2030798282	line %1: %2 line without fake=
 2033736319	there is no operator at place %1; the document has %2
 2062344704	this is not a werkkzeug3 project: it starts with neither "nova" nor "<<<<"
@@ -199,6 +201,7 @@
 2448460636	it is hidden
 2450279312	line %1: list=%2 on a page without a scratch list
 2453804997	operator %1 of %2 (%3): %4
+2471123394	the place at column %1, row %2, %3 wide, is taken: %4 stands at column %5, %6 wide
 2491326347	line %1: after the string, ~ and its %2 padding bytes are wanted, not "%3"
 2508465341	out of memory for the splines
 2515553987	line %1: one oldanimwords line with one run of words
@@ -231,6 +234,7 @@
 2925665482	line %1: a second file line
 2934593278	the operator code reported no fatal error where one was expected: the operator file changed
 2941879132	line %1: %2 line without a=
+2948388049	the place at column %1, row %2, %3 wide, is outside the page: a page has %4 columns and %5 rows
 2970303343	line %1: bad padding
 2980699253	Import reads an image file, which is not built yet
 2991386772	operator %1 has %2 links; link %3 does not exist
@@ -292,6 +296,7 @@
 3789102207	line %1: depth: black (%2) must be below surface (%3) when something sinks
 3790476582	the operator code reported a fatal error (%1)
 3801704832	operator %1 has list number %2; a page has its own list (0) and a scratch list (1)
+3817252851	out of memory for the trial
 3835302098	a version %1 document keeps strings in an old form that cannot be added to
 3847961390	out of memory for a page
 3850511303	the file ends inside an animation operator: a string of %1 bytes starts at byte %2

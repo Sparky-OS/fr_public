@@ -372,6 +372,72 @@ int main(int argc, char **argv)
       swz_free(p0.rgba); swz_free(p1.rgba); swz_free(p2.rgba);
     }
 
+    /* ---- a place, tried before it is taken: werkkzeug3's own rules (WinPage::CheckDest, Connect1) ---- */
+    {
+      swz_place_check_t pc;
+      uint8_t *before = NULL, *after = NULL;
+      size_t before_len = 0, after_len = 0;
+      swz_journal_info_t j0, j1;
+      CHECK(swz_write_k(n, &before, &before_len) == 0);
+      swz_journal_info(n, &j0);
+      /* the flat colour stands at column 2, row 0, 3 wide; "plain" (a Color, which takes one bitmap) right below it */
+      CHECK(swz_place_check(n, 0, 0x21, 0, 3, 0, 3, &pc) == 1 && SAYS("is taken") && SAYS("column 2"));
+      CHECK(swz_place_check(n, 0, 0x21, 0, -1, 4, 3, &pc) == 1 && SAYS("outside the page"));
+      CHECK(swz_place_check(n, 0, 0x21, 0, 190, 4, 3, &pc) == 1 && SAYS("outside the page"));
+      CHECK(swz_place_check(n, 0, 0x21, 0, 189, 4, 3, &pc) == 0);
+      CHECK(swz_place_check(n, 0, 0x21, 0, 2, 96, 3, &pc) == 1 && SAYS("192 columns and 96 rows"));
+      CHECK(swz_place_check(n, 0, 0x21, 0, 2, 4, 0, &pc) == 1 && SAYS("at least one cell wide"));
+      CHECK(swz_place_check(n, 0, 0x9999, 0, 2, 4, 3, &pc) == 1 && SAYS("not a class"));
+      CHECK(swz_place_check(n, 0, 0x21, 3, 2, 4, 3, &pc) == 1 && SAYS("no page 3"));
+      CHECK(swz_place_check(n, 77777, 0, 0, 2, 4, 3, &pc) == 1 && SAYS("no operator 77777"));
+      /* a Color (0x23) under "plain": it would take one operator, "plain", and be drawn */
+      CHECK(swz_place_check(n, 0, 0x23, 0, 2, 2, 3, &pc) == 0 && pc.why == 0 && pc.inputs == 1 && pc.input_ids[0] == color && pc.takers == 0 && pc.newly_marked == 0);
+      /* a Color on an empty row takes nothing: the rules would mark it (its class takes one), and say why */
+      CHECK(swz_place_check(n, 0, 0x23, 0, 2, 5, 3, &pc) == 0 && pc.why != 0 && pc.inputs == 0 && strstr(swz_why_text(pc.why), "is not what its class takes") != NULL);
+      /* "plain" widened still takes the one operator above it */
+      CHECK(swz_place_check(n, color, 0, 0, 2, 1, 7, &pc) == 0 && pc.why == 0 && pc.inputs == 1);
+      /* moving the flat colour away leaves "plain" without its input: one taker fewer, one operator newly marked */
+      CHECK(swz_place_check(n, flat, 0, 0, 12, 0, 3, &pc) == 0 && pc.why == 0 && pc.takers == 0 && pc.newly_marked == 1 && pc.marked_ids[0] == color);
+      /* moving it one cell keeps the connection */
+      CHECK(swz_place_check(n, flat, 0, 0, 3, 0, 3, &pc) == 0 && pc.takers == 1 && pc.taker_ids[0] == color && pc.newly_marked == 0);
+      /* an operator may stay where it is, and may not move onto another */
+      CHECK(swz_place_check(n, flat, 0, 0, 2, 0, 3, &pc) == 0 && pc.takers == 1);
+      CHECK(swz_place_check(n, flat, 0, 0, 2, 1, 3, &pc) == 1 && SAYS("is taken") && SAYS("plain"));
+      /* nothing of all that changed the document or the journal */
+      CHECK(swz_write_k(n, &after, &after_len) == 0 && after_len == before_len && memcmp(before, after, before_len) == 0);
+      swz_journal_info(n, &j1);
+      CHECK(j0.steps == j1.steps && j0.applied == j1.applied && j1.open == 0);
+      swz_free(before); swz_free(after);
+      /* the changes themselves refuse the same places, and the step can go on */
+      uint32_t extra = 0, r3 = 0;
+      CHECK(swz_begin(n, SWZ_PERSON, "the test", "places") == 0);
+      CHECK(swz_place(n, flat, 2, 1, 3) == 1 && SAYS("is taken"));
+      CHECK(swz_place(n, flat, 2, 200, 3) == 1 && SAYS("outside the page"));
+      CHECK(swz_add_op(n, 0x21, 0, 4, 0, 3, "", 0, &extra) == 1 && SAYS("is taken"));
+      CHECK(swz_place(n, flat, 2, 0, 3) == 0);   /* where it is */
+      CHECK(swz_place(n, flat, 3, 0, 4) == 0 && swz_add_op(n, 0x23, 0, 3, 2, 2, "", 0, &extra) == 0);
+      CHECK(swz_commit(n, &r3) == 0 && r3 == SWZ_COMMIT_APPLIED);
+      /* what that step touched: the flat colour changed, the new operator added */
+      uint32_t ids[4] = { 0 }, kinds[4] = { 0 };
+      swz_journal_info(n, &j1);
+      CHECK(swz_compared_step(n) == (int64_t) j1.applied - 1);
+      CHECK(swz_step_ops(n, j1.applied - 1, ids, kinds, 4) == 2 && ids[0] == flat && kinds[0] == SWZ_TOUCH_CHANGED && ids[1] == extra && kinds[1] == SWZ_TOUCH_ADDED);
+      CHECK(swz_step_ops(n, 999, ids, kinds, 4) == -1 && SAYS("does not exist"));
+      /* the other side of the step: "plain" as it was before (two operators, the same packed graph as after an undo) */
+      uint8_t *across = NULL, *undone = NULL, *now_ = NULL;
+      size_t across_len = 0, undone_len = 0, now_len = 0;
+      CHECK(swz_graph_pack(n, color, &now_, &now_len) == 0);
+      CHECK(swz_graph_pack_across(n, color, &across, &across_len) == 0);
+      CHECK(swz_graph_pack_across(n, extra, &undone, &undone_len) == 1 && SAYS("no operator"));   /* it did not exist then */
+      uint8_t *again = NULL; size_t again_len = 0;
+      CHECK(swz_graph_pack(n, color, &again, &again_len) == 0 && again_len == now_len && memcmp(again, now_, now_len) == 0);   /* the look changed nothing */
+      CHECK(swz_undo(n) == 0 && swz_graph_pack(n, color, &undone, &undone_len) == 0);
+      CHECK(across != NULL && undone != NULL && across_len == undone_len && memcmp(across, undone, across_len) == 0);
+      CHECK(swz_redo(n) == 0);
+      swz_free(across); swz_free(undone); swz_free(now_); swz_free(again);
+      CHECK(swz_undo(n) == 0);   /* the tests after this one find the page as before */
+    }
+
     /* a heavy drawing against the clock: a 4096 by 4096 picture blurred eight times. In a process of its own
        the limit ends it inside an operator; the caller has its answer soon after the limit. */
     uint32_t prev = 0, big = 0;
