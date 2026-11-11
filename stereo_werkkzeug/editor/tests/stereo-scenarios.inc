@@ -321,6 +321,11 @@ int stereoPair(MainWindow *w, const QString &)
         swapOffered |= a->text().contains(QStringLiteral("wap"), Qt::CaseInsensitive);
     }
     check(QStringLiteral("no action of the program swaps eyes, and the photograph's swap is not shown for procedures"), !swapOffered && !w->stereoPanel()->swapBox()->isVisible());
+    // the third option: the way to the desktop's Display Settings. This session has no kcmshell6, and that is said
+    w->displaySettingsAction()->trigger();
+    check(QStringLiteral("Display Settings on a system without kcmshell6: said in the window with what to do instead, nothing else happens"),
+          QStandardPaths::findExecutable(QStringLiteral("kcmshell6")).isEmpty() && waitFor([&] { return w->messageWidget()->isVisible() && w->messageWidget()->text().contains(QStringLiteral("kcmshell6")); }, 4000),
+          w->messageWidget()->text());
     // eyes of two sizes
     st.second = small;
     check(QStringLiteral("a right eye of another size: said in the preview, nothing resized, the picture stays 2D"),
