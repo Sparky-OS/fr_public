@@ -1,0 +1,501 @@
+//! journal: every change to a document, who made it, and the way back.
+//!
+//! A change is made inside a step. A step has an author (a person or an AI partner, with a name) and a label
+//! in plain words; it holds the operators and pages as they were before and after. Undo puts back what was
+//! there before, in reverse order, so a document whose steps are all undone writes the bytes it was read from.
+//! A partner's step is a step like any other: it is listed with the partner's name and undone the same way.
+const std = @import("std");
+const msg = @import("msg.zig");
+const kfile = @import("kfile.zig");
+
+const Alloc = kfile.Alloc;
+const Refused = msg.Refused;
+const Op = kfile.Op;
+const Page = kfile.Page;
+const Doc = kfile.Doc;
+
+pub const AuthorKind = enum(u8) { person = 0, partner = 1 };
+
+/// How an AI partner's steps are taken. The person chooses once, from all three; nothing is preset, and a
+/// partner's step is refused until the choice is made (Daniel Campos Ramos, 11 November 2026).
+pub const PartnerMode = enum(u8) {
+    not_chosen = 0,
+    /// The partner's step is applied and shown; the person undoes it like any other step.
+    apply_and_show = 1,
+    /// The partner's step is kept as a suggestion: recorded, not applied, until the person takes or drops it.
+    suggest_only = 2,
+    /// As a suggestion, and the front end asks the person about each one at once.
+    ask_each_time = 3,
+};
+
+pub const Committed = enum(u32) { nothing = 0, applied = 1, held = 2 };
+
+const Change = union(enum) {
+    op_insert: struct { index: usize, op: Op },
+    op_remove: struct { index: usize, op: Op },
+    op_replace: struct { index: usize, before: Op, after: Op },
+    page_insert: struct { index: usize, page: Page },
+    page_remove: struct { index: usize, page: Page },
+    page_replace: struct { index: usize, before: Page, after: Page },
+
+    fn free(c: *Change, a: Alloc) void {
+        switch (c.*) {
+            .op_insert => |*x| x.op.free(a),
+            .op_remove => |*x| x.op.free(a),
+            .op_replace => |*x| {
+                x.before.free(a);
+                x.after.free(a);
+            },
+            .page_insert => |*x| x.page.free(a),
+            .page_remove => |*x| x.page.free(a),
+            .page_replace => |*x| {
+                x.before.free(a);
+                x.after.free(a);
+            },
+        }
+    }
+};
+
+pub const Step = struct {
+    kind: AuthorKind,
+    author: []u8,
+    label: []u8,
+    changes: std.ArrayList(Change) = .empty,
+
+    fn free(s: *Step, a: Alloc) void {
+        for (s.changes.items) |*c| c.free(a);
+        s.changes.deinit(a);
+        a.free(s.author);
+        a.free(s.label);
+    }
+};
+
+pub const Session = struct {
+    doc: Doc,
+    steps: std.ArrayList(Step) = .empty,
+    /// How many of the steps are applied; the steps after it were undone and can be done again.
+    applied: usize = 0,
+    open: ?Step = null,
+    partner_mode: PartnerMode = .not_chosen,
+    /// A partner's step that waits for the person: the step right after the applied ones.
+    held: bool = false,
+
+    pub fn init(doc: Doc) Session {
+        return .{ .doc = doc };
+    }
+
+    pub fn deinit(s: *Session) void {
+        const a = s.doc.a;
+        if (s.open) |*o| o.free(a);
+        for (s.steps.items) |*st| st.free(a);
+        s.steps.deinit(a);
+        s.doc.deinit();
+    }
+
+    // ---- steps --------------------------------------------------------------------------------------------
+
+    /// Open a step. Every change until `commit` belongs to it. The author's name must not be empty: a change
+    /// without a name is refused.
+    pub fn begin(s: *Session, kind: AuthorKind, author: []const u8, label: []const u8) Refused!void {
+        if (s.open != null) return msg.refuse("a step is already open; commit or cancel it first", .{});
+        if (s.held) return msg.refuse("a partner's suggestion waits for the person's answer; take it or drop it first", .{});
+        if (kind == .partner and s.partner_mode == .not_chosen)
+            return msg.refuse("the person has not yet chosen how partners work here; ask once, offering all three ways (apply and show, suggest only, ask each time), and keep the answer", .{});
+        if (author.len == 0) return msg.refuse("a step needs its author's name", .{});
+        if (label.len == 0) return msg.refuse("a step needs a label that says what it does", .{});
+        const a = s.doc.a;
+        const au = a.dupe(u8, author) catch return msg.oom("the journal");
+        errdefer a.free(au);
+        const la = a.dupe(u8, label) catch return msg.oom("the journal");
+        s.open = .{ .kind = kind, .author = au, .label = la };
+    }
+
+    /// Close the open step. A step that changed nothing is dropped. A partner's step in the suggesting modes
+    /// is taken back out of the document and held for the person (`take` or `drop`).
+    pub fn commit(s: *Session) Refused!Committed {
+        const a = s.doc.a;
+        var st = s.open orelse return msg.refuse("no step is open", .{});
+        if (st.changes.items.len == 0) {
+            st.free(a);
+            s.open = null;
+            return .nothing;
+        }
+        // what was undone before a new change can no longer be done again
+        while (s.steps.items.len > s.applied) {
+            var dead = s.steps.pop().?;
+            dead.free(a);
+        }
+        s.steps.append(a, st) catch {
+            // the step cannot be kept, so its changes are taken back: nothing stays that cannot be undone
+            revert(&s.doc, st.changes.items);
+            st.free(a);
+            s.open = null;
+            return msg.oom("the journal; the step was taken back");
+        };
+        s.open = null;
+        s.applied = s.steps.items.len;
+        if (st.kind == .partner and s.partner_mode != .apply_and_show) {
+            s.applied -= 1;
+            revert(&s.doc, s.steps.items[s.applied].changes.items);
+            s.held = true;
+            return .held;
+        }
+        return .applied;
+    }
+
+    /// The person takes the held suggestion: it becomes an applied step, still under the partner's name.
+    pub fn take(s: *Session) Refused!void {
+        if (!s.held) return msg.refuse("no suggestion is waiting", .{});
+        replay(&s.doc, s.steps.items[s.applied].changes.items);
+        s.applied += 1;
+        s.held = false;
+    }
+
+    /// The person drops the held suggestion: it leaves the journal and the document stays as it is.
+    pub fn drop(s: *Session) Refused!void {
+        if (!s.held) return msg.refuse("no suggestion is waiting", .{});
+        var dead = s.steps.pop().?;
+        dead.free(s.doc.a);
+        s.held = false;
+    }
+
+    /// Take back the open step's changes and drop it.
+    pub fn cancel(s: *Session) Refused!void {
+        var st = s.open orelse return msg.refuse("no step is open", .{});
+        revert(&s.doc, st.changes.items);
+        st.free(s.doc.a);
+        s.open = null;
+    }
+
+    pub fn canUndo(s: *const Session) bool {
+        return s.open == null and !s.held and s.applied > 0;
+    }
+    pub fn canRedo(s: *const Session) bool {
+        return s.open == null and !s.held and s.applied < s.steps.items.len;
+    }
+
+    pub fn undo(s: *Session) Refused!void {
+        if (s.open != null) return msg.refuse("a step is open; commit or cancel it before undoing", .{});
+        if (s.held) return msg.refuse("a partner's suggestion waits for the person's answer; take it or drop it first", .{});
+        if (s.applied == 0) return msg.refuse("there is nothing to undo", .{});
+        s.applied -= 1;
+        revert(&s.doc, s.steps.items[s.applied].changes.items);
+    }
+
+    pub fn redo(s: *Session) Refused!void {
+        if (s.open != null) return msg.refuse("a step is open; commit or cancel it before redoing", .{});
+        if (s.held) return msg.refuse("a partner's suggestion waits for the person's answer; take it or drop it first", .{});
+        if (s.applied == s.steps.items.len) return msg.refuse("there is nothing to do again", .{});
+        replay(&s.doc, s.steps.items[s.applied].changes.items);
+        s.applied += 1;
+    }
+
+    // ---- the changes --------------------------------------------------------------------------------------
+
+    fn record(s: *Session, c: Change) Refused!void {
+        s.open.?.changes.append(s.doc.a, c) catch return msg.oom("the journal");
+    }
+
+    fn needOpen(s: *Session) Refused!void {
+        if (s.open == null) return msg.refuse("a change needs an open step, so that it has an author and can be undone", .{});
+    }
+
+    fn opIndex(s: *Session, id: u32) Refused!usize {
+        return s.doc.indexOfId(id) orelse msg.refuse("there is no operator {d}", .{id});
+    }
+
+    /// Replace an operator by a changed copy; `edit` changes the copy. One recorded change.
+    fn replaceOp(s: *Session, id: u32, ctx: anytype, comptime edit: fn (@TypeOf(ctx), *Op, Alloc) Refused!void) Refused!void {
+        try s.needOpen();
+        const a = s.doc.a;
+        const i = try s.opIndex(id);
+        var after = try s.doc.ops.items[i].clone(a);
+        errdefer after.free(a);
+        try edit(ctx, &after, a);
+        if (after.eql(s.doc.ops.items[i])) {
+            after.free(a);
+            return;
+        }
+        // the journal takes the operator as it was; the document takes the changed one
+        try s.record(.{ .op_replace = .{ .index = i, .before = s.doc.ops.items[i], .after = .{} } });
+        s.doc.ops.items[i] = after;
+    }
+
+    pub fn setWords(s: *Session, id: u32, first: usize, values: []const u32) Refused!void {
+        const C = struct { first: usize, values: []const u32, id: u32 };
+        try s.replaceOp(id, C{ .first = first, .values = values, .id = id }, struct {
+            fn f(c: C, o: *Op, _: Alloc) Refused!void {
+                if (c.first > o.words.len or c.values.len > o.words.len - c.first)
+                    return msg.refuse("operator {d} has {d} parameter words; words {d} to {d} do not exist", .{ c.id, o.words.len, c.first, c.first + c.values.len });
+                @memcpy(o.words[c.first .. c.first + c.values.len], c.values);
+            }
+        }.f);
+    }
+
+    pub fn setName(s: *Session, id: u32, name: []const u8) Refused!void {
+        try checkName(name, "an operator's name");
+        try s.replaceOp(id, name, struct {
+            fn f(n: []const u8, o: *Op, a: Alloc) Refused!void {
+                const new = try kfile.Str.make(a, n);
+                o.name.free(a);
+                o.name = new;
+            }
+        }.f);
+    }
+
+    pub fn setLink(s: *Session, id: u32, k: usize, name: []const u8) Refused!void {
+        try checkName(name, "a link");
+        const C = struct { k: usize, name: []const u8, id: u32 };
+        try s.replaceOp(id, C{ .k = k, .name = name, .id = id }, struct {
+            fn f(c: C, o: *Op, a: Alloc) Refused!void {
+                if (c.k >= o.links.len) return msg.refuse("operator {d} has {d} links; link {d} does not exist", .{ c.id, o.links.len, c.k });
+                const new = try kfile.Str.make(a, c.name);
+                o.links[c.k].free(a);
+                o.links[c.k] = new;
+            }
+        }.f);
+    }
+
+    pub fn setString(s: *Session, id: u32, k: usize, text: []const u8) Refused!void {
+        if (text.len > kfile.string_max) return msg.refuse("the string has {d} bytes; werkkzeug3 reads at most {d}", .{ text.len, kfile.string_max });
+        if (std.mem.indexOfScalar(u8, text, 0) != null) return msg.refuse("the string holds a zero byte, which would end it in werkkzeug3", .{});
+        const C = struct { k: usize, text: []const u8, id: u32 };
+        try s.replaceOp(id, C{ .k = k, .text = text, .id = id }, struct {
+            fn f(c: C, o: *Op, a: Alloc) Refused!void {
+                if (c.k >= o.strings.len) return msg.refuse("operator {d} has {d} strings; string {d} does not exist", .{ c.id, o.strings.len, c.k });
+                const new = try kfile.Str.make(a, c.text);
+                o.strings[c.k].free(a);
+                o.strings[c.k] = new;
+            }
+        }.f);
+    }
+
+    /// Move or resize an operator on its page's grid.
+    pub fn place(s: *Session, id: u32, x: i32, y: i32, width: i32) Refused!void {
+        if (width < 1) return msg.refuse("an operator is at least one cell wide, not {d}", .{width});
+        const C = struct { x: i32, y: i32, w: i32 };
+        try s.replaceOp(id, C{ .x = x, .y = y, .w = width }, struct {
+            fn f(c: C, o: *Op, _: Alloc) Refused!void {
+                o.x = @bitCast(c.x);
+                o.y = @bitCast(c.y);
+                o.width = @bitCast(c.w);
+            }
+        }.f);
+    }
+
+    pub fn setBypass(s: *Session, id: u32, on: bool) Refused!void {
+        try s.replaceOp(id, on, struct {
+            fn f(v: bool, o: *Op, _: Alloc) Refused!void {
+                o.bypass = @intFromBool(v);
+            }
+        }.f);
+    }
+
+    pub fn setHide(s: *Session, id: u32, on: bool) Refused!void {
+        try s.replaceOp(id, on, struct {
+            fn f(v: bool, o: *Op, _: Alloc) Refused!void {
+                o.hide = @intFromBool(v);
+            }
+        }.f);
+    }
+
+    pub const NewOp = struct {
+        class: u32,
+        conv: u32,
+        page: u32,
+        x: i32,
+        y: i32,
+        width: i32,
+        words: []const u32,
+        name: []const u8 = "",
+    };
+
+    /// Add an operator; its links, strings and spline names start empty. Returns the new operator's id.
+    pub fn addOp(s: *Session, n: NewOp) Refused!u32 {
+        try s.needOpen();
+        const a = s.doc.a;
+        const d = &s.doc;
+        if (n.page >= d.pages.items.len) return msg.refuse("there is no page {d}", .{n.page});
+        if (n.width < 1) return msg.refuse("an operator is at least one cell wide, not {d}", .{n.width});
+        if (n.words.len != kfile.convData(n.conv)) return msg.refuse("the convention 0x{x:0>8} has {d} parameter words, {d} were given", .{ n.conv, kfile.convData(n.conv), n.words.len });
+        if (n.conv & 0x00080000 != 0) return msg.refuse("operators with a binary object cannot be added yet", .{});
+        if (d.version < 6 and n.conv & 0x000f0000 != 0) return msg.refuse("a version {d} document keeps strings in an old form that cannot be added to", .{d.version});
+        try checkName(n.name, "an operator's name");
+        const scratch: u32 = if (d.version >= 3 and d.pages.items[n.page].showsScratch()) 1 else 0;
+        var o: Op = .{ .id = d.next_id, .class = n.class, .x = @bitCast(n.x), .y = @bitCast(n.y), .width = @bitCast(n.width), .page = n.page, .conv = n.conv, .scratch = scratch };
+        errdefer o.free(a);
+        o.name = try kfile.Str.make(a, n.name);
+        o.words = a.dupe(u32, n.words) catch return msg.oom("an operator");
+        o.links = try emptyStrs(a, kfile.convLinks(n.conv));
+        if (d.version >= 6) o.strings = try emptyStrs(a, kfile.convStrings(n.conv));
+        o.splines = try emptyStrs(a, kfile.convSplines(n.conv, d.version));
+        // after the last operator of the same page and list; else where that page's operators would start
+        var at: usize = d.ops.items.len;
+        var i: usize = d.ops.items.len;
+        while (i > 0) : (i -= 1) {
+            const p = d.ops.items[i - 1];
+            if (p.page < n.page or (p.page == n.page and p.scratch <= scratch)) {
+                at = i;
+                break;
+            }
+            at = i - 1;
+        }
+        d.ops.insert(a, at, o) catch return msg.oom("the operators");
+        s.record(.{ .op_insert = .{ .index = at, .op = .{} } }) catch |e| {
+            _ = d.ops.orderedRemove(at); // `o` is freed on the way out
+            return e;
+        };
+        d.next_id += 1;
+        return d.ops.items[at].id;
+    }
+
+    pub fn removeOp(s: *Session, id: u32) Refused!void {
+        try s.needOpen();
+        const i = try s.opIndex(id);
+        try s.record(.{ .op_remove = .{ .index = i, .op = s.doc.ops.items[i] } });
+        _ = s.doc.ops.orderedRemove(i);
+    }
+
+    /// Add an empty page after the last one. Returns its index.
+    pub fn addPage(s: *Session, name: []const u8) Refused!u32 {
+        try s.needOpen();
+        try checkName(name, "a page's name");
+        if (name.len == 0) return msg.refuse("a page needs a name", .{});
+        const a = s.doc.a;
+        var p: Page = .{};
+        errdefer p.free(a);
+        p.name = try kfile.Str.make(a, name);
+        p.owner = try kfile.Str.make(a, "");
+        p.next_owner = try kfile.Str.make(a, "");
+        const at = s.doc.pages.items.len;
+        s.doc.pages.append(a, p) catch return msg.oom("the pages");
+        s.record(.{ .page_insert = .{ .index = at, .page = .{} } }) catch |e| {
+            _ = s.doc.pages.pop(); // `p` is freed on the way out
+            return e;
+        };
+        return @intCast(at);
+    }
+
+    pub fn renamePage(s: *Session, index: u32, name: []const u8) Refused!void {
+        try s.needOpen();
+        try checkName(name, "a page's name");
+        if (name.len == 0) return msg.refuse("a page needs a name", .{});
+        const a = s.doc.a;
+        if (index >= s.doc.pages.items.len) return msg.refuse("there is no page {d}", .{index});
+        var after = try s.doc.pages.items[index].clone(a);
+        errdefer after.free(a);
+        const new = try kfile.Str.make(a, name);
+        after.name.free(a);
+        after.name = new;
+        if (after.eql(s.doc.pages.items[index])) {
+            after.free(a);
+            return;
+        }
+        try s.record(.{ .page_replace = .{ .index = index, .before = s.doc.pages.items[index], .after = .{} } });
+        s.doc.pages.items[index] = after;
+    }
+
+    /// Remove a page and the operators on it, as one step's changes.
+    pub fn removePage(s: *Session, index: u32) Refused!void {
+        try s.needOpen();
+        const d = &s.doc;
+        if (index >= d.pages.items.len) return msg.refuse("there is no page {d}", .{index});
+        if (d.pages.items.len == 1) return msg.refuse("a document keeps at least one page", .{});
+        var i: usize = d.ops.items.len;
+        while (i > 0) : (i -= 1) {
+            if (d.ops.items[i - 1].page != index) continue;
+            try s.record(.{ .op_remove = .{ .index = i - 1, .op = d.ops.items[i - 1] } });
+            _ = d.ops.orderedRemove(i - 1);
+        }
+        try s.record(.{ .page_remove = .{ .index = index, .page = d.pages.items[index] } });
+        _ = d.pages.orderedRemove(index);
+        shiftPages(d, index, false);
+    }
+};
+
+fn emptyStrs(a: Alloc, n: usize) Refused![]kfile.Str {
+    const out = a.alloc(kfile.Str, n) catch return msg.oom("an operator");
+    for (out) |*x| x.* = .{};
+    return out;
+}
+
+fn checkName(name: []const u8, comptime what: []const u8) Refused!void {
+    if (name.len > kfile.name_max) return msg.refuse(what ++ " has at most {d} bytes in werkkzeug3; \"{s}\" has {d}", .{ kfile.name_max, name, name.len });
+    if (std.mem.indexOfScalar(u8, name, 0) != null) return msg.refuse(what ++ " holds a zero byte, which would end it in werkkzeug3", .{});
+}
+
+/// After a page is put in at `index` (up) or taken out (down), the operators of the later pages follow.
+fn shiftPages(d: *Doc, index: usize, up: bool) void {
+    for (d.ops.items) |*o| {
+        if (up) {
+            if (o.page >= index) o.page += 1;
+        } else if (o.page > index) o.page -= 1;
+    }
+}
+
+// Undo and redo move the operators and pages between the document and the journal; nothing is allocated, so
+// neither can fail half way. The lists never grow beyond the size they had when the change was first made.
+// While a change is applied the journal holds what was there before it; while it is undone, what came after.
+
+fn revert(d: *Doc, changes: []Change) void {
+    var i = changes.len;
+    while (i > 0) : (i -= 1) switch (changes[i - 1]) {
+        .op_insert => |*c| {
+            c.op = d.ops.orderedRemove(c.index);
+        },
+        .op_remove => |*c| {
+            d.ops.insertAssumeCapacity(c.index, c.op);
+            c.op = .{};
+        },
+        .op_replace => |*c| {
+            c.after = d.ops.items[c.index];
+            d.ops.items[c.index] = c.before;
+            c.before = .{};
+        },
+        .page_insert => |*c| {
+            c.page = d.pages.orderedRemove(c.index);
+            shiftPages(d, c.index, false);
+        },
+        .page_remove => |*c| {
+            shiftPages(d, c.index, true);
+            d.pages.insertAssumeCapacity(c.index, c.page);
+            c.page = .{};
+        },
+        .page_replace => |*c| {
+            c.after = d.pages.items[c.index];
+            d.pages.items[c.index] = c.before;
+            c.before = .{};
+        },
+    };
+}
+
+fn replay(d: *Doc, changes: []Change) void {
+    for (changes) |*ch| switch (ch.*) {
+        .op_insert => |*c| {
+            d.ops.insertAssumeCapacity(c.index, c.op);
+            c.op = .{};
+        },
+        .op_remove => |*c| {
+            c.op = d.ops.orderedRemove(c.index);
+        },
+        .op_replace => |*c| {
+            c.before = d.ops.items[c.index];
+            d.ops.items[c.index] = c.after;
+            c.after = .{};
+        },
+        .page_insert => |*c| {
+            shiftPages(d, c.index, true);
+            d.pages.insertAssumeCapacity(c.index, c.page);
+            c.page = .{};
+        },
+        .page_remove => |*c| {
+            c.page = d.pages.orderedRemove(c.index);
+            shiftPages(d, c.index, false);
+        },
+        .page_replace => |*c| {
+            c.before = d.pages.items[c.index];
+            d.pages.items[c.index] = c.after;
+            c.after = .{};
+        },
+    };
+}

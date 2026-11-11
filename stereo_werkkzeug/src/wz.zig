@@ -1,0 +1,786 @@
+//! wz: the core from a command line. Every refusal is a sentence on standard error and exit status 1.
+//!
+//!   wz info FILE.k                     what the file holds, and how it differs from what werkkzeug3 writes today
+//!   wz roundtrip FILE.k...             read and write each file; says IDENTICAL or DIFFERENT
+//!   wz text FILE.k [--labels]          the whole project as text (standard output)
+//!   wz pack FILE.txt OUT.k             text back to a project file
+//!   wz textures FILE.k [--all]         the named textures: operators, name, page (--all: also why others are not drawn)
+//!   wz graph FILE.k NAME [OUT.stg]     one texture's operators as typed text; with OUT.stg also as a packed graph
+//!   wz draw FILE.k NAME OUT [options]  draw one texture
+//!   wz drawall FILE.k DIR [options]    draw every named texture into DIR, with DIR/index.tsv
+//!   wz drawgraph GRAPH OUT [options]   draw typed text or a packed graph
+//!   wz convert GRAPH OUT               typed text to a packed graph, or a packed graph to typed text
+//!   wz portable FILE.k                 every named texture through both portable forms and back
+//!   wz verify FILE.k MANIFEST [opts]   draw every texture the manifest names and compare the pictures' SHA-256
+//!                                      (--control: one bit of one picture is flipped first, so the check must fail)
+//!   wz classes                         the operator table
+//!   wz edits FILE.k SEED COUNT         COUNT random steps by a person and a partner, written, undone and redone
+//!                                      (--control: one change is made behind the journal's back, so the check must fail)
+//! options: --mb N (memory limit, 256), --seconds S (time limit, 30), --apart (draw in a process of its own),
+//!          --text-hands-on (a Text operator hands its input on; said in the output), --png (OUT is a PNG;
+//!          otherwise width and height as two 32-bit numbers, then RGB bytes)
+const std = @import("std");
+const msg = @import("msg.zig");
+const kfile = @import("kfile.zig");
+const ktext = @import("ktext.zig");
+const journal = @import("journal.zig");
+const graph = @import("graph.zig");
+const stg = @import("stg.zig");
+const render = @import("render.zig");
+const table = @import("table.zig");
+const capi = @import("capi.zig");
+
+const alloc = std.heap.c_allocator;
+
+extern "c" fn fopen(path: [*:0]const u8, mode: [*:0]const u8) ?*anyopaque;
+extern "c" fn fclose(f: *anyopaque) c_int;
+extern "c" fn fread(p: [*]u8, size: usize, n: usize, f: *anyopaque) usize;
+extern "c" fn fwrite(p: [*]const u8, size: usize, n: usize, f: *anyopaque) usize;
+extern "c" fn fseek(f: *anyopaque, off: c_long, whence: c_int) c_int;
+extern "c" fn ftell(f: *anyopaque) c_long;
+extern "c" fn fflush(f: ?*anyopaque) c_int;
+extern "c" var stderr: *anyopaque;
+extern "c" var stdout: *anyopaque;
+
+fn out(comptime fmt: []const u8, args: anytype) void {
+    var b: [2048]u8 = undefined;
+    const s = std.fmt.bufPrint(&b, fmt ++ "\n", args) catch "(a line too long to print)\n";
+    _ = fwrite(s.ptr, 1, s.len, stdout);
+}
+fn err(comptime fmt: []const u8, args: anytype) void {
+    var b: [2048]u8 = undefined;
+    const s = std.fmt.bufPrint(&b, "wz: " ++ fmt ++ "\n", args) catch "wz: (a message too long to print)\n";
+    _ = fwrite(s.ptr, 1, s.len, stderr);
+}
+fn refused() u8 {
+    err("{s}", .{msg.text()});
+    return 1;
+}
+
+fn readFile(path: []const u8) ?[]u8 {
+    var pb: [4096]u8 = undefined;
+    const p = std.fmt.bufPrintZ(&pb, "{s}", .{path}) catch return null;
+    const f = fopen(p.ptr, "rb") orelse return null;
+    defer _ = fclose(f);
+    if (fseek(f, 0, 2) != 0) return null;
+    const size = ftell(f);
+    if (size < 0) return null;
+    const n: usize = @intCast(size);
+    _ = fseek(f, 0, 0);
+    const buf = alloc.alloc(u8, @max(n, 1)) catch return null;
+    if (fread(buf.ptr, 1, n, f) != n) return null;
+    return buf[0..n];
+}
+
+fn writeFile(path: []const u8, data: []const u8) bool {
+    var pb: [4096]u8 = undefined;
+    const p = std.fmt.bufPrintZ(&pb, "{s}", .{path}) catch return false;
+    const f = fopen(p.ptr, "wb") orelse return false;
+    const good = fwrite(data.ptr, 1, data.len, f) == data.len;
+    return fclose(f) == 0 and good;
+}
+
+fn load(path: []const u8) ?kfile.Doc {
+    const bytes = readFile(path) orelse {
+        err("cannot read {s}", .{path});
+        return null;
+    };
+    defer alloc.free(bytes);
+    return kfile.read(alloc, bytes) catch {
+        err("{s}: {s}", .{ path, msg.text() });
+        return null;
+    };
+}
+
+// ---- a PNG without compression (stored blocks), enough to look at a picture ---------------------------------------
+fn png(a: std.mem.Allocator, w: u32, h: u32, rgba: []const u8) ?[]u8 {
+    const row = @as(usize, w) * 3 + 1;
+    const raw_len = row * h;
+    var o: std.ArrayList(u8) = .empty;
+    const crc = std.hash.Crc32;
+    const chunk = struct {
+        fn f(list: *std.ArrayList(u8), al: std.mem.Allocator, kind: *const [4]u8, data: []const u8) bool {
+            var b: [4]u8 = undefined;
+            std.mem.writeInt(u32, &b, @intCast(data.len), .big);
+            list.appendSlice(al, &b) catch return false;
+            list.appendSlice(al, kind) catch return false;
+            list.appendSlice(al, data) catch return false;
+            var c = crc.init();
+            c.update(kind);
+            c.update(data);
+            std.mem.writeInt(u32, &b, c.final(), .big);
+            list.appendSlice(al, &b) catch return false;
+            return true;
+        }
+    }.f;
+    o.appendSlice(a, "\x89PNG\r\n\x1a\n") catch return null;
+    var ihdr: [13]u8 = undefined;
+    std.mem.writeInt(u32, ihdr[0..4], w, .big);
+    std.mem.writeInt(u32, ihdr[4..8], h, .big);
+    ihdr[8..13].* = .{ 8, 2, 0, 0, 0 };
+    if (!chunk(&o, a, "IHDR", &ihdr)) return null;
+    var z: std.ArrayList(u8) = .empty;
+    defer z.deinit(a);
+    z.appendSlice(a, &.{ 0x78, 0x01 }) catch return null;
+    const raw = a.alloc(u8, raw_len) catch return null;
+    defer a.free(raw);
+    for (0..h) |y| {
+        raw[y * row] = 0;
+        for (0..w) |x| @memcpy(raw[y * row + 1 + x * 3 ..][0..3], rgba[(y * w + x) * 4 ..][0..3]);
+    }
+    var at: usize = 0;
+    while (at < raw_len) {
+        const n = @min(raw_len - at, 65535);
+        var hd: [5]u8 = undefined;
+        hd[0] = if (at + n == raw_len) 1 else 0;
+        std.mem.writeInt(u16, hd[1..3], @intCast(n), .little);
+        std.mem.writeInt(u16, hd[3..5], ~@as(u16, @intCast(n)), .little);
+        z.appendSlice(a, &hd) catch return null;
+        z.appendSlice(a, raw[at .. at + n]) catch return null;
+        at += n;
+    }
+    var ad: [4]u8 = undefined;
+    std.mem.writeInt(u32, &ad, std.hash.Adler32.hash(raw), .big);
+    z.appendSlice(a, &ad) catch return null;
+    if (!chunk(&o, a, "IDAT", z.items)) return null;
+    if (!chunk(&o, a, "IEND", "")) return null;
+    return o.toOwnedSlice(a) catch null;
+}
+
+const Opts = struct {
+    lim: render.Limits = .{},
+    apart: bool = false,
+    as_png: bool = false,
+    all: bool = false,
+    labels: bool = false,
+    control: bool = false,
+    rest: [8][]const u8 = undefined,
+    n: usize = 0,
+};
+
+fn options(args: []const []const u8) ?Opts {
+    var o: Opts = .{};
+    var i: usize = 0;
+    while (i < args.len) : (i += 1) {
+        const a = args[i];
+        if (std.mem.eql(u8, a, "--mb") or std.mem.eql(u8, a, "--seconds")) {
+            if (i + 1 >= args.len) {
+                err("{s} needs a number", .{a});
+                return null;
+            }
+            i += 1;
+            if (a[2] == 'm') {
+                o.lim.memory_mb = std.fmt.parseInt(u32, args[i], 10) catch {
+                    err("--mb {s}: not a whole number", .{args[i]});
+                    return null;
+                };
+            } else o.lim.seconds = std.fmt.parseFloat(f64, args[i]) catch {
+                err("--seconds {s}: not a number", .{args[i]});
+                return null;
+            };
+        } else if (std.mem.eql(u8, a, "--apart")) {
+            o.apart = true;
+        } else if (std.mem.eql(u8, a, "--text-hands-on")) {
+            o.lim.text = .hand_on;
+        } else if (std.mem.eql(u8, a, "--png")) {
+            o.as_png = true;
+        } else if (std.mem.eql(u8, a, "--all")) {
+            o.all = true;
+        } else if (std.mem.eql(u8, a, "--labels")) {
+            o.labels = true;
+        } else if (std.mem.eql(u8, a, "--control")) {
+            o.control = true;
+        } else if (std.mem.startsWith(u8, a, "--")) {
+            err("{s} is not an option of wz", .{a});
+            return null;
+        } else {
+            if (o.n == o.rest.len) {
+                err("too many arguments", .{});
+                return null;
+            }
+            o.rest[o.n] = a;
+            o.n += 1;
+        }
+    }
+    return o;
+}
+
+fn savePicture(path: []const u8, pic: *const render.Picture, as_png: bool) bool {
+    if (as_png) {
+        const b = png(alloc, pic.w, pic.h, pic.rgba) orelse {
+            err("out of memory for {s}", .{path});
+            return false;
+        };
+        defer alloc.free(b);
+        if (!writeFile(path, b)) {
+            err("cannot write {s}", .{path});
+            return false;
+        }
+        return true;
+    }
+    const n = @as(usize, pic.w) * pic.h;
+    const b = alloc.alloc(u8, 8 + n * 3) catch {
+        err("out of memory for {s}", .{path});
+        return false;
+    };
+    defer alloc.free(b);
+    std.mem.writeInt(i32, b[0..4], @intCast(pic.w), .little);
+    std.mem.writeInt(i32, b[4..8], @intCast(pic.h), .little);
+    for (0..n) |i| @memcpy(b[8 + i * 3 ..][0..3], pic.rgba[i * 4 ..][0..3]);
+    if (!writeFile(path, b)) {
+        err("cannot write {s}", .{path});
+        return false;
+    }
+    return true;
+}
+
+fn drawOne(f: *const graph.Flat, o: *const Opts) msg.Refused!render.Picture {
+    return if (o.apart) render.drawApart(alloc, f, o.lim) else render.draw(alloc, f, o.lim);
+}
+
+fn said(pic: *const render.Picture, what: []const u8) void {
+    var note: [120]u8 = undefined;
+    const t: []const u8 = if (pic.text_handed_on != 0) (std.fmt.bufPrint(&note, "; {d} Text operator(s) NOT drawn, their input handed on", .{pic.text_handed_on}) catch "") else "";
+    out("drew {s}: {d} operators, {d}x{d}, {d:.3} s, at most {d} MB of pictures at once{s}", .{ what, pic.ops, pic.w, pic.h, pic.seconds, (pic.peak_bytes + (1 << 20) - 1) >> 20, t });
+}
+
+fn findTexture(d: *const kfile.Doc, net: *const graph.Net, name: []const u8) ?u32 {
+    return net.store(d, name) orelse {
+        err("no operator is named \"{s}\"", .{name});
+        return null;
+    };
+}
+
+// ---- random changes, undone ------------------------------------------------------------------------------------------
+
+const Rng = struct {
+    s: u64,
+    fn next(r: *Rng) u64 {
+        r.s ^= r.s << 13;
+        r.s ^= r.s >> 7;
+        r.s ^= r.s << 17;
+        return r.s;
+    }
+    fn below(r: *Rng, n: usize) usize {
+        return @intCast(r.next() % @as(u64, @intCast(@max(n, 1))));
+    }
+};
+
+fn edits(path: []const u8, seed: u64, count: usize, control: bool) u8 {
+    const original = readFile(path) orelse {
+        err("cannot read {s}", .{path});
+        return 1;
+    };
+    const doc = kfile.read(alloc, original) catch return refused();
+    var s = journal.Session.init(doc);
+    defer s.deinit();
+    s.partner_mode = .apply_and_show;
+    var r: Rng = .{ .s = seed *% 0x9e3779b97f4a7c15 +% 0x1234567 };
+    var kinds = [_]usize{0} ** 12;
+    var refusals: usize = 0;
+    var by_partner: usize = 0;
+    var steps: usize = 0;
+    const bitmap_classes = [_]u32{ 0x21, 0x22, 0x23, 0x24, 0x29, 0x2b, 0x2c, 0x32, 0x34, 0x35, 0x39, 0x3d };
+    for (0..count) |_| {
+        const partner = r.below(3) == 0;
+        s.begin(if (partner) .partner else .person, if (partner) "a partner" else "a person", "a random change") catch return refused();
+        const in_step = 1 + r.below(3);
+        var bad = false;
+        for (0..in_step) |_| {
+            const d = &s.doc;
+            const n = d.ops.items.len;
+            const k = r.below(12);
+            kinds[k] += 1;
+            const pick: ?u32 = if (n != 0) d.ops.items[r.below(n)].id else null;
+            const res: msg.Refused!void = switch (k) {
+                0, 1 => if (pick) |id| blk: {
+                    const o = d.ops.items[d.indexOfId(id).?];
+                    if (o.words.len == 0) break :blk {};
+                    var v: [4]u32 = undefined;
+                    const first = r.below(o.words.len);
+                    const cnt = @min(1 + r.below(4), o.words.len - first);
+                    for (v[0..cnt]) |*x| x.* = @truncate(r.next());
+                    break :blk s.setWords(id, first, v[0..cnt]);
+                } else {},
+                2 => if (pick) |id| blk: {
+                    var nb: [40]u8 = undefined;
+                    const nm = std.fmt.bufPrint(&nb, "r{x}", .{r.next() & 0xffffff}) catch unreachable;
+                    break :blk s.setName(id, nm);
+                } else {},
+                3 => if (pick) |id| s.place(id, @intCast(r.below(60)), @intCast(r.below(200)), @intCast(1 + r.below(9))) else {},
+                4 => if (pick) |id| s.setBypass(id, r.below(2) == 0) else {},
+                5 => if (pick) |id| s.setHide(id, r.below(2) == 0) else {},
+                6 => if (pick) |id| s.removeOp(id) else {},
+                7, 8 => blk: {
+                    const cls = table.byId(bitmap_classes[r.below(bitmap_classes.len)]).?;
+                    var w: [64]u32 = undefined;
+                    const nw = kfile.convData(cls.conv);
+                    table.defaultWords(cls, w[0..nw]);
+                    _ = s.addOp(.{ .class = cls.id, .conv = cls.conv, .page = @intCast(r.below(d.pages.items.len)), .x = @intCast(r.below(60)), .y = @intCast(r.below(200)), .width = 3, .words = w[0..nw] }) catch |e| break :blk e;
+                },
+                9 => blk: {
+                    var nb: [40]u8 = undefined;
+                    const nm = std.fmt.bufPrint(&nb, "page {x}", .{r.next() & 0xffff}) catch unreachable;
+                    _ = s.addPage(nm) catch |e| break :blk e;
+                },
+                10 => if (r.below(4) == 0) s.removePage(@intCast(r.below(d.pages.items.len))) else s.renamePage(@intCast(r.below(d.pages.items.len)), "renamed"),
+                else => if (pick) |id| blk: {
+                    const o = d.ops.items[d.indexOfId(id).?];
+                    if (o.links.len != 0) break :blk s.setLink(id, r.below(o.links.len), "somewhere");
+                    if (o.strings.len != 0) break :blk s.setString(id, r.below(o.strings.len), "some text");
+                } else {},
+            };
+            res catch {
+                refusals += 1;
+                bad = r.below(2) == 0;
+            };
+        }
+        if (bad) {
+            // a refused change in a step: half the time the whole step is taken back
+            s.cancel() catch return refused();
+            continue;
+        }
+        const c = s.commit() catch return refused();
+        if (c != .nothing) {
+            steps += 1;
+            if (partner) by_partner += 1;
+        }
+        // now and then, go back a few steps and forward again, or back and on with something new
+        if (r.below(10) == 0 and s.applied > 2) {
+            const back = 1 + r.below(@min(s.applied, 5));
+            for (0..back) |_| s.undo() catch return refused();
+            if (r.below(2) == 0) for (0..back) |_| s.redo() catch return refused();
+        }
+    }
+    if (control and s.doc.ops.items.len != 0) {
+        // the control: one change made behind the journal's back, which no undo can take back
+        const o = &s.doc.ops.items[r.below(s.doc.ops.items.len)];
+        o.x +%= 1;
+    }
+    const edited = kfile.write(&s.doc) catch return refused();
+    // what was written reads back as the same document
+    var again = kfile.read(alloc, edited) catch {
+        err("the changed document does not read back: {s}", .{msg.text()});
+        return 1;
+    };
+    const edited2 = kfile.write(&again) catch return refused();
+    again.deinit();
+    const reread_same = std.mem.eql(u8, edited, edited2);
+    const kept = s.applied;
+    while (s.applied > 0) s.undo() catch return refused();
+    const undone = kfile.write(&s.doc) catch return refused();
+    const undo_same = std.mem.eql(u8, undone, original);
+    for (0..kept) |_| s.redo() catch return refused();
+    const redone = kfile.write(&s.doc) catch return refused();
+    const redo_same = std.mem.eql(u8, redone, edited);
+    var persons: usize = 0;
+    var partners: usize = 0;
+    for (s.steps.items) |st| {
+        if (st.kind == .partner) partners += 1 else persons += 1;
+    }
+    out("{s}: {d} steps asked{s}, {d} changes refused with a sentence, {d} steps in the journal at the end ({d} by a person, {d} by a partner); changed file {d} bytes ({s} the original)", .{
+        path, count, if (control) " and one change made behind the journal's back (the control: all undone must come out DIFFERENT)" else "", refusals, s.steps.items.len, persons, partners, edited.len, if (std.mem.eql(u8, edited, original)) "the same as" else "differs from",
+    });
+    out("  written and read again: {s}; all undone: {s}; all done again: {s}", .{
+        if (reread_same) "IDENTICAL" else "DIFFERENT", if (undo_same) "IDENTICAL to the original" else "DIFFERENT from the original", if (redo_same) "IDENTICAL to the changed file" else "DIFFERENT from the changed file",
+    });
+    return if (reread_same and undo_same and redo_same) 0 else 1;
+}
+
+fn usage() u8 {
+    err("usage: wz info|roundtrip|text|pack|textures|graph|draw|drawall|drawgraph|convert|portable|verify|classes|edits ... (see the head of src/wz.zig)", .{});
+    return 2;
+}
+
+pub export fn main(argc: c_int, argv: [*]const [*:0]const u8) c_int {
+    var args_buf: [64][]const u8 = undefined;
+    const n: usize = @intCast(@min(argc, 64));
+    for (0..n) |i| args_buf[i] = std.mem.sliceTo(argv[i], 0);
+    const r = run(args_buf[0..n]);
+    _ = fflush(null);
+    return r;
+}
+
+fn run(args: []const []const u8) u8 {
+    if (args.len < 2) return usage();
+    const cmd = args[1];
+    const is = struct {
+        fn f(x: []const u8, y: []const u8) bool {
+            return std.mem.eql(u8, x, y);
+        }
+    }.f;
+
+    if (is(cmd, "roundtrip")) {
+        var bad: u8 = 0;
+        for (args[2..]) |path| {
+            const bytes = readFile(path) orelse {
+                err("cannot read {s}", .{path});
+                bad = 1;
+                continue;
+            };
+            var d = kfile.read(alloc, bytes) catch {
+                err("{s}: {s}", .{ path, msg.text() });
+                bad = 1;
+                continue;
+            };
+            defer d.deinit();
+            const back = kfile.write(&d) catch {
+                err("{s}: {s}", .{ path, msg.text() });
+                bad = 1;
+                continue;
+            };
+            // and through the text form
+            const text = ktext.print(&d, .{}) catch return refused();
+            var d2 = ktext.parse(alloc, text) catch {
+                err("{s}: its own text does not read back: {s}", .{ path, msg.text() });
+                bad = 1;
+                continue;
+            };
+            defer d2.deinit();
+            const back2 = kfile.write(&d2) catch return refused();
+            const labelled = ktext.print(&d, .{ .labels = true }) catch return refused();
+            var d3 = ktext.parse(alloc, labelled) catch {
+                err("{s}: its own labelled text does not read back: {s}", .{ path, msg.text() });
+                bad = 1;
+                continue;
+            };
+            defer d3.deinit();
+            const back3 = kfile.write(&d3) catch return refused();
+            const a = std.mem.eql(u8, back, bytes);
+            const b = std.mem.eql(u8, back2, bytes);
+            const c = std.mem.eql(u8, back3, bytes);
+            out("{s} {s}: version {d}, {s}, {d} pages, {d} operators, {d} events, {d} bytes; through text {s} ({d} bytes of text), through labelled text {s}", .{
+                if (a) "IDENTICAL" else "DIFFERENT", path, d.version, if (d.outer_nova) "nova form" else "bare form", d.pages.items.len, d.ops.items.len, d.events.items.len, bytes.len,
+                if (b) "IDENTICAL" else "DIFFERENT", text.len, if (c) "IDENTICAL" else "DIFFERENT",
+            });
+            if (!a or !b or !c) bad = 1;
+            alloc.free(back);
+            alloc.free(back2);
+            alloc.free(back3);
+            alloc.free(text);
+            alloc.free(labelled);
+            alloc.free(bytes);
+        }
+        return bad;
+    }
+
+    if (is(cmd, "classes")) {
+        out("{d} classes and {d} parameter lines from werkkzeug3's WerkClasses[]; {d} operators from Werkkzeug4's wz3_bitmap_ops.ops", .{ table.gen.counts.classes, table.gen.counts.params, table.gen.counts.wz4_ops });
+        for (table.gen.classes) |c| {
+            const drawn: []const u8 = if (c.output != table.kc_bitmap) "" else if (render.draws(c.id)) " drawn" else " REFUSED by name when drawn";
+            out("0x{x:0>2} {s}: makes kind {d}, inputs {d}..{d}, convention 0x{x:0>8}, packing \"{s}\", {d} panel lines{s}", .{ c.id, c.name, c.output, c.min_inputs, c.max_inputs, c.conv, c.packing, c.param_count, drawn });
+        }
+        return 0;
+    }
+
+    const o = options(args[2..]) orelse return 2;
+    const a = o.rest[0..o.n];
+
+    if (is(cmd, "info")) {
+        if (a.len != 1) return usage();
+        var d = load(a[0]) orelse return 1;
+        defer d.deinit();
+        out("{s}: werkkzeug3 project, version {d}, {s}; {d} pages, {d} operators, {d} events, {d} bytes after the document", .{ a[0], d.version, if (d.outer_nova) "nova form" else "bare form", d.pages.items.len, d.ops.items.len, d.events.items.len, d.tail.len });
+        var rb: [8192]u8 = undefined;
+        const rm = kfile.remarks(&d, &rb);
+        if (rm.count == 0) out("it is written the way werkkzeug3 writes it: nothing to remark", .{}) else out("{d} remark(s):\n{s}", .{ rm.count, rb[0..rm.len] });
+        var unknown: usize = 0;
+        for (d.ops.items) |op| {
+            if (table.byId(op.class) == null) unknown += 1;
+        }
+        if (unknown != 0) out("{d} operators are of a class werkkzeug3's table does not have; they are kept as they are", .{unknown});
+        return 0;
+    }
+    if (is(cmd, "text")) {
+        if (a.len != 1) return usage();
+        var d = load(a[0]) orelse return 1;
+        defer d.deinit();
+        const t = ktext.print(&d, .{ .labels = o.labels }) catch return refused();
+        _ = fwrite(t.ptr, 1, t.len, stdout);
+        return 0;
+    }
+    if (is(cmd, "pack")) {
+        if (a.len != 2) return usage();
+        const t = readFile(a[0]) orelse {
+            err("cannot read {s}", .{a[0]});
+            return 1;
+        };
+        var d = ktext.parse(alloc, t) catch return refused();
+        defer d.deinit();
+        const b = kfile.write(&d) catch return refused();
+        if (!writeFile(a[1], b)) {
+            err("cannot write {s}", .{a[1]});
+            return 1;
+        }
+        out("wrote {s}: {d} bytes, version {d}, {d} pages, {d} operators", .{ a[1], b.len, d.version, d.pages.items.len, d.ops.items.len });
+        return 0;
+    }
+    if (is(cmd, "textures")) {
+        if (a.len != 1) return usage();
+        var d = load(a[0]) orelse return 1;
+        defer d.deinit();
+        var net = graph.connect(&d) catch return refused();
+        defer net.deinit();
+        var drawable: usize = 0;
+        var not: usize = 0;
+        for (net.stores) |oi| {
+            const op = d.ops.items[oi];
+            var f = graph.collect(&d, &net, oi) catch {
+                // a store of something that is no texture (a mesh, a scene) is not this list's business
+                const top_is_texture = blk: {
+                    const cls = table.byId(op.class) orelse break :blk false;
+                    break :blk cls.output == table.kc_bitmap or cls.output == table.kc_any;
+                };
+                if (o.all and top_is_texture) out("NOT DRAWN\t{s}\t{s}\t{s}", .{ op.name.text(), d.pages.items[op.page].name.text(), msg.text() });
+                not += 1;
+                continue;
+            };
+            defer f.deinit();
+            drawable += 1;
+            out("{d}\t{s}\t{s}", .{ f.nodes.items.len, op.name.text(), d.pages.items[op.page].name.text() });
+        }
+        err("{d} named textures can be handed to the drawing code; {d} other named operators (other kinds of things, or not drawable by the editor's rules)", .{ drawable, not });
+        return 0;
+    }
+    if (is(cmd, "graph")) {
+        if (a.len != 2 and a.len != 3) return usage();
+        var d = load(a[0]) orelse return 1;
+        defer d.deinit();
+        var net = graph.connect(&d) catch return refused();
+        defer net.deinit();
+        const root = findTexture(&d, &net, a[1]) orelse return 1;
+        var f = graph.collect(&d, &net, root) catch return refused();
+        defer f.deinit();
+        const t = stg.printText(&f) catch return refused();
+        _ = fwrite(t.ptr, 1, t.len, stdout);
+        if (a.len == 3) {
+            const b = stg.pack(&f) catch return refused();
+            if (!writeFile(a[2], b)) {
+                err("cannot write {s}", .{a[2]});
+                return 1;
+            }
+            err("wrote {s}: {d} operators, {d} bytes packed, {d} bytes as text", .{ a[2], f.nodes.items.len, b.len, t.len });
+        }
+        return 0;
+    }
+    if (is(cmd, "draw")) {
+        if (a.len != 3) return usage();
+        var d = load(a[0]) orelse return 1;
+        defer d.deinit();
+        var net = graph.connect(&d) catch return refused();
+        defer net.deinit();
+        const root = findTexture(&d, &net, a[1]) orelse return 1;
+        var f = graph.collect(&d, &net, root) catch return refused();
+        defer f.deinit();
+        var pic = drawOne(&f, &o) catch return refused();
+        defer pic.deinit();
+        if (!savePicture(a[2], &pic, o.as_png)) return 1;
+        said(&pic, a[1]);
+        return 0;
+    }
+    if (is(cmd, "drawall")) {
+        if (a.len != 2) return usage();
+        var d = load(a[0]) orelse return 1;
+        defer d.deinit();
+        var net = graph.connect(&d) catch return refused();
+        defer net.deinit();
+        var index: std.ArrayList(u8) = .empty;
+        var drawn: usize = 0;
+        var refused_n: usize = 0;
+        var with_text: usize = 0;
+        var k: usize = 0;
+        var line: [1400]u8 = undefined;
+        for (net.stores) |oi| {
+            const op = d.ops.items[oi];
+            var f = graph.collect(&d, &net, oi) catch continue;
+            defer f.deinit();
+            k += 1;
+            var pb: [4096]u8 = undefined;
+            const path = std.fmt.bufPrint(&pb, "{s}/{d:0>4}.{s}", .{ a[1], k, if (o.as_png) "png" else "raw" }) catch return usage();
+            if (drawOne(&f, &o)) |pic_c| {
+                var pic = pic_c;
+                defer pic.deinit();
+                if (!savePicture(path, &pic, o.as_png)) return 1;
+                drawn += 1;
+                if (pic.text_handed_on != 0) with_text += 1;
+                const l = std.fmt.bufPrint(&line, "{d:0>4}\tdrawn\t{s}\t{d}\t{d}\t{d}\t{d}\t\n", .{ k, op.name.text(), f.nodes.items.len, pic.w, pic.h, pic.text_handed_on }) catch return usage();
+                index.appendSlice(alloc, l) catch return 1;
+            } else |_| {
+                refused_n += 1;
+                const l = std.fmt.bufPrint(&line, "{d:0>4}\trefused\t{s}\t{d}\t0\t0\t0\t{s}\n", .{ k, op.name.text(), f.nodes.items.len, msg.text() }) catch return usage();
+                index.appendSlice(alloc, l) catch return 1;
+            }
+        }
+        var pb: [4096]u8 = undefined;
+        const ip = std.fmt.bufPrint(&pb, "{s}/index.tsv", .{a[1]}) catch return usage();
+        if (!writeFile(ip, index.items)) {
+            err("cannot write {s}", .{ip});
+            return 1;
+        }
+        out("{d} named textures: {d} drawn ({d} of them with Text operators NOT drawn, their input handed on), {d} refused with a sentence; see {s}", .{ k, drawn, with_text, refused_n, ip });
+        return 0;
+    }
+    if (is(cmd, "portable")) {
+        if (a.len != 1) return usage();
+        var d = load(a[0]) orelse return 1;
+        defer d.deinit();
+        var net = graph.connect(&d) catch return refused();
+        defer net.deinit();
+        var total: usize = 0;
+        var good: usize = 0;
+        var not_portable: usize = 0;
+        var wrong: usize = 0;
+        var text_bytes: usize = 0;
+        var packed_bytes: usize = 0;
+        for (net.stores) |oi| {
+            var f = graph.collect(&d, &net, oi) catch continue;
+            defer f.deinit();
+            total += 1;
+            const t = stg.printText(&f) catch {
+                not_portable += 1;
+                out("NOT PORTABLE\t{s}\t{s}", .{ d.ops.items[oi].name.text(), msg.text() });
+                continue;
+            };
+            defer alloc.free(t);
+            const p = stg.pack(&f) catch return refused();
+            defer alloc.free(p);
+            // text read back packs to the same bytes; the bytes read back type the same text
+            var f2 = stg.parse(alloc, t) catch {
+                wrong += 1;
+                out("WRONG\t{s}\tits own typed text is refused: {s}", .{ d.ops.items[oi].name.text(), msg.text() });
+                continue;
+            };
+            defer f2.deinit();
+            const p2 = stg.pack(&f2) catch return refused();
+            defer alloc.free(p2);
+            var f3 = stg.parse(alloc, p) catch {
+                wrong += 1;
+                out("WRONG\t{s}\tits own packed graph is refused: {s}", .{ d.ops.items[oi].name.text(), msg.text() });
+                continue;
+            };
+            defer f3.deinit();
+            const t3 = stg.printText(&f3) catch return refused();
+            defer alloc.free(t3);
+            if (std.mem.eql(u8, p, p2) and std.mem.eql(u8, t, t3)) {
+                good += 1;
+                text_bytes += t.len;
+                packed_bytes += p.len;
+            } else {
+                wrong += 1;
+                out("WRONG\t{s}\tthe forms do not agree", .{d.ops.items[oi].name.text()});
+            }
+        }
+        out("{d} named textures: {d} through typed text and the packed graph and back, the same both ways ({d} bytes of text, {d} bytes packed); {d} cannot be said in the portable forms; {d} wrong", .{ total, good, text_bytes, packed_bytes, not_portable, wrong });
+        return if (wrong == 0) 0 else 1;
+    }
+    if (is(cmd, "verify")) {
+        if (a.len != 2) return usage();
+        var d = load(a[0]) orelse return 1;
+        defer d.deinit();
+        const man = readFile(a[1]) orelse {
+            err("cannot read {s}", .{a[1]});
+            return 1;
+        };
+        var net = graph.connect(&d) catch return refused();
+        defer net.deinit();
+        var same: usize = 0;
+        var differ: usize = 0;
+        var refused_n: usize = 0;
+        var missing: usize = 0;
+        var text_refused: usize = 0;
+        var lines = std.mem.splitScalar(u8, man, '\n');
+        var n: usize = 0;
+        while (lines.next()) |line| {
+            if (line.len == 0 or line[0] == '#') continue;
+            var cols = std.mem.splitScalar(u8, line, '\t');
+            const want_hex = cols.next() orelse continue;
+            _ = cols.next();
+            _ = cols.next();
+            const name = cols.rest();
+            if (want_hex.len != 64 or name.len == 0) {
+                err("{s}: a line that is not SHA-256, two numbers and a name: {s}", .{ a[1], line });
+                return 1;
+            }
+            n += 1;
+            const root = net.store(&d, name) orelse {
+                missing += 1;
+                out("MISSING\t{s}", .{name});
+                continue;
+            };
+            var f = graph.collect(&d, &net, root) catch {
+                refused_n += 1;
+                out("REFUSED\t{s}\t{s}", .{ name, msg.text() });
+                continue;
+            };
+            defer f.deinit();
+            var pic = drawOne(&f, &o) catch {
+                if (std.mem.indexOf(u8, msg.text(), "Text is not built yet") != null) {
+                    text_refused += 1;
+                } else {
+                    refused_n += 1;
+                    out("REFUSED\t{s}\t{s}", .{ name, msg.text() });
+                }
+                continue;
+            };
+            defer pic.deinit();
+            if (o.control and n == 7) pic.rgba[5] ^= 1;
+            var h = std.crypto.hash.sha2.Sha256.init(.{});
+            var hd: [8]u8 = undefined;
+            std.mem.writeInt(i32, hd[0..4], @intCast(pic.w), .little);
+            std.mem.writeInt(i32, hd[4..8], @intCast(pic.h), .little);
+            h.update(&hd);
+            var i: usize = 0;
+            const px = @as(usize, pic.w) * pic.h;
+            while (i < px) : (i += 1) h.update(pic.rgba[i * 4 ..][0..3]);
+            var dig: [32]u8 = undefined;
+            h.final(&dig);
+            const got = std.fmt.bytesToHex(dig, .lower);
+            if (std.mem.eql(u8, &got, want_hex)) {
+                same += 1;
+            } else {
+                differ += 1;
+                out("DIFFERENT\t{s}\t{s}", .{ name, got });
+            }
+        }
+        out("{d} textures in the manifest: {d} drawn to the same picture (SHA-256), {d} different, {d} refused because Text is not built yet, {d} refused otherwise, {d} not in the file", .{ n, same, differ, text_refused, refused_n, missing });
+        return if (differ == 0 and refused_n == 0 and missing == 0 and (text_refused == 0 or o.lim.text == .refuse)) 0 else 1;
+    }
+    if (is(cmd, "drawgraph") or is(cmd, "convert")) {
+        if (a.len != 2) return usage();
+        const b = readFile(a[0]) orelse {
+            err("cannot read {s}", .{a[0]});
+            return 1;
+        };
+        var f = stg.parse(alloc, b) catch return refused();
+        defer f.deinit();
+        if (is(cmd, "convert")) {
+            const packed_in = b.len >= 3 and std.mem.eql(u8, b[0..3], "STG");
+            const t = (if (packed_in) stg.printText(&f) else stg.pack(&f)) catch return refused();
+            if (!writeFile(a[1], t)) {
+                err("cannot write {s}", .{a[1]});
+                return 1;
+            }
+            out("wrote {s}: {d} operators, {d} bytes {s}", .{ a[1], f.nodes.items.len, t.len, if (packed_in) "of typed text" else "packed" });
+            return 0;
+        }
+        var pic = drawOne(&f, &o) catch return refused();
+        defer pic.deinit();
+        if (!savePicture(a[1], &pic, o.as_png)) return 1;
+        said(&pic, a[0]);
+        return 0;
+    }
+    if (is(cmd, "edits")) {
+        if (a.len != 3) return usage();
+        const seed = std.fmt.parseInt(u64, a[1], 10) catch {
+            err("the seed {s} is not a whole number", .{a[1]});
+            return 2;
+        };
+        const count = std.fmt.parseInt(usize, a[2], 10) catch {
+            err("the count {s} is not a whole number", .{a[2]});
+            return 2;
+        };
+        return edits(a[0], seed, count, o.control);
+    }
+    _ = capi.version_text;
+    return usage();
+}

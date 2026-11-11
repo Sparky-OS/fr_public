@@ -1,0 +1,597 @@
+//! capi: the core's C interface (include/stereo_werkkzeug.h). Every front end goes through it: the KDE
+//! editor, the partners' server, the command line and the WebAssembly module.
+//!
+//! A function that can refuse returns 0 when it did what it is for and 1 when it did not; swz_message()
+//! then holds the reason as a sentence. Nothing prints and nothing is silently replaced by something else.
+const std = @import("std");
+const msg = @import("msg.zig");
+const kfile = @import("kfile.zig");
+const ktext = @import("ktext.zig");
+const journal = @import("journal.zig");
+const graph = @import("graph.zig");
+const stg = @import("stg.zig");
+const render = @import("render.zig");
+const table = @import("table.zig");
+
+const alloc = std.heap.c_allocator;
+extern "c" fn free(p: ?*anyopaque) void;
+
+pub const version_text = "Stereo Werkkzeug core 0.2 (operators by Farbrausch)";
+
+pub const Handle = struct {
+    s: journal.Session,
+    net: ?graph.Net = null,
+
+    fn stale(h: *Handle) void {
+        if (h.net) |*n| n.deinit();
+        h.net = null;
+    }
+    fn connected(h: *Handle) msg.Refused!*const graph.Net {
+        if (h.net == null) h.net = try graph.connect(&h.s.doc);
+        return &h.net.?;
+    }
+};
+
+fn ok(r: msg.Refused!void) c_int {
+    r catch return 1;
+    return 0;
+}
+
+fn give(bytes: []u8, out: *?[*]u8, len: *usize) void {
+    out.* = bytes.ptr;
+    len.* = bytes.len;
+}
+
+export fn swz_version() [*:0]const u8 {
+    return version_text;
+}
+
+threadlocal var message_z: [1025]u8 = undefined;
+export fn swz_message() [*:0]const u8 {
+    const t = msg.text();
+    @memcpy(message_z[0..t.len], t);
+    message_z[t.len] = 0;
+    return @ptrCast(&message_z);
+}
+
+export fn swz_free(p: ?*anyopaque) void {
+    free(p);
+}
+
+// ---- documents ------------------------------------------------------------------------------------------------
+
+fn wrap(doc: kfile.Doc) ?*Handle {
+    const h = alloc.create(Handle) catch {
+        var d = doc;
+        d.deinit();
+        msg.set("out of memory for the document", .{});
+        return null;
+    };
+    h.* = .{ .s = journal.Session.init(doc) };
+    return h;
+}
+
+export fn swz_open_k(bytes: [*]const u8, len: usize) ?*Handle {
+    const d = kfile.read(alloc, bytes[0..len]) catch return null;
+    return wrap(d);
+}
+
+export fn swz_open_text(text: [*]const u8, len: usize) ?*Handle {
+    const d = ktext.parse(alloc, text[0..len]) catch return null;
+    return wrap(d);
+}
+
+fn emptyDoc() msg.Refused!kfile.Doc {
+    var d = kfile.Doc.initEmpty(alloc);
+    errdefer d.deinit();
+    var p: kfile.Page = .{};
+    errdefer p.free(alloc);
+    p.name = try kfile.Str.make(alloc, "start");
+    p.owner = try kfile.Str.make(alloc, "");
+    p.next_owner = try kfile.Str.make(alloc, "");
+    d.pages.append(alloc, p) catch return msg.oom("the document");
+    p = .{}; // the document owns it now
+    d.demo_name = try kfile.Str.make(alloc, "");
+    d.song_name = try kfile.Str.make(alloc, "");
+    d.sample_name = try kfile.Str.make(alloc, "");
+    return d;
+}
+
+/// An empty document with one page, in the form werkkzeug3 itself saves (version 14).
+export fn swz_new() ?*Handle {
+    const d = emptyDoc() catch return null;
+    return wrap(d);
+}
+
+export fn swz_close(h: ?*Handle) void {
+    const x = h orelse return;
+    x.stale();
+    x.s.deinit();
+    alloc.destroy(x);
+}
+
+export fn swz_write_k(h: *Handle, out: *?[*]u8, len: *usize) c_int {
+    if (h.s.open != null) {
+        msg.set("a step is open; commit or cancel it before the document is written", .{});
+        return 1;
+    }
+    const b = kfile.write(&h.s.doc) catch return 1;
+    give(b, out, len);
+    return 0;
+}
+
+export fn swz_write_text(h: *Handle, labels: c_int, out: *?[*]u8, len: *usize) c_int {
+    const b = ktext.print(&h.s.doc, .{ .labels = labels != 0 }) catch return 1;
+    give(b, out, len);
+    return 0;
+}
+
+/// What a reader should know about the file as it was read; *count is 0 for a file werkkzeug3 would write the same.
+export fn swz_remarks(h: *Handle, out: *?[*]u8, len: *usize, count: *u32) c_int {
+    const buf = alloc.alloc(u8, 16384) catch {
+        msg.set("out of memory for the remarks", .{});
+        return 1;
+    };
+    const r = kfile.remarks(&h.s.doc, buf);
+    out.* = buf.ptr;
+    len.* = r.len;
+    count.* = @intCast(r.count);
+    return 0;
+}
+
+// ---- reading a document -------------------------------------------------------------------------------------------
+
+pub const DocInfo = extern struct { version: u32, outer_nova: u32, pages: u32, ops: u32, events: u32, tail_bytes: u32 };
+
+export fn swz_doc_info(h: *Handle, out: *DocInfo) void {
+    const d = &h.s.doc;
+    out.* = .{ .version = d.version, .outer_nova = @intFromBool(d.outer_nova), .pages = @intCast(d.pages.items.len), .ops = @intCast(d.ops.items.len), .events = @intCast(d.events.items.len), .tail_bytes = @intCast(d.tail.len) };
+}
+
+pub const PageInfo = extern struct { name: [*]const u8, name_len: u32, ops: u32, shows_scratch: u32, has_scratch: u32 };
+
+export fn swz_page_info(h: *Handle, page: u32, out: *PageInfo) c_int {
+    const d = &h.s.doc;
+    if (page >= d.pages.items.len) {
+        msg.set("there is no page {d}", .{page});
+        return 1;
+    }
+    const p = d.pages.items[page];
+    out.* = .{ .name = p.name.raw.ptr, .name_len = p.name.len, .ops = d.shownCount(page), .shows_scratch = @intFromBool(p.showsScratch()), .has_scratch = @intFromBool(p.head[5] != 0) };
+    return 0;
+}
+
+pub const OpInfo = extern struct {
+    id: u32,
+    class: u32,
+    page: u32,
+    x: i32,
+    y: i32,
+    width: i32,
+    conv: u32,
+    scratch: u32,
+    bypass: u32,
+    hide: u32,
+    name: [*]const u8,
+    name_len: u32,
+    word_count: u32,
+    words: [*]const u32,
+    link_count: u32,
+    string_count: u32,
+    /// 0 when the editor's rules find nothing wrong; otherwise why it is not drawn (swz_why_text).
+    why: u32,
+    input_count: u32,
+};
+
+/// The operator at this place in the file (0 .. ops-1). The pointers are good until the next change.
+export fn swz_op_at(h: *Handle, index: u32, out: *OpInfo) c_int {
+    const d = &h.s.doc;
+    if (index >= d.ops.items.len) {
+        msg.set("there is no operator at place {d}; the document has {d}", .{ index, d.ops.items.len });
+        return 1;
+    }
+    const net = h.connected() catch return 1;
+    const o = d.ops.items[index];
+    out.* = .{
+        .id = o.id,
+        .class = o.class,
+        .page = o.page,
+        .x = @bitCast(o.x),
+        .y = @bitCast(o.y),
+        .width = @bitCast(o.width),
+        .conv = o.conv,
+        .scratch = o.scratch,
+        .bypass = o.bypass,
+        .hide = o.hide,
+        .name = o.name.raw.ptr,
+        .name_len = o.name.len,
+        .word_count = @intCast(o.words.len),
+        .words = o.words.ptr,
+        .link_count = @intCast(o.links.len),
+        .string_count = @intCast(o.strings.len),
+        .why = @intFromEnum(net.why[index]),
+        .input_count = net.count[index],
+    };
+    return 0;
+}
+
+/// The place in the file of the operator with this id, or -1.
+export fn swz_op_index(h: *Handle, id: u32) i64 {
+    return if (h.s.doc.indexOfId(id)) |i| @intCast(i) else -1;
+}
+
+/// The ids of the operators that feed the operator at this place, left to right; returns how many there are.
+export fn swz_op_inputs(h: *Handle, index: u32, out: [*]u32, max: u32) u32 {
+    const net = h.connected() catch return 0;
+    if (index >= h.s.doc.ops.items.len) return 0;
+    const ins = net.inputs(index);
+    for (ins[0..@min(ins.len, max)], 0..) |x, i| out[i] = h.s.doc.ops.items[x].id;
+    return @intCast(ins.len);
+}
+
+fn strOut(s: kfile.Str, out: *[*]const u8, len: *u32) void {
+    out.* = s.raw.ptr;
+    len.* = s.len;
+}
+
+export fn swz_op_link(h: *Handle, id: u32, k: u32, out: *[*]const u8, len: *u32) c_int {
+    const i = h.s.doc.indexOfId(id) orelse {
+        msg.set("there is no operator {d}", .{id});
+        return 1;
+    };
+    const o = h.s.doc.ops.items[i];
+    if (k >= o.links.len) {
+        msg.set("operator {d} has {d} links; link {d} does not exist", .{ id, o.links.len, k });
+        return 1;
+    }
+    strOut(o.links[k], out, len);
+    return 0;
+}
+
+export fn swz_op_string(h: *Handle, id: u32, k: u32, out: *[*]const u8, len: *u32) c_int {
+    const i = h.s.doc.indexOfId(id) orelse {
+        msg.set("there is no operator {d}", .{id});
+        return 1;
+    };
+    const o = h.s.doc.ops.items[i];
+    if (k >= o.strings.len) {
+        msg.set("operator {d} has {d} strings; string {d} does not exist", .{ id, o.strings.len, k });
+        return 1;
+    }
+    strOut(o.strings[k], out, len);
+    return 0;
+}
+
+export fn swz_why_text(why: u32) [*:0]const u8 {
+    inline for (@typeInfo(graph.Why).@"enum".fields) |f| {
+        if (f.value == why) return comptime (@as(graph.Why, @enumFromInt(f.value)).text() ++ "")[0.. :0];
+    }
+    return "an unknown reason";
+}
+
+// ---- the operator table ---------------------------------------------------------------------------------------------
+
+pub const ClassInfo = extern struct {
+    name: [*:0]const u8,
+    id: u32,
+    output: u32,
+    min_inputs: u32,
+    max_inputs: u32,
+    conv: u32,
+    column: u32,
+    shortcut: u32,
+    packing: [*:0]const u8,
+    param_count: u32,
+    /// 1 when this build draws it, 0 when drawing it is refused by name.
+    draws: u32,
+};
+
+fn zstr(comptime s: []const u8) [*:0]const u8 {
+    return (s ++ "")[0.. :0];
+}
+
+const class_names = blk: {
+    @setEvalBranchQuota(100000);
+    var names: [table.gen.classes.len][*:0]const u8 = undefined;
+    var packs: [table.gen.classes.len][*:0]const u8 = undefined;
+    for (table.gen.classes, 0..) |c, i| {
+        names[i] = zstr(c.name);
+        packs[i] = zstr(c.packing);
+    }
+    break :blk .{ names, packs };
+};
+
+export fn swz_class_count() u32 {
+    return table.gen.classes.len;
+}
+
+export fn swz_class_at(i: u32, out: *ClassInfo) c_int {
+    if (i >= table.gen.classes.len) {
+        msg.set("there is no class number {d}; the table has {d}", .{ i, table.gen.classes.len });
+        return 1;
+    }
+    const c = table.gen.classes[i];
+    out.* = .{ .name = class_names[0][i], .id = c.id, .output = c.output, .min_inputs = c.min_inputs, .max_inputs = c.max_inputs, .conv = c.conv, .column = c.column, .shortcut = c.shortcut, .packing = class_names[1][i], .param_count = c.param_count, .draws = @intFromBool(c.output == table.kc_bitmap and render.draws(c.id)) };
+    return 0;
+}
+
+pub const ParamInfo = extern struct {
+    kind: u32,
+    label: [*:0]const u8,
+    offset: i32,
+    zones: i32,
+    def: f64,
+    min: f64,
+    max: f64,
+    step: f64,
+    choices: [*:0]const u8,
+    def_text: [*:0]const u8,
+};
+
+const param_strs = blk: {
+    @setEvalBranchQuota(400000);
+    var labels: [table.gen.params.len][*:0]const u8 = undefined;
+    var choices: [table.gen.params.len][*:0]const u8 = undefined;
+    var defs: [table.gen.params.len][*:0]const u8 = undefined;
+    for (table.gen.params, 0..) |p, i| {
+        labels[i] = zstr(p.label);
+        choices[i] = zstr(p.choices);
+        defs[i] = zstr(p.def_text);
+    }
+    break :blk .{ labels, choices, defs };
+};
+
+/// Line `k` of the parameter panel of class number `i`.
+export fn swz_class_param(i: u32, k: u32, out: *ParamInfo) c_int {
+    if (i >= table.gen.classes.len or k >= table.gen.classes[i].param_count) {
+        msg.set("class number {d} has no parameter line {d}", .{ i, k });
+        return 1;
+    }
+    const n = table.gen.classes[i].first_param + k;
+    const p = table.gen.params[n];
+    out.* = .{ .kind = @intFromEnum(p.kind), .label = param_strs[0][n], .offset = p.offset, .zones = p.zones, .def = if (p.def.len != 0) p.def[0] else std.math.nan(f64), .min = p.min, .max = p.max, .step = p.step, .choices = param_strs[1][n], .def_text = param_strs[2][n] };
+    return 0;
+}
+
+// ---- the journal ------------------------------------------------------------------------------------------------------
+
+export fn swz_partner_mode(h: *Handle) u32 {
+    return @intFromEnum(h.s.partner_mode);
+}
+
+/// Record the person's choice of how partners work (1 apply and show, 2 suggest only, 3 ask each time).
+/// 0, "not chosen", cannot be set: the choice is the person's and is made once, from all three.
+export fn swz_set_partner_mode(h: *Handle, mode: u32) c_int {
+    if (mode < 1 or mode > 3) {
+        msg.set("the partner mode is 1 (apply and show), 2 (suggest only) or 3 (ask each time), not {d}", .{mode});
+        return 1;
+    }
+    if (h.s.held) {
+        msg.set("a partner's suggestion waits for the person's answer; take it or drop it first", .{});
+        return 1;
+    }
+    h.s.partner_mode = @enumFromInt(mode);
+    return 0;
+}
+
+export fn swz_begin(h: *Handle, author_kind: u32, author: [*:0]const u8, label: [*:0]const u8) c_int {
+    if (author_kind > 1) {
+        msg.set("an author is a person (0) or a partner (1), not {d}", .{author_kind});
+        return 1;
+    }
+    return ok(h.s.begin(@enumFromInt(author_kind), std.mem.sliceTo(author, 0), std.mem.sliceTo(label, 0)));
+}
+
+/// Close the open step. *result: 0 it changed nothing and was dropped, 1 applied, 2 held as a partner's
+/// suggestion for the person (swz_take or swz_drop).
+export fn swz_commit(h: *Handle, result: *u32) c_int {
+    const r = h.s.commit() catch {
+        h.stale();
+        return 1;
+    };
+    result.* = @intFromEnum(r);
+    h.stale();
+    return 0;
+}
+
+export fn swz_cancel(h: *Handle) c_int {
+    defer h.stale();
+    return ok(h.s.cancel());
+}
+export fn swz_undo(h: *Handle) c_int {
+    defer h.stale();
+    return ok(h.s.undo());
+}
+export fn swz_redo(h: *Handle) c_int {
+    defer h.stale();
+    return ok(h.s.redo());
+}
+export fn swz_take(h: *Handle) c_int {
+    defer h.stale();
+    return ok(h.s.take());
+}
+export fn swz_drop(h: *Handle) c_int {
+    defer h.stale();
+    return ok(h.s.drop());
+}
+
+pub const JournalInfo = extern struct { steps: u32, applied: u32, open: u32, held: u32 };
+
+export fn swz_journal_info(h: *Handle, out: *JournalInfo) void {
+    out.* = .{ .steps = @intCast(h.s.steps.items.len), .applied = @intCast(h.s.applied), .open = @intFromBool(h.s.open != null), .held = @intFromBool(h.s.held) };
+}
+
+pub const StepInfo = extern struct { author_kind: u32, author: [*]const u8, author_len: u32, label: [*]const u8, label_len: u32, changes: u32, applied: u32 };
+
+export fn swz_step_at(h: *Handle, i: u32, out: *StepInfo) c_int {
+    if (i >= h.s.steps.items.len) {
+        msg.set("the journal has {d} steps; step {d} does not exist", .{ h.s.steps.items.len, i });
+        return 1;
+    }
+    const st = h.s.steps.items[i];
+    out.* = .{ .author_kind = @intFromEnum(st.kind), .author = st.author.ptr, .author_len = @intCast(st.author.len), .label = st.label.ptr, .label_len = @intCast(st.label.len), .changes = @intCast(st.changes.items.len), .applied = @intFromBool(i < h.s.applied) };
+    return 0;
+}
+
+// ---- changes (inside a step) --------------------------------------------------------------------------------------------
+
+export fn swz_set_words(h: *Handle, id: u32, first: u32, values: [*]const u32, count: u32) c_int {
+    defer h.stale();
+    return ok(h.s.setWords(id, first, values[0..count]));
+}
+export fn swz_set_name(h: *Handle, id: u32, name: [*]const u8, len: u32) c_int {
+    defer h.stale();
+    return ok(h.s.setName(id, name[0..len]));
+}
+export fn swz_set_link(h: *Handle, id: u32, k: u32, name: [*]const u8, len: u32) c_int {
+    defer h.stale();
+    return ok(h.s.setLink(id, k, name[0..len]));
+}
+export fn swz_set_string(h: *Handle, id: u32, k: u32, text: [*]const u8, len: u32) c_int {
+    defer h.stale();
+    return ok(h.s.setString(id, k, text[0..len]));
+}
+export fn swz_place(h: *Handle, id: u32, x: i32, y: i32, width: i32) c_int {
+    defer h.stale();
+    return ok(h.s.place(id, x, y, width));
+}
+export fn swz_set_bypass(h: *Handle, id: u32, on: c_int) c_int {
+    defer h.stale();
+    return ok(h.s.setBypass(id, on != 0));
+}
+export fn swz_set_hide(h: *Handle, id: u32, on: c_int) c_int {
+    defer h.stale();
+    return ok(h.s.setHide(id, on != 0));
+}
+
+/// Add an operator of a werkkzeug3 class with the parameters a new operator has in werkkzeug3's own panel.
+export fn swz_add_op(h: *Handle, class: u32, page: u32, x: i32, y: i32, width: i32, name: [*]const u8, name_len: u32, id_out: *u32) c_int {
+    defer h.stale();
+    const cls = table.byId(class) orelse {
+        msg.set("0x{x} is not a class of werkkzeug3", .{class});
+        return 1;
+    };
+    var words: [256]u32 = undefined;
+    const n = kfile.convData(cls.conv);
+    table.defaultWords(cls, words[0..n]);
+    id_out.* = h.s.addOp(.{ .class = class, .conv = cls.conv, .page = page, .x = x, .y = y, .width = width, .words = words[0..n], .name = name[0..name_len] }) catch return 1;
+    return 0;
+}
+export fn swz_remove_op(h: *Handle, id: u32) c_int {
+    defer h.stale();
+    return ok(h.s.removeOp(id));
+}
+export fn swz_add_page(h: *Handle, name: [*]const u8, len: u32, index_out: *u32) c_int {
+    defer h.stale();
+    index_out.* = h.s.addPage(name[0..len]) catch return 1;
+    return 0;
+}
+export fn swz_rename_page(h: *Handle, page: u32, name: [*]const u8, len: u32) c_int {
+    defer h.stale();
+    return ok(h.s.renamePage(page, name[0..len]));
+}
+export fn swz_remove_page(h: *Handle, page: u32) c_int {
+    defer h.stale();
+    return ok(h.s.removePage(page));
+}
+
+// ---- textures -------------------------------------------------------------------------------------------------------------
+
+/// The ids of the named operators that stand for a texture the editor's rules allow to be drawn, in the order
+/// of werkkzeug3's store list (by name). The caller frees *ids with swz_free.
+export fn swz_textures(h: *Handle, ids: *?[*]u32, count: *u32) c_int {
+    const net = h.connected() catch return 1;
+    const d = &h.s.doc;
+    const out = alloc.alloc(u32, @max(net.stores.len, 1)) catch {
+        msg.set("out of memory for the list of textures", .{});
+        return 1;
+    };
+    var n: u32 = 0;
+    for (net.stores) |oi| {
+        if (graph.isTexture(d, net, oi)) {
+            out[n] = d.ops.items[oi].id;
+            n += 1;
+        }
+    }
+    ids.* = out.ptr;
+    count.* = n;
+    return 0;
+}
+
+pub const Limits = extern struct {
+    memory_mb: u32,
+    seconds: f64,
+    /// 0 a graph with a Text operator is refused by name; 1 Text hands its input on and the picture says how many did
+    text_rule: u32,
+    /// 0 draw in this process; 1 draw in a process of its own (the time limit then also ends a running operator)
+    apart: u32,
+};
+
+pub const Picture = extern struct { width: u32, height: u32, rgba: ?[*]u8, ops: u32, text_handed_on: u32, seconds: f64, peak_bytes: u64 };
+
+fn limits(l: *const Limits) msg.Refused!render.Limits {
+    if (l.text_rule > 1) return msg.refuse("the text rule is 0 (refuse) or 1 (hand on), not {d}", .{l.text_rule});
+    return .{ .memory_mb = l.memory_mb, .seconds = l.seconds, .text = @enumFromInt(l.text_rule) };
+}
+
+fn drawFlat(f: *const graph.Flat, l: *const Limits, out: *Picture) c_int {
+    const lim = limits(l) catch return 1;
+    var pic = (if (l.apart != 0) render.drawApart(alloc, f, lim) else render.draw(alloc, f, lim)) catch return 1;
+    out.* = .{ .width = pic.w, .height = pic.h, .rgba = pic.rgba.ptr, .ops = pic.ops, .text_handed_on = pic.text_handed_on, .seconds = pic.seconds, .peak_bytes = pic.peak_bytes };
+    pic.rgba = &.{};
+    return 0;
+}
+
+fn flatOf(h: *Handle, id: u32) msg.Refused!graph.Flat {
+    const net = try h.connected();
+    const i = h.s.doc.indexOfId(id) orelse return msg.refuse("there is no operator {d}", .{id});
+    return graph.collect(&h.s.doc, net, @intCast(i));
+}
+
+/// Draw the texture the operator `id` stands for. The caller frees out->rgba with swz_free.
+export fn swz_draw(h: *Handle, id: u32, l: *const Limits, out: *Picture) c_int {
+    var f = flatOf(h, id) catch return 1;
+    defer f.deinit();
+    return drawFlat(&f, l, out);
+}
+
+/// The texture's operators as typed text (the form the stereo texture module reads).
+export fn swz_graph_text(h: *Handle, id: u32, out: *?[*]u8, len: *usize) c_int {
+    var f = flatOf(h, id) catch return 1;
+    defer f.deinit();
+    const t = stg.printText(&f) catch return 1;
+    give(t, out, len);
+    return 0;
+}
+
+/// The texture's operators as a packed graph (STG2).
+export fn swz_graph_pack(h: *Handle, id: u32, out: *?[*]u8, len: *usize) c_int {
+    var f = flatOf(h, id) catch return 1;
+    defer f.deinit();
+    const t = stg.pack(&f) catch return 1;
+    give(t, out, len);
+    return 0;
+}
+
+/// How many operators the texture of `id` has, or -1 with a message.
+export fn swz_graph_size(h: *Handle, id: u32) i64 {
+    var f = flatOf(h, id) catch return -1;
+    defer f.deinit();
+    return @intCast(f.nodes.items.len);
+}
+
+/// Draw a graph given as typed text or as a packed graph.
+export fn swz_draw_graph(bytes: [*]const u8, len: usize, l: *const Limits, out: *Picture) c_int {
+    var f = stg.parse(alloc, bytes[0..len]) catch return 1;
+    defer f.deinit();
+    return drawFlat(&f, l, out);
+}
+
+/// Typed text to a packed graph, or a packed graph to typed text (to_text != 0).
+export fn swz_graph_convert(bytes: [*]const u8, len: usize, to_text: c_int, out: *?[*]u8, out_len: *usize) c_int {
+    var f = stg.parse(alloc, bytes[0..len]) catch return 1;
+    defer f.deinit();
+    const t = (if (to_text != 0) stg.printText(&f) else stg.pack(&f)) catch return 1;
+    give(t, out, out_len);
+    return 0;
+}

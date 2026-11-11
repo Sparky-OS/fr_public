@@ -1,0 +1,356 @@
+/* The C interface, used the way a front end uses it. Every check compares with a value worked out
+ * beforehand; a failed check prints its line and the core's message, and the program ends with 1.
+ *
+ *   capi_test KKRIEGER.k [OUT.k]      OUT.k: the small project the test builds, kept for a look
+ */
+#define _POSIX_C_SOURCE 200809L
+#include "stereo_werkkzeug.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+
+static int checks = 0, failed = 0;
+#define CHECK(cond) do { checks++; if (!(cond)) { failed++; printf("FAILED line %d: %s   [message: %s]\n", __LINE__, #cond, swz_message()); } } while (0)
+#define SAYS(word) (strstr(swz_message(), word) != NULL)
+
+static uint8_t *slurp(const char *path, size_t *len)
+{
+  FILE *f = fopen(path, "rb");
+  if (!f) return NULL;
+  fseek(f, 0, SEEK_END);
+  long n = ftell(f);
+  fseek(f, 0, SEEK_SET);
+  uint8_t *b = malloc((size_t) n + 1);
+  if (fread(b, 1, (size_t) n, f) != (size_t) n) { fclose(f); free(b); return NULL; }
+  fclose(f);
+  *len = (size_t) n;
+  return b;
+}
+
+static double now(void)
+{
+  struct timespec ts;
+  clock_gettime(CLOCK_MONOTONIC, &ts);
+  return (double) ts.tv_sec + (double) ts.tv_nsec / 1e9;
+}
+
+static int same_file(swz_doc *d, const uint8_t *want, size_t want_len)
+{
+  uint8_t *b = NULL;
+  size_t n = 0;
+  if (swz_write_k(d, &b, &n) != 0) return 0;
+  int same = n == want_len && memcmp(b, want, n) == 0;
+  swz_free(b);
+  return same;
+}
+
+int main(int argc, char **argv)
+{
+  if (argc < 2) { fprintf(stderr, "usage: capi_test KKRIEGER.k [OUT.k]\n"); return 2; }
+  size_t klen = 0;
+  uint8_t *k = slurp(argv[1], &klen);
+  if (!k) { fprintf(stderr, "cannot read %s\n", argv[1]); return 2; }
+  const swz_limits_t lim = { 256, 30.0, 0, 0 };
+
+  /* ---- read and write ---- */
+  swz_doc *d = swz_open_k(k, klen);
+  CHECK(d != NULL);
+  if (!d) return 1;
+  CHECK(same_file(d, k, klen));
+  swz_doc_info_t di;
+  swz_doc_info(d, &di);
+  CHECK(di.version == 13 && di.outer_nova == 1 && di.pages == 217 && di.ops == 29347 && di.events == 53);
+  uint32_t remarks = 99;
+  char *rt = NULL;
+  size_t rl = 0;
+  CHECK(swz_remarks(d, &rt, &rl, &remarks) == 0 && remarks == 0);
+  swz_free(rt);
+
+  /* through the text form and back */
+  {
+    char *t = NULL;
+    size_t tl = 0;
+    CHECK(swz_write_text(d, 1, &t, &tl) == 0 && tl > klen / 2);
+    swz_doc *d2 = swz_open_text(t, tl);
+    CHECK(d2 != NULL);
+    if (d2) { CHECK(same_file(d2, k, klen)); swz_close(d2); }
+    /* text cut short is refused, never half read */
+    CHECK(swz_open_text(t, tl / 2) == NULL && SAYS("line"));
+    swz_free(t);
+  }
+
+  /* ---- refusals on files ---- */
+  CHECK(swz_open_k((const uint8_t *) "this is not a project file at all", 33) == NULL && SAYS("not a werkkzeug3 project"));
+  CHECK(swz_open_k(k, 0) == NULL && strlen(swz_message()) > 10);
+  {
+    /* cut at 300 places: every one is refused with a sentence, none crashes */
+    int refused = 0, with_sentence = 0;
+    for (int i = 0; i < 300; i++) {
+      size_t cut = (size_t) ((double) klen * i / 300.0);
+      swz_doc *x = swz_open_k(k, cut);
+      if (!x) { refused++; if (strlen(swz_message()) > 10) with_sentence++; } else swz_close(x);
+    }
+    CHECK(refused == 300 && with_sentence == 300);
+    /* a version from the future */
+    uint8_t *v = malloc(klen);
+    memcpy(v, k, klen);
+    v[16] = 15;
+    CHECK(swz_open_k(v, klen) == NULL && SAYS("version 15"));
+    /* random damage: read or refused, never a crash; what is read writes back as the same bytes */
+    unsigned seed = 12345u;
+    int read_ok = 0, wrote_same = 0, refused2 = 0;
+    for (int i = 0; i < 200; i++) {
+      memcpy(v, k, klen);
+      for (int j = 0; j < 3; j++) {
+        seed = seed * 1103515245u + 12345u;
+        size_t at = 24 + (size_t) (seed >> 4) % (klen - 24);
+        seed = seed * 1103515245u + 12345u;
+        v[at] = (uint8_t) (seed >> 16);
+      }
+      swz_doc *x = swz_open_k(v, klen);
+      if (x) { read_ok++; if (same_file(x, v, klen)) wrote_same++; swz_close(x); } else refused2++;
+    }
+    CHECK(read_ok + refused2 == 200 && wrote_same == read_ok);
+    printf("damaged copies: %d read (all written back identical), %d refused with a sentence\n", read_ok, refused2);
+    free(v);
+  }
+
+  /* ---- the operator table ---- */
+  CHECK(swz_class_count() == 218);
+  {
+    swz_class_info_t ci;
+    int perlin = -1, text = -1;
+    for (uint32_t i = 0; i < swz_class_count(); i++) {
+      CHECK(swz_class_at(i, &ci) == 0);
+      if (strcmp(ci.name, "Perlin") == 0) perlin = (int) i;
+      if (strcmp(ci.name, "Text") == 0) text = (int) i;
+    }
+    CHECK(perlin >= 0 && text >= 0);
+    CHECK(swz_class_at((uint32_t) perlin, &ci) == 0 && ci.id == 0x22 && ci.conv == 0x0600000b && ci.param_count == 11 && ci.draws == 1 && strcmp(ci.packing, "bbbbebbggcc") == 0);
+    swz_param_info_t pi;
+    CHECK(swz_class_param((uint32_t) perlin, 2, &pi) == 0 && strcmp(pi.label, "Frequency") == 0 && pi.kind == SWZ_PARAM_INT && pi.offset == 2 && pi.def == 1.0 && pi.min == 0.0 && pi.max == 16.0);
+    CHECK(swz_class_param((uint32_t) perlin, 11, &pi) == 1);
+    CHECK(swz_class_at((uint32_t) text, &ci) == 0 && ci.id == 0x31 && ci.draws == 0);
+    CHECK(swz_class_at(9999, &ci) == 1 && SAYS("no class"));
+  }
+
+  /* ---- the journal ---- */
+  uint32_t *ids = NULL, ntex = 0;
+  CHECK(swz_textures(d, &ids, &ntex) == 0 && ntex == 854);
+  swz_op_info_t oi;
+  uint32_t perlin_id = 0xffffffffu;
+  for (uint32_t i = 0; i < di.ops; i++) {
+    if (swz_op_at(d, i, &oi) != 0) break;
+    if (oi.op_class == 0x22 && oi.word_count == 11) { perlin_id = oi.id; break; }
+  }
+  CHECK(perlin_id != 0xffffffffu);
+  const uint32_t two = 2, three = 3;
+  uint32_t res = 99;
+  /* a change outside a step is refused */
+  CHECK(swz_set_words(d, perlin_id, 3, &two, 1) == 1 && SAYS("step"));
+  CHECK(swz_begin(d, SWZ_PERSON, "", "nameless") == 1 && SAYS("name"));
+  CHECK(swz_begin(d, 7, "x", "y") == 1);
+  /* a partner before the person chose a mode */
+  CHECK(swz_partner_mode(d) == SWZ_MODE_NOT_CHOSEN);
+  CHECK(swz_begin(d, SWZ_PARTNER, "Claude", "more octaves") == 1 && SAYS("apply and show") && SAYS("suggest only") && SAYS("ask each time"));
+  CHECK(swz_set_partner_mode(d, 0) == 1 && swz_set_partner_mode(d, 4) == 1);
+  /* suggest only: the partner's step is held, the document is as it was */
+  CHECK(swz_set_partner_mode(d, SWZ_MODE_SUGGEST_ONLY) == 0 && swz_partner_mode(d) == SWZ_MODE_SUGGEST_ONLY);
+  CHECK(swz_begin(d, SWZ_PARTNER, "Claude", "more octaves") == 0);
+  CHECK(swz_set_words(d, perlin_id, 3, &three, 1) == 0);
+  CHECK(swz_set_words(d, perlin_id, 9, &three, 5) == 1 && SAYS("do not exist"));
+  CHECK(swz_write_k(d, (uint8_t **) &rt, &rl) == 1 && SAYS("open"));
+  CHECK(swz_commit(d, &res) == 0 && res == SWZ_COMMIT_HELD);
+  CHECK(same_file(d, k, klen));
+  swz_journal_info_t ji;
+  swz_journal_info(d, &ji);
+  CHECK(ji.steps == 1 && ji.applied == 0 && ji.held == 1 && ji.open == 0);
+  CHECK(swz_begin(d, SWZ_PERSON, "Daniel", "something else") == 1 && SAYS("suggestion"));
+  CHECK(swz_undo(d) == 1 && swz_redo(d) == 1);
+  /* the person takes it: applied, under the partner's name; undone like any other step */
+  CHECK(swz_take(d) == 0);
+  CHECK(!same_file(d, k, klen));
+  swz_step_info_t si;
+  CHECK(swz_step_at(d, 0, &si) == 0 && si.author_kind == SWZ_PARTNER && si.author_len == 6 && memcmp(si.author, "Claude", 6) == 0 && si.applied == 1 && si.changes == 1);
+  CHECK(swz_undo(d) == 0 && same_file(d, k, klen));
+  CHECK(swz_redo(d) == 0 && !same_file(d, k, klen));
+  CHECK(swz_undo(d) == 0);
+  /* the person drops the next one */
+  CHECK(swz_begin(d, SWZ_PARTNER, "Claude", "again") == 0 && swz_set_words(d, perlin_id, 3, &two, 1) == 0 && swz_set_name(d, perlin_id, "noise", 5) == 0);
+  CHECK(swz_commit(d, &res) == 0 && res == SWZ_COMMIT_HELD);
+  CHECK(swz_drop(d) == 0 && swz_take(d) == 1 && same_file(d, k, klen));
+  swz_journal_info(d, &ji);
+  CHECK(ji.steps == 0 && ji.held == 0);
+  /* apply and show: applied at once; a person's step after it; both undone gives the file back */
+  CHECK(swz_set_partner_mode(d, SWZ_MODE_APPLY_AND_SHOW) == 0);
+  CHECK(swz_begin(d, SWZ_PARTNER, "Claude", "three octaves") == 0 && swz_set_words(d, perlin_id, 3, &three, 1) == 0 && swz_commit(d, &res) == 0 && res == SWZ_COMMIT_APPLIED);
+  CHECK(swz_begin(d, SWZ_PERSON, "Daniel", "a name that is far too long for werkkzeug3 to keep") == 0);
+  CHECK(swz_set_name(d, perlin_id, "a name that is far too long for werkkzeug3", 42) == 1 && SAYS("at most 31"));
+  CHECK(swz_set_name(d, perlin_id, "noise", 5) == 0 && swz_commit(d, &res) == 0 && res == SWZ_COMMIT_APPLIED);
+  /* a step that changes nothing leaves no trace */
+  CHECK(swz_begin(d, SWZ_PERSON, "Daniel", "nothing") == 0 && swz_set_name(d, perlin_id, "noise", 5) == 0 && swz_commit(d, &res) == 0 && res == SWZ_COMMIT_NOTHING);
+  /* a cancelled step is taken back */
+  CHECK(swz_begin(d, SWZ_PERSON, "Daniel", "regret") == 0 && swz_remove_op(d, perlin_id) == 0 && swz_op_index(d, perlin_id) == -1 && swz_cancel(d) == 0 && swz_op_index(d, perlin_id) >= 0);
+  swz_journal_info(d, &ji);
+  CHECK(ji.steps == 2 && ji.applied == 2);
+  CHECK(swz_undo(d) == 0 && swz_undo(d) == 0 && swz_undo(d) == 1 && SAYS("nothing to undo"));
+  CHECK(same_file(d, k, klen));
+
+  /* ---- drawing ---- */
+  {
+    swz_picture_t a = { 0 }, b = { 0 };
+    uint32_t first = ids[0], with_text = 0xffffffffu;
+    CHECK(swz_draw(d, first, &lim, &a) == 0 && a.rgba != NULL && a.width > 0 && a.height > 0 && a.text_handed_on == 0);
+    /* in a process of its own: the same pixels */
+    swz_limits_t apart = lim;
+    apart.apart = 1;
+    CHECK(swz_draw(d, first, &apart, &b) == 0 && b.width == a.width && b.height == a.height && memcmp(a.rgba, b.rgba, (size_t) a.width * a.height * 4) == 0);
+    swz_free(b.rgba);
+    /* the portable forms: text and packed agree, and draw the same pixels */
+    char *t = NULL;
+    uint8_t *p = NULL, *p2 = NULL, *t2 = NULL;
+    size_t tl = 0, pl = 0, p2l = 0, t2l = 0;
+    CHECK(swz_graph_text(d, first, &t, &tl) == 0 && swz_graph_pack(d, first, &p, &pl) == 0 && pl >= 4 && memcmp(p, "STG2", 4) == 0);
+    CHECK(swz_graph_convert((const uint8_t *) t, tl, 0, &p2, &p2l) == 0 && p2l == pl && memcmp(p, p2, pl) == 0);
+    CHECK(swz_graph_convert(p, pl, 1, &t2, &t2l) == 0 && t2l == tl && memcmp(t, t2, tl) == 0);
+    CHECK(swz_draw_graph(p, pl, &lim, &b) == 0 && b.width == a.width && memcmp(a.rgba, b.rgba, (size_t) a.width * a.height * 4) == 0);
+    swz_free(b.rgba);
+    CHECK(swz_draw_graph((const uint8_t *) "STG1....", 8, &lim, &b) == 1 && SAYS("another version"));
+    CHECK(swz_draw_graph((const uint8_t *) "a Blur - 1 0.1 0.1 1\n", 21, &lim, &b) == 1 && SAYS("takes 1 input"));
+    CHECK(swz_draw_graph((const uint8_t *) "a Frobnicate - 1\n", 17, &lim, &b) == 1 && SAYS("no operator Frobnicate"));
+    swz_free(t); swz_free(p); swz_free(p2); swz_free(t2);
+    swz_free(a.rgba);
+    /* limits */
+    swz_limits_t tight = lim;
+    tight.memory_mb = 1;
+    int64_t biggest = -1;
+    uint32_t big_id = 0;
+    for (uint32_t i = 0; i < ntex; i++) {
+      int64_t n = swz_graph_size(d, ids[i]);
+      if (n > biggest) { biggest = n; big_id = ids[i]; }
+    }
+    CHECK(biggest == 173);
+    CHECK(swz_draw(d, big_id, &tight, &a) == 1 && SAYS("limit is 1 MB"));
+    tight = lim;
+    tight.seconds = 0.000001;
+    CHECK(swz_draw(d, big_id, &tight, &a) == 1 && SAYS("stopped after") && SAYS("limit is"));
+    tight.seconds = 0.0;
+    CHECK(swz_draw(d, big_id, &tight, &a) == 1 && SAYS("time limit"));
+    /* Text: refused by name; handed on only when asked, and then said */
+    int text_refused = 0;
+    for (uint32_t i = 0; i < ntex && with_text == 0xffffffffu; i++) {
+      if (swz_draw(d, ids[i], &lim, &a) == 0) swz_free(a.rgba);
+      else if (SAYS("Text is not built yet")) { with_text = ids[i]; text_refused = 1; }
+    }
+    CHECK(text_refused == 1);
+    swz_limits_t hand = lim;
+    hand.text_rule = 1;
+    CHECK(swz_draw(d, with_text, &hand, &a) == 0 && a.text_handed_on >= 1);
+    swz_free(a.rgba);
+    hand.text_rule = 2;
+    CHECK(swz_draw(d, with_text, &hand, &a) == 1 && SAYS("text rule"));
+  }
+  swz_free(ids);
+  swz_close(d);
+
+  /* ---- a project built from nothing: two operators, a known colour ---- */
+  {
+    swz_doc *n = swz_new();
+    CHECK(n != NULL);
+    uint32_t flat = 0, color = 0, res2 = 0;
+    CHECK(swz_begin(n, SWZ_PERSON, "the test", "a flat colour, then a colour added") == 0);
+    CHECK(swz_add_op(n, 0x21, 0, 2, 0, 3, "", 0, &flat) == 0);
+    CHECK(swz_add_op(n, 0x23, 0, 2, 1, 3, "plain", 5, &color) == 0);
+    CHECK(swz_add_op(n, 0x9999, 0, 0, 5, 3, "", 0, &res2) == 1 && SAYS("not a class"));
+    CHECK(swz_add_op(n, 0x21, 7, 0, 5, 3, "", 0, &res2) == 1 && SAYS("no page 7"));
+    const uint32_t fw[3] = { 4, 4, 0xff336699u };   /* 16 by 16, colour #336699 */
+    const uint32_t cw[2] = { 1, 0xff101010u };       /* add #101010 */
+    CHECK(swz_set_words(n, flat, 0, fw, 3) == 0 && swz_set_words(n, color, 0, cw, 2) == 0);
+    CHECK(swz_commit(n, &res2) == 0 && res2 == SWZ_COMMIT_APPLIED);
+    uint32_t *tids = NULL, tn = 0;
+    CHECK(swz_textures(n, &tids, &tn) == 0 && tn == 1 && tids[0] == color);
+    CHECK(swz_graph_size(n, color) == 2);
+    swz_picture_t pic = { 0 };
+    CHECK(swz_draw(n, color, &lim, &pic) == 0 && pic.width == 16 && pic.height == 16 && pic.ops == 2);
+    if (pic.rgba) {
+      int all = 1;
+      for (int i = 0; i < 256; i++) if (pic.rgba[4 * i] != 0x43 || pic.rgba[4 * i + 1] != 0x76 || pic.rgba[4 * i + 2] != 0xa9) all = 0;
+      CHECK(all);   /* #336699 + #101010 = #4376a9, worked out by hand */
+      swz_free(pic.rgba);
+    }
+    swz_free(tids);
+    /* the editor's rules: a second operator of the same name marks both, and neither is drawn */
+    uint32_t twin = 0;
+    CHECK(swz_begin(n, SWZ_PERSON, "the test", "the same name twice") == 0 && swz_add_op(n, 0x21, 0, 9, 0, 3, "plain", 5, &twin) == 0 && swz_commit(n, &res2) == 0);
+    CHECK(swz_draw(n, color, &lim, &pic) == 1 && SAYS("same name"));
+    CHECK(swz_undo(n) == 0 && swz_draw(n, color, &lim, &pic) == 0);
+    swz_free(pic.rgba);
+    /* written, read again, drawn again */
+    uint8_t *b = NULL;
+    size_t bl = 0;
+    CHECK(swz_write_k(n, &b, &bl) == 0);
+    swz_doc *m = swz_open_k(b, bl);
+    CHECK(m != NULL);
+    if (m) {
+      CHECK(same_file(m, b, bl));
+      CHECK(swz_textures(m, &tids, &tn) == 0 && tn == 1);
+      CHECK(swz_draw(m, tids[0], &lim, &pic) == 0 && pic.rgba[0] == 0x43 && pic.rgba[1] == 0x76 && pic.rgba[2] == 0xa9);
+      swz_free(pic.rgba);
+      swz_free(tids);
+      swz_close(m);
+    }
+    if (argc > 2 && b) { FILE *f = fopen(argv[2], "wb"); if (f) { fwrite(b, 1, bl, f); fclose(f); } }
+    swz_free(b);
+
+    /* Wavelet: no project file in fr_public uses it, so it is checked against itself: decoding what was
+       encoded gives the picture back, to within one step of a channel (its halving rounds). */
+    {
+      uint32_t noise = 0, enc = 0, dec = 0;
+      const uint32_t nsz[2] = { 6, 6 }, wenc[2] = { 0, 1 }, wdec[2] = { 1, 1 };
+      CHECK(swz_begin(n, SWZ_PERSON, "the test", "a wavelet there and back") == 0);
+      CHECK(swz_add_op(n, 0x22, 0, 30, 0, 3, "noise64", 7, &noise) == 0 && swz_set_words(n, noise, 0, nsz, 2) == 0);
+      CHECK(swz_add_op(n, 0x33, 0, 30, 1, 3, "", 0, &enc) == 0 && swz_set_words(n, enc, 0, wenc, 2) == 0);
+      CHECK(swz_add_op(n, 0x33, 0, 30, 2, 3, "back64", 6, &dec) == 0 && swz_set_words(n, dec, 0, wdec, 2) == 0);
+      CHECK(swz_commit(n, &res2) == 0);
+      swz_picture_t p0 = { 0 }, p1 = { 0 }, p2 = { 0 };
+      CHECK(swz_draw(n, noise, &lim, &p0) == 0 && swz_draw(n, dec, &lim, &p1) == 0 && swz_draw(n, enc, &lim, &p2) == 0);
+      if (p0.rgba && p1.rgba && p2.rgba) {
+        int worst = 0, moved = 0;
+        for (int i = 0; i < 64 * 64 * 4; i++) {
+          int e = abs((int) p0.rgba[i] - (int) p1.rgba[i]);
+          if (e > worst) worst = e;
+          if (p0.rgba[i] != p2.rgba[i]) moved++;
+        }
+        CHECK(p1.width == 64 && p1.height == 64 && worst <= 1);
+        CHECK(moved > 64 * 64);   /* the encoded picture is another picture: the operator did something */
+        printf("wavelet there and back: largest difference %d of 255\n", worst);
+      }
+      swz_free(p0.rgba); swz_free(p1.rgba); swz_free(p2.rgba);
+    }
+
+    /* a heavy drawing against the clock: a 4096 by 4096 picture blurred eight times. In a process of its own
+       the limit ends it inside an operator; the caller has its answer soon after the limit. */
+    uint32_t prev = 0, big = 0;
+    CHECK(swz_begin(n, SWZ_PERSON, "the test", "a heavy graph") == 0 && swz_add_op(n, 0x22, 0, 20, 0, 3, "", 0, &big) == 0);
+    const uint32_t sz[2] = { 12, 12 };
+    CHECK(swz_set_words(n, big, 0, sz, 2) == 0);
+    prev = big;
+    for (int i = 1; i <= 8; i++) CHECK(swz_add_op(n, 0x29, 0, 20, i, 3, i == 8 ? "heavy" : "", i == 8 ? 5 : 0, &prev) == 0);
+    CHECK(swz_commit(n, &res2) == 0);
+    swz_limits_t clock = { 2048, 0.4, 0, 1 };
+    double t0 = now();
+    CHECK(swz_draw(n, prev, &clock, &pic) == 1 && SAYS("stopped after") && SAYS("0.4 seconds"));
+    double took = now() - t0;
+    CHECK(took < 1.5);
+    printf("the heavy drawing was stopped after %.2f s (limit 0.4 s): %s\n", took, swz_message());
+    /* the same drawing does not fit a small memory limit, and says so before allocating */
+    swz_limits_t small = { 64, 30.0, 0, 0 };
+    CHECK(swz_draw(n, prev, &small, &pic) == 1 && SAYS("limit is 64 MB"));
+    swz_close(n);
+  }
+
+  free(k);
+  printf("%d checks, %d failed\n", checks, failed);
+  return failed ? 1 : 0;
+}
