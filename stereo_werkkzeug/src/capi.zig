@@ -16,7 +16,7 @@ const table = @import("table.zig");
 const alloc = std.heap.c_allocator;
 extern "c" fn free(p: ?*anyopaque) void;
 
-pub const version_text = "Stereo Werkkzeug core 0.2 (operators by Farbrausch)";
+pub const version_text = "Stereo Werkkzeug core 0.3 (operators by Farbrausch)";
 
 pub const Handle = struct {
     s: journal.Session,

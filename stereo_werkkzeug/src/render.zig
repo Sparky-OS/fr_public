@@ -159,16 +159,62 @@ pub fn draw(a: Alloc, f: *const graph.Flat, lim: Limits) Refused!Picture {
 
 const pollfd = extern struct { fd: c_int, events: c_short, revents: c_short };
 const rlimit = extern struct { cur: u64, max: u64 };
-extern "c" fn fork() c_int;
-extern "c" fn pipe(fds: *[2]c_int) c_int;
-extern "c" fn read(fd: c_int, buf: [*]u8, n: usize) isize;
-extern "c" fn write(fd: c_int, buf: [*]const u8, n: usize) isize;
-extern "c" fn close(fd: c_int) c_int;
-extern "c" fn poll(fds: [*]pollfd, n: c_ulong, timeout_ms: c_int) c_int;
-extern "c" fn kill(pid: c_int, sig: c_int) c_int;
-extern "c" fn waitpid(pid: c_int, status: *c_int, options: c_int) c_int;
-extern "c" fn _exit(code: c_int) noreturn;
-extern "c" fn setrlimit(resource: c_int, lim: *const rlimit) c_int;
+/// The process calls, which only Linux has. Elsewhere (WebAssembly) nothing names them, so nothing is missing
+/// at link time; drawApart refuses there before it would reach one.
+const has_processes = builtin.os.tag == .linux;
+const px = if (has_processes) struct {
+    extern "c" fn fork() c_int;
+    extern "c" fn pipe(fds: *[2]c_int) c_int;
+    extern "c" fn read(fd: c_int, buf: [*]u8, n: usize) isize;
+    extern "c" fn write(fd: c_int, buf: [*]const u8, n: usize) isize;
+    extern "c" fn close(fd: c_int) c_int;
+    extern "c" fn poll(fds: [*]pollfd, n: c_ulong, timeout_ms: c_int) c_int;
+    extern "c" fn kill(pid: c_int, sig: c_int) c_int;
+    extern "c" fn waitpid(pid: c_int, status: *c_int, options: c_int) c_int;
+    extern "c" fn _exit(code: c_int) noreturn;
+    extern "c" fn setrlimit(resource: c_int, lim: *const rlimit) c_int;
+} else struct {
+    fn fork() c_int {
+        return -1;
+    }
+    fn pipe(_: *[2]c_int) c_int {
+        return -1;
+    }
+    fn read(_: c_int, _: [*]u8, _: usize) isize {
+        return -1;
+    }
+    fn write(_: c_int, _: [*]const u8, _: usize) isize {
+        return -1;
+    }
+    fn close(_: c_int) c_int {
+        return -1;
+    }
+    fn poll(_: [*]pollfd, _: c_ulong, _: c_int) c_int {
+        return -1;
+    }
+    fn kill(_: c_int, _: c_int) c_int {
+        return -1;
+    }
+    fn waitpid(_: c_int, _: *c_int, _: c_int) c_int {
+        return -1;
+    }
+    fn _exit(_: c_int) noreturn {
+        unreachable;
+    }
+    fn setrlimit(_: c_int, _: *const rlimit) c_int {
+        return -1;
+    }
+};
+const fork = px.fork;
+const pipe = px.pipe;
+const read = px.read;
+const write = px.write;
+const close = px.close;
+const poll = px.poll;
+const kill = px.kill;
+const waitpid = px.waitpid;
+const _exit = px._exit;
+const setrlimit = px.setrlimit;
 
 fn writeAll(fd: c_int, b: []const u8) bool {
     var done: usize = 0;
@@ -202,7 +248,7 @@ fn readAll(fd: c_int, b: []u8, deadline: f64) u8 {
 /// Draw in a process of its own. The time limit ends it even inside one operator; a crash of the operator
 /// code is said and harms nobody. Where a process cannot be made (WebAssembly), this is refused: ask `draw`.
 pub fn drawApart(a: Alloc, f: *const graph.Flat, lim: Limits) Refused!Picture {
-    if (builtin.os.tag != .linux) return msg.refuse("drawing in a process of its own is built for Linux only; draw in this process instead", .{});
+    if (!has_processes) return msg.refuse("drawing in a process of its own is built for Linux only; draw in this process instead", .{});
     if (!(lim.seconds > 0 and lim.seconds <= 86400)) return msg.refuse("the time limit is {d} seconds; it must be above 0 and at most a day", .{lim.seconds});
     var fds: [2]c_int = undefined;
     if (pipe(&fds) != 0) return msg.refuse("the drawing's process could not be started (no pipe)", .{});

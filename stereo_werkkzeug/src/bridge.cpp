@@ -12,7 +12,18 @@
 // checked against a memory limit before anything is allocated; a failed check inside the operator code
 // ends that operator with a sentence; and every operator this build cannot draw is refused by name.
 #include "wz3_bitmap_code.cpp"
+#include <stdio.h>
+#include <stdlib.h>
+// WebAssembly has no setjmp without an extension the runtimes do not all carry. There a failed check inside
+// the operator code says its sentence on standard error and ends the module (a trap), which the WebAssembly
+// host reports; the bridge's own checks (sizes, memory, inputs) come first and still refuse with a sentence.
+#ifdef __wasm__
+typedef int jmp_buf;
+#define setjmp(x) 0
+#define longjmp(x, v) do { fprintf(stderr, "stereo-werkkzeug: %s\n", g_fail); abort(); } while (0)
+#else
 #include <setjmp.h>
+#endif
 #include <stdint.h>
 #include <stdio.h>
 #include <wchar.h>

@@ -52,11 +52,18 @@ step "control: a change behind the journal's back is found" 1 "$B/wz" edits "$K"
 step "the C interface" 0 "$B/capi_test" "$K" "$T/made.k"
 step "the project the C test built reads back" 0 "$B/wz" roundtrip "$T/made.k"
 
-# 4. the 854 named textures of kkrieger.k against the g++ and glibc reference pictures
+# 4. the 854 named textures of kkrieger.k against the reference table (made with the carried maths; every
+#    byte of every picture). tests/same-bytes.sh compares the glibc, musl and WebAssembly builds with each other.
 step "854 textures, Text handed on as the reference does" 0 "$B/wz" verify "$K" "$HERE/reference/kkrieger-854.tsv" --text-hands-on
 step "854 textures, Text refused by name (the default)" 0 "$B/wz" verify "$K" "$HERE/reference/kkrieger-854.tsv"
 step "control: one flipped bit in one picture is found" 1 "$B/wz" verify "$K" "$HERE/reference/kkrieger-854.tsv" --text-hands-on --control
 step "854 textures drawn in a process of their own" 0 "$B/wz" verify "$K" "$HERE/reference/kkrieger-854.tsv" --text-hands-on --apart
+
+step "854 textures against another compiler and bridge (g++, gcc, the first renderer) with the carried maths" 0 "$B/wz" verify "$K" "$HERE/reference/kkrieger-854-gxx-carried.tsv" --text-hands-on
+"$B/wz" verify "$K" "$HERE/reference/kkrieger-854-glibc.tsv" --text-hands-on > "$T/o.out" 2>&1; rc=$?
+grep '^DIFFERENT' "$T/o.out" | cut -f2 | sort > "$T/differ.txt"; grep -v '^#' "$HERE/reference/glibc-differences.tsv" | cut -f1 | sort > "$T/listed.txt"
+if [ "$rc" = 1 ] && cmp -s "$T/differ.txt" "$T/listed.txt" && [ "$(wc -l < "$T/differ.txt")" = 6 ]; then pass=$((pass+1)); echo "ok    against the first reference, drawn with glibc's own maths: six textures differ, the six listed ($(tr '\n' ' ' < "$T/differ.txt"))"
+else fail=$((fail+1)); echo "FAIL  against the glibc reference: $(tail -n 1 "$T/o.out")"; fi
 
 # 5. the portable forms
 step "854 textures through typed text and the packed graph and back" 0 "$B/wz" portable "$K"
@@ -104,6 +111,26 @@ if [ $? = 2 ] && grep -q "is not an option" "$T/err"; then pass=$((pass+1)); ech
 "$B/wz" classes > "$T/classes"
 if head -n 1 "$T/classes" | grep -q "^218 classes and 1236 parameter lines.*36 operators" && grep -q '^0x22 Perlin: makes kind 1, inputs 0..0, convention 0x0600000b, packing "bbbbebbggcc", 11 panel lines drawn$' "$T/classes" && grep -q '^0x31 Text: .* REFUSED by name when drawn$' "$T/classes"; then pass=$((pass+1)); echo "ok    the operator table: $(head -n 1 "$T/classes")"
 else fail=$((fail+1)); echo "FAIL  the operator table: $(head -n 1 "$T/classes")"; fi
+
+# 8. the person's choice of how partners work, kept in the settings file by the person's own command
+C=$(mktemp -d)
+XDG_CONFIG_HOME="$C" "$B/wz" partners > "$T/out" 2>&1
+if [ $? = 0 ] && grep -q "not chosen yet" "$T/out" && grep -q "apply-and-show" "$T/out" && grep -q "suggest-only" "$T/out" && grep -q "ask-each-time" "$T/out" && [ ! -e "$C/stereowerkkzeugrc" ]; then pass=$((pass+1)); echo "ok    wz partners: all three ways offered, nothing chosen by asking"; else fail=$((fail+1)); echo "FAIL  wz partners: $(head -n 2 "$T/out")"; fi
+printf '[General]\nLanguage=pl\n' > "$C/stereowerkkzeugrc"
+XDG_CONFIG_HOME="$C" "$B/wz" partners ask-each-time > /dev/null 2>&1
+if [ "$(cat "$C/stereowerkkzeugrc")" = "$(printf '[General]\nLanguage=pl\n\n[Partners]\nMode=AskEachTime')" ]; then pass=$((pass+1)); echo "ok    wz partners ask-each-time: kept in the settings file, the file's other lines as they were"; else fail=$((fail+1)); echo "FAIL  wz partners ask-each-time wrote: $(tr '\n' '|' < "$C/stereowerkkzeugrc")"; fi
+XDG_CONFIG_HOME="$C" "$B/wz" partners forget > /dev/null 2>&1
+if [ "$(cat "$C/stereowerkkzeugrc")" = "$(printf '[General]\nLanguage=pl\n\n[Partners]')" ]; then pass=$((pass+1)); echo "ok    wz partners forget: the choice is taken back"; else fail=$((fail+1)); echo "FAIL  wz partners forget left: $(tr '\n' '|' < "$C/stereowerkkzeugrc")"; fi
+XDG_CONFIG_HOME="$C" "$B/wz" partners always > "$T/out" 2> "$T/err"
+if [ $? = 2 ] && grep -q "is not one of apply-and-show, suggest-only, ask-each-time, forget" "$T/err"; then pass=$((pass+1)); echo "ok    refusal, a way wz does not have: $(cat "$T/err")"; else fail=$((fail+1)); echo "FAIL  an unknown way was not refused"; fi
+rm -rf "$C"
+
+# 9. the partners' server: a scripted partner over MCP and a scripted person (needs Python 3)
+if command -v python3 >/dev/null 2>&1; then
+  python3 -B "$HERE/mcp-proof.py" "$B" "$FR" > "$T/mcp.out" 2>&1; rc=$?
+  if [ "$rc" = 0 ] && tail -n 1 "$T/mcp.out" | grep -q "checks passed, 0 failed"; then pass=$((pass+1)); echo "ok    the partners' server (tests/mcp-proof.py): $(tail -n 1 "$T/mcp.out")"
+  else fail=$((fail+1)); echo "FAIL  the partners' server (exit $rc): $(grep '^FAIL' "$T/mcp.out" | head -n 3 | cut -c1-300) $(tail -n 1 "$T/mcp.out" | cut -c1-200)"; fi
+else fail=$((fail+1)); echo "FAIL  the partners' server was not proved: python3 is not there to run tests/mcp-proof.py"; fi
 
 echo "$pass steps passed, $fail failed"
 [ "$fail" = 0 ]

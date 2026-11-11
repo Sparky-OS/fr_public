@@ -18,6 +18,7 @@
 #include <cstdlib>
 #include <cstdio>
 #include <vector>
+#include "swzm.h"
 typedef int sInt; typedef float sF32; typedef double sF64; typedef unsigned long long sU64; typedef long long sS64;
 typedef unsigned short sU16; typedef short sS16; typedef unsigned int sU32; typedef unsigned char sU8; typedef signed char sS8;
 typedef int sBool; typedef wchar_t sChar; typedef long sDInt;
@@ -40,30 +41,24 @@ template<class T> inline T sMax(T a,T b) { return a>b?a:b; }
 template<class T> inline T sClamp(T a,T mi,T ma) { return a<mi?mi:(a>ma?ma:a); }
 template<class T> inline void sSwap(T &a,T &b) { T t=a; a=b; b=t; }
 template<class T> inline T sAbs(T a) { return a<0?-a:a; }
-inline sF32 sFPow(sF32 a,sF32 b) { return powf(a,b); }
-inline sF32 sPow(sF32 a,sF32 b) { return powf(a,b); }
-inline sF32 sFSqrt(sF32 a) { return sqrtf(a); }
-// Sine and cosine. A program linked by Zig carries Zig's own sinf and cosf, which win over the C library's
-// at link time and round a few values differently (six of the 854 textures of kkrieger.k then differ from
-// the g++ and glibc reference in 1 to 17 bytes). On glibc the library's own functions are reached under
-// their _Float32 names (ISO/IEC TS 18661-3; the same code as sinf and cosf), so that the operators draw
-// what the platform's C library draws. SWZ_MATHS_LINKED takes whatever sinf and cosf the link gives.
-#if defined(__GLIBC__) && !defined(SWZ_MATHS_LINKED)
-extern "C" float sinf32(float) noexcept; extern "C" float cosf32(float) noexcept;
-#define SWZ_SINF sinf32
-#define SWZ_COSF cosf32
-#else
-#define SWZ_SINF sinf
-#define SWZ_COSF cosf
-#endif
-inline sF32 sFSin(sF32 a) { return SWZ_SINF(a); }
-inline sF32 sFCos(sF32 a) { return SWZ_COSF(a); }
-inline sF32 sFAbs(sF32 a) { return fabsf(a); }
-inline sF32 sFCeil(sF32 a) { return ceilf(a); }
-inline sF32 sFATan2(sF32 a,sF32 b) { return atan2f(a,b); }
-inline sF32 sFRSqrt(sF32 f) { return 1.0f/sqrtf(f); }
-inline sF32 sFInvSqrt(sF32 f) { return 1.0f/sqrtf(f); }
-inline void sFSinCos(sF32 f,sF32 &s,sF32 &c) { s=SWZ_SINF(f); c=SWZ_COSF(f); }
+// The maths. Four functions whose results the C standard leaves to the library are the core's own, carried
+// inside it (maths/swzm.h: musl 1.2.6's sinf, cosf, powf and atan2f under names of their own), so that the
+// same procedure draws the same bytes with every C library and in WebAssembly. Square root, absolute value
+// and rounding up are exact by IEEE 754; the square root is the compiler's own instruction (__builtin_sqrtf,
+// with -fno-math-errno), so that no C library is asked for it either.
+// Before this, a program linked by Zig drew with Zig's sinf and cosf and the C library's powf and atan2f,
+// and six of the 854 textures of kkrieger.k differed between a glibc build and a musl or WebAssembly one.
+inline sF32 sFPow(sF32 a,sF32 b) { return swzm_powf(a,b); }
+inline sF32 sPow(sF32 a,sF32 b) { return swzm_powf(a,b); }
+inline sF32 sFSqrt(sF32 a) { return __builtin_sqrtf(a); }
+inline sF32 sFSin(sF32 a) { return swzm_sinf(a); }
+inline sF32 sFCos(sF32 a) { return swzm_cosf(a); }
+inline sF32 sFAbs(sF32 a) { return __builtin_fabsf(a); }
+inline sF32 sFCeil(sF32 a) { return __builtin_ceilf(a); }
+inline sF32 sFATan2(sF32 a,sF32 b) { return swzm_atan2f(a,b); }
+inline sF32 sFRSqrt(sF32 f) { return 1.0f/__builtin_sqrtf(f); }
+inline sF32 sFInvSqrt(sF32 f) { return 1.0f/__builtin_sqrtf(f); }
+inline void sFSinCos(sF32 f,sF32 &s,sF32 &c) { s=swzm_sinf(f); c=swzm_cosf(f); }
 inline sInt sFtol(sF32 f) { return (sInt)f; }
 inline void sCopyMem(void *d,const void *s,sDInt n) { memcpy(d,s,n); }
 inline void sSetMem(void *d,sInt v,sDInt n) { memset(d,v,n); }

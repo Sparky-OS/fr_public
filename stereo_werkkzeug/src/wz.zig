@@ -11,9 +11,14 @@
 //!   wz drawgraph GRAPH OUT [options]   draw typed text or a packed graph
 //!   wz convert GRAPH OUT               typed text to a packed graph, or a packed graph to typed text
 //!   wz portable FILE.k                 every named texture through both portable forms and back
+//!   wz manifest FILE.k [options]       every named texture's checksum as this build draws it (standard output)
 //!   wz verify FILE.k MANIFEST [opts]   draw every texture the manifest names and compare the pictures' SHA-256
 //!                                      (--control: one bit of one picture is flipped first, so the check must fail)
 //!   wz classes                         the operator table
+//!   wz partners [CHOICE] [--settings FILE]
+//!                                      how AI partners work on the person's projects. Without CHOICE: the kept
+//!                                      choice and the three ways offered. CHOICE is apply-and-show, suggest-only,
+//!                                      ask-each-time, or forget. Only the person runs this; no partner tool does.
 //!   wz edits FILE.k SEED COUNT         COUNT random steps by a person and a partner, written, undone and redone
 //!                                      (--control: one change is made behind the journal's back, so the check must fail)
 //! options: --mb N (memory limit, 256), --seconds S (time limit, 30), --apart (draw in a process of its own),
@@ -39,6 +44,9 @@ extern "c" fn fwrite(p: [*]const u8, size: usize, n: usize, f: *anyopaque) usize
 extern "c" fn fseek(f: *anyopaque, off: c_long, whence: c_int) c_int;
 extern "c" fn ftell(f: *anyopaque) c_long;
 extern "c" fn fflush(f: ?*anyopaque) c_int;
+extern "c" fn getenv(name: [*:0]const u8) ?[*:0]const u8;
+extern "c" fn rename(from: [*:0]const u8, to: [*:0]const u8) c_int;
+extern "c" fn mkdir(path: [*:0]const u8, mode: c_uint) c_int;
 extern "c" var stderr: *anyopaque;
 extern "c" var stdout: *anyopaque;
 
@@ -234,6 +242,26 @@ fn savePicture(path: []const u8, pic: *const render.Picture, as_png: bool) bool 
     return true;
 }
 
+/// SHA-256 of a picture: width and height as two 32-bit little-endian numbers, then every pixel's red, green,
+/// blue and, when with_alpha, alpha.
+fn pictureHash(pic: *const render.Picture, with_alpha: bool) [64]u8 {
+    var h = std.crypto.hash.sha2.Sha256.init(.{});
+    var hd: [8]u8 = undefined;
+    std.mem.writeInt(i32, hd[0..4], @intCast(pic.w), .little);
+    std.mem.writeInt(i32, hd[4..8], @intCast(pic.h), .little);
+    h.update(&hd);
+    if (with_alpha) {
+        h.update(pic.rgba);
+    } else {
+        var i: usize = 0;
+        const px = @as(usize, pic.w) * pic.h;
+        while (i < px) : (i += 1) h.update(pic.rgba[i * 4 ..][0..3]);
+    }
+    var dig: [32]u8 = undefined;
+    h.final(&dig);
+    return std.fmt.bytesToHex(dig, .lower);
+}
+
 fn drawOne(f: *const graph.Flat, o: *const Opts) msg.Refused!render.Picture {
     return if (o.apart) render.drawApart(alloc, f, o.lim) else render.draw(alloc, f, o.lim);
 }
@@ -387,14 +415,185 @@ fn edits(path: []const u8, seed: u64, count: usize, control: bool) u8 {
     return if (reread_same and undo_same and redo_same) 0 else 1;
 }
 
+// ---- the person's choice of how partners work ------------------------------------------------------------------------
+// Kept in the settings file the editor will share (KConfig's form: group [Partners], key Mode), so that the
+// choice is made once and stays. Nothing here or in the partners' server presets it.
+
+const partner_ways = [_]struct { arg: []const u8, key: []const u8, says: []const u8 }{
+    .{ .arg = "apply-and-show", .key = "ApplyAndShow", .says = "a partner's step is applied and shown under its name; you undo it like any other step" },
+    .{ .arg = "suggest-only", .key = "SuggestOnly", .says = "a partner's step is kept as a suggestion; the project changes only when you take it" },
+    .{ .arg = "ask-each-time", .key = "AskEachTime", .says = "you are asked about each step of a partner when it is made, and take it or drop it" },
+};
+
+fn settingsPath(buf: []u8) ?[]const u8 {
+    if (getenv("XDG_CONFIG_HOME")) |x| {
+        const v = std.mem.sliceTo(x, 0);
+        if (v.len != 0) return std.fmt.bufPrint(buf, "{s}/stereowerkkzeugrc", .{v}) catch null;
+    }
+    if (getenv("HOME")) |h| {
+        const v = std.mem.sliceTo(h, 0);
+        if (v.len != 0) return std.fmt.bufPrint(buf, "{s}/.config/stereowerkkzeugrc", .{v}) catch null;
+    }
+    return null;
+}
+
+/// The value of Mode in [Partners], or null when the file or the key is not there.
+fn keptWay(text: []const u8) ?[]const u8 {
+    var in_group = false;
+    var lines = std.mem.splitScalar(u8, text, '\n');
+    while (lines.next()) |raw| {
+        const line = std.mem.trim(u8, raw, " \t\r");
+        if (line.len == 0 or line[0] == '#') continue;
+        if (line[0] == '[') {
+            in_group = std.mem.eql(u8, line, "[Partners]");
+            continue;
+        }
+        if (!in_group) continue;
+        const eq = std.mem.indexOfScalar(u8, line, '=') orelse continue;
+        if (std.mem.eql(u8, std.mem.trim(u8, line[0..eq], " \t"), "Mode")) return std.mem.trim(u8, line[eq + 1 ..], " \t");
+    }
+    return null;
+}
+
+/// The settings text with Mode set to `key`, or with the Mode line gone when key is null. Every other line stays.
+fn withWay(a: std.mem.Allocator, text: []const u8, key: ?[]const u8) ?[]u8 {
+    var o: std.ArrayList(u8) = .empty;
+    var in_group = false;
+    var done = false;
+    var lines = std.mem.splitScalar(u8, text, '\n');
+    var first = true;
+    while (lines.next()) |raw| {
+        if (lines.peek() == null and raw.len == 0) break; // the text ended with a newline
+        const line = std.mem.trim(u8, raw, " \t\r");
+        const is_group = line.len != 0 and line[0] == '[';
+        if (is_group and in_group and !done) { // leaving [Partners] without having met Mode
+            if (key) |k| o.print(a, "Mode={s}\n", .{k}) catch return null;
+            done = true;
+        }
+        if (is_group) in_group = std.mem.eql(u8, line, "[Partners]");
+        if (in_group and !is_group) {
+            if (std.mem.indexOfScalar(u8, line, '=')) |eq| {
+                if (std.mem.eql(u8, std.mem.trim(u8, line[0..eq], " \t"), "Mode")) {
+                    if (!done) {
+                        if (key) |k| o.print(a, "Mode={s}\n", .{k}) catch return null;
+                    }
+                    done = true;
+                    continue;
+                }
+            }
+        }
+        o.appendSlice(a, raw) catch return null;
+        o.append(a, '\n') catch return null;
+        first = false;
+    }
+    if (!done) {
+        if (key) |k| {
+            if (!in_group) {
+                if (!first) o.append(a, '\n') catch return null;
+                o.appendSlice(a, "[Partners]\n") catch return null;
+            }
+            o.print(a, "Mode={s}\n", .{k}) catch return null;
+        }
+    }
+    return o.items;
+}
+
+fn partnersCommand(args: []const []const u8) u8 {
+    var choice: ?[]const u8 = null;
+    var path_arg: ?[]const u8 = null;
+    var i: usize = 0;
+    while (i < args.len) : (i += 1) {
+        if (std.mem.eql(u8, args[i], "--settings")) {
+            if (i + 1 >= args.len) {
+                err("--settings needs a file name", .{});
+                return 2;
+            }
+            path_arg = args[i + 1];
+            i += 1;
+        } else if (choice == null) {
+            choice = args[i];
+        } else return usage();
+    }
+    var pb: [4096]u8 = undefined;
+    const path = path_arg orelse settingsPath(&pb) orelse {
+        err("no settings file can be named: neither XDG_CONFIG_HOME nor HOME is set; name one with --settings FILE", .{});
+        return 1;
+    };
+    const text: []const u8 = readFile(path) orelse "";
+    const kept = keptWay(text);
+    if (choice == null) {
+        if (kept) |k| {
+            var known = false;
+            for (partner_ways) |w| {
+                if (std.mem.eql(u8, w.key, k)) {
+                    known = true;
+                    out("AI partners work on your projects this way: {s} ({s}).", .{ w.arg, w.says });
+                }
+            }
+            if (!known) out("The settings file names a way this program does not know (\"{s}\"); nothing is assumed, and partners' changes are refused until you choose.", .{k});
+        } else out("You have not chosen yet how AI partners work on your projects. Until you choose, their changes are refused.", .{});
+        out("The three ways:", .{});
+        for (partner_ways) |w| out("  wz partners {s}\t{s}", .{ w.arg, w.says });
+        out("  wz partners forget\ttake the choice back; partners' changes are refused again", .{});
+        out("The choice is kept in {s} and can be changed at any time.", .{path});
+        return 0;
+    }
+    var key: ?[]const u8 = null;
+    var says: []const u8 = "";
+    if (!std.mem.eql(u8, choice.?, "forget")) {
+        for (partner_ways) |w| {
+            if (std.mem.eql(u8, w.arg, choice.?)) {
+                key = w.key;
+                says = w.says;
+            }
+        }
+        if (key == null) {
+            err("\"{s}\" is not one of apply-and-show, suggest-only, ask-each-time, forget", .{choice.?});
+            return 2;
+        }
+    }
+    const new_text = withWay(alloc, text, key) orelse {
+        err("out of memory", .{});
+        return 1;
+    };
+    // the folder (one level) when it is not there yet, then the file beside itself and renamed over
+    if (std.mem.lastIndexOfScalar(u8, path, '/')) |slash| {
+        var db: [4096]u8 = undefined;
+        if (slash != 0) {
+            if (std.fmt.bufPrintZ(&db, "{s}", .{path[0..slash]})) |d| {
+                _ = mkdir(d.ptr, 0o700);
+            } else |_| {}
+        }
+    }
+    var tb: [4200]u8 = undefined;
+    const tmp = std.fmt.bufPrintZ(&tb, "{s}.new", .{path}) catch {
+        err("the settings path is too long", .{});
+        return 1;
+    };
+    var fb: [4200]u8 = undefined;
+    const final = std.fmt.bufPrintZ(&fb, "{s}", .{path}) catch {
+        err("the settings path is too long", .{});
+        return 1;
+    };
+    if (!writeFile(tmp, new_text) or rename(tmp.ptr, final.ptr) != 0) {
+        err("the choice could not be kept: {s} cannot be written", .{path});
+        return 1;
+    }
+    if (key != null) out("Kept in {s}: {s}. From now on {s}.", .{ path, choice.?, says }) else out("The choice is taken back in {s}; partners' changes are refused until you choose again.", .{path});
+    return 0;
+}
+
 fn usage() u8 {
-    err("usage: wz info|roundtrip|text|pack|textures|graph|draw|drawall|drawgraph|convert|portable|verify|classes|edits ... (see the head of src/wz.zig)", .{});
+    err("usage: wz info|roundtrip|text|pack|textures|graph|draw|drawall|drawgraph|convert|portable|manifest|verify|classes|edits|partners ... (see the head of src/wz.zig)", .{});
     return 2;
 }
 
-pub export fn main(argc: c_int, argv: [*]const [*:0]const u8) c_int {
+// Zig's start code gives this main the name each system's C library calls (main on Linux, __main_argc_argv
+// for WASI).
+pub fn main(init: std.process.Init.Minimal) u8 {
+    const argv = init.args.vector;
     var args_buf: [64][]const u8 = undefined;
-    const n: usize = @intCast(@min(argc, 64));
+    const n: usize = @min(argv.len, 64);
     for (0..n) |i| args_buf[i] = std.mem.sliceTo(argv[i], 0);
     const r = run(args_buf[0..n]);
     _ = fflush(null);
@@ -410,6 +609,7 @@ fn run(args: []const []const u8) u8 {
         }
     }.f;
 
+    if (is(cmd, "partners")) return partnersCommand(args[2..]);
     if (is(cmd, "roundtrip")) {
         var bad: u8 = 0;
         for (args[2..]) |path| {
@@ -450,7 +650,7 @@ fn run(args: []const []const u8) u8 {
             const b = std.mem.eql(u8, back2, bytes);
             const c = std.mem.eql(u8, back3, bytes);
             out("{s} {s}: version {d}, {s}, {d} pages, {d} operators, {d} events, {d} bytes; through text {s} ({d} bytes of text), through labelled text {s}", .{
-                if (a) "IDENTICAL" else "DIFFERENT", path, d.version, if (d.outer_nova) "nova form" else "bare form", d.pages.items.len, d.ops.items.len, d.events.items.len, bytes.len,
+                if (a) "IDENTICAL" else "DIFFERENT", path,     d.version,                           if (d.outer_nova) "nova form" else "bare form", d.pages.items.len, d.ops.items.len, d.events.items.len, bytes.len,
                 if (b) "IDENTICAL" else "DIFFERENT", text.len, if (c) "IDENTICAL" else "DIFFERENT",
             });
             if (!a or !b or !c) bad = 1;
@@ -673,6 +873,35 @@ fn run(args: []const []const u8) u8 {
         out("{d} named textures: {d} through typed text and the packed graph and back, the same both ways ({d} bytes of text, {d} bytes packed); {d} cannot be said in the portable forms; {d} wrong", .{ total, good, text_bytes, packed_bytes, not_portable, wrong });
         return if (wrong == 0) 0 else 1;
     }
+    if (is(cmd, "manifest")) {
+        if (a.len != 1) return usage();
+        var d = load(a[0]) orelse return 1;
+        defer d.deinit();
+        var net = graph.connect(&d) catch return refused();
+        defer net.deinit();
+        out("# The named textures of a werkkzeug3 project as this build draws them, one line each: SHA-256 of the", .{});
+        out("# picture (width and height as two 32-bit little-endian numbers, then red, green, blue and alpha of every", .{});
+        out("# pixel), the number of Text operators handed on, the number of operators, and the texture's name.", .{});
+        out("# Latin-1, tab separated. Made by `wz manifest`; `wz verify` draws again and compares.", .{});
+        out("# checksum: rgba", .{});
+        var drawn: usize = 0;
+        var failed: usize = 0;
+        for (net.stores) |oi| {
+            const op = d.ops.items[oi];
+            var f = graph.collect(&d, &net, oi) catch continue; // not a texture the editor's rules draw: `wz textures --all` says why
+            defer f.deinit();
+            var pic = drawOne(&f, &o) catch {
+                failed += 1;
+                err("{s}: {s}", .{ op.name.text(), msg.text() });
+                continue;
+            };
+            defer pic.deinit();
+            drawn += 1;
+            out("{s}\t{d}\t{d}\t{s}", .{ pictureHash(&pic, true), pic.text_handed_on, pic.ops, op.name.text() });
+        }
+        err("{d} textures drawn, {d} refused", .{ drawn, failed });
+        return if (failed == 0) 0 else 1;
+    }
     if (is(cmd, "verify")) {
         if (a.len != 2) return usage();
         var d = load(a[0]) orelse return 1;
@@ -690,7 +919,11 @@ fn run(args: []const []const u8) u8 {
         var text_refused: usize = 0;
         var lines = std.mem.splitScalar(u8, man, '\n');
         var n: usize = 0;
+        // A table says which bytes its checksums cover: "# checksum: rgba" is every byte of the picture; a table
+        // without that line (the first reference, of ORDER 473x) covers red, green and blue.
+        var with_alpha = false;
         while (lines.next()) |line| {
+            if (std.mem.startsWith(u8, line, "# checksum: rgba")) with_alpha = true;
             if (line.len == 0 or line[0] == '#') continue;
             var cols = std.mem.splitScalar(u8, line, '\t');
             const want_hex = cols.next() orelse continue;
@@ -724,17 +957,7 @@ fn run(args: []const []const u8) u8 {
             };
             defer pic.deinit();
             if (o.control and n == 7) pic.rgba[5] ^= 1;
-            var h = std.crypto.hash.sha2.Sha256.init(.{});
-            var hd: [8]u8 = undefined;
-            std.mem.writeInt(i32, hd[0..4], @intCast(pic.w), .little);
-            std.mem.writeInt(i32, hd[4..8], @intCast(pic.h), .little);
-            h.update(&hd);
-            var i: usize = 0;
-            const px = @as(usize, pic.w) * pic.h;
-            while (i < px) : (i += 1) h.update(pic.rgba[i * 4 ..][0..3]);
-            var dig: [32]u8 = undefined;
-            h.final(&dig);
-            const got = std.fmt.bytesToHex(dig, .lower);
+            const got = pictureHash(&pic, with_alpha);
             if (std.mem.eql(u8, &got, want_hex)) {
                 same += 1;
             } else {

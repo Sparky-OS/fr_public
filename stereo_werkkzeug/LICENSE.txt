@@ -31,3 +31,10 @@ two-clause BSD licence, Copyright (c) 2002-2012 Dierk Ohlerich, Fabian Giesen,
 Thomas Mahlke, Christoph Muetze, Tammo Hinrichs, Bastian Zuehlke (and 49Games
 GmbH for Altona); see werkkzeug3/LICENSE.txt and altona_wz4/LICENSE.txt.
 shim/base/types.hpp holds functions copied from Altona under that licence.
+
+maths/musl holds files of musl, release 1.2.6 (https://musl.libc.org), not one
+byte changed, under musl's licence: the MIT licence, Copyright (c) 2005-2020
+Rich Felker, et al., with the notices its maths files carry (Copyright (c) 1993,
+2004 Sun Microsystems, Inc., developed at SunPro, from FreeBSD's msun; Copyright
+(c) 2017-2018 Arm Limited). The whole text is maths/musl/COPYRIGHT; each file
+keeps its own notice. maths/musl-1.2.6.sha256 lists the files' checksums.

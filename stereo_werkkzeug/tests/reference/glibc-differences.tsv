@@ -1,0 +1,11 @@
+# The textures of werkkzeug3/data/kkrieger.k that the carried maths (musl 1.2.6's sinf, cosf, powf, atan2f) draws
+# differently from the first reference, which drew with glibc 2.43's (kkrieger-854-glibc.tsv). Six of 854.
+# Each line: the texture's name, how many bytes differ, of how many (red, green and blue of 512 by 512 pixels),
+# and the largest difference of one byte. Measured on 11 November 2026; tests/same-bytes.sh checks that these
+# six, and no others, differ. Latin-1, tab separated.
+0.walk_01	2	786432	1
+0.walk_01b	3	786432	1
+0.walk_02	1	786432	1
+g.tex.weapon.env_bump	7	786432	1
+g.tex.weapon.env_bump2	17	786432	1
+wegwegewg	2	786432	1

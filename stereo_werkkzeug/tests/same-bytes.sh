@@ -1,0 +1,72 @@
+#!/bin/sh
+# The same procedure draws the same bytes everywhere: the 854 named textures of kkrieger.k, drawn by the glibc
+# build, the musl build and the WebAssembly build, each compared with the others and with the reference table.
+#
+#   tests/same-bytes.sh GLIBC_DIR MUSL_DIR WASM_DIR... [-- FR_PUBLIC_DIR]
+#
+# Each DIR is what build.sh made for one target (SWZ_TARGET=x86_64-linux-gnu, x86_64-linux-musl, wasm32-wasi;
+# more WebAssembly builds may follow, for example one made with SWZ_WASM_CPU=mvp). The WebAssembly builds
+# run in wasmtime: WASMTIME names the program (default: wasmtime on the PATH). Every step prints one line; the
+# exit status is 1 when a step failed. A step that is a control passes when the check under it FAILS.
+set -u
+HERE=$(cd "$(dirname "$0")" && pwd)
+FR=$(cd "$HERE/../.." && pwd)
+GNU=$(cd "$1" && pwd); MUSL=$(cd "$2" && pwd); shift 2
+WASMS=""
+while [ $# -gt 0 ]; do
+  if [ "$1" = "--" ]; then FR=$(cd "$2" && pwd); break; fi
+  WASMS="$WASMS $(cd "$1" && pwd)"; shift
+done
+K="$FR/werkkzeug3/data/kkrieger.k"
+REF="$HERE/reference"
+WT=${WASMTIME:-wasmtime}
+T=$(mktemp -d)
+trap 'rm -rf "$T"' EXIT
+pass=0; fail=0
+ok() { pass=$((pass+1)); echo "ok    $1"; }
+bad() { fail=$((fail+1)); echo "FAIL  $1"; }
+
+[ -n "$WASMS" ] || { echo "same-bytes.sh: no WebAssembly build was named; the comparison needs all three" >&2; exit 2; }
+command -v "$WT" >/dev/null 2>&1 || { echo "same-bytes.sh: $WT is not there to run the WebAssembly build; name it with WASMTIME" >&2; exit 2; }
+
+# 1. each build's own table of the 854 pictures (SHA-256 of every byte: width, height, red, green, blue, alpha)
+"$GNU/wz" manifest "$K" --text-hands-on > "$T/gnu.tsv" 2> "$T/gnu.err" && [ "$(grep -vc '^#' "$T/gnu.tsv")" = 854 ] && ok "glibc build: $(cat "$T/gnu.err")" || bad "glibc build: $(tail -n 2 "$T/gnu.err")"
+"$MUSL/wz" manifest "$K" --text-hands-on > "$T/musl.tsv" 2> "$T/musl.err" && [ "$(grep -vc '^#' "$T/musl.tsv")" = 854 ] && ok "musl build (a static program): $(cat "$T/musl.err")" || bad "musl build: $(tail -n 2 "$T/musl.err")"
+n=0
+for d in $WASMS; do
+  n=$((n+1))
+  "$WT" run --dir="$FR" "$d/wz.wasm" manifest "$K" --text-hands-on > "$T/wasm$n.tsv" 2> "$T/wasm$n.err" && [ "$(grep -vc '^#' "$T/wasm$n.tsv")" = 854 ] && ok "WebAssembly build $n ($(basename "$d"), in $("$WT" --version)): $(tail -n 1 "$T/wasm$n.err")" || bad "WebAssembly build $n ($d): $(tail -n 3 "$T/wasm$n.err" | cut -c1-300)"
+done
+
+# 2. each against the others, and against the reference table
+same() { # same NAME A B
+  if cmp -s "$2" "$3"; then ok "$1: 854 of 854 the same bytes"
+  else bad "$1: $(diff "$2" "$3" | grep -c '^<') of 854 differ, first: $(diff "$2" "$3" | grep '^<' | head -n 1 | cut -f4)"; fi
+}
+same "glibc and musl" "$T/gnu.tsv" "$T/musl.tsv"
+n=0
+for d in $WASMS; do
+  n=$((n+1))
+  same "glibc and WebAssembly $n" "$T/gnu.tsv" "$T/wasm$n.tsv"
+  same "musl and WebAssembly $n" "$T/musl.tsv" "$T/wasm$n.tsv"
+done
+same "glibc and the reference table (tests/reference/kkrieger-854.tsv)" "$T/gnu.tsv" "$REF/kkrieger-854.tsv"
+
+# 3. control: the comparison can fail
+set -- $WASMS
+"$WT" run --dir="$FR" --dir="$REF" "$1/wz.wasm" verify "$K" "$REF/kkrieger-854.tsv" --text-hands-on --control > "$T/c.out" 2>&1
+if [ $? = 1 ] && grep -q "853 drawn to the same picture (SHA-256), 1 different" "$T/c.out"; then ok "control: one flipped bit in one picture, drawn in WebAssembly, is found"; else bad "control: a flipped bit in WebAssembly was not found: $(tail -n 1 "$T/c.out" | cut -c1-200)"; fi
+
+# 4. another compiler and another bridge: the edition's first renderer (ORDER 473x) built with g++ and glibc,
+#    the carried maths compiled by gcc
+"$GNU/wz" verify "$K" "$REF/kkrieger-854-gxx-carried.tsv" --text-hands-on > "$T/g.out" 2>&1 && ok "g++ and gcc with the carried maths, another bridge: $(tail -n 1 "$T/g.out" | cut -c1-90)" || bad "g++ reference with the carried maths: $(tail -n 1 "$T/g.out")"
+
+# 5. what changed against the first reference, which drew with glibc's own maths: six textures, and only these
+"$GNU/wz" verify "$K" "$REF/kkrieger-854-glibc.tsv" --text-hands-on > "$T/o.out" 2>&1; rc=$?
+grep '^DIFFERENT' "$T/o.out" | cut -f2 | sort > "$T/differ.txt"
+grep -v '^#' "$REF/glibc-differences.tsv" | cut -f1 | sort > "$T/listed.txt"
+if [ "$rc" = 1 ] && cmp -s "$T/differ.txt" "$T/listed.txt" && [ "$(wc -l < "$T/differ.txt")" = 6 ]; then ok "against glibc's own maths: 848 the same, 6 differ, the six that tests/reference/glibc-differences.tsv lists ($(tr '\n' ' ' < "$T/differ.txt"))"
+else bad "against glibc's own maths: $(tail -n 1 "$T/o.out"); listed and found differ: $(diff "$T/listed.txt" "$T/differ.txt" | tr '\n' ' ')"; fi
+
+echo "$pass steps passed, $fail failed"
+[ "$fail" = 0 ]
