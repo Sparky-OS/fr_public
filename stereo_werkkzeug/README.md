@@ -6,8 +6,8 @@ The operators are Farbrausch's own code, as published in this repository and not
 "Stereo" marks the work of [Sparky Stereo OS](https://github.com/Sparky-OS/sparky-stereo-os) on a program whose origin is Farbrausch's werkkzeug, as in Stereo KWin: it is not a Farbrausch release.
 
 **Status: in development.**
-This folder holds the core (the part without a window), the partners' server, and the editor for KDE Plasma at its first light: it opens a project, shows its pages and stacked operators, each operator's parameters and a live picture, and lets AI partners work in the open project.
-New operators, moving them on the page, the stereo preview and the Text operator are not built yet.
+This folder holds the core (the part without a window), the partners' server, and the editor for KDE Plasma: a person makes a texture from an empty page by dragging werkkzeug3's operators onto it, with a live picture beside, and AI partners work in the same open project.
+New operators beyond werkkzeug3's, the stereo preview and the Text operator are not built yet.
 
 ## What the core does today
 
@@ -25,10 +25,14 @@ New operators, moving them on the page, the stereo preview and the Text operator
 `editor/` is a KDE program (Qt 6 and KDE Frameworks 6) over the core's C interface.
 
 - **Pages of stacked operators**, as werkkzeug3 stacks them: an operator takes the ones in the row right above it. Click one to select it; the arrow keys walk the stack.
+- **Build on the page.** New starts an empty project; New from an Example opens a noise surface, a brick wall or a metal plate, three small projects kept as text in `editor/examples/`. The operator list holds all 218 classes, grouped as werkkzeug3's own menus group them, with a search line. Drag a class onto the page, or press `a`, type its name and press Enter: it goes under the selected operator, or where you clicked. Drag an operator to move it, drag its right edge to widen it across the operators it should take. `b` bypasses, `h` hides, F2 names, Delete removes; a link is chosen from the project's named operators. Pages are added, named and removed from the Page menu.
+- **The rules are shown while you drag.** The page says what werkkzeug3's connection rules would make of the place under the pointer: which operators the dragged one would take, which would take it, and whether the rules would draw it there. A place the rules refuse (outside the page's 192 by 96 grid, or on another operator) is said with the core's sentence, and nothing is put somewhere else instead.
 - **The parameter panel is made from Farbrausch's operator table**: werkkzeug3's own names, ranges, steps and choices, for all 218 classes. Nothing about an operator is written by hand in the editor.
-- **A live picture of the selected operator**, drawn by the core in a process of its own (`swz-draw`) inside a memory limit and a time limit, with the picture's SHA-256 under it: the same procedure gives the same checksum on every system.
+- **A live picture of the selected operator**, drawn by the core in a process of its own (`swz-draw`) inside a memory limit and a time limit, with the picture's SHA-256 under it: the same procedure gives the same checksum on every system. The preview follows the selection or stays pinned to one operator while you work on others; it fits the picture, shows it pixel for pixel, larger or smaller, or three by three to judge a seam, and says the drawing's size and time.
+- **Before and After** is a second preview for the two sides of one step: the picture as it was and as it is, or for a partner's waiting suggestion as it is and as it would be.
 - **Every change is a step in the journal** with its author. Undo and redo walk it. A project is written only when you save, and the file you opened is written over only with your word.
-- **AI partners work in the window.** The editor holds a socket of yours (`$XDG_RUNTIME_DIR/stereo-werkkzeug.sock`); an assistant starts `swz-mcp --attach` on it and gets the same tools as below, on the project you have open. The first time a partner connects you are asked once how partners work, with all three ways offered and none marked; the answer is kept (`~/.config/stereowerkkzeugrc`) and offered again in the settings. Only you take or drop a suggestion, undo, and save.
+- **AI partners work in the window.** The editor holds a socket of yours (`$XDG_RUNTIME_DIR/stereo-werkkzeug.sock`); an assistant starts `swz-mcp --attach` on it and gets the same tools as below, on the project you have open. The first time a partner connects you are asked once how partners work, with all three ways offered and none marked; the answer is kept (`~/.config/stereowerkkzeugrc`) and offered again in the settings. Only you take or drop a suggestion, undo, and save. What a partner did or suggests is marked on the operators themselves and shown in Before and After, with Take, Drop or Undo beside the pictures. A partner's pictures are drawn in a process of their own, so the window goes on while they are drawn.
+- **An icon and a file type of its own**: `stereowerkkzeug.svg`, and `application/x-werkkzeug3-project` for werkkzeug3's `.k` files, recognised by their first bytes.
 - **Ten languages**: English, Polish, Brazilian Portuguese, French, German, Spanish, Japanese, Korean, Chinese (simplified and traditional). The core's own sentences are translated too: each travels as a number with its values (`wz messages` prints the catalogue, read out of the built program).
 
 ```sh
@@ -40,6 +44,7 @@ claude mcp add stereo-werkkzeug -- /tmp/swz/swz-mcp --attach "$XDG_RUNTIME_DIR/s
 ```
 
 `editor/tests/editor-proof.cpp` drives the same window inside a private compositor and takes pictures of the screen; `editor/tests/sdk-partner.py` is its partner, under the official MCP SDK's client.
+Its building scenarios send real input: `editor/tests/realinput.cpp` moves the compositor's pointer and presses its keys through KWin's fake input protocol, so a drag, a menu and KDE's file dialog are driven the way a person drives them.
 
 ## Try the core
 

@@ -25,6 +25,16 @@
     <p xml:lang="ko">Stereo Werkkzeug는 Farbrausch의 werkkzeug3 프로젝트를 엽니다. 쌓아 올린 연산자의 페이지와 각 연산자의 매개변수가 실시간 그림 옆에 표시됩니다. 모든 변경은 사람 또는 AI 파트너라는 작성자가 있는 저널의 단계가 되며, 모든 단계를 실행 취소할 수 있습니다.</p>
     <p xml:lang="zh-CN">Stereo Werkkzeug 可打开 Farbrausch 的 werkkzeug3 项目：一页页堆叠的操作符，每个操作符的参数显示在实时图像旁边。每项更改都是日志中的一个步骤，带有作者（人或 AI 伙伴），每个步骤都可以撤销。</p>
     <p xml:lang="zh-TW">Stereo Werkkzeug 可開啟 Farbrausch 的 werkkzeug3 專案：一頁頁堆疊的運算子，每個運算子的參數顯示在即時影像旁邊。每項變更都是日誌中的一個步驟，帶有作者（人或 AI 夥伴），每個步驟都可以復原。</p>
+    <p>Start from an empty page or a small example, drag operators from a searchable list onto the page, and see what the connection rules make of a place while you drag.</p>
+    <p xml:lang="pl">Zacznij od pustej strony lub małego przykładu, przeciągaj operatory z listy z wyszukiwaniem na stronę i patrz, co reguły łączenia zrobią z danym miejscem, już podczas przeciągania.</p>
+    <p xml:lang="pt-BR">Comece de uma página vazia ou de um pequeno exemplo, arraste operadores de uma lista com pesquisa para a página e veja o que as regras de ligação fazem de um lugar enquanto você arrasta.</p>
+    <p xml:lang="fr">Partez d'une page vide ou d'un petit exemple, faites glisser des opérateurs d'une liste avec recherche sur la page et voyez ce que les règles de connexion font d'un emplacement pendant que vous faites glisser.</p>
+    <p xml:lang="de">Beginnen Sie mit einer leeren Seite oder einem kleinen Beispiel, ziehen Sie Operatoren aus einer durchsuchbaren Liste auf die Seite und sehen Sie schon beim Ziehen, was die Verbindungsregeln aus einem Platz machen.</p>
+    <p xml:lang="es">Empiece con una página vacía o con un pequeño ejemplo, arrastre operadores de una lista con búsqueda a la página y vea qué hacen las reglas de conexión con un lugar mientras arrastra.</p>
+    <p xml:lang="ja">空のページまたは小さな例から始め、検索できるリストからオペレーターをページにドラッグします。ドラッグしている間に、接続のルールがその場所をどう扱うかが表示されます。</p>
+    <p xml:lang="ko">빈 페이지나 작은 예제에서 시작하여, 검색할 수 있는 목록에서 연산자를 페이지로 끌어다 놓으십시오. 끄는 동안 연결 규칙이 그 자리를 어떻게 다루는지 보여 줍니다.</p>
+    <p xml:lang="zh-CN">从空白页面或一个小示例开始，把操作符从可搜索的列表拖到页面上，拖动时即可看到连接规则会如何处理该位置。</p>
+    <p xml:lang="zh-TW">從空白頁面或一個小範例開始，把運算子從可搜尋的清單拖到頁面上，拖曳時即可看到連接規則會如何處理該位置。</p>
     <p>The texture operators are Farbrausch's own code, unchanged. Stereo Werkkzeug is the work of Sparky Stereo OS on Farbrausch's werkkzeug; it is not a Farbrausch release.</p>
     <p xml:lang="pl">Operatory tekstur to własny kod Farbrausch, bez zmian. Stereo Werkkzeug to praca Sparky Stereo OS nad programem werkkzeug grupy Farbrausch; nie jest wydaniem Farbrausch.</p>
     <p xml:lang="pt-BR">Os operadores de textura são o código da própria Farbrausch, sem alterações. O Stereo Werkkzeug é o trabalho do Sparky Stereo OS sobre o werkkzeug da Farbrausch; não é um lançamento da Farbrausch.</p>
@@ -41,8 +51,10 @@
   <developer id="org.sparkylinux.sparkystereo">
     <name>Sparky Stereo OS</name>
   </developer>
+  <icon type="stock">stereowerkkzeug</icon>
   <provides>
     <binary>stereowerkkzeug</binary>
+    <mediatype>application/x-werkkzeug3-project</mediatype>
   </provides>
   <content_rating type="oars-1.1"/>
 </component>

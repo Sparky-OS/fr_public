@@ -636,6 +636,12 @@ int build(MainWindow *w, const QString &fr)
           }));
     check(QStringLiteral("Ctrl+N starts an empty project: one page, no operator, no file"), doc->isOpen() && doc->pageCount() == 1 && doc->info().ops == 0 && w->url().isEmpty() && !w->modified(),
           QStringLiteral("%1 pages, %2 operators").arg(doc->pageCount()).arg(doc->info().ops));
+    if (!doc->isOpen()) {
+        // the compositor did not take the proof's input (its fake input needs KWIN_WAYLAND_NO_PERMISSION_CHECKS=1
+        // in a private session): nothing after this could be the person's doing, so the scenario ends here
+        out << "the first key did not arrive: the scenario ends\n";
+        return 1;
+    }
     const QString emptySum = docSum(doc);
     {
         // the same bytes the core itself gives for a new document
