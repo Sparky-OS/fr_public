@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: stereowerkkzeug\n"
 "Report-Msgid-Bugs-To: https://github.com/Sparky-OS/sparky-stereo-os/issues\n"
-"POT-Creation-Date: 2026-11-11 18:46+0000\n"
+"POT-Creation-Date: 2026-11-12 00:04+0000\n"
 "PO-Revision-Date: 2026-11-11 12:00+0000\n"
 "Last-Translator: Daniel Campos Ramos\n"
 "Language-Team: Sparky Stereo OS\n"
@@ -85,6 +85,14 @@ msgid ""
 msgstr ""
 "%1이(가) 있지만 소켓이 아닙니다. 그대로 두었으므로 파트너 소켓을 만들 수 없"
 "고, AI 파트너가 이 창에 접근할 수 없습니다."
+
+#, kde-format
+msgid "%1 gave nothing for these values"
+msgstr "%1이(가) 이 값들로는 아무것도 내지 않았습니다"
+
+#, kde-format
+msgid "%1 has %2 parameter words; this operator reads %3"
+msgstr "%1의 매개변수 워드는 %2개입니다. 이 연산자는 %3개를 읽습니다"
 
 #, kde-format
 msgctxt "@info %1 an operator class"
@@ -189,6 +197,10 @@ msgid "%1 suggests: %2. The project is as it was until you take it."
 msgstr "%1의 제안: %2. 수락하기 전까지 프로젝트는 그대로입니다."
 
 #, kde-format
+msgid "%1 takes %2 to %3 input(s) and has %4"
+msgstr "%1은(는) 입력을 %2개에서 %3개까지 받는데 %4개가 있습니다"
+
+#, kde-format
 msgctxt "@label:listbox %1 a parameter"
 msgid "%1 takes the operator named:"
 msgstr "%1이(가) 받을 연산자의 이름:"
@@ -249,9 +261,23 @@ msgid "%1: %2"
 msgstr "%1: %2"
 
 #, kde-format
+msgid "%1: %2 %3 is outside %4..%5"
+msgstr "%1: %2 %3은(는) %4..%5 범위 밖입니다"
+
+#, kde-format
 msgctxt "@info activity line: partner, tool"
 msgid "%1: %2 was refused."
 msgstr "%1: %2이(가) 거부되었습니다."
+
+#, kde-format
+msgid "%1: a picture of %2 megapixels does not fit the memory limit"
+msgstr "%1: %2메가픽셀 그림은 메모리 제한에 들어가지 않습니다"
+
+#, kde-format
+msgid ""
+"%1: input %2 is %3 by %4 pixels and input 1 is %5 by %6; its inputs are "
+"pictures of one size"
+msgstr "%1: 입력 %2은(는) %3 × %4 픽셀이고 입력 1은 %5 × %6 픽셀입니다. 입력은 같은 크기의 그림이어야 합니다"
 
 #, kde-format
 msgctxt "@info %1 an operator"
@@ -297,9 +323,34 @@ msgid "0x%1 is not a class of werkkzeug3"
 msgstr "0x%1은(는) werkkzeug3의 클래스가 아닙니다"
 
 #, kde-format
+msgctxt "@item:inmenu"
+msgid "16 Bits"
+msgstr "16비트"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"16 bits a channel (the operators hold 15). This window shows 8; saved and "
+"exported pictures keep 16."
+msgstr "채널당 16비트(연산자는 15비트를 가집니다). 이 창은 8비트로 보여 줍니다. 저장하거나 내보낸 그림은 16비트를 유지합니다."
+
+#, kde-format
 msgctxt "@option:radio show the two pictures pixel for pixel"
 msgid "1:1"
 msgstr "1:1"
+
+#, kde-format
+msgctxt "@item:inmenu bits of each colour channel"
+msgid "8 Bits"
+msgstr "8비트"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"8 bits, as werkkzeug3's textures have, or 16. At 16 the drawings, the "
+"exported stereo pictures and what partners get keep the fifteen bits the "
+"operators hold; nothing is narrowed on the way."
+msgstr "werkkzeug3의 텍스처와 같은 8비트 또는 16비트. 16비트에서는 그린 그림, 내보낸 스테레오 그림, 파트너가 받는 것이 연산자가 가진 15비트를 유지합니다. 도중에 아무것도 줄이지 않습니다."
 
 #, kde-format
 msgctxt ""
@@ -312,6 +363,11 @@ msgstr ", 3D에서는 한쪽 눈 %1 × %2"
 msgctxt "@action:inmenu a small starting project"
 msgid "A Brick Wall"
 msgstr "벽돌 벽"
+
+#, kde-format
+msgctxt "@item:inmenu"
+msgid "A Cube"
+msgstr "정육면체"
 
 #, kde-format
 msgctxt "@info"
@@ -336,6 +392,21 @@ msgstr "노이즈 표면"
 msgctxt "@title:window"
 msgid "A Partner Asks"
 msgstr "파트너의 질문"
+
+#, kde-format
+msgctxt "@item:inmenu"
+msgid "A Plane"
+msgstr "평면"
+
+#, kde-format
+msgctxt "@item:inmenu"
+msgid "A Sphere"
+msgstr "구"
+
+#, kde-format
+msgctxt "@option:check"
+msgid "A bevel around the shapes, lit"
+msgstr "모양 둘레의 모따기(빛을 받음)"
 
 #, kde-format
 msgctxt "@info"
@@ -413,6 +484,16 @@ msgid "A picture, its depth, the background and its depth"
 msgstr "그림, 그 깊이, 배경과 그 깊이"
 
 #, kde-format
+msgctxt "@option:check"
+msgid "A relief with its cast shadow"
+msgstr "드리운 그림자가 있는 릴리프"
+
+#, kde-format
+msgctxt "@option:check"
+msgid "A second material"
+msgstr "두 번째 재질"
+
+#, kde-format
 msgctxt "@item:inlistbox"
 msgid "A stereo photograph and two procedures"
 msgstr "스테레오 사진과 프로시저 두 개"
@@ -476,6 +557,12 @@ msgid "Altona's image class is not built into this version"
 msgstr "Altona의 이미지 클래스는 이 버전에 들어 있지 않습니다"
 
 #, kde-format
+msgctxt ""
+"@label:spinbox how strongly the upper result is laid over the lower, 0 to 1"
+msgid "Amount:"
+msgstr "양:"
+
+#, kde-format
 msgctxt "@info %1 is the partner's name"
 msgid ""
 "An AI partner has connected: %1. How should AI partners work on your "
@@ -513,7 +600,16 @@ msgctxt "@info"
 msgid ""
 "Another project was opened while the picture was being fitted. Nothing was "
 "placed; start the fit again for this project."
-msgstr "그림을 맞추는 동안 다른 프로젝트가 열렸습니다. 아무것도 배치되지 않았습니다. 이 프로젝트에서 맞춤을 다시 시작하십시오."
+msgstr ""
+"그림을 맞추는 동안 다른 프로젝트가 열렸습니다. 아무것도 배치되지 않았습니다. "
+"이 프로젝트에서 맞춤을 다시 시작하십시오."
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Another result of the same picture laid underneath: the result above lies "
+"over it, in the picture and in the relief."
+msgstr "같은 그림의 다른 결과를 아래에 깝니다. 위의 결과가 그림에서도 릴리프에서도 그 위에 놓입니다."
 
 #, kde-format
 msgctxt "@item a step's state"
@@ -531,9 +627,19 @@ msgid "As the file says"
 msgstr "파일에 적힌 대로"
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "As the fitter reads their wobble"
+msgstr "피터가 읽은 흔들림 그대로"
+
+#, kde-format
 msgctxt "@option:radio a way AI partners work"
 msgid "Ask each time"
 msgstr "매번 묻기"
+
+#, kde-format
+msgctxt "@title:group"
+msgid "Ask the fitter for"
+msgstr "피터에게 요청할 것"
 
 #, kde-format
 msgctxt "@item:inmenu render resolution per eye; %1 is a number of pixels"
@@ -554,6 +660,11 @@ msgstr "이전과 이후"
 msgctxt "@label:spinbox"
 msgid "Behind the surface:"
 msgstr "표면 뒤:"
+
+#, kde-format
+msgctxt "@title:menu"
+msgid "Bits per Channel of the Project's Pictures"
+msgstr "프로젝트 그림의 채널당 비트 수"
 
 #, kde-format
 msgctxt "@item:inlistbox"
@@ -621,6 +732,11 @@ msgid "Checksum of the picture"
 msgstr "그림의 체크섬"
 
 #, kde-format
+msgctxt "@info %1 is a number"
+msgid "Choices that are not as the fitter starts: %1."
+msgstr "피터의 처음 상태와 다른 선택: %1."
+
+#, kde-format
 msgctxt "@title:window"
 msgid "Choose a Picture to Fit"
 msgstr "맞출 그림 선택"
@@ -651,6 +767,11 @@ msgid "Choose…"
 msgstr "선택…"
 
 #, kde-format
+msgctxt "@option:check"
+msgid "Colours told apart by their hue"
+msgstr "색상으로 구분한 색"
+
+#, kde-format
 msgctxt "@item:inlistbox"
 msgid "Columns, alternating"
 msgstr "열 교대"
@@ -664,6 +785,11 @@ msgstr "Stereo Werkkzeug 설정"
 msgctxt "@info %1 is a list of names"
 msgid "Connected: %1"
 msgstr "연결됨: %1"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Cut (each tile up to its border)"
+msgstr "자르기(각 타일을 경계까지)"
 
 #, kde-format
 msgctxt "@info:credit"
@@ -728,9 +854,29 @@ msgstr ""
 "며, 실행 취소로 더 단순한 프로시저로 돌아갑니다."
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "Eight, four across"
+msgstr "여덟 개, 가로 네 개"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Eight, two across"
+msgstr "여덟 개, 가로 두 개"
+
+#, kde-format
 msgctxt "@info:tooltip"
 msgid "Ends the fit that is running. Nothing is placed."
 msgstr "실행 중인 맞추기를 끝냅니다. 아무것도 배치되지 않습니다."
+
+#, kde-format
+msgctxt "@item:inlistbox the sizes of noise the fitter reads"
+msgid "Every size, down to the largest patches"
+msgstr "모든 크기, 가장 큰 얼룩까지"
+
+#, kde-format
+msgctxt "@item:inlistbox how the upper result is laid over the lower"
+msgid "Everywhere, by the amount"
+msgstr "전체에, 양만큼"
 
 #, kde-format
 msgctxt "@title:window"
@@ -741,6 +887,14 @@ msgstr "스테레오 그림 내보내기"
 msgctxt "@action:inmenu"
 msgid "Export the Stereo Picture…"
 msgstr "스테레오 그림 내보내기…"
+
+#, kde-format
+msgctxt "@info %1 is a file, %2 and %3 a size"
+msgid ""
+"Exported “%1”: a stereo PNG of 16 bits a channel, the left eye first, each "
+"eye %2 × %3 pixels. It was read back: its stereo mark is in place and it "
+"says that 15 bits are significant, which is what the operators hold."
+msgstr "“%1”을(를) 내보냈습니다: 채널당 16비트 스테레오 PNG, 왼쪽 눈이 먼저, 각 눈 %2 × %3 픽셀. 다시 읽어 확인했습니다: 스테레오 표시가 제자리에 있고, 유효 비트가 15라고 적혀 있습니다. 연산자가 가진 비트 수입니다."
 
 #, kde-format
 msgctxt "@info %1 is a file, %2 and %3 a size"
@@ -828,6 +982,16 @@ msgstr ""
 "에 보관되며, 파일 자체는 바뀌지 않습니다. 프로그램이 그리는 프로시저에는 바꾸"
 "기가 없습니다. 각각 자기 눈을 위해 그려집니다."
 
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Four procedures"
+msgstr "프로시저 네 개"
+
+#, kde-format
+msgctxt "@option:check"
+msgid "Framed tiles"
+msgstr "테두리가 있는 타일"
+
 msgid "GeloetTex is not built yet"
 msgstr "GeloetTex는 아직 들어 있지 않습니다"
 
@@ -872,6 +1036,21 @@ msgstr ""
 "니다. 텍스처는 대부분 표면 뒤에 놓입니다."
 
 #, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"How many procedures the picture gets (one, four, eight or sixteen), a result "
+"laid underneath, and what the fitter is asked for."
+msgstr "그림이 받는 프로시저 수(하나, 넷, 여덟, 열여섯), 아래에 까는 결과, 피터에게 요청할 것."
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"How many procedures the picture gets. With more than one, the picture is cut "
+"into tiles and each tile is fitted as a picture of its own; the tiles' "
+"procedures are then laid together."
+msgstr "그림이 받는 프로시저 수. 둘 이상이면 그림을 타일로 자르고 각 타일을 하나의 그림처럼 맞춘 뒤, 타일의 프로시저들을 하나로 합칩니다."
+
+#, kde-format
 msgctxt "@info %1 is the way of working"
 msgid "How partners work: %1"
 msgstr "파트너의 작업 방식: %1"
@@ -889,6 +1068,16 @@ msgid ""
 msgstr ""
 "이 파일이 두 눈을 어떻게 담고 있는지입니다. 이 파일 하나에 대해서만 다른 설정"
 "과 함께 이 프로그램 안에 보관되며, 파일 자체는 바뀌지 않습니다."
+
+#, kde-format
+msgctxt "@title:window"
+msgid "How to Fit the Picture"
+msgstr "그림을 맞추는 방법"
+
+#, kde-format
+msgctxt "@action:button"
+msgid "How to Fit…"
+msgstr "맞추는 방법…"
 
 #, kde-format
 msgctxt ""
@@ -928,6 +1117,21 @@ msgid ""
 msgstr "한 변 %1픽셀(2의 거듭제곱)로 읽으며, %2에서 줄입니다."
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "Its dark marks"
+msgstr "그 어두운 자국"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Its light ink"
+msgstr "그 밝은 선"
+
+#, kde-format
+msgctxt "@option:check"
+msgid "Joints that lie in a hollow"
+msgstr "움푹 들어간 곳에 있는 줄눈"
+
+#, kde-format
 msgctxt "@title:window every change with its author"
 msgid "Journal"
 msgstr "저널"
@@ -938,9 +1142,26 @@ msgid "Journal of changes"
 msgstr "변경 저널"
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "Keep (mixed, the detail keeps its contrast)"
+msgstr "유지(섞되 세부의 대비를 유지)"
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Laid over:"
+msgstr "아래에 깔 것:"
+
+#, kde-format
 msgctxt "@action"
 msgid "Larger"
 msgstr "크게"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Layers the fitter leaves out when its own readings are too weak. Ask for one "
+"when your eye sees it in the picture."
+msgstr "피터 자신의 측정값이 너무 약할 때 빼는 층입니다. 그림에서 눈에 보이면 요청하십시오."
 
 #, kde-format
 msgctxt "@item:inlistbox which eye's picture and procedure are compared"
@@ -1034,6 +1255,11 @@ msgstr "MinMesh"
 msgctxt "@item a group of operator classes, as werkkzeug3 names it"
 msgid "Misc"
 msgstr "기타"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Mix (mixed across a band)"
+msgstr "섞기(띠 너비로 섞음)"
 
 #, kde-format
 msgctxt "a step in the journal: an operator"
@@ -1162,6 +1388,11 @@ msgstr ""
 "다."
 
 #, kde-format
+msgctxt "@label:listbox"
+msgid "Noise is read on:"
+msgstr "노이즈를 읽는 범위:"
+
+#, kde-format
 msgctxt "@action:button close without choosing"
 msgid "Not Now"
 msgstr "지금은 안 함"
@@ -1200,6 +1431,16 @@ msgstr "이 연산자에는 없습니다. 더 적은 매개변수 워드로 저�
 msgctxt "@item:inlistbox what makes the project stereo"
 msgid "Not stereo"
 msgstr "스테레오 아님"
+
+#, kde-format
+msgctxt "@item:inlistbox nothing is laid underneath"
+msgid "Nothing"
+msgstr "없음"
+
+#, kde-format
+msgctxt "@item:inlistbox procedures for one picture"
+msgid "One procedure"
+msgstr "프로시저 하나"
 
 #, kde-format
 msgctxt "@title:window"
@@ -1298,6 +1539,11 @@ msgstr "미리 보기"
 msgctxt "@info one line about the program"
 msgid "Procedural textures, built by people and AI partners together"
 msgstr "사람과 AI 파트너가 함께 만드는 절차적 텍스처"
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Procedures for the picture:"
+msgstr "그림에 줄 프로시저:"
 
 #, kde-format
 msgctxt "@info %1 a packing, %2 an order"
@@ -1414,6 +1660,11 @@ msgid "Show the Photograph"
 msgstr "사진 표시"
 
 #, kde-format
+msgctxt "@title:menu"
+msgid "Show the Picture On"
+msgstr "그림을 보여 줄 대상"
+
+#, kde-format
 msgctxt "@option:check"
 msgid "Show the Picture Through Its Alpha"
 msgstr "알파를 통해 그림 표시"
@@ -1437,9 +1688,19 @@ msgid "Side by side, quincunx"
 msgstr "좌우 나란히, 오점형"
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "Sixteen procedures"
+msgstr "프로시저 열여섯 개"
+
+#, kde-format
 msgctxt "@action"
 msgid "Smaller"
 msgstr "작게"
+
+#, kde-format
+msgctxt "@item:inlistbox how tiles meet"
+msgid "Smooth (the coarse colour runs through)"
+msgstr "부드럽게(큰 색이 이어짐)"
 
 #, kde-format
 msgctxt "@info"
@@ -1569,6 +1830,11 @@ msgid "Stop bypassing %1"
 msgstr "%1의 바이패스 해제"
 
 #, kde-format
+msgctxt "@item:inlistbox how thin joints between tiles or bricks are drawn"
+msgid "Straight (no wider wobble than a quarter of the joint)"
+msgstr "곧게(흔들림은 줄눈의 4분의 1 이하)"
+
+#, kde-format
 msgctxt "@option:radio a way AI partners work"
 msgid "Suggest only"
 msgstr "제안만"
@@ -1667,6 +1933,11 @@ msgstr ""
 "넘기며, 미리 보기에 그 수가 표시됩니다."
 
 #, kde-format
+msgctxt "@item:inmenu what the preview shows the picture on"
+msgid "The Texture Itself"
+msgstr "텍스처 자체"
+
+#, kde-format
 msgctxt "@info %1 is a file"
 msgid ""
 "The correction for “%1” was not written into the file: a JPEG file's own "
@@ -1754,6 +2025,18 @@ msgstr ""
 #, kde-format
 msgctxt "@info"
 msgid ""
+"The desktop takes no 16-bit picture here, so the 3D picture is handed over "
+"with 8 bits a channel."
+msgstr "이 데스크톱은 16비트 그림을 받지 않으므로 3D 그림을 채널당 8비트로 넘깁니다."
+
+#, kde-format
+msgctxt "@info"
+msgid "The desktop takes the 3D picture with 16 bits a channel."
+msgstr "데스크톱이 3D 그림을 채널당 16비트로 받습니다."
+
+#, kde-format
+msgctxt "@info"
+msgid ""
 "The drawing program (swz-draw) could not be started, so no picture can be "
 "drawn."
 msgstr "그리기 프로그램(swz-draw)을 시작할 수 없어 그림을 그릴 수 없습니다."
@@ -1814,6 +2097,11 @@ msgctxt "@info %1 a packing, %2 an order"
 msgid "The file does not say; by its shape it was read as: %1, %2."
 msgstr ""
 "파일에는 적혀 있지 않습니다. 모양에 따라 다음과 같이 읽었습니다: %1, %2."
+
+#, kde-format
+msgctxt "@option:check"
+msgid "The finest grain"
+msgstr "가장 고운 결"
 
 #, kde-format
 msgctxt "@info %1 a partner's name, %2 seconds"
@@ -1912,6 +2200,11 @@ msgstr ""
 "미 놓인 부분을 되돌립니다."
 
 #, kde-format
+msgctxt "@option:check"
+msgid "The joint's colour from its darkest line"
+msgstr "줄눈의 색을 가장 어두운 선에서 가져오기"
+
+#, kde-format
 msgctxt "@info:credit"
 msgid ""
 "The maths the operators draw with: Rich Felker and the musl contributors"
@@ -2004,6 +2297,17 @@ msgid ""
 "The picture could not be written for the fitter: no room in the folder for "
 "temporary files."
 msgstr "피터를 위해 그림을 쓸 수 없었습니다. 임시 파일 폴더에 공간이 없습니다."
+
+#, kde-format
+msgctxt ""
+"@info %1 and %2 are counts such as 'one procedure for the whole picture'"
+msgid "The picture gets %1, laid over %2."
+msgstr "그림은 %1을(를) 받고, %2 위에 놓입니다."
+
+#, kde-format
+msgctxt "@info %1 is a count such as 'four procedures, one for each quarter'"
+msgid "The picture gets %1."
+msgstr "그림은 %1을(를) 받습니다."
 
 #, kde-format
 msgctxt "@info %1 %2 the picture's size, %3 the square's side"
@@ -2101,6 +2405,11 @@ msgid "The rules would not draw it here: %1."
 msgstr "규칙에 따라 여기에서는 그려지지 않습니다: %1."
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "The seven finest sizes only"
+msgstr "가장 고운 일곱 크기만"
+
+#, kde-format
 msgctxt "@info:tooltip"
 msgid ""
 "The size of each eye's picture as it is handed to the desktop. The picture's "
@@ -2161,6 +2470,14 @@ msgstr ""
 "(Latin-1)로 보관하므로 이 문자를 담을 수 없습니다."
 
 #, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The texture itself, or the texture on a lit sphere, plane or cube with its "
+"relief. On an object the preview is a 3D scene: on a 3D screen each eye gets "
+"its own camera, and the object stands at the screen."
+msgstr "텍스처 자체, 또는 빛을 받는 구, 평면, 정육면체 위의 텍스처(릴리프 포함). 물체 위에서 미리보기는 3D 장면입니다. 3D 화면에서는 눈마다 자기 카메라가 있고 물체는 화면 위치에 섭니다."
+
+#, kde-format
 msgctxt "@info"
 msgid ""
 "The two eyes are made from the picture and its depth map by the edition's "
@@ -2191,6 +2508,16 @@ msgid ""
 msgstr ""
 "“%1”의 두 눈은 크기가 서로 다릅니다. 한 쌍에는 같은 크기의 눈이 필요하며, 크"
 "기는 조정하지 않습니다."
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "The upper result shows:"
+msgstr "위의 결과가 보이는 곳:"
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Thin joints:"
+msgstr "가는 줄눈:"
 
 #, kde-format
 msgctxt "@info"
@@ -2247,6 +2574,16 @@ msgid "Tile Three by Three"
 msgstr "3 × 3으로 나란히"
 
 #, kde-format
+msgctxt "@action:inmenu"
+msgid "Tilt the Object Down"
+msgstr "물체를 아래로 기울이기"
+
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Tilt the Object Up"
+msgstr "물체를 위로 기울이기"
+
+#, kde-format
 msgctxt "@label:spinbox"
 msgid "Time one drawing may take:"
 msgstr "그리기 한 번에 걸릴 수 있는 시간:"
@@ -2255,6 +2592,16 @@ msgstr "그리기 한 번에 걸릴 수 있는 시간:"
 msgctxt "@item:inlistbox"
 msgid "Top and bottom"
 msgstr "위아래"
+
+#, kde-format
+msgctxt "@action:inmenu turn the object the picture is shown on"
+msgid "Turn the Object Left"
+msgstr "물체를 왼쪽으로 돌리기"
+
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Turn the Object Right"
+msgstr "물체를 오른쪽으로 돌리기"
 
 #, kde-format
 msgctxt "@item:inlistbox"
@@ -2347,6 +2694,25 @@ msgid "What the Fitter Reads"
 msgstr "피터가 읽는 것"
 
 #, kde-format
+msgctxt "@info"
+msgid ""
+"Where a picture's detail is too fine for one procedure, give it four: each "
+"quarter gets a simple procedure of its own. Where four are not enough, "
+"eight, then sixteen. Results can also be laid over each other. Every choice "
+"starts as the fitter itself starts."
+msgstr "그림의 세부가 프로시저 하나로는 너무 고우면 네 개를 주십시오. 4분의 1마다 간단한 프로시저가 하나씩 생깁니다. 네 개로 모자라면 여덟 개, 그다음 열여섯 개. 결과를 서로 겹쳐 놓을 수도 있습니다. 모든 선택은 피터 자신의 처음 상태에서 시작합니다."
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Where it stands high"
+msgstr "높이 솟은 곳"
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Where tiles meet:"
+msgstr "타일이 만나는 곳:"
+
+#, kde-format
 msgctxt "@option:radio show the two pictures whole"
 msgid "Whole"
 msgstr "전체"
@@ -2434,6 +2800,10 @@ msgid "a document keeps at least one page"
 msgstr "문서에는 페이지가 하나 이상 있어야 합니다"
 
 #, kde-format
+msgid "a document's pictures have 8 or 16 bits a channel, not %1"
+msgstr "문서의 그림은 채널당 8비트 또는 16비트입니다. %1이(가) 아닙니다"
+
+#, kde-format
 msgid "a link has at most %1 bytes in werkkzeug3; \"%2\" has %3"
 msgstr "링크는 werkkzeug3에서 최대 %1바이트입니다. \"%2\"은(는) %3바이트입니다"
 
@@ -2466,6 +2836,14 @@ msgid ""
 "a partner's suggestion waits for the person's answer; take it or drop it "
 "first"
 msgstr "파트너의 제안이 사람의 답을 기다립니다. 먼저 수락하거나 버리십시오"
+
+#, kde-format
+msgid "a picture is handed out with 8 or 16 bits a channel, not %1"
+msgstr "그림은 채널당 8비트 또는 16비트로 넘겨집니다. %1이(가) 아닙니다"
+
+#, kde-format
+msgid "a picture is written with 8 or 16 bits a channel, not %1"
+msgstr "그림은 채널당 8비트 또는 16비트로 기록됩니다. %1이(가) 아닙니다"
 
 msgid "a placed procedure needs a name"
 msgstr "놓는 프로시저에는 이름이 필요합니다"
@@ -2563,6 +2941,21 @@ msgstr "색상 모드 %1이(가) 0..5 범위를 벗어났습니다"
 msgctxt "@info %1 width, %2 height"
 msgid "each eye %1 × %2 pixels, as the photograph has them"
 msgstr "한쪽 눈 %1 × %2픽셀, 사진에 있는 그대로"
+
+#, kde-format
+msgctxt "@info"
+msgid "eight procedures, four across and two down"
+msgstr "프로시저 여덟 개, 가로 네 개와 세로 두 개"
+
+#, kde-format
+msgctxt "@info"
+msgid "eight procedures, two across and four down"
+msgstr "프로시저 여덟 개, 가로 두 개와 세로 네 개"
+
+#, kde-format
+msgctxt "@info how many procedures a picture gets"
+msgid "four procedures, one for each quarter"
+msgstr "프로시저 네 개, 4분의 1마다 하나"
 
 #, kde-format
 msgid "frequency %1 and octaves %2 are outside 0..16"
@@ -3065,6 +3458,11 @@ msgid "nothing is wrong with it"
 msgstr "아무 문제가 없습니다"
 
 #, kde-format
+msgctxt "@info"
+msgid "one procedure for the whole picture"
+msgstr "그림 전체에 프로시저 하나"
+
+#, kde-format
 msgid "operator #%1 (%2): a value is cut short"
 msgstr "연산자 #%1 (%2): 값이 중간에 잘렸습니다"
 
@@ -3105,6 +3503,26 @@ msgid "operator %1 (%2) has %3 inputs; the portable forms hold %4"
 msgstr "연산자 %1 (%2)의 입력은 %3개입니다. 이식 가능한 형식은 %4개를 담습니다"
 
 #, kde-format
+msgid ""
+"operator %1 (%2) lays whole procedures, each on its own canvas, and stands "
+"%3; it is a procedure's last operator (a Stack may lay Quads and Grids)"
+msgstr "연산자 %1 (%2)은(는) 프로시저 전체를 각자의 캔버스에 놓는 것으로, %3에 있습니다. 이것은 프로시저의 마지막 연산자입니다(Stack은 Quad와 Grid를 겹칠 수 있습니다)"
+
+#, kde-format
+msgid "operator %1 (%2): %3"
+msgstr "연산자 %1 (%2): %3"
+
+#, kde-format
+msgid "operator %1 (%2): %3 by %4 tiles take %5 procedures, the graph gives %6"
+msgstr "연산자 %1 (%2): %3 × %4 타일에는 프로시저 %5개가 필요한데 그래프에는 %6개가 있습니다"
+
+#, kde-format
+msgid ""
+"operator %1 (%2): a picture of %3 by %4 pixels does not fit the memory limit "
+"of %5 MB"
+msgstr "연산자 %1 (%2): %3 × %4 픽셀 그림은 메모리 제한 %5 MB에 들어가지 않습니다"
+
+#, kde-format
 msgid "operator %1 (%2): value %3 does not read back as the same number"
 msgstr "연산자 %1 (%2): 값 %3이(가) 다시 읽으면 같은 수가 되지 않습니다"
 
@@ -3119,6 +3537,37 @@ msgstr ""
 #, kde-format
 msgid "operator %1 (%2): value %3 is too long to type"
 msgstr "연산자 %1 (%2): 값 %3이(가) 너무 길어 쓸 수 없습니다"
+
+#, kde-format
+msgid "operator %1 (Grid) has no columns and rows"
+msgstr "연산자 %1 (Grid)에 열과 행이 없습니다"
+
+#, kde-format
+msgid "operator %1 (Stack) lays two to %2 procedures, the graph gives %3"
+msgstr "연산자 %1 (Stack)은(는) 프로시저를 둘에서 %2개까지 겹치는데 그래프에는 %3개가 있습니다"
+
+#, kde-format
+msgid "operator %1 (Stack): %2"
+msgstr "연산자 %1 (Stack): %2"
+
+#, kde-format
+msgid ""
+"operator %1 (Stack): a picture of %2 by %3 pixels does not fit the memory "
+"limit of %4 MB"
+msgstr "연산자 %1 (Stack): %2 × %3 픽셀 그림은 메모리 제한 %4 MB에 들어가지 않습니다"
+
+#, kde-format
+msgid ""
+"operator %1 (Stack): its procedure %2 holds another Stack (operator %3); one "
+"Stack per procedure, its last operator"
+msgstr "연산자 %1 (Stack): 그 프로시저 %2 안에 다른 Stack(연산자 %3)이 있습니다. Stack은 프로시저마다 하나이며 마지막 연산자입니다"
+
+#, kde-format
+msgid ""
+"operator %1 (Stack): its procedure %2 makes a picture of %3 by %4 pixels and "
+"the canvas is %5; an operator of werkkzeug3 under a Stack must make a "
+"picture of the canvas's size"
+msgstr "연산자 %1 (Stack): 그 프로시저 %2은(는) %3 × %4 픽셀 그림을 만드는데 캔버스는 %5입니다. Stack 아래의 werkkzeug3 연산자는 캔버스 크기의 그림을 만들어야 합니다"
 
 #, kde-format
 msgid "operator %1 counts %2 animation operators, more than the file can hold"
@@ -3344,6 +3793,16 @@ msgid "page %1: version %2 has no splines"
 msgstr "페이지 %1: 버전 %2에는 스플라인이 없습니다"
 
 #, kde-format
+msgctxt "a step's label in the journal"
+msgid "pictures of 16 bits a channel"
+msgstr "채널당 16비트 그림"
+
+#, kde-format
+msgctxt "a step's label in the journal"
+msgid "pictures of 8 bits a channel"
+msgstr "채널당 8비트 그림"
+
+#, kde-format
 msgctxt "@info %1 is a percentage"
 msgid "shown at %1 %"
 msgstr "%1 %로 표시"
@@ -3352,6 +3811,11 @@ msgstr "%1 %로 표시"
 msgctxt "@info %1 is a percentage"
 msgid "shown at %1 %, three by three"
 msgstr "%1 %로 표시, 3 × 3"
+
+#, kde-format
+msgctxt "@info"
+msgid "sixteen procedures, four across and four down"
+msgstr "프로시저 열여섯 개, 가로 네 개와 세로 네 개"
 
 #, kde-format
 msgid "size exponents %1 and %2 are outside 0..13 (a side of 1 to 8192 pixels)"
@@ -3374,6 +3838,9 @@ msgstr "입력을 받지 않는데 %1개가 있습니다"
 
 msgid "the PNG has no stereo mark (sTER): it is one picture, not a pair"
 msgstr "PNG에 스테레오 표시(sTER)가 없습니다. 그림 한 장이며 한 쌍이 아닙니다"
+
+msgid "the PNG's significant bits (sBIT) are not as the specification asks"
+msgstr "PNG의 유효 비트(sBIT)가 규격이 요구하는 대로가 아닙니다"
 
 msgid ""
 "the PNG's stereo mark (sTER) or its width is not as the specification asks"
@@ -3407,6 +3874,11 @@ msgid ""
 msgstr ""
 "뒤에 놓이는 것이 있을 때 가장 깊은 높이(%1)는 표면의 높이(%2)보다 낮아야 합니"
 "다"
+
+#, kde-format
+msgid ""
+"the deepest level %1 must lie below the surface level %2, both within 0..255"
+msgstr "가장 깊은 레벨 %1은(는) 표면 레벨 %2보다 아래여야 하며, 둘 다 0..255 안이어야 합니다"
 
 #, kde-format
 msgid ""
@@ -3645,6 +4117,16 @@ msgstr ""
 "파일이 온전한 PNG가 아닙니다. 일부가 없거나 손상되었거나 제자리에 있지 않습니"
 "다"
 
+#, kde-format
+msgid ""
+"the file says its pictures have %1 bits a channel; this program gives 8 or 16"
+msgstr "파일에는 그림이 채널당 %1비트라고 되어 있습니다. 이 프로그램은 8비트 또는 16비트를 줍니다"
+
+#, kde-format
+msgid ""
+"the file's picture depth is written in form %1; this program reads form %2"
+msgstr "파일의 그림 깊이는 형식 %1(으)로 기록되어 있습니다. 이 프로그램은 형식 %2을(를) 읽습니다"
+
 msgid "the file's stereo values are damaged"
 msgstr "파일의 스테레오 값이 손상되었습니다"
 
@@ -3799,6 +4281,21 @@ msgid "the mark before the operators' binary objects is missing (at byte %1)"
 msgstr "연산자의 이진 객체 앞의 표시가 없습니다(바이트 %1)"
 
 #, kde-format
+msgid "the material view is %1 by %2 pixels an eye; it is drawn at 16 to 8192"
+msgstr "재질 보기는 눈마다 %1 × %2 픽셀입니다. 16에서 8192까지로 그립니다"
+
+msgid "the material view needs an operator of the document that is a picture"
+msgstr "재질 보기에는 그림인 문서의 연산자가 필요합니다"
+
+msgid "the material view was asked for with values that do not fit"
+msgstr "재질 보기가 맞지 않는 값으로 요청되었습니다"
+
+#, kde-format
+msgid ""
+"the material view's shape is 0 (a sphere), 1 (a plane) or 2 (a cube), not %1"
+msgstr "재질 보기의 모양은 0(구), 1(평면), 2(정육면체)입니다. %1이(가) 아닙니다"
+
+#, kde-format
 msgid "the memory limit is %1 MB; it must be 1 to 65536"
 msgstr "메모리 제한은 %1 MB입니다. 1에서 65536이어야 합니다"
 
@@ -3812,6 +4309,9 @@ msgstr ""
 
 msgid "the number of operators above it is not what its class takes"
 msgstr "위에 있는 연산자의 수가 그 클래스가 받는 수와 다릅니다"
+
+msgid "the object's turn is not a number"
+msgstr "물체의 회전이 숫자가 아닙니다"
 
 #, kde-format
 msgid ""
@@ -3899,6 +4399,9 @@ msgid ""
 "the photograph's file name is longer than %1 bytes, or holds a zero byte"
 msgstr "사진의 파일 이름이 %1바이트보다 길거나 0 바이트를 포함합니다"
 
+msgid "the picture was asked for with values that do not fit"
+msgstr "그림이 맞지 않는 값으로 요청되었습니다"
+
 #, kde-format
 msgctxt "@info"
 msgid "the picture's own brightness"
@@ -3939,6 +4442,14 @@ msgstr ""
 "고르십시오"
 
 #, kde-format
+msgid "the quality is 1 or 2, not %1"
+msgstr "품질은 1 또는 2입니다. %1이(가) 아닙니다"
+
+#, kde-format
+msgid "the relief's depth %1 is outside 0..0.5 of the object's radius"
+msgstr "릴리프의 깊이 %1은(는) 물체 반지름의 0..0.5 범위 밖입니다"
+
+#, kde-format
 msgctxt "@info the order of a stereo file's eyes"
 msgid "the right eye first"
 msgstr "오른쪽 눈이 먼저"
@@ -3959,6 +4470,11 @@ msgid ""
 msgstr ""
 "스테레오 그림이 완성되지 않았습니다. 문서의 어떤 연산자도 그림이나 왼쪽 눈으"
 "로 지정되지 않았습니다"
+
+msgid ""
+"the stereo picture is not complete: no operator of the document is named as "
+"the relief"
+msgstr "스테레오 그림이 완성되지 않았습니다: 문서의 어떤 연산자도 릴리프로 지정되지 않았습니다"
 
 msgid ""
 "the stereo picture is not complete: no operator of the document is named as "
@@ -3991,6 +4507,15 @@ msgstr "텍스트가 비어 있습니다"
 #, kde-format
 msgid "the text rule is 0 (refuse) or 1 (hand on), not %1"
 msgstr "텍스트 규칙은 0(거부) 또는 1(넘기기)이며, %1이(가) 아닙니다"
+
+#, kde-format
+msgctxt "@info %1 width, %2 height, %3 seconds"
+msgid "the texture on an object, each eye %1 × %2 pixels, %3 s"
+msgstr "물체 위의 텍스처, 각 눈 %1 × %2 픽셀, %3초"
+
+#, kde-format
+msgid "the texture repeats %1 times; 1 to 16"
+msgstr "텍스처는 %1번 반복됩니다. 1에서 16까지"
 
 #, kde-format
 msgid "the time limit is %1 seconds; it must be above 0 and at most a day"

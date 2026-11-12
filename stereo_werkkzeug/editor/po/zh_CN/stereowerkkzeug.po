@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: stereowerkkzeug\n"
 "Report-Msgid-Bugs-To: https://github.com/Sparky-OS/sparky-stereo-os/issues\n"
-"POT-Creation-Date: 2026-11-11 18:46+0000\n"
+"POT-Creation-Date: 2026-11-12 00:04+0000\n"
 "PO-Revision-Date: 2026-11-11 12:00+0000\n"
 "Last-Translator: Daniel Campos Ramos\n"
 "Language-Team: Sparky Stereo OS\n"
@@ -84,6 +84,14 @@ msgid ""
 msgstr ""
 "%1 已存在，但不是套接字。它保持原样，因此无法创建伙伴套接字，AI 伙伴无法访问"
 "此窗口。"
+
+#, kde-format
+msgid "%1 gave nothing for these values"
+msgstr "%1 对这些值没有给出任何结果"
+
+#, kde-format
+msgid "%1 has %2 parameter words; this operator reads %3"
+msgstr "%1 有 %2 个参数字；此操作符读取 %3 个"
 
 #, kde-format
 msgctxt "@info %1 an operator class"
@@ -187,6 +195,10 @@ msgid "%1 suggests: %2. The project is as it was until you take it."
 msgstr "%1 建议：%2。在您采纳之前，项目保持原样。"
 
 #, kde-format
+msgid "%1 takes %2 to %3 input(s) and has %4"
+msgstr "%1 接受 %2 到 %3 个输入，现有 %4 个"
+
+#, kde-format
 msgctxt "@label:listbox %1 a parameter"
 msgid "%1 takes the operator named:"
 msgstr "%1 接受的操作符名称："
@@ -247,9 +259,23 @@ msgid "%1: %2"
 msgstr "%1：%2"
 
 #, kde-format
+msgid "%1: %2 %3 is outside %4..%5"
+msgstr "%1：%2 %3 超出 %4..%5"
+
+#, kde-format
 msgctxt "@info activity line: partner, tool"
 msgid "%1: %2 was refused."
 msgstr "%1：%2 被拒绝。"
+
+#, kde-format
+msgid "%1: a picture of %2 megapixels does not fit the memory limit"
+msgstr "%1：%2 百万像素的图像超出内存限制"
+
+#, kde-format
+msgid ""
+"%1: input %2 is %3 by %4 pixels and input 1 is %5 by %6; its inputs are "
+"pictures of one size"
+msgstr "%1：输入 %2 为 %3 × %4 像素，输入 1 为 %5 × %6 像素；它的输入必须是同样大小的图像"
 
 #, kde-format
 msgctxt "@info %1 an operator"
@@ -292,9 +318,34 @@ msgid "0x%1 is not a class of werkkzeug3"
 msgstr "0x%1 不是 werkkzeug3 的类"
 
 #, kde-format
+msgctxt "@item:inmenu"
+msgid "16 Bits"
+msgstr "16 位"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"16 bits a channel (the operators hold 15). This window shows 8; saved and "
+"exported pictures keep 16."
+msgstr "每通道 16 位（操作符保存 15 位）。此窗口显示 8 位；保存和导出的图像保留 16 位。"
+
+#, kde-format
 msgctxt "@option:radio show the two pictures pixel for pixel"
 msgid "1:1"
 msgstr "1:1"
+
+#, kde-format
+msgctxt "@item:inmenu bits of each colour channel"
+msgid "8 Bits"
+msgstr "8 位"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"8 bits, as werkkzeug3's textures have, or 16. At 16 the drawings, the "
+"exported stereo pictures and what partners get keep the fifteen bits the "
+"operators hold; nothing is narrowed on the way."
+msgstr "8 位，与 werkkzeug3 的纹理相同，或 16 位。选择 16 位时，绘制的图像、导出的立体图像以及伙伴得到的内容都保留操作符保存的十五位；途中不做任何缩减。"
 
 #, kde-format
 msgctxt ""
@@ -307,6 +358,11 @@ msgstr "；3D 中每只眼 %1 × %2"
 msgctxt "@action:inmenu a small starting project"
 msgid "A Brick Wall"
 msgstr "砖墙"
+
+#, kde-format
+msgctxt "@item:inmenu"
+msgid "A Cube"
+msgstr "立方体"
 
 #, kde-format
 msgctxt "@info"
@@ -331,6 +387,21 @@ msgstr "噪声表面"
 msgctxt "@title:window"
 msgid "A Partner Asks"
 msgstr "伙伴询问"
+
+#, kde-format
+msgctxt "@item:inmenu"
+msgid "A Plane"
+msgstr "平面"
+
+#, kde-format
+msgctxt "@item:inmenu"
+msgid "A Sphere"
+msgstr "球体"
+
+#, kde-format
+msgctxt "@option:check"
+msgid "A bevel around the shapes, lit"
+msgstr "形状周围的倒角（受光）"
 
 #, kde-format
 msgctxt "@info"
@@ -404,6 +475,16 @@ msgid "A picture, its depth, the background and its depth"
 msgstr "图像、其深度、背景及其深度"
 
 #, kde-format
+msgctxt "@option:check"
+msgid "A relief with its cast shadow"
+msgstr "带投影的浮雕"
+
+#, kde-format
+msgctxt "@option:check"
+msgid "A second material"
+msgstr "第二种材质"
+
+#, kde-format
 msgctxt "@item:inlistbox"
 msgid "A stereo photograph and two procedures"
 msgstr "一张立体照片和两个过程"
@@ -467,6 +548,12 @@ msgid "Altona's image class is not built into this version"
 msgstr "此版本未包含 Altona 的图像类"
 
 #, kde-format
+msgctxt ""
+"@label:spinbox how strongly the upper result is laid over the lower, 0 to 1"
+msgid "Amount:"
+msgstr "数量："
+
+#, kde-format
 msgctxt "@info %1 is the partner's name"
 msgid ""
 "An AI partner has connected: %1. How should AI partners work on your "
@@ -502,7 +589,15 @@ msgctxt "@info"
 msgid ""
 "Another project was opened while the picture was being fitted. Nothing was "
 "placed; start the fit again for this project."
-msgstr "在拟合图片期间打开了另一个项目。未放置任何内容；请为此项目重新开始拟合。"
+msgstr ""
+"在拟合图片期间打开了另一个项目。未放置任何内容；请为此项目重新开始拟合。"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Another result of the same picture laid underneath: the result above lies "
+"over it, in the picture and in the relief."
+msgstr "同一图像的另一个结果铺在下面：上面的结果覆盖在它之上，图像和浮雕都是如此。"
 
 #, kde-format
 msgctxt "@item a step's state"
@@ -520,9 +615,19 @@ msgid "As the file says"
 msgstr "按文件所述"
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "As the fitter reads their wobble"
+msgstr "按拟合器读到的摆动"
+
+#, kde-format
 msgctxt "@option:radio a way AI partners work"
 msgid "Ask each time"
 msgstr "每次询问"
+
+#, kde-format
+msgctxt "@title:group"
+msgid "Ask the fitter for"
+msgstr "向拟合器要求"
 
 #, kde-format
 msgctxt "@item:inmenu render resolution per eye; %1 is a number of pixels"
@@ -543,6 +648,11 @@ msgstr "之前和之后"
 msgctxt "@label:spinbox"
 msgid "Behind the surface:"
 msgstr "表面之后："
+
+#, kde-format
+msgctxt "@title:menu"
+msgid "Bits per Channel of the Project's Pictures"
+msgstr "项目图像的每通道位数"
 
 #, kde-format
 msgctxt "@item:inlistbox"
@@ -610,6 +720,11 @@ msgid "Checksum of the picture"
 msgstr "图像的校验和"
 
 #, kde-format
+msgctxt "@info %1 is a number"
+msgid "Choices that are not as the fitter starts: %1."
+msgstr "与拟合器初始状态不同的选项：%1。"
+
+#, kde-format
 msgctxt "@title:window"
 msgid "Choose a Picture to Fit"
 msgstr "选择要拟合的图像"
@@ -640,6 +755,11 @@ msgid "Choose…"
 msgstr "选择…"
 
 #, kde-format
+msgctxt "@option:check"
+msgid "Colours told apart by their hue"
+msgstr "按色相区分的颜色"
+
+#, kde-format
 msgctxt "@item:inlistbox"
 msgid "Columns, alternating"
 msgstr "隔列交替"
@@ -653,6 +773,11 @@ msgstr "配置 Stereo Werkkzeug"
 msgctxt "@info %1 is a list of names"
 msgid "Connected: %1"
 msgstr "已连接：%1"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Cut (each tile up to its border)"
+msgstr "切开（每块瓷砖到其边界为止）"
 
 #, kde-format
 msgctxt "@info:credit"
@@ -716,9 +841,29 @@ msgstr ""
 "会回到更简单的过程。"
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "Eight, four across"
+msgstr "八个，横向四个"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Eight, two across"
+msgstr "八个，横向两个"
+
+#, kde-format
 msgctxt "@info:tooltip"
 msgid "Ends the fit that is running. Nothing is placed."
 msgstr "结束正在运行的拟合。不会放置任何内容。"
+
+#, kde-format
+msgctxt "@item:inlistbox the sizes of noise the fitter reads"
+msgid "Every size, down to the largest patches"
+msgstr "所有大小，直到最大的斑块"
+
+#, kde-format
+msgctxt "@item:inlistbox how the upper result is laid over the lower"
+msgid "Everywhere, by the amount"
+msgstr "处处，按数量"
 
 #, kde-format
 msgctxt "@title:window"
@@ -729,6 +874,14 @@ msgstr "导出立体图像"
 msgctxt "@action:inmenu"
 msgid "Export the Stereo Picture…"
 msgstr "导出立体图像…"
+
+#, kde-format
+msgctxt "@info %1 is a file, %2 and %3 a size"
+msgid ""
+"Exported “%1”: a stereo PNG of 16 bits a channel, the left eye first, each "
+"eye %2 × %3 pixels. It was read back: its stereo mark is in place and it "
+"says that 15 bits are significant, which is what the operators hold."
+msgstr "已导出“%1”：每通道 16 位的立体 PNG，左眼在前，每只眼 %2 × %3 像素。已回读检查：立体标记位置正确，并注明 15 位有效，这正是操作符保存的位数。"
 
 #, kde-format
 msgctxt "@info %1 is a file, %2 and %3 a size"
@@ -814,6 +967,16 @@ msgstr ""
 "用于左右眼颠倒的照片。只为这一个文件保存在本程序中；文件本身不会被更改。程序"
 "绘制的过程没有交换：每个过程都是为它自己的那只眼绘制的。"
 
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Four procedures"
+msgstr "四个过程"
+
+#, kde-format
+msgctxt "@option:check"
+msgid "Framed tiles"
+msgstr "带边框的瓷砖"
+
 msgid "GeloetTex is not built yet"
 msgstr "GeloetTex 尚未包含"
 
@@ -856,6 +1019,21 @@ msgstr ""
 "最高点位于图像表面前方多远，使用相同的像素单位。纹理大部分位于其表面之后。"
 
 #, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"How many procedures the picture gets (one, four, eight or sixteen), a result "
+"laid underneath, and what the fitter is asked for."
+msgstr "图像得到多少个过程（一个、四个、八个或十六个）、铺在下面的结果，以及向拟合器要求的内容。"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"How many procedures the picture gets. With more than one, the picture is cut "
+"into tiles and each tile is fitted as a picture of its own; the tiles' "
+"procedures are then laid together."
+msgstr "图像得到多少个过程。多于一个时，图像被切成瓷砖，每块瓷砖作为一幅独立的图像来拟合；随后把各瓷砖的过程拼在一起。"
+
+#, kde-format
 msgctxt "@info %1 is the way of working"
 msgid "How partners work: %1"
 msgstr "伙伴的工作方式：%1"
@@ -873,6 +1051,16 @@ msgid ""
 msgstr ""
 "此文件如何排列它的两只眼。只为这一个文件保存在本程序中，与它的其他设置放在一"
 "起；文件本身不会被更改。"
+
+#, kde-format
+msgctxt "@title:window"
+msgid "How to Fit the Picture"
+msgstr "如何拟合图像"
+
+#, kde-format
+msgctxt "@action:button"
+msgid "How to Fit…"
+msgstr "如何拟合…"
 
 #, kde-format
 msgctxt ""
@@ -911,6 +1099,21 @@ msgid ""
 msgstr "以边长 %1 像素（2 的幂）读取，由 %2 缩小而来。"
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "Its dark marks"
+msgstr "它的暗色痕迹"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Its light ink"
+msgstr "它的亮色线条"
+
+#, kde-format
+msgctxt "@option:check"
+msgid "Joints that lie in a hollow"
+msgstr "位于凹陷中的接缝"
+
+#, kde-format
 msgctxt "@title:window every change with its author"
 msgid "Journal"
 msgstr "日志"
@@ -921,9 +1124,26 @@ msgid "Journal of changes"
 msgstr "更改日志"
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "Keep (mixed, the detail keeps its contrast)"
+msgstr "保持（混合，细节保持对比度）"
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Laid over:"
+msgstr "铺在其下："
+
+#, kde-format
 msgctxt "@action"
 msgid "Larger"
 msgstr "放大"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Layers the fitter leaves out when its own readings are too weak. Ask for one "
+"when your eye sees it in the picture."
+msgstr "拟合器在自身读数太弱时会省略的图层。当您的眼睛在图像中看到它时，请要求它。"
 
 #, kde-format
 msgctxt "@item:inlistbox which eye's picture and procedure are compared"
@@ -1015,6 +1235,11 @@ msgstr "MinMesh"
 msgctxt "@item a group of operator classes, as werkkzeug3 names it"
 msgid "Misc"
 msgstr "其他"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Mix (mixed across a band)"
+msgstr "混合（在一条带内混合）"
 
 #, kde-format
 msgctxt "a step in the journal: an operator"
@@ -1136,6 +1361,11 @@ msgid ""
 msgstr "还没有可比较的步骤。更改之后，这里会显示更改前和更改后的图片。"
 
 #, kde-format
+msgctxt "@label:listbox"
+msgid "Noise is read on:"
+msgstr "噪声读取范围："
+
+#, kde-format
 msgctxt "@action:button close without choosing"
 msgid "Not Now"
 msgstr "暂不"
@@ -1174,6 +1404,16 @@ msgstr "此操作符中没有：它保存时的参数字较少。"
 msgctxt "@item:inlistbox what makes the project stereo"
 msgid "Not stereo"
 msgstr "非立体"
+
+#, kde-format
+msgctxt "@item:inlistbox nothing is laid underneath"
+msgid "Nothing"
+msgstr "无"
+
+#, kde-format
+msgctxt "@item:inlistbox procedures for one picture"
+msgid "One procedure"
+msgstr "一个过程"
 
 #, kde-format
 msgctxt "@title:window"
@@ -1271,6 +1511,11 @@ msgstr "预览"
 msgctxt "@info one line about the program"
 msgid "Procedural textures, built by people and AI partners together"
 msgstr "由人和 AI 伙伴共同构建的程序化纹理"
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Procedures for the picture:"
+msgstr "图像的过程数："
 
 #, kde-format
 msgctxt "@info %1 a packing, %2 an order"
@@ -1387,6 +1632,11 @@ msgid "Show the Photograph"
 msgstr "显示照片"
 
 #, kde-format
+msgctxt "@title:menu"
+msgid "Show the Picture On"
+msgstr "把图像显示在"
+
+#, kde-format
 msgctxt "@option:check"
 msgid "Show the Picture Through Its Alpha"
 msgstr "透过 Alpha 显示图像"
@@ -1409,9 +1659,19 @@ msgid "Side by side, quincunx"
 msgstr "左右并排，梅花形采样"
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "Sixteen procedures"
+msgstr "十六个过程"
+
+#, kde-format
 msgctxt "@action"
 msgid "Smaller"
 msgstr "缩小"
+
+#, kde-format
+msgctxt "@item:inlistbox how tiles meet"
+msgid "Smooth (the coarse colour runs through)"
+msgstr "平滑（粗略的颜色贯穿其间）"
 
 #, kde-format
 msgctxt "@info"
@@ -1539,6 +1799,11 @@ msgid "Stop bypassing %1"
 msgstr "取消旁路 %1"
 
 #, kde-format
+msgctxt "@item:inlistbox how thin joints between tiles or bricks are drawn"
+msgid "Straight (no wider wobble than a quarter of the joint)"
+msgstr "笔直（摆动不超过接缝的四分之一）"
+
+#, kde-format
 msgctxt "@option:radio a way AI partners work"
 msgid "Suggest only"
 msgstr "仅建议"
@@ -1633,6 +1898,11 @@ msgstr ""
 "因。勾选时，Text 操作符不绘制而直接传递输入，预览会显示有多少个这样做。"
 
 #, kde-format
+msgctxt "@item:inmenu what the preview shows the picture on"
+msgid "The Texture Itself"
+msgstr "纹理本身"
+
+#, kde-format
 msgctxt "@info %1 is a file"
 msgid ""
 "The correction for “%1” was not written into the file: a JPEG file's own "
@@ -1715,6 +1985,18 @@ msgstr ""
 #, kde-format
 msgctxt "@info"
 msgid ""
+"The desktop takes no 16-bit picture here, so the 3D picture is handed over "
+"with 8 bits a channel."
+msgstr "此桌面在这里不接受 16 位图像，因此 3D 图像以每通道 8 位交出。"
+
+#, kde-format
+msgctxt "@info"
+msgid "The desktop takes the 3D picture with 16 bits a channel."
+msgstr "桌面以每通道 16 位接受 3D 图像。"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
 "The drawing program (swz-draw) could not be started, so no picture can be "
 "drawn."
 msgstr "无法启动绘制程序 (swz-draw)，因此无法绘制图像。"
@@ -1770,6 +2052,11 @@ msgstr "已按您的选择交换左右眼。"
 msgctxt "@info %1 a packing, %2 an order"
 msgid "The file does not say; by its shape it was read as: %1, %2."
 msgstr "文件没有说明；根据其形状读取为：%1，%2。"
+
+#, kde-format
+msgctxt "@option:check"
+msgid "The finest grain"
+msgstr "最细的颗粒"
 
 #, kde-format
 msgctxt "@info %1 a partner's name, %2 seconds"
@@ -1859,6 +2146,11 @@ msgid ""
 msgstr "无法放置拟合器的过程；原因已在窗口中说明。撤销可收回其中已放置的部分。"
 
 #, kde-format
+msgctxt "@option:check"
+msgid "The joint's colour from its darkest line"
+msgstr "取接缝最暗的线作为接缝的颜色"
+
+#, kde-format
 msgctxt "@info:credit"
 msgid ""
 "The maths the operators draw with: Rich Felker and the musl contributors"
@@ -1941,6 +2233,17 @@ msgid ""
 "The picture could not be written for the fitter: no room in the folder for "
 "temporary files."
 msgstr "无法为拟合器写出图像：临时文件的文件夹中没有空间。"
+
+#, kde-format
+msgctxt ""
+"@info %1 and %2 are counts such as 'one procedure for the whole picture'"
+msgid "The picture gets %1, laid over %2."
+msgstr "图像得到%1，铺在%2之上。"
+
+#, kde-format
+msgctxt "@info %1 is a count such as 'four procedures, one for each quarter'"
+msgid "The picture gets %1."
+msgstr "图像得到%1。"
 
 #, kde-format
 msgctxt "@info %1 %2 the picture's size, %3 the square's side"
@@ -2030,6 +2333,11 @@ msgid "The rules would not draw it here: %1."
 msgstr "按规则在这里不会绘制它：%1。"
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "The seven finest sizes only"
+msgstr "仅最细的七种大小"
+
+#, kde-format
 msgctxt "@info:tooltip"
 msgid ""
 "The size of each eye's picture as it is handed to the desktop. The picture's "
@@ -2090,6 +2398,14 @@ msgstr ""
 "符。"
 
 #, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The texture itself, or the texture on a lit sphere, plane or cube with its "
+"relief. On an object the preview is a 3D scene: on a 3D screen each eye gets "
+"its own camera, and the object stands at the screen."
+msgstr "纹理本身，或贴在受光的球体、平面或立方体上的纹理（带浮雕）。贴在物体上时，预览是一个 3D 场景：在 3D 屏幕上每只眼都有自己的相机，物体位于屏幕处。"
+
+#, kde-format
 msgctxt "@info"
 msgid ""
 "The two eyes are made from the picture and its depth map by the edition's "
@@ -2117,6 +2433,16 @@ msgid ""
 "nothing is resized."
 msgstr ""
 "“%1”的两只眼大小不同；一对图像需要大小相同的两只眼，并且不会调整任何大小。"
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "The upper result shows:"
+msgstr "上面的结果显示在："
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Thin joints:"
+msgstr "细接缝："
 
 #, kde-format
 msgctxt "@info"
@@ -2169,6 +2495,16 @@ msgid "Tile Three by Three"
 msgstr "三乘三平铺"
 
 #, kde-format
+msgctxt "@action:inmenu"
+msgid "Tilt the Object Down"
+msgstr "把物体向下倾斜"
+
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Tilt the Object Up"
+msgstr "把物体向上倾斜"
+
+#, kde-format
 msgctxt "@label:spinbox"
 msgid "Time one drawing may take:"
 msgstr "一次绘制可用的时间："
@@ -2177,6 +2513,16 @@ msgstr "一次绘制可用的时间："
 msgctxt "@item:inlistbox"
 msgid "Top and bottom"
 msgstr "上下排列"
+
+#, kde-format
+msgctxt "@action:inmenu turn the object the picture is shown on"
+msgid "Turn the Object Left"
+msgstr "把物体向左转"
+
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Turn the Object Right"
+msgstr "把物体向右转"
 
 #, kde-format
 msgctxt "@item:inlistbox"
@@ -2266,6 +2612,25 @@ msgid "What the Fitter Reads"
 msgstr "拟合器读取的内容"
 
 #, kde-format
+msgctxt "@info"
+msgid ""
+"Where a picture's detail is too fine for one procedure, give it four: each "
+"quarter gets a simple procedure of its own. Where four are not enough, "
+"eight, then sixteen. Results can also be laid over each other. Every choice "
+"starts as the fitter itself starts."
+msgstr "当图像的细节对一个过程来说太细时，给它四个：每个四分之一得到一个自己的简单过程。四个不够时用八个，然后十六个。结果也可以相互叠放。每个选项都从拟合器自身的初始状态开始。"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Where it stands high"
+msgstr "在它高起的地方"
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Where tiles meet:"
+msgstr "瓷砖相接处："
+
+#, kde-format
 msgctxt "@option:radio show the two pictures whole"
 msgid "Whole"
 msgstr "完整"
@@ -2349,6 +2714,10 @@ msgid "a document keeps at least one page"
 msgstr "文档至少保留一个页面"
 
 #, kde-format
+msgid "a document's pictures have 8 or 16 bits a channel, not %1"
+msgstr "文档的图像每通道为 8 位或 16 位，不是 %1"
+
+#, kde-format
 msgid "a link has at most %1 bytes in werkkzeug3; \"%2\" has %3"
 msgstr "链接在 werkkzeug3 中最多 %1 字节；\"%2\" 有 %3 字节"
 
@@ -2378,6 +2747,14 @@ msgid ""
 "a partner's suggestion waits for the person's answer; take it or drop it "
 "first"
 msgstr "伙伴的建议在等待此人的答复；请先采纳或放弃"
+
+#, kde-format
+msgid "a picture is handed out with 8 or 16 bits a channel, not %1"
+msgstr "图像以每通道 8 位或 16 位交出，不是 %1"
+
+#, kde-format
+msgid "a picture is written with 8 or 16 bits a channel, not %1"
+msgstr "图像以每通道 8 位或 16 位写入，不是 %1"
 
 msgid "a placed procedure needs a name"
 msgstr "放置的过程需要一个名称"
@@ -2472,6 +2849,21 @@ msgstr "颜色模式 %1 超出 0..5"
 msgctxt "@info %1 width, %2 height"
 msgid "each eye %1 × %2 pixels, as the photograph has them"
 msgstr "每只眼 %1 × %2 像素，与照片中的一致"
+
+#, kde-format
+msgctxt "@info"
+msgid "eight procedures, four across and two down"
+msgstr "八个过程，横向四个、纵向两个"
+
+#, kde-format
+msgctxt "@info"
+msgid "eight procedures, two across and four down"
+msgstr "八个过程，横向两个、纵向四个"
+
+#, kde-format
+msgctxt "@info how many procedures a picture gets"
+msgid "four procedures, one for each quarter"
+msgstr "四个过程，每个四分之一一个"
 
 #, kde-format
 msgid "frequency %1 and octaves %2 are outside 0..16"
@@ -2964,6 +3356,11 @@ msgid "nothing is wrong with it"
 msgstr "它没有问题"
 
 #, kde-format
+msgctxt "@info"
+msgid "one procedure for the whole picture"
+msgstr "整幅图像一个过程"
+
+#, kde-format
 msgid "operator #%1 (%2): a value is cut short"
 msgstr "操作符 #%1 (%2)：有一个值被截断"
 
@@ -3004,6 +3401,26 @@ msgid "operator %1 (%2) has %3 inputs; the portable forms hold %4"
 msgstr "操作符 %1 (%2) 有 %3 个输入；可移植形式可容纳 %4 个"
 
 #, kde-format
+msgid ""
+"operator %1 (%2) lays whole procedures, each on its own canvas, and stands "
+"%3; it is a procedure's last operator (a Stack may lay Quads and Grids)"
+msgstr "操作符 %1 (%2) 放置完整的过程，每个过程在自己的画布上，而它位于%3；它应是过程的最后一个操作符（Stack 可以叠放 Quad 和 Grid）"
+
+#, kde-format
+msgid "operator %1 (%2): %3"
+msgstr "操作符 %1 (%2)：%3"
+
+#, kde-format
+msgid "operator %1 (%2): %3 by %4 tiles take %5 procedures, the graph gives %6"
+msgstr "操作符 %1 (%2)：%3 × %4 块瓷砖需要 %5 个过程，图中给出 %6 个"
+
+#, kde-format
+msgid ""
+"operator %1 (%2): a picture of %3 by %4 pixels does not fit the memory limit "
+"of %5 MB"
+msgstr "操作符 %1 (%2)：%3 × %4 像素的图像超出 %5 MB 的内存限制"
+
+#, kde-format
 msgid "operator %1 (%2): value %3 does not read back as the same number"
 msgstr "操作符 %1 (%2)：值 %3 读回后不是同一个数"
 
@@ -3016,6 +3433,37 @@ msgstr "操作符 %1 (%2)：值 %3 不是有限的数，类型化文本无法表
 #, kde-format
 msgid "operator %1 (%2): value %3 is too long to type"
 msgstr "操作符 %1 (%2)：值 %3 太长，无法写出"
+
+#, kde-format
+msgid "operator %1 (Grid) has no columns and rows"
+msgstr "操作符 %1 (Grid) 没有列和行"
+
+#, kde-format
+msgid "operator %1 (Stack) lays two to %2 procedures, the graph gives %3"
+msgstr "操作符 %1 (Stack) 叠放两到 %2 个过程，图中给出 %3 个"
+
+#, kde-format
+msgid "operator %1 (Stack): %2"
+msgstr "操作符 %1 (Stack)：%2"
+
+#, kde-format
+msgid ""
+"operator %1 (Stack): a picture of %2 by %3 pixels does not fit the memory "
+"limit of %4 MB"
+msgstr "操作符 %1 (Stack)：%2 × %3 像素的图像超出 %4 MB 的内存限制"
+
+#, kde-format
+msgid ""
+"operator %1 (Stack): its procedure %2 holds another Stack (operator %3); one "
+"Stack per procedure, its last operator"
+msgstr "操作符 %1 (Stack)：它的过程 %2 中包含另一个 Stack（操作符 %3）；每个过程只有一个 Stack，且是最后一个操作符"
+
+#, kde-format
+msgid ""
+"operator %1 (Stack): its procedure %2 makes a picture of %3 by %4 pixels and "
+"the canvas is %5; an operator of werkkzeug3 under a Stack must make a "
+"picture of the canvas's size"
+msgstr "操作符 %1 (Stack)：它的过程 %2 生成 %3 × %4 像素的图像，而画布为 %5；Stack 之下的 werkkzeug3 操作符必须生成与画布同样大小的图像"
 
 #, kde-format
 msgid "operator %1 counts %2 animation operators, more than the file can hold"
@@ -3231,6 +3679,16 @@ msgid "page %1: version %2 has no splines"
 msgstr "页面 %1：版本 %2 没有样条"
 
 #, kde-format
+msgctxt "a step's label in the journal"
+msgid "pictures of 16 bits a channel"
+msgstr "每通道 16 位的图像"
+
+#, kde-format
+msgctxt "a step's label in the journal"
+msgid "pictures of 8 bits a channel"
+msgstr "每通道 8 位的图像"
+
+#, kde-format
 msgctxt "@info %1 is a percentage"
 msgid "shown at %1 %"
 msgstr "以 %1 % 显示"
@@ -3239,6 +3697,11 @@ msgstr "以 %1 % 显示"
 msgctxt "@info %1 is a percentage"
 msgid "shown at %1 %, three by three"
 msgstr "以 %1 % 显示，三乘三"
+
+#, kde-format
+msgctxt "@info"
+msgid "sixteen procedures, four across and four down"
+msgstr "十六个过程，横向四个、纵向四个"
 
 #, kde-format
 msgid "size exponents %1 and %2 are outside 0..13 (a side of 1 to 8192 pixels)"
@@ -3260,6 +3723,9 @@ msgstr "不接受输入，却有 %1 个"
 
 msgid "the PNG has no stereo mark (sTER): it is one picture, not a pair"
 msgstr "PNG 没有立体标记（sTER）：它是一幅图像，不是一对"
+
+msgid "the PNG's significant bits (sBIT) are not as the specification asks"
+msgstr "PNG 的有效位（sBIT）不符合规范的要求"
 
 msgid ""
 "the PNG's stereo mark (sTER) or its width is not as the specification asks"
@@ -3290,6 +3756,11 @@ msgid ""
 "the deepest height (%1) must be below the surface's (%2) when something lies "
 "behind"
 msgstr "当有内容位于后方时，最深的高度（%1）必须低于表面的高度（%2）"
+
+#, kde-format
+msgid ""
+"the deepest level %1 must lie below the surface level %2, both within 0..255"
+msgstr "最深的级别 %1 必须低于表面的级别 %2，两者都在 0..255 之内"
 
 #, kde-format
 msgid ""
@@ -3505,6 +3976,16 @@ msgid ""
 "the file is not a whole PNG: a part of it is missing, damaged or out of place"
 msgstr "文件不是完整的 PNG：其中一部分缺失、损坏或位置不对"
 
+#, kde-format
+msgid ""
+"the file says its pictures have %1 bits a channel; this program gives 8 or 16"
+msgstr "文件说它的图像每通道有 %1 位；本程序给出 8 位或 16 位"
+
+#, kde-format
+msgid ""
+"the file's picture depth is written in form %1; this program reads form %2"
+msgstr "文件的图像深度以形式 %1 写入；本程序读取形式 %2"
+
 msgid "the file's stereo values are damaged"
 msgstr "文件的立体值已损坏"
 
@@ -3644,6 +4125,21 @@ msgid "the mark before the operators' binary objects is missing (at byte %1)"
 msgstr "缺少操作符二进制对象之前的标记（字节 %1）"
 
 #, kde-format
+msgid "the material view is %1 by %2 pixels an eye; it is drawn at 16 to 8192"
+msgstr "材质视图每只眼为 %1 × %2 像素；绘制范围为 16 到 8192"
+
+msgid "the material view needs an operator of the document that is a picture"
+msgstr "材质视图需要文档中一个作为图像的操作符"
+
+msgid "the material view was asked for with values that do not fit"
+msgstr "请求材质视图时给出的值不合适"
+
+#, kde-format
+msgid ""
+"the material view's shape is 0 (a sphere), 1 (a plane) or 2 (a cube), not %1"
+msgstr "材质视图的形状为 0（球体）、1（平面）或 2（立方体），不是 %1"
+
+#, kde-format
 msgid "the memory limit is %1 MB; it must be 1 to 65536"
 msgstr "内存限制为 %1 MB；必须在 1 到 65536 之间"
 
@@ -3655,6 +4151,9 @@ msgstr "名称 %1.%2 超过了 werkkzeug3 给名称的 %3 字节；请为过程�
 
 msgid "the number of operators above it is not what its class takes"
 msgstr "它上方的操作符数量不是其类所接受的数量"
+
+msgid "the object's turn is not a number"
+msgstr "物体的转动不是一个数"
 
 #, kde-format
 msgid ""
@@ -3737,6 +4236,9 @@ msgid ""
 "the photograph's file name is longer than %1 bytes, or holds a zero byte"
 msgstr "照片的文件名超过 %1 字节，或包含零字节"
 
+msgid "the picture was asked for with values that do not fit"
+msgstr "请求图像时给出的值不合适"
+
 #, kde-format
 msgctxt "@info"
 msgid "the picture's own brightness"
@@ -3771,6 +4273,14 @@ msgid ""
 msgstr "项目中已有名为 %1 的运算符；请为过程选择其他名称"
 
 #, kde-format
+msgid "the quality is 1 or 2, not %1"
+msgstr "质量为 1 或 2，不是 %1"
+
+#, kde-format
+msgid "the relief's depth %1 is outside 0..0.5 of the object's radius"
+msgstr "浮雕的深度 %1 超出物体半径的 0..0.5"
+
+#, kde-format
 msgctxt "@info the order of a stereo file's eyes"
 msgid "the right eye first"
 msgstr "右眼在前"
@@ -3787,6 +4297,11 @@ msgid ""
 "the stereo picture is not complete: no operator of the document is named as "
 "the picture or as the left eye"
 msgstr "立体图像不完整：文档中没有操作符被指定为图像或左眼"
+
+msgid ""
+"the stereo picture is not complete: no operator of the document is named as "
+"the relief"
+msgstr "立体图像不完整：文档中没有任何操作符被指定为浮雕"
 
 msgid ""
 "the stereo picture is not complete: no operator of the document is named as "
@@ -3815,6 +4330,15 @@ msgstr "文本为空"
 #, kde-format
 msgid "the text rule is 0 (refuse) or 1 (hand on), not %1"
 msgstr "文本规则是 0（拒绝）或 1（传递），而不是 %1"
+
+#, kde-format
+msgctxt "@info %1 width, %2 height, %3 seconds"
+msgid "the texture on an object, each eye %1 × %2 pixels, %3 s"
+msgstr "物体上的纹理，每只眼 %1 × %2 像素，%3 秒"
+
+#, kde-format
+msgid "the texture repeats %1 times; 1 to 16"
+msgstr "纹理重复 %1 次；1 到 16"
 
 #, kde-format
 msgid "the time limit is %1 seconds; it must be above 0 and at most a day"

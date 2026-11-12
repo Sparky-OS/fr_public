@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: stereowerkkzeug\n"
 "Report-Msgid-Bugs-To: https://github.com/Sparky-OS/sparky-stereo-os/issues\n"
-"POT-Creation-Date: 2026-11-11 18:46+0000\n"
+"POT-Creation-Date: 2026-11-12 00:04+0000\n"
 "PO-Revision-Date: 2026-11-11 12:00+0000\n"
 "Last-Translator: Daniel Campos Ramos\n"
 "Language-Team: Sparky Stereo OS\n"
@@ -89,6 +89,14 @@ msgstr ""
 "%1 existe et n'est pas un socket. Il a été laissé tel quel ; le socket des "
 "partenaires ne peut donc pas être créé et les partenaires IA ne peuvent pas "
 "atteindre cette fenêtre."
+
+#, kde-format
+msgid "%1 gave nothing for these values"
+msgstr "%1 n'a rien donné pour ces valeurs"
+
+#, kde-format
+msgid "%1 has %2 parameter words; this operator reads %3"
+msgstr "%1 a %2 mots de paramètres ; cet opérateur en lit %3"
 
 #, kde-format
 msgctxt "@info %1 an operator class"
@@ -199,6 +207,10 @@ msgstr ""
 "pas."
 
 #, kde-format
+msgid "%1 takes %2 to %3 input(s) and has %4"
+msgstr "%1 prend de %2 à %3 entrées et en a %4"
+
+#, kde-format
 msgctxt "@label:listbox %1 a parameter"
 msgid "%1 takes the operator named:"
 msgstr "%1 prend l'opérateur nommé :"
@@ -259,9 +271,23 @@ msgid "%1: %2"
 msgstr "%1 : %2"
 
 #, kde-format
+msgid "%1: %2 %3 is outside %4..%5"
+msgstr "%1 : %2 %3 est hors de %4..%5"
+
+#, kde-format
 msgctxt "@info activity line: partner, tool"
 msgid "%1: %2 was refused."
 msgstr "%1 : %2 a été refusé."
+
+#, kde-format
+msgid "%1: a picture of %2 megapixels does not fit the memory limit"
+msgstr "%1 : une image de %2 mégapixels ne tient pas dans la limite de mémoire"
+
+#, kde-format
+msgid ""
+"%1: input %2 is %3 by %4 pixels and input 1 is %5 by %6; its inputs are "
+"pictures of one size"
+msgstr "%1 : l'entrée %2 fait %3 par %4 pixels et l'entrée 1 fait %5 par %6 ; ses entrées sont des images d'une même taille"
 
 #, kde-format
 msgctxt "@info %1 an operator"
@@ -307,9 +333,34 @@ msgid "0x%1 is not a class of werkkzeug3"
 msgstr "0x%1 n'est pas une classe de werkkzeug3"
 
 #, kde-format
+msgctxt "@item:inmenu"
+msgid "16 Bits"
+msgstr "16 bits"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"16 bits a channel (the operators hold 15). This window shows 8; saved and "
+"exported pictures keep 16."
+msgstr "16 bits par canal (les opérateurs en tiennent 15). Cette fenêtre en montre 8 ; les images enregistrées et exportées en gardent 16."
+
+#, kde-format
 msgctxt "@option:radio show the two pictures pixel for pixel"
 msgid "1:1"
 msgstr "1:1"
+
+#, kde-format
+msgctxt "@item:inmenu bits of each colour channel"
+msgid "8 Bits"
+msgstr "8 bits"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"8 bits, as werkkzeug3's textures have, or 16. At 16 the drawings, the "
+"exported stereo pictures and what partners get keep the fifteen bits the "
+"operators hold; nothing is narrowed on the way."
+msgstr "8 bits, comme les textures de werkkzeug3, ou 16. À 16, les dessins, les images stéréo exportées et ce que reçoivent les partenaires gardent les quinze bits que tiennent les opérateurs ; rien n'est réduit en chemin."
 
 #, kde-format
 msgctxt ""
@@ -322,6 +373,11 @@ msgstr " ; en 3D, chaque œil %1 × %2"
 msgctxt "@action:inmenu a small starting project"
 msgid "A Brick Wall"
 msgstr "Un mur de briques"
+
+#, kde-format
+msgctxt "@item:inmenu"
+msgid "A Cube"
+msgstr "Un cube"
 
 #, kde-format
 msgctxt "@info"
@@ -347,6 +403,21 @@ msgstr "Une surface de bruit"
 msgctxt "@title:window"
 msgid "A Partner Asks"
 msgstr "Un partenaire demande"
+
+#, kde-format
+msgctxt "@item:inmenu"
+msgid "A Plane"
+msgstr "Un plan"
+
+#, kde-format
+msgctxt "@item:inmenu"
+msgid "A Sphere"
+msgstr "Une sphère"
+
+#, kde-format
+msgctxt "@option:check"
+msgid "A bevel around the shapes, lit"
+msgstr "Un biseau autour des formes, éclairé"
 
 #, kde-format
 msgctxt "@info"
@@ -425,6 +496,16 @@ msgid "A picture, its depth, the background and its depth"
 msgstr "Une image, sa profondeur, l'arrière-plan et sa profondeur"
 
 #, kde-format
+msgctxt "@option:check"
+msgid "A relief with its cast shadow"
+msgstr "Un relief avec son ombre portée"
+
+#, kde-format
+msgctxt "@option:check"
+msgid "A second material"
+msgstr "Un second matériau"
+
+#, kde-format
 msgctxt "@item:inlistbox"
 msgid "A stereo photograph and two procedures"
 msgstr "Une photographie stéréo et deux procédures"
@@ -488,6 +569,12 @@ msgid "Altona's image class is not built into this version"
 msgstr "la classe d'image d'Altona n'est pas intégrée à cette version"
 
 #, kde-format
+msgctxt ""
+"@label:spinbox how strongly the upper result is laid over the lower, 0 to 1"
+msgid "Amount:"
+msgstr "Quantité :"
+
+#, kde-format
 msgctxt "@info %1 is the partner's name"
 msgid ""
 "An AI partner has connected: %1. How should AI partners work on your "
@@ -526,7 +613,16 @@ msgctxt "@info"
 msgid ""
 "Another project was opened while the picture was being fitted. Nothing was "
 "placed; start the fit again for this project."
-msgstr "Un autre projet a été ouvert pendant l’ajustement de l’image. Rien n’a été placé ; relancez l’ajustement pour ce projet."
+msgstr ""
+"Un autre projet a été ouvert pendant l’ajustement de l’image. Rien n’a été "
+"placé ; relancez l’ajustement pour ce projet."
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Another result of the same picture laid underneath: the result above lies "
+"over it, in the picture and in the relief."
+msgstr "Un autre résultat de la même image, posé dessous : le résultat du dessus le recouvre, dans l'image et dans le relief."
 
 #, kde-format
 msgctxt "@item a step's state"
@@ -544,9 +640,19 @@ msgid "As the file says"
 msgstr "Comme le dit le fichier"
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "As the fitter reads their wobble"
+msgstr "Comme l'ajusteur lit leur ondulation"
+
+#, kde-format
 msgctxt "@option:radio a way AI partners work"
 msgid "Ask each time"
 msgstr "Demander à chaque fois"
+
+#, kde-format
+msgctxt "@title:group"
+msgid "Ask the fitter for"
+msgstr "Demander à l'ajusteur"
 
 #, kde-format
 msgctxt "@item:inmenu render resolution per eye; %1 is a number of pixels"
@@ -567,6 +673,11 @@ msgstr "Avant et après"
 msgctxt "@label:spinbox"
 msgid "Behind the surface:"
 msgstr "Derrière la surface :"
+
+#, kde-format
+msgctxt "@title:menu"
+msgid "Bits per Channel of the Project's Pictures"
+msgstr "Bits par canal des images du projet"
 
 #, kde-format
 msgctxt "@item:inlistbox"
@@ -634,6 +745,11 @@ msgid "Checksum of the picture"
 msgstr "Somme de contrôle de l'image"
 
 #, kde-format
+msgctxt "@info %1 is a number"
+msgid "Choices that are not as the fitter starts: %1."
+msgstr "Choix qui ne sont pas ceux du départ de l'ajusteur : %1."
+
+#, kde-format
 msgctxt "@title:window"
 msgid "Choose a Picture to Fit"
 msgstr "Choisir une image à ajuster"
@@ -664,6 +780,11 @@ msgid "Choose…"
 msgstr "Choisir…"
 
 #, kde-format
+msgctxt "@option:check"
+msgid "Colours told apart by their hue"
+msgstr "Des couleurs distinguées par leur teinte"
+
+#, kde-format
 msgctxt "@item:inlistbox"
 msgid "Columns, alternating"
 msgstr "Colonnes alternées"
@@ -677,6 +798,11 @@ msgstr "Configurer Stereo Werkkzeug"
 msgctxt "@info %1 is a list of names"
 msgid "Connected: %1"
 msgstr "Connecté : %1"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Cut (each tile up to its border)"
+msgstr "Coupe (chaque tuile jusqu'à son bord)"
 
 #, kde-format
 msgctxt "@info:credit"
@@ -743,9 +869,29 @@ msgstr ""
 "plus simple."
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "Eight, four across"
+msgstr "Huit, quatre de large"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Eight, two across"
+msgstr "Huit, deux de large"
+
+#, kde-format
 msgctxt "@info:tooltip"
 msgid "Ends the fit that is running. Nothing is placed."
 msgstr "Met fin à l'ajustement en cours. Rien n'est placé."
+
+#, kde-format
+msgctxt "@item:inlistbox the sizes of noise the fitter reads"
+msgid "Every size, down to the largest patches"
+msgstr "Toutes les tailles, jusqu'aux plus grandes taches"
+
+#, kde-format
+msgctxt "@item:inlistbox how the upper result is laid over the lower"
+msgid "Everywhere, by the amount"
+msgstr "Partout, selon la quantité"
 
 #, kde-format
 msgctxt "@title:window"
@@ -756,6 +902,14 @@ msgstr "Exporter l'image stéréo"
 msgctxt "@action:inmenu"
 msgid "Export the Stereo Picture…"
 msgstr "Exporter l'image stéréo…"
+
+#, kde-format
+msgctxt "@info %1 is a file, %2 and %3 a size"
+msgid ""
+"Exported “%1”: a stereo PNG of 16 bits a channel, the left eye first, each "
+"eye %2 × %3 pixels. It was read back: its stereo mark is in place and it "
+"says that 15 bits are significant, which is what the operators hold."
+msgstr "« %1 » exporté : un PNG stéréo de 16 bits par canal, l'œil gauche en premier, chaque œil de %2 × %3 pixels. Il a été relu : sa marque stéréo est à sa place et il dit que 15 bits sont significatifs, ce que tiennent les opérateurs."
 
 #, kde-format
 msgctxt "@info %1 is a file, %2 and %3 a size"
@@ -846,6 +1000,16 @@ msgstr ""
 "procédures que le programme dessine n'ont pas d'inversion : chacune est "
 "dessinée pour son œil."
 
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Four procedures"
+msgstr "Quatre procédures"
+
+#, kde-format
+msgctxt "@option:check"
+msgid "Framed tiles"
+msgstr "Tuiles encadrées"
+
 msgid "GeloetTex is not built yet"
 msgstr "GeloetTex n'est pas encore intégré"
 
@@ -890,6 +1054,21 @@ msgstr ""
 "les mêmes pixels. Une texture se trouve pour l'essentiel derrière sa surface."
 
 #, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"How many procedures the picture gets (one, four, eight or sixteen), a result "
+"laid underneath, and what the fitter is asked for."
+msgstr "Combien de procédures reçoit l'image (une, quatre, huit ou seize), un résultat posé dessous, et ce qui est demandé à l'ajusteur."
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"How many procedures the picture gets. With more than one, the picture is cut "
+"into tiles and each tile is fitted as a picture of its own; the tiles' "
+"procedures are then laid together."
+msgstr "Combien de procédures reçoit l'image. Avec plus d'une, l'image est coupée en tuiles et chaque tuile est ajustée comme une image à part ; les procédures des tuiles sont ensuite assemblées."
+
+#, kde-format
 msgctxt "@info %1 is the way of working"
 msgid "How partners work: %1"
 msgstr "Comment travaillent les partenaires : %1"
@@ -908,6 +1087,16 @@ msgstr ""
 "Comment ce fichier range ses deux yeux. Conservé pour ce seul fichier, dans "
 "ce programme, avec ses autres réglages ; le fichier lui-même n'est pas "
 "modifié."
+
+#, kde-format
+msgctxt "@title:window"
+msgid "How to Fit the Picture"
+msgstr "Comment ajuster l'image"
+
+#, kde-format
+msgctxt "@action:button"
+msgid "How to Fit…"
+msgstr "Comment ajuster…"
 
 #, kde-format
 msgctxt ""
@@ -949,6 +1138,21 @@ msgstr ""
 "Elle est lue à %1 pixels de côté (une puissance de deux), réduite depuis %2."
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "Its dark marks"
+msgstr "Ses marques sombres"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Its light ink"
+msgstr "Son encre claire"
+
+#, kde-format
+msgctxt "@option:check"
+msgid "Joints that lie in a hollow"
+msgstr "Des joints situés dans un creux"
+
+#, kde-format
 msgctxt "@title:window every change with its author"
 msgid "Journal"
 msgstr "Journal"
@@ -959,9 +1163,26 @@ msgid "Journal of changes"
 msgstr "Journal des modifications"
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "Keep (mixed, the detail keeps its contrast)"
+msgstr "Garder (mélangé, le détail garde son contraste)"
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Laid over:"
+msgstr "Posé sur :"
+
+#, kde-format
 msgctxt "@action"
 msgid "Larger"
 msgstr "Plus grand"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Layers the fitter leaves out when its own readings are too weak. Ask for one "
+"when your eye sees it in the picture."
+msgstr "Des couches que l'ajusteur laisse de côté quand ses propres mesures sont trop faibles. Demandez-en une quand votre œil la voit dans l'image."
 
 #, kde-format
 msgctxt "@item:inlistbox which eye's picture and procedure are compared"
@@ -1055,6 +1276,11 @@ msgstr "MinMesh"
 msgctxt "@item a group of operator classes, as werkkzeug3 names it"
 msgid "Misc"
 msgstr "Divers"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Mix (mixed across a band)"
+msgstr "Mélanger (mélangé sur une bande)"
 
 #, kde-format
 msgctxt "a step in the journal: an operator"
@@ -1188,6 +1414,11 @@ msgstr ""
 "celle d'après s'affichent ici."
 
 #, kde-format
+msgctxt "@label:listbox"
+msgid "Noise is read on:"
+msgstr "Le bruit est lu sur :"
+
+#, kde-format
 msgctxt "@action:button close without choosing"
 msgid "Not Now"
 msgstr "Pas maintenant"
@@ -1228,6 +1459,16 @@ msgstr ""
 msgctxt "@item:inlistbox what makes the project stereo"
 msgid "Not stereo"
 msgstr "Pas stéréo"
+
+#, kde-format
+msgctxt "@item:inlistbox nothing is laid underneath"
+msgid "Nothing"
+msgstr "Rien"
+
+#, kde-format
+msgctxt "@item:inlistbox procedures for one picture"
+msgid "One procedure"
+msgstr "Une procédure"
 
 #, kde-format
 msgctxt "@title:window"
@@ -1328,6 +1569,11 @@ msgid "Procedural textures, built by people and AI partners together"
 msgstr ""
 "Textures procédurales, construites ensemble par des personnes et des "
 "partenaires IA"
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Procedures for the picture:"
+msgstr "Procédures pour l'image :"
 
 #, kde-format
 msgctxt "@info %1 a packing, %2 an order"
@@ -1444,6 +1690,11 @@ msgid "Show the Photograph"
 msgstr "Afficher la photographie"
 
 #, kde-format
+msgctxt "@title:menu"
+msgid "Show the Picture On"
+msgstr "Montrer l'image sur"
+
+#, kde-format
 msgctxt "@option:check"
 msgid "Show the Picture Through Its Alpha"
 msgstr "Montrer l'image à travers son alpha"
@@ -1468,9 +1719,19 @@ msgid "Side by side, quincunx"
 msgstr "Côte à côte, en quinconce"
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "Sixteen procedures"
+msgstr "Seize procédures"
+
+#, kde-format
 msgctxt "@action"
 msgid "Smaller"
 msgstr "Plus petit"
+
+#, kde-format
+msgctxt "@item:inlistbox how tiles meet"
+msgid "Smooth (the coarse colour runs through)"
+msgstr "Lisse (la couleur grossière traverse)"
 
 #, kde-format
 msgctxt "@info"
@@ -1602,6 +1863,11 @@ msgid "Stop bypassing %1"
 msgstr "Ne plus contourner %1"
 
 #, kde-format
+msgctxt "@item:inlistbox how thin joints between tiles or bricks are drawn"
+msgid "Straight (no wider wobble than a quarter of the joint)"
+msgstr "Droits (pas d'ondulation plus large qu'un quart du joint)"
+
+#, kde-format
 msgctxt "@option:radio a way AI partners work"
 msgid "Suggest only"
 msgstr "Suggérer seulement"
@@ -1704,6 +1970,11 @@ msgstr ""
 "Text transmet son entrée sans dessiner, et l'aperçu dit combien l'ont fait."
 
 #, kde-format
+msgctxt "@item:inmenu what the preview shows the picture on"
+msgid "The Texture Itself"
+msgstr "La texture elle-même"
+
+#, kde-format
 msgctxt "@info %1 is a file"
 msgid ""
 "The correction for “%1” was not written into the file: a JPEG file's own "
@@ -1800,6 +2071,18 @@ msgstr ""
 #, kde-format
 msgctxt "@info"
 msgid ""
+"The desktop takes no 16-bit picture here, so the 3D picture is handed over "
+"with 8 bits a channel."
+msgstr "Le bureau ne prend pas d'image 16 bits ici ; l'image 3D lui est donc remise avec 8 bits par canal."
+
+#, kde-format
+msgctxt "@info"
+msgid "The desktop takes the 3D picture with 16 bits a channel."
+msgstr "Le bureau prend l'image 3D avec 16 bits par canal."
+
+#, kde-format
+msgctxt "@info"
+msgid ""
 "The drawing program (swz-draw) could not be started, so no picture can be "
 "drawn."
 msgstr ""
@@ -1863,6 +2146,11 @@ msgctxt "@info %1 a packing, %2 an order"
 msgid "The file does not say; by its shape it was read as: %1, %2."
 msgstr ""
 "Le fichier ne le dit pas ; d'après sa forme, il a été lu comme : %1, %2."
+
+#, kde-format
+msgctxt "@option:check"
+msgid "The finest grain"
+msgstr "Le grain le plus fin"
 
 #, kde-format
 msgctxt "@info %1 a partner's name, %2 seconds"
@@ -1962,6 +2250,11 @@ msgid ""
 msgstr ""
 "La procédure de l'ajusteur n'a pas pu être placée ; la raison est dite dans "
 "la fenêtre. Annuler retire ce qui en a été placé."
+
+#, kde-format
+msgctxt "@option:check"
+msgid "The joint's colour from its darkest line"
+msgstr "La couleur du joint d'après sa ligne la plus sombre"
 
 #, kde-format
 msgctxt "@info:credit"
@@ -2064,6 +2357,17 @@ msgstr ""
 "dossier des fichiers temporaires."
 
 #, kde-format
+msgctxt ""
+"@info %1 and %2 are counts such as 'one procedure for the whole picture'"
+msgid "The picture gets %1, laid over %2."
+msgstr "L'image reçoit %1, posées sur %2."
+
+#, kde-format
+msgctxt "@info %1 is a count such as 'four procedures, one for each quarter'"
+msgid "The picture gets %1."
+msgstr "L'image reçoit %1."
+
+#, kde-format
 msgctxt "@info %1 %2 the picture's size, %3 the square's side"
 msgid ""
 "The picture is %1 × %2 pixels; the fitter reads its largest square, %3 "
@@ -2163,6 +2467,11 @@ msgid "The rules would not draw it here: %1."
 msgstr "Les règles ne le dessineraient pas ici : %1."
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "The seven finest sizes only"
+msgstr "Les sept tailles les plus fines seulement"
+
+#, kde-format
 msgctxt "@info:tooltip"
 msgid ""
 "The size of each eye's picture as it is handed to the desktop. The picture's "
@@ -2228,6 +2537,14 @@ msgstr ""
 "en octets simples (Latin-1), qui ne peuvent pas le contenir."
 
 #, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"The texture itself, or the texture on a lit sphere, plane or cube with its "
+"relief. On an object the preview is a 3D scene: on a 3D screen each eye gets "
+"its own camera, and the object stands at the screen."
+msgstr "La texture elle-même, ou la texture sur une sphère, un plan ou un cube éclairés, avec son relief. Sur un objet, l'aperçu est une scène 3D : sur un écran 3D chaque œil a sa propre caméra, et l'objet se tient à l'écran."
+
+#, kde-format
 msgctxt "@info"
 msgid ""
 "The two eyes are made from the picture and its depth map by the edition's "
@@ -2259,6 +2576,16 @@ msgid ""
 msgstr ""
 "Les deux yeux de « %1 » ont deux tailles ; une paire demande des yeux d'une "
 "même taille, et rien n'est redimensionné."
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "The upper result shows:"
+msgstr "Le résultat du dessus montre :"
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Thin joints:"
+msgstr "Joints fins :"
 
 #, kde-format
 msgctxt "@info"
@@ -2321,6 +2648,16 @@ msgid "Tile Three by Three"
 msgstr "Mosaïque trois par trois"
 
 #, kde-format
+msgctxt "@action:inmenu"
+msgid "Tilt the Object Down"
+msgstr "Incliner l'objet vers le bas"
+
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Tilt the Object Up"
+msgstr "Incliner l'objet vers le haut"
+
+#, kde-format
 msgctxt "@label:spinbox"
 msgid "Time one drawing may take:"
 msgstr "Temps qu'un dessin peut prendre :"
@@ -2329,6 +2666,16 @@ msgstr "Temps qu'un dessin peut prendre :"
 msgctxt "@item:inlistbox"
 msgid "Top and bottom"
 msgstr "Dessus-dessous"
+
+#, kde-format
+msgctxt "@action:inmenu turn the object the picture is shown on"
+msgid "Turn the Object Left"
+msgstr "Tourner l'objet à gauche"
+
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Turn the Object Right"
+msgstr "Tourner l'objet à droite"
 
 #, kde-format
 msgctxt "@item:inlistbox"
@@ -2420,6 +2767,25 @@ msgstr "Ce que les partenaires ont fait"
 msgctxt "@option:check"
 msgid "What the Fitter Reads"
 msgstr "Ce que lit l'ajusteur"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"Where a picture's detail is too fine for one procedure, give it four: each "
+"quarter gets a simple procedure of its own. Where four are not enough, "
+"eight, then sixteen. Results can also be laid over each other. Every choice "
+"starts as the fitter itself starts."
+msgstr "Là où le détail d'une image est trop fin pour une procédure, donnez-lui-en quatre : chaque quart reçoit une procédure simple à lui. Là où quatre ne suffisent pas, huit, puis seize. Des résultats peuvent aussi être posés les uns sur les autres. Chaque choix part comme part l'ajusteur lui-même."
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Where it stands high"
+msgstr "Là où il est haut"
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Where tiles meet:"
+msgstr "Là où les tuiles se rencontrent :"
 
 #, kde-format
 msgctxt "@option:radio show the two pictures whole"
@@ -2517,6 +2883,10 @@ msgid "a document keeps at least one page"
 msgstr "un document garde au moins une page"
 
 #, kde-format
+msgid "a document's pictures have 8 or 16 bits a channel, not %1"
+msgstr "les images d'un document ont 8 ou 16 bits par canal, pas %1"
+
+#, kde-format
 msgid "a link has at most %1 bytes in werkkzeug3; \"%2\" has %3"
 msgstr "un lien a au plus %1 octets dans werkkzeug3 ; \"%2\" en a %3"
 
@@ -2549,6 +2919,14 @@ msgid ""
 msgstr ""
 "la suggestion d'un partenaire attend la réponse de la personne ; acceptez-la "
 "ou abandonnez-la d'abord"
+
+#, kde-format
+msgid "a picture is handed out with 8 or 16 bits a channel, not %1"
+msgstr "une image est remise avec 8 ou 16 bits par canal, pas %1"
+
+#, kde-format
+msgid "a picture is written with 8 or 16 bits a channel, not %1"
+msgstr "une image est écrite avec 8 ou 16 bits par canal, pas %1"
 
 msgid "a placed procedure needs a name"
 msgstr "une procédure placée a besoin d'un nom"
@@ -2655,6 +3033,21 @@ msgstr "le mode de couleur %1 est hors de 0..5"
 msgctxt "@info %1 width, %2 height"
 msgid "each eye %1 × %2 pixels, as the photograph has them"
 msgstr "chaque œil de %1 × %2 pixels, tels que la photographie les a"
+
+#, kde-format
+msgctxt "@info"
+msgid "eight procedures, four across and two down"
+msgstr "huit procédures, quatre de large et deux de haut"
+
+#, kde-format
+msgctxt "@info"
+msgid "eight procedures, two across and four down"
+msgstr "huit procédures, deux de large et quatre de haut"
+
+#, kde-format
+msgctxt "@info how many procedures a picture gets"
+msgid "four procedures, one for each quarter"
+msgstr "quatre procédures, une pour chaque quart"
 
 #, kde-format
 msgid "frequency %1 and octaves %2 are outside 0..16"
@@ -3162,6 +3555,11 @@ msgid "nothing is wrong with it"
 msgstr "il n'a rien d'anormal"
 
 #, kde-format
+msgctxt "@info"
+msgid "one procedure for the whole picture"
+msgstr "une procédure pour l'image entière"
+
+#, kde-format
 msgid "operator #%1 (%2): a value is cut short"
 msgstr "opérateur #%1 (%2) : une valeur est tronquée"
 
@@ -3203,6 +3601,26 @@ msgstr ""
 "l'opérateur %1 (%2) a %3 entrées ; les formes portables en contiennent %4"
 
 #, kde-format
+msgid ""
+"operator %1 (%2) lays whole procedures, each on its own canvas, and stands "
+"%3; it is a procedure's last operator (a Stack may lay Quads and Grids)"
+msgstr "l'opérateur %1 (%2) pose des procédures entières, chacune sur sa propre toile, et se trouve %3 ; c'est le dernier opérateur d'une procédure (un Stack peut poser des Quad et des Grid)"
+
+#, kde-format
+msgid "operator %1 (%2): %3"
+msgstr "opérateur %1 (%2) : %3"
+
+#, kde-format
+msgid "operator %1 (%2): %3 by %4 tiles take %5 procedures, the graph gives %6"
+msgstr "opérateur %1 (%2) : %3 par %4 tuiles demandent %5 procédures, le graphe en donne %6"
+
+#, kde-format
+msgid ""
+"operator %1 (%2): a picture of %3 by %4 pixels does not fit the memory limit "
+"of %5 MB"
+msgstr "opérateur %1 (%2) : une image de %3 par %4 pixels ne tient pas dans la limite de mémoire de %5 Mo"
+
+#, kde-format
 msgid "operator %1 (%2): value %3 does not read back as the same number"
 msgstr "opérateur %1 (%2) : la valeur %3 ne se relit pas comme le même nombre"
 
@@ -3217,6 +3635,37 @@ msgstr ""
 #, kde-format
 msgid "operator %1 (%2): value %3 is too long to type"
 msgstr "opérateur %1 (%2) : la valeur %3 est trop longue à écrire"
+
+#, kde-format
+msgid "operator %1 (Grid) has no columns and rows"
+msgstr "l'opérateur %1 (Grid) n'a ni colonnes ni lignes"
+
+#, kde-format
+msgid "operator %1 (Stack) lays two to %2 procedures, the graph gives %3"
+msgstr "l'opérateur %1 (Stack) pose de deux à %2 procédures, le graphe en donne %3"
+
+#, kde-format
+msgid "operator %1 (Stack): %2"
+msgstr "opérateur %1 (Stack) : %2"
+
+#, kde-format
+msgid ""
+"operator %1 (Stack): a picture of %2 by %3 pixels does not fit the memory "
+"limit of %4 MB"
+msgstr "opérateur %1 (Stack) : une image de %2 par %3 pixels ne tient pas dans la limite de mémoire de %4 Mo"
+
+#, kde-format
+msgid ""
+"operator %1 (Stack): its procedure %2 holds another Stack (operator %3); one "
+"Stack per procedure, its last operator"
+msgstr "opérateur %1 (Stack) : sa procédure %2 contient un autre Stack (opérateur %3) ; un seul Stack par procédure, son dernier opérateur"
+
+#, kde-format
+msgid ""
+"operator %1 (Stack): its procedure %2 makes a picture of %3 by %4 pixels and "
+"the canvas is %5; an operator of werkkzeug3 under a Stack must make a "
+"picture of the canvas's size"
+msgstr "opérateur %1 (Stack) : sa procédure %2 fait une image de %3 par %4 pixels et la toile en fait %5 ; un opérateur de werkkzeug3 sous un Stack doit faire une image de la taille de la toile"
 
 #, kde-format
 msgid "operator %1 counts %2 animation operators, more than the file can hold"
@@ -3447,6 +3896,16 @@ msgid "page %1: version %2 has no splines"
 msgstr "page %1 : la version %2 n'a pas de splines"
 
 #, kde-format
+msgctxt "a step's label in the journal"
+msgid "pictures of 16 bits a channel"
+msgstr "images de 16 bits par canal"
+
+#, kde-format
+msgctxt "a step's label in the journal"
+msgid "pictures of 8 bits a channel"
+msgstr "images de 8 bits par canal"
+
+#, kde-format
 msgctxt "@info %1 is a percentage"
 msgid "shown at %1 %"
 msgstr "affichée à %1 %"
@@ -3455,6 +3914,11 @@ msgstr "affichée à %1 %"
 msgctxt "@info %1 is a percentage"
 msgid "shown at %1 %, three by three"
 msgstr "affichée à %1 %, trois par trois"
+
+#, kde-format
+msgctxt "@info"
+msgid "sixteen procedures, four across and four down"
+msgstr "seize procédures, quatre de large et quatre de haut"
 
 #, kde-format
 msgid "size exponents %1 and %2 are outside 0..13 (a side of 1 to 8192 pixels)"
@@ -3479,6 +3943,9 @@ msgstr "ne prend aucune entrée et en a %1"
 msgid "the PNG has no stereo mark (sTER): it is one picture, not a pair"
 msgstr ""
 "le PNG n'a pas de marque stéréo (sTER) : c'est une seule image, pas une paire"
+
+msgid "the PNG's significant bits (sBIT) are not as the specification asks"
+msgstr "les bits significatifs du PNG (sBIT) ne sont pas ce que demande la spécification"
 
 msgid ""
 "the PNG's stereo mark (sTER) or its width is not as the specification asks"
@@ -3515,6 +3982,11 @@ msgid ""
 msgstr ""
 "la hauteur la plus profonde (%1) doit être en dessous de celle de la surface "
 "(%2) quand quelque chose se trouve derrière"
+
+#, kde-format
+msgid ""
+"the deepest level %1 must lie below the surface level %2, both within 0..255"
+msgstr "le niveau le plus profond %1 doit être sous le niveau de la surface %2, tous deux dans 0..255"
 
 #, kde-format
 msgid ""
@@ -3790,6 +4262,16 @@ msgstr ""
 "le fichier n'est pas un PNG entier : une partie manque, est endommagée ou "
 "n'est pas à sa place"
 
+#, kde-format
+msgid ""
+"the file says its pictures have %1 bits a channel; this program gives 8 or 16"
+msgstr "le fichier dit que ses images ont %1 bits par canal ; ce programme en donne 8 ou 16"
+
+#, kde-format
+msgid ""
+"the file's picture depth is written in form %1; this program reads form %2"
+msgstr "la profondeur d'image du fichier est écrite sous la forme %1 ; ce programme lit la forme %2"
+
 msgid "the file's stereo values are damaged"
 msgstr "les valeurs stéréo du fichier sont endommagées"
 
@@ -3958,6 +4440,21 @@ msgstr ""
 "la marque avant les objets binaires des opérateurs manque (à l'octet %1)"
 
 #, kde-format
+msgid "the material view is %1 by %2 pixels an eye; it is drawn at 16 to 8192"
+msgstr "la vue du matériau fait %1 par %2 pixels par œil ; elle se dessine de 16 à 8192"
+
+msgid "the material view needs an operator of the document that is a picture"
+msgstr "la vue du matériau demande un opérateur du document qui soit une image"
+
+msgid "the material view was asked for with values that do not fit"
+msgstr "la vue du matériau a été demandée avec des valeurs qui ne conviennent pas"
+
+#, kde-format
+msgid ""
+"the material view's shape is 0 (a sphere), 1 (a plane) or 2 (a cube), not %1"
+msgstr "la forme de la vue du matériau est 0 (une sphère), 1 (un plan) ou 2 (un cube), pas %1"
+
+#, kde-format
 msgid "the memory limit is %1 MB; it must be 1 to 65536"
 msgstr "la limite de mémoire est de %1 Mo ; elle doit valoir de 1 à 65536"
 
@@ -3972,6 +4469,9 @@ msgstr ""
 msgid "the number of operators above it is not what its class takes"
 msgstr ""
 "le nombre d'opérateurs au-dessus de lui n'est pas celui que prend sa classe"
+
+msgid "the object's turn is not a number"
+msgstr "la rotation de l'objet n'est pas un nombre"
 
 #, kde-format
 msgid ""
@@ -4068,6 +4568,9 @@ msgstr ""
 "le nom du fichier de la photographie dépasse %1 octets ou contient un octet "
 "nul"
 
+msgid "the picture was asked for with values that do not fit"
+msgstr "l'image a été demandée avec des valeurs qui ne conviennent pas"
+
 #, kde-format
 msgctxt "@info"
 msgid "the picture's own brightness"
@@ -4110,6 +4613,14 @@ msgstr ""
 "procédure"
 
 #, kde-format
+msgid "the quality is 1 or 2, not %1"
+msgstr "la qualité est 1 ou 2, pas %1"
+
+#, kde-format
+msgid "the relief's depth %1 is outside 0..0.5 of the object's radius"
+msgstr "la profondeur du relief %1 est hors de 0..0.5 du rayon de l'objet"
+
+#, kde-format
 msgctxt "@info the order of a stereo file's eyes"
 msgid "the right eye first"
 msgstr "l'œil droit en premier"
@@ -4130,6 +4641,11 @@ msgid ""
 msgstr ""
 "l'image stéréo n'est pas complète : aucun opérateur du document n'est nommé "
 "comme l'image ou comme l'œil gauche"
+
+msgid ""
+"the stereo picture is not complete: no operator of the document is named as "
+"the relief"
+msgstr "l'image stéréo n'est pas complète : aucun opérateur du document n'est nommé comme relief"
 
 msgid ""
 "the stereo picture is not complete: no operator of the document is named as "
@@ -4162,6 +4678,15 @@ msgstr "le texte est vide"
 #, kde-format
 msgid "the text rule is 0 (refuse) or 1 (hand on), not %1"
 msgstr "la règle de texte vaut 0 (refuser) ou 1 (transmettre), pas %1"
+
+#, kde-format
+msgctxt "@info %1 width, %2 height, %3 seconds"
+msgid "the texture on an object, each eye %1 × %2 pixels, %3 s"
+msgstr "la texture sur un objet, chaque œil de %1 × %2 pixels, %3 s"
+
+#, kde-format
+msgid "the texture repeats %1 times; 1 to 16"
+msgstr "la texture se répète %1 fois ; de 1 à 16"
 
 #, kde-format
 msgid "the time limit is %1 seconds; it must be above 0 and at most a day"
