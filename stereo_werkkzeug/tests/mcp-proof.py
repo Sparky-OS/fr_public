@@ -230,15 +230,15 @@ check("2025-11-25: a notification gets no answer (the next line is the ping's)",
 r = s.rpc("tools/list")
 tools = r.get("result", {}).get("tools", [])
 names = [t["name"] for t in tools]
-check("tools/list: 30 tools, every name within the specification's characters, every input schema an object",
-      len(tools) == 30 and len(set(names)) == 30 and all(re.fullmatch(r"[A-Za-z0-9_.-]{1,128}", n) for n in names) and all(t["inputSchema"].get("type") == "object" and isinstance(t.get("description"), str) for t in tools), " ".join(names))
+check("tools/list: 33 tools, every name within the specification's characters, every input schema an object",
+      len(tools) == 33 and len(set(names)) == 33 and all(re.fullmatch(r"[A-Za-z0-9_.-]{1,128}", n) for n in names) and all(t["inputSchema"].get("type") == "object" and isinstance(t.get("description"), str) for t in tools), " ".join(names))
 check("tools/list: no tool saves, chooses the partner mode, or answers a suggestion",
       not any(re.search(r"save|mode|take|drop|accept|redo", n) for n in names))
 classes_wz = [l.split(" ", 1)[1].split(":")[0] for l in wz("classes").stdout.decode("latin-1").splitlines()[1:] if re.match(r"0x[0-9a-f]+ ", l)]
 enum = [t for t in tools if t["name"] == "add_operator"][0]["inputSchema"]["properties"]["class"]["enum"]
 check("tools/list: add_operator's class list is the operator table (265 names, the ones `wz classes` prints: werkkzeug3's 218, the 17 modern operators and the 30 of pull request #108)", len(enum) == 265 and enum == classes_wz, "%d and %d" % (len(enum), len(classes_wz)))
 check("tools/list: reading tools are marked read-only, changing tools are not",
-      all(t["annotations"]["readOnlyHint"] == (t["name"] in ("project_info", "list_pages", "list_operators", "read_operator", "list_textures", "list_classes", "describe_class", "draw_texture", "export_texture", "export_project_text", "journal", "read_stereo", "draw_stereo", "draw_material")) for t in tools))
+      all(t["annotations"]["readOnlyHint"] == (t["name"] in ("project_info", "list_pages", "list_operators", "read_operator", "list_textures", "list_classes", "describe_class", "draw_texture", "export_texture", "export_project_text", "journal", "read_stereo", "draw_stereo", "draw_material", "list_fonts", "list_glyphs")) for t in tools))
 r = s.rpc("tools/list", {"cursor": "abc"})
 check("tools/list: a cursor that was never given is refused, -32602", r.get("error", {}).get("code") == -32602)
 s2 = Server(settings())
@@ -294,7 +294,7 @@ check("2026-07-28: server/discover without any initialize: versions, capabilitie
       res.get("resultType") == "complete" and res.get("supportedVersions") == [MODERN] and res.get("capabilities") == {"tools": {"listChanged": False}} and res.get("_meta", {}).get(SI, {}).get("name") == "stereo-werkkzeug" and isinstance(res.get("ttlMs"), int) and res.get("cacheScope") in ("public", "private"), res.get("supportedVersions"))
 r = m.rpc("tools/list", modern=meta)
 res = r.get("result", {})
-check("2026-07-28: tools/list is the same 30 tools, a complete result with cache hints",
+check("2026-07-28: tools/list is the same 33 tools, a complete result with cache hints",
       res.get("resultType") == "complete" and [t["name"] for t in res.get("tools", [])] == names and isinstance(res.get("ttlMs"), int) and res.get("cacheScope") == "private")
 r = m.rpc("tools/list", modern={PV: "1900-01-01", CC: {}})
 e = r.get("error", {})
@@ -389,10 +389,24 @@ for name, tool, args, fragment in (
     ("a texture that is not there", "draw_texture", {"texture": "no.such.texture"}, "no named texture is called"),
     ("a class that is not there", "describe_class", {"class": "Perlim"}, "no class named"),
     ("a page that is not there", "list_operators", {"page": 217}, "must be from 0 to 216"),
-    ("a texture with a Text operator", "draw_texture", {"texture": "0.wood.crate01"}, "Text is not built yet"),
+    ("a font that is not on this machine", "list_glyphs", {"font": "No Such Font/Regular"}, "is not on this machine"),
+    ("a glyph placed from a font that is not on this machine", "place_glyph", {"font": "No Such Font/Regular", "character": "U+2744", "name": "x"}, "is not on this machine"),
 ):
     say = s.refusal(tool, args)
     check("refused with a sentence: %s" % name, fragment in say, say)
+
+# Text is drawn with this machine's fonts (the font index of SWZ_FONTINDEX); the answer says which font drew it
+r = s.data("draw_texture", {"texture": "0.wood.crate01", "picture": "none"})
+check("a texture with a Text operator is drawn, and the answer says which font drew its text",
+      r.get("text_operators_handed_on") == 0 and ("stands in for arial" in r.get("notes", "") or "Arial" in r.get("notes", "")), r)
+fl = s.data("list_fonts", {"drawings_only": True, "limit": 5})
+check("list_fonts: fonts of drawings, each with the licence class the font itself states",
+      fl.get("returned", 0) >= 1 and all(f["font_of_drawings"] and f["licence_class"] for f in fl["fonts"]), fl)
+fl2 = s.data("list_fonts", {"contains": "DejaVu Sans/Book"})
+check("list_fonts: a font by its name, each font once", fl2.get("returned") == 1 and fl2["fonts"][0]["font"] == "DejaVu Sans/Book" and not fl2["fonts"][0]["font_of_drawings"], fl2)
+gl = s.data("list_glyphs", {"font": "DejaVu Sans/Book", "contains": "2744", "limit": 10})
+check("list_glyphs: a font's characters with the names the font gives their glyphs, drawings marked",
+      any(g["character"] == "U+2744" and g["drawing"] for g in gl.get("glyphs", [])), gl)
 
 # ---- 4. no way of working chosen: every change is refused ------------------------------------------------------------
 value = hscb["parameters"]["Brightness"]
@@ -427,6 +441,15 @@ check("apply and show: the picture and the project's bytes changed", after != be
 check("apply and show: the operator holds the new value", abs(s.data("read_operator", {"id": hscb["id"]})["parameters"]["Brightness"] - value * 0.5) < 1e-6)
 r = s.data("set_parameters", change)
 check("apply and show: setting the same value again records no step", r.get("outcome") == "nothing changed" and len(s.data("journal")["steps"]) == 1)
+# a glyph as a seed: one step, a named procedure on a page of its own, undone like any other
+seed_before = project_sha(s)
+r = s.data("place_glyph", {"font": "DejaVu Sans/Book", "character": "U+2744", "name": "proof.seed", "why": "a seed"})
+check("apply and show: a glyph is placed as a seed, and the answer says what its Text costs in bytes",
+      r.get("outcome") == "applied" and r.get("text_bytes") == 67 and r.get("procedure") and r.get("character") == "U+2744", r)
+d1 = s.data("draw_texture", {"texture": "proof.seed", "picture": "none"})
+check("the seed is drawn with its font: 512 by 512, no Text handed on, the font named in the notes",
+      d1.get("width") == 512 and d1.get("text_operators_handed_on") == 0 and "DejaVu Sans" in d1.get("notes", ""), d1)
+check("the seed is taken back like any other step: the project's bytes are what they were", s.data("undo").get("outcome") == "undone" and project_sha(s) == seed_before)
 r = s.data("undo")
 check("apply and show: the partner undoes its own step: the picture and the bytes are the original's",
       r.get("outcome") == "undone" and sha_of(s, tex) == before and project_sha(s) == ORIGINAL)

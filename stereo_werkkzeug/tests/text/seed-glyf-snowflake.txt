@@ -1,0 +1,2 @@
+v0 Flat - 9 9 #ff000000
+v1 Text v0 0.1627604 0.16170487 0.6666667 0 #ffffffff 0 0 0 1 2 0 1 "" "Font Awesome 7 Free Solid/Solid" ""

@@ -27,6 +27,10 @@ says() { # says NAME FRAGMENT COMMAND...: the command must refuse (exit 1) and i
   else fail=$((fail+1)); echo "FAIL  refusal, $name (exit $got; wanted 1 and \"$frag\"): $(cut -c1-300 "$T/err")"; fi
 }
 
+# The font index of this machine's fonts, which every Text is drawn through (the core's own command makes it).
+"$B/wz" fontindex > "$T/fonts.tsv" 2> "$T/fontindex.err"
+export SWZ_FONTINDEX="$T/fonts.tsv"
+
 # 0. Farbrausch's operator file is the published one
 want=$(git -C "$FR" rev-parse HEAD:altona_wz4/wz4/wz4frlib/wz3_bitmap_code.cpp 2>/dev/null)
 have=$(git -C "$FR" hash-object altona_wz4/wz4/wz4frlib/wz3_bitmap_code.cpp 2>/dev/null)
@@ -67,7 +71,18 @@ else fail=$((fail+1)); echo "FAIL  the catalogue: $n lines, $distinct numbers, $
 # 4. the 854 named textures of kkrieger.k against the reference table (made with the carried maths; every
 #    byte of every picture). tests/same-bytes.sh compares the glibc, musl and WebAssembly builds with each other.
 step "854 textures, Text handed on as the reference does" 0 "$B/wz" verify "$K" "$HERE/reference/kkrieger-854.tsv" --text-hands-on
-step "854 textures, Text refused by name (the default)" 0 "$B/wz" verify "$K" "$HERE/reference/kkrieger-854.tsv"
+# Text drawn (the default): the 854 again, the texts with this machine's fonts. .kkrieger names Arial, Times New
+# Roman and Verdana; where they are not installed the free fonts that stand in for them draw, and that is said.
+# The table holds for the font files of tests/reference/text-fonts.tsv.
+"$B/wz" manifest "$K" > "$T/with-text.tsv" 2> "$T/with-text.err"; rc=$?
+texts=$(diff "$T/with-text.tsv" "$HERE/reference/kkrieger-854.tsv" | grep -c '^<')
+if [ "$rc" = 0 ] && [ "$(grep -vc '^#' "$T/with-text.tsv")" = 854 ] && [ "$texts" -gt 0 ]; then pass=$((pass+1)); echo "ok    854 textures with every Text drawn ($(cat "$T/with-text.err")): $texts of them differ from the table that hands Text on"
+else fail=$((fail+1)); echo "FAIL  854 textures with Text drawn (exit $rc): $(tail -n 2 "$T/with-text.err" | cut -c1-300)"; fi
+liberation=$("$B/wz" font "Liberation Sans/Regular" 2>/dev/null | sed -n 's/^sha256\t//p')
+if grep -q "^$liberation	Liberation Sans/Regular\$" "$HERE/reference/text-fonts.tsv" && [ -n "$liberation" ]; then
+  step "854 textures with Text drawn, against the reference made with the same font files" 0 "$B/wz" verify "$K" "$HERE/reference/kkrieger-854-text.tsv"
+else fail=$((fail+1)); echo "FAIL  854 textures with Text drawn: this machine's Liberation Sans is not the file the reference was drawn with (tests/reference/text-fonts.tsv); the comparison is left out"; fi
+step "a texture of kkrieger.k with a Text says which font drew it" 0 sh -c "'$B/wz' draw '$K' 0.wood.crate01 '$T/crate.raw' | grep -q 'note: .*stands in for arial\|note: Arial'"
 step "control: one flipped bit in one picture is found" 1 "$B/wz" verify "$K" "$HERE/reference/kkrieger-854.tsv" --text-hands-on --control
 step "854 textures drawn in a process of their own" 0 "$B/wz" verify "$K" "$HERE/reference/kkrieger-854.tsv" --text-hands-on --apart
 
@@ -93,7 +108,39 @@ head -c 100000 "$K" > "$T/cut.k"
 says "a file cut short" "no \">>>>\" stands there" "$B/wz" info "$T/cut.k"
 says "a name no operator has" "no operator is named" "$B/wz" draw "$K" no.such.texture "$T/x.raw"
 says "a name that is no texture" "does not make a texture" "$B/wz" draw "$K" m.smoke.01 "$T/x.raw"
-says "Text" "Text is not built yet" "$B/wz" draw "$K" 0.wood.crate01 "$T/x.raw"
+says "a Text without a font index" "no font index was named" env SWZ_FONTINDEX= "$B/wz" draw "$K" 0.wood.crate01 "$T/x.raw"
+says "a Text whose font is not on this machine" 'the font "No Such Font/Regular" is not on this machine' sh -c "printf 'a Flat - 9 9 #ff000000\\nb Text a 0.1 0.1 0.5 0 #ffffffff 0 0 0 1 2 0 1 \"x\" \"No Such Font/Regular\" \"\"\\n' > '$T/nofont.txt' && '$B/wz' drawgraph '$T/nofont.txt' '$T/x.raw'"
+says "a Text that names no font" "the Text names no font" sh -c "printf 'a Flat - 9 9 #ff000000\\nb Text a 0.1 0.1 0.5 0 #ffffffff 0 0 0 1 2 0 1 \"x\" \"\" \"\"\\n' > '$T/nofont2.txt' && '$B/wz' drawgraph '$T/nofont2.txt' '$T/x.raw'"
+says "a Text of a version this program does not know" "Text version 3 is not known" sh -c "printf 'a Flat - 9 9 #ff000000\\nb Text a 0.1 0.1 0.5 0 #ffffffff 0 0 0 1 3 0 1 \"x\" \"DejaVu Sans/Book\" \"\"\\n' > '$T/v3.txt' && '$B/wz' drawgraph '$T/v3.txt' '$T/x.raw'"
+says "an axis the font does not have" "is not a variable font" sh -c "printf 'a Flat - 9 9 #ff000000\\nb Text a 0.1 0.1 0.5 0 #ffffffff 0 0 0 1 2 0 1 \"x\" \"DejaVu Sans/Book\" \"wght=700\"\\n' > '$T/axes.txt' && '$B/wz' drawgraph '$T/axes.txt' '$T/x.raw'"
+# 16 bits: a text over a gradient keeps the gradient's 16 bits; its high bytes are the 8-bit picture's bytes
+printf 'a Gradient - 9 9 #ff101820 #ff18242c 0 0 1 0\nb Text a 0.5 0.5 0.3 0 #ffffffff 3 0 0 1 2 0 1 "16" "DejaVu Sans/Book" ""\n' > "$T/deep.txt"
+"$B/wz" drawgraph "$T/deep.txt" "$T/deep8.raw" > "$T/deep8.out" 2>&1 && "$B/wz" drawgraph "$T/deep.txt" "$T/deep16.raw" --bits 16 > "$T/deep16.out" 2>&1
+if python3 -I - "$T/deep8.raw" "$T/deep16.raw" > "$T/deep.said" 2>&1 <<'PY' && grep -q "256 levels of coverage" "$T/deep16.out" && ! grep -q "256 levels" "$T/deep8.out"
+import sys
+a = open(sys.argv[1], "rb").read()[8:]
+b = open(sys.argv[2], "rb").read()[8:]
+n = len(a)
+assert n == 512 * 512 * 3 or n == 512 * 512 * 4, n
+ch = 3 if n == 512 * 512 * 3 else 4
+assert len(b) == 2 * n, (len(b), n)
+high = bytes(b[1::2])
+beyond = sum(1 for i in range(0, len(b), 2) if b[i] != b[i + 1])
+levels = len(set(b[i] | b[i + 1] << 8 for i in range(0, 512 * 2 * ch, 2 * ch)))
+assert high == a, "the 16-bit picture's high bytes are not the 8-bit picture"
+assert beyond > 100000, beyond
+print("%d of %d samples hold more than eight bits; the first row of red has %d levels" % (beyond, n, levels))
+PY
+then pass=$((pass+1)); echo "ok    16 bits: a text over a gradient: $(cat "$T/deep.said"); the high bytes are the 8-bit picture; the drawing says that the text's edges have 256 levels of coverage"
+else fail=$((fail+1)); echo "FAIL  16 bits with a text: $(tail -n 2 "$T/deep.said" "$T/deep16.out" | cut -c1-300)"; fi
+# the seed: what it costs, placed on a page, the record the document keeps, the record gone with the operator
+"$B/wz" seed "DejaVu Sans/Book" U+2744 > "$T/seed.txt" 2> "$T/seed.err"
+if grep -q "the Text's own words and strings are 67 bytes" "$T/seed.err" && "$B/wz" script "$T/seed.txt" "$T/seed.script" > /dev/null && "$B/wz" place new "$T/seed.k" snow="$T/seed.script" > "$T/seed.out" 2>&1 && grep -q '^font: DejaVu Sans/Book (PostScript name DejaVuSans; file DejaVuSans.ttf, SHA-256 [0-9a-f]\{64\}; licence class: ' "$T/seed.out"; then pass=$((pass+1)); echo "ok    a glyph as a seed: $(cut -c5-200 "$T/seed.err"); placed, the document keeps: $(grep '^font:' "$T/seed.out" | cut -c1-200)"
+else fail=$((fail+1)); echo "FAIL  a glyph as a seed: $(tail -n 2 "$T/seed.err" "$T/seed.out" | cut -c1-300)"; fi
+step "the seed's project through bytes, text and labelled text" 0 "$B/wz" roundtrip "$T/seed.k"
+step "the seed drawn from its page is the seed drawn from its typed graph" 0 sh -c "'$B/wz' draw '$T/seed.k' snow '$T/s1.raw' >/dev/null && '$B/wz' drawgraph '$T/seed.txt' '$T/s2.raw' >/dev/null && cmp '$T/s1.raw' '$T/s2.raw'"
+step "typed text to the packed graph and back, a Text's strings with it" 0 sh -c "'$B/wz' convert '$HERE/text/shaped-arabic-bidi.txt' '$T/ar.stg' >/dev/null && '$B/wz' convert '$T/ar.stg' '$T/ar.txt' >/dev/null && cmp '$HERE/text/shaped-arabic-bidi.txt' '$T/ar.txt' && '$B/wz' convert '$HERE/text/w3-arial-cp1252.txt' '$T/cp.stg' >/dev/null && '$B/wz' convert '$T/cp.stg' '$T/cp.txt' >/dev/null && cmp '$HERE/text/w3-arial-cp1252.txt' '$T/cp.txt'"
+step "the fonts of drawings come first in the list" 0 sh -c "'$B/wz' fonts --drawings 2>'$T/fd.err' | sed -n 2p | cut -f3 | grep -q '^1\\.00\$\|^0\\.9' && grep -q 'of them fonts of drawings' '$T/fd.err'"
 says "the memory limit" "the limit is 1 MB" "$B/wz" draw "$K" t.wall.bricks.01 "$T/x.raw" --mb 1
 says "the time limit" "stopped after" "$B/wz" draw "$K" t.wall.bricks.01 "$T/x.raw" --seconds 0.0001
 says "the time limit, in a process of its own" "stopped after" "$B/wz" draw "$K" t.wall.bricks.01 "$T/x.raw" --seconds 0.0001 --apart
@@ -121,7 +168,7 @@ if [ $? = 2 ] && grep -q "is not an option" "$T/err"; then pass=$((pass+1)); ech
 
 # 7. the operator table
 "$B/wz" classes > "$T/classes"
-if head -n 1 "$T/classes" | grep -q "^218 classes and 1236 parameter lines.*36 operators" && grep -q '^0x22 Perlin: makes kind 1, inputs 0..0, convention 0x0600000b, packing "bbbbebbggcc", 11 panel lines drawn$' "$T/classes" && grep -q '^0x31 Text: .* REFUSED by name when drawn$' "$T/classes"; then pass=$((pass+1)); echo "ok    the operator table: $(head -n 1 "$T/classes")"
+if head -n 1 "$T/classes" | grep -q "^218 classes and 1236 parameter lines.*36 operators" && grep -q '^0x22 Perlin: makes kind 1, inputs 0..0, convention 0x0600000b, packing "bbbbebbggcc", 11 panel lines drawn$' "$T/classes" && grep -q '^0x31 Text: makes kind 1, inputs 1..1, convention 0x4603010c, packing "eeggcbbggbbb", 17 panel lines drawn$' "$T/classes"; then pass=$((pass+1)); echo "ok    the operator table: $(head -n 1 "$T/classes")"
 else fail=$((fail+1)); echo "FAIL  the operator table: $(head -n 1 "$T/classes")"; fi
 
 if grep -q '^17 modern operators of the edition, classes 0x5300 to 0x5310' "$T/classes" && grep -q '^0x5302 Tiles: makes kind 1, inputs 0..0, convention 0x0000001c, .* 28 panel lines drawn$' "$T/classes" && grep -q '^30 operators of fr_public pull request #108 by wangxin, classes 0x5400 to 0x541d' "$T/classes" && grep -q '^0x5407 DistanceField: makes kind 1, inputs 1..1, .* drawn$' "$T/classes"; then pass=$((pass+1)); echo "ok    the modern operators stand in the table after werkkzeug3's: $(sed -n 2p "$T/classes")"

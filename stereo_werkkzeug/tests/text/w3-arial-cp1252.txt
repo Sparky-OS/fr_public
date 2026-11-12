@@ -1,0 +1,2 @@
+v0 Flat - 9 9 #ff000000
+v1 Text v0 0.5 0.5 0.16 0 #ffffffff 3 2 0 1 "äöü  ©" "arial"

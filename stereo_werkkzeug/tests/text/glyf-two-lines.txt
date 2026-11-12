@@ -1,0 +1,2 @@
+v0 Flat - 9 9 #ff102030
+v1 Text v0 0.5 0.5 0.11 0 #ffffffff 3 0 0 1.2 2 0 0 "Stereo Werkkzeug\nÄÖÜ ç ñ €" "DejaVu Sans/Book" ""

@@ -1,0 +1,2 @@
+v0 Flat - 8 8 #ff000000
+v1 Text v0 0.041483283 0.041483276 0.90140843 0 #ffffffff 0 0 0 1 2 0 1 "" "Material Icons/Regular" ""

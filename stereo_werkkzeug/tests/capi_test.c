@@ -131,7 +131,11 @@ int main(int argc, char **argv)
     swz_param_info_t pi;
     CHECK(swz_class_param((uint32_t) perlin, 2, &pi) == 0 && strcmp(pi.label, "Frequency") == 0 && pi.kind == SWZ_PARAM_INT && pi.offset == 2 && pi.def == 1.0 && pi.min == 0.0 && pi.max == 16.0);
     CHECK(swz_class_param((uint32_t) perlin, 11, &pi) == 1);
-    CHECK(swz_class_at((uint32_t) text, &ci) == 0 && ci.id == 0x31 && ci.draws == 0);
+    /* Text is drawn; a Text added here has twelve words and three strings (version 2: any font, any character),
+       werkkzeug3's own lines first in its panel, then the version, the glyph form, the palette and the axes */
+    CHECK(swz_class_at((uint32_t) text, &ci) == 0 && ci.id == 0x31 && ci.draws == 1 && ci.conv == 0x4603010c && ci.param_count == 17 && strcmp(ci.packing, "eeggcbbggbbb") == 0);
+    CHECK(swz_class_param((uint32_t) text, 13, &pi) == 0 && strcmp(pi.label, "Version") == 0 && pi.offset == 9 && pi.def == 2.0);
+    CHECK(swz_class_param((uint32_t) text, 16, &pi) == 0 && strcmp(pi.label, "Variable axes") == 0 && pi.kind == SWZ_PARAM_STRING && pi.offset == 2);
     CHECK(swz_class_at(9999, &ci) == 1 && SAYS("no class"));
   }
 
@@ -237,11 +241,15 @@ int main(int argc, char **argv)
     CHECK(swz_draw(d, big_id, &tight, &a) == 1 && SAYS("stopped after") && SAYS("limit is"));
     tight.seconds = 0.0;
     CHECK(swz_draw(d, big_id, &tight, &a) == 1 && SAYS("time limit"));
-    /* Text: refused by name; handed on only when asked, and then said */
+    /* Text is drawn with a font of this machine, through the font index. Without an index it is refused, and
+       that is said; handed on only when asked, and then said */
+    char index_path[1024] = "";
+    { uint32_t il = 0; const char *ip = swz_fonts_index(&il); snprintf(index_path, sizeof index_path, "%.*s", (int) il, ip); }
+    swz_fonts_use_index("", 0);
     int text_refused = 0;
     for (uint32_t i = 0; i < ntex && with_text == 0xffffffffu; i++) {
       if (swz_draw(d, ids[i], &lim, &a) == 0) swz_free(a.rgba);
-      else if (SAYS("Text is not built yet")) { with_text = ids[i]; text_refused = 1; }
+      else if (SAYS("no font index was named")) { with_text = ids[i]; text_refused = 1; }
     }
     CHECK(text_refused == 1);
     swz_limits_t hand = lim;
@@ -251,20 +259,20 @@ int main(int argc, char **argv)
       char *cat = NULL;
       size_t cat_len = 0;
       CHECK(swz_catalogue(&cat, &cat_len) == 0 && cat_len > 1000);
-      CHECK(swz_draw(d, with_text, &lim, &a) == 1 && SAYS("Text is not built yet"));
-      char line[64];
+      CHECK(swz_draw(d, with_text, &lim, &a) == 1 && SAYS("no font index was named"));
+      char line[160];
       const uint32_t frame = swz_message_number(), inside = swz_message_inner_number();
       CHECK(frame != 0 && swz_message_values() == 4 && strcmp(swz_message_value(2), "Text") == 0);
       CHECK(strcmp(swz_message_template(), "operator {d} of {d} ({s}): {s}") == 0);
       snprintf(line, sizeof line, "\n%u\toperator %%1 of %%2 (%%3): %%4\n", frame);
       CHECK(cat && strstr(cat, line) != NULL);
       CHECK(inside != 0 && inside != frame && swz_message_inner_values() == 0);
-      snprintf(line, sizeof line, "\n%u\tText is not built yet", inside);
+      snprintf(line, sizeof line, "\n%u\ta Text is drawn with a font of this machine, and no font index was named", inside);
       CHECK(cat && strstr(cat, line) != NULL);
       /* drawn apart, the refusal comes back whole from the other process */
       swz_limits_t apart_text = lim;
       apart_text.apart = 1;
-      CHECK(swz_draw(d, with_text, &apart_text, &a) == 1 && SAYS("Text is not built yet") && swz_message_number() == frame && swz_message_inner_number() == inside);
+      CHECK(swz_draw(d, with_text, &apart_text, &a) == 1 && SAYS("no font index was named") && swz_message_number() == frame && swz_message_inner_number() == inside);
       /* a sentence with values, and the reasons of swz_why_text */
       swz_page_info_t pi;
       CHECK(swz_page_info(d, 100000, &pi) == 1 && SAYS("there is no page 100000") && swz_message_values() == 1 && strcmp(swz_message_value(0), "100000") == 0 && swz_message_inner_number() == 0);
@@ -291,6 +299,31 @@ int main(int argc, char **argv)
     hand.text_rule = 1;
     CHECK(swz_draw(d, with_text, &hand, &a) == 0 && a.text_handed_on >= 1);
     swz_free(a.rgba);
+    /* with this machine's font index the same texture is drawn, in this process and in one of its own to the
+       same bytes, and the drawing says which font drew the text (werkkzeug3's own names a font as Windows did) */
+    if (index_path[0]) {
+      swz_picture_t tb = { 0 };
+      uint32_t nl = 0;
+      swz_fonts_use_index(index_path, (uint32_t) strlen(index_path));
+      CHECK(swz_font_count() > 0);
+      CHECK(swz_draw(d, with_text, &lim, &a) == 0 && a.text_handed_on == 0);
+      const char *notes = swz_draw_notes(&nl);
+      CHECK(nl > 10 && notes != NULL);
+      printf("a texture of kkrieger.k with a Text, drawn: %.*s", (int) nl, notes);
+      swz_limits_t apart_text = lim;
+      apart_text.apart = 1;
+      CHECK(swz_draw(d, with_text, &apart_text, &tb) == 0 && tb.width == a.width && memcmp(a.rgba, tb.rgba, (size_t) a.width * a.height * 4) == 0);
+      uint32_t nl2 = 0;
+      const char *notes2 = swz_draw_notes(&nl2);
+      CHECK(nl2 == nl && notes2 != NULL && nl2 > 10);   /* the notes come back from the other process */
+      swz_free(tb.rgba);
+      /* and through the packed graph, which carries the Text's strings */
+      uint8_t *pk = NULL; size_t pkl = 0;
+      CHECK(swz_graph_pack(d, with_text, &pk, &pkl) == 0 && (pk[7] & 4) != 0);
+      CHECK(swz_draw_graph(pk, pkl, &lim, &tb) == 0 && tb.width == a.width && memcmp(a.rgba, tb.rgba, (size_t) a.width * a.height * 4) == 0);
+      swz_free(tb.rgba); swz_free(pk);
+      swz_free(a.rgba);
+    } else printf("no font index was named (SWZ_FONTINDEX): the Text checks that need this machine's fonts were left out\n");
     hand.text_rule = 2;
     CHECK(swz_draw(d, with_text, &hand, &a) == 1 && SAYS("text rule"));
   }
@@ -345,6 +378,151 @@ int main(int argc, char **argv)
     }
     if (argc > 2 && b) { FILE *f = fopen(argv[2], "wb"); if (f) { fwrite(b, 1, bl, f); fclose(f); } }
     swz_free(b);
+
+    /* ---- fonts: a glyph as a seed, what the document keeps about its font, and a font that is not there ---- */
+    {
+      uint32_t il = 0;
+      const char *ip = swz_fonts_index(&il);
+      int64_t fi = il ? swz_font_find("DejaVu Sans/Book", 16) : -1;
+      if (fi >= 0) {
+        char index_path[1024];
+        snprintf(index_path, sizeof index_path, "%.*s", (int) il, ip);
+        swz_font_t fnt;
+        CHECK(swz_font((uint32_t) fi, &fnt) == 0 && fnt.chars > 3000 && fnt.is_drawing == 0 && fnt.key.len == 16 && memcmp(fnt.family.text, "DejaVu Sans", 11) == 0);
+        CHECK(fnt.licence_class.len > 0);
+        CHECK(swz_font(4000000000u, &fnt) == 1 && SAYS("there is no font"));
+        uint32_t cps[64];
+        CHECK(swz_font_chars((uint32_t) fi, 0, cps, 64) > 3000 && cps[0] == 0x20);
+        CHECK(swz_char_is_drawing(0x2744) == 1 && swz_char_is_drawing('a') == 0);
+        char gname[64];
+        CHECK(swz_glyph_name((uint32_t) fi, 0x2744, gname, sizeof gname) > 0);
+        uint8_t *glyph = malloc(64 * 64 * 4);
+        CHECK(swz_glyph_picture((uint32_t) fi, 0x2744, 64, 1, glyph) == 0);
+        int ink = 0, black = 0;
+        for (int i = 0; i < 64 * 64; i++) { if (glyph[4 * i] > 200) ink++; if (glyph[4 * i] < 20) black++; }
+        CHECK(ink > 200 && black > 1000 && glyph[0] < 20);   /* a white snowflake centred on black */
+        CHECK(swz_glyph_picture((uint32_t) fi, 0x10fffe, 64, 1, glyph) == 1 && SAYS("has no glyph"));
+        free(glyph);
+        /* the seed placed as a named procedure, drawn, written, read again */
+        char *script = NULL;
+        size_t sl = 0;
+        uint32_t cost = 0, page = 0, root = 0, res3 = 0;
+        CHECK(swz_seed_script((uint32_t) fi, 0x2744, 0.75f, 1, 512, &script, &sl, &cost) == 0 && cost == 12 * 4 + 3 + 16);
+        CHECK(swz_seed_script((uint32_t) fi, 0x2744, 0.75f, 1, 500, &script, &sl, &cost) == 1 && SAYS("power of two"));
+        swz_doc *sd = swz_new();
+        CHECK(swz_begin(sd, SWZ_PERSON, "the test", "a glyph as a seed") == 0 && swz_add_page(sd, "seed", 4, &page) == 0);
+        CHECK(swz_place_procedure(sd, page, "seed", 4, script, sl, 0, &root) == 0 && swz_commit(sd, &res3) == 0);
+        swz_free(script);
+        swz_picture_t sp = { 0 };
+        CHECK(swz_draw(sd, root, &lim, &sp) == 0 && sp.width == 512 && sp.height == 512);
+        int centre_ink = sp.rgba ? sp.rgba[4 * (256 * 512 + 256)] : 0;
+        CHECK(centre_ink > 200 && sp.rgba[0] == 0);
+        swz_doc_font_t df;
+        CHECK(swz_doc_font_count(sd) == 1 && swz_doc_font(sd, 0, &df) == 0 && df.state == 0 && df.recorded == 0 && df.uses == 1 && df.key.len == 16);
+        uint8_t *sb = NULL; size_t sbl = 0;
+        CHECK(swz_write_k(sd, &sb, &sbl) == 0);
+        CHECK(swz_doc_font(sd, 0, &df) == 0 && df.recorded == 1 && df.sha256.len == 64 && df.postscript.len == 10 && memcmp(df.postscript.text, "DejaVuSans", 10) == 0 && df.file.len == 14);
+        printf("the document keeps about its font: %.*s, PostScript name %.*s, file %.*s, SHA-256 %.*s, licence class %.*s\n", (int) df.key.len, df.key.text, (int) df.postscript.len, df.postscript.text, (int) df.file.len, df.file.text, (int) df.sha256.len, df.sha256.text, (int) df.licence.len, df.licence.text);
+        swz_doc *sm = swz_open_k(sb, sbl);
+        CHECK(sm != NULL && same_file(sm, sb, sbl));
+        CHECK(swz_doc_font_count(sm) == 1 && swz_doc_font(sm, 0, &df) == 0 && df.recorded == 1 && df.state == 0);
+        /* through the text form and back: the same bytes, the record with them */
+        char *txt = NULL; size_t txl = 0;
+        CHECK(swz_write_text(sm, 0, &txt, &txl) == 0 && txt && strstr(txt, "\nfont \"DejaVu Sans/Book\"") != NULL);
+        swz_doc *st2 = swz_open_text(txt, txl);
+        CHECK(st2 != NULL && same_file(st2, sb, sbl));
+        if (st2) swz_close(st2);
+        swz_free(txt);
+        /* the font taken away (an index without its line): the document says which font it was made with, the
+           drawing is refused by that font's name, and nothing is drawn in its place */
+        if (argc > 2) {
+          char less[1100];
+          snprintf(less, sizeof less, "%s.fonts-less.tsv", argv[2]);
+          FILE *in = fopen(index_path, "rb"), *out = fopen(less, "wb");
+          CHECK(in != NULL && out != NULL);
+          if (in && out) {
+            static char line[70000];
+            while (fgets(line, sizeof line, in)) if (strncmp(line, "DejaVu Sans/", 12) != 0) fputs(line, out);
+          }
+          if (in) fclose(in);
+          if (out) fclose(out);
+          swz_fonts_use_index(less, (uint32_t) strlen(less));
+          CHECK(swz_font_find("DejaVu Sans/Book", 16) == -1);
+          CHECK(swz_doc_font(sm, 0, &df) == 0 && df.state == 3 && df.recorded == 1 && df.sha256.len == 64);
+          swz_picture_t gone = { 0 };
+          CHECK(swz_draw(sm, root, &lim, &gone) == 1 && gone.rgba == NULL && SAYS("the font DejaVu Sans Book is not on this machine") && SAYS("PostScript name DejaVuSans") && SAYS("DejaVuSans.ttf") && SAYS("no other font is drawn in its place"));
+          CHECK(swz_message_inner_number() == swz_message_font_missing() && swz_message_inner_values() == 7 && strcmp(swz_message_inner_value(0), "DejaVu Sans") == 0);
+          printf("a font that is not there: %s\n", swz_message());
+          /* the person's choice: hand the text on, and that is said */
+          swz_limits_t hand2 = lim;
+          hand2.text_rule = 1;
+          CHECK(swz_draw(sm, root, &hand2, &gone) == 0 && gone.text_handed_on == 1 && gone.rgba[4 * (256 * 512 + 256)] == 0);
+          swz_free(gone.rgba);
+          /* the person's other choice: another font of this machine, one step, undone like any other */
+          uint32_t changed = 0;
+          CHECK(swz_begin(sm, SWZ_PERSON, "the test", "another font") == 0);
+          CHECK(swz_replace_font(sm, "DejaVu Sans/Book", 16, "No Such Font/Regular", 20, &changed) == 1 && SAYS("is not on this machine"));
+          CHECK(swz_replace_font(sm, "DejaVu Sans/Book", 16, "Noto Sans Symbols2/Regular", 26, &changed) == 0 && changed == 1 && swz_commit(sm, &res3) == 0);
+          CHECK(swz_draw(sm, root, &lim, &gone) == 0 && gone.rgba != NULL);
+          int differs = gone.rgba && memcmp(gone.rgba, sp.rgba, 512 * 512 * 4) != 0;
+          CHECK(differs);   /* another font's snowflake is another drawing */
+          swz_free(gone.rgba);
+          CHECK(swz_doc_font(sm, 0, &df) == 0 && df.state == 0 && df.key.len == 26);
+          CHECK(swz_undo(sm) == 0 && swz_draw(sm, root, &lim, &gone) == 1 && SAYS("is not on this machine"));
+          /* a graph that came as text keeps no record: only the name can be said */
+          const char *typed = "a Flat - 9 9 #ff000000\nb Text a 0.1 0.1 0.5 0 #ffffffff 0 0 0 1 2 0 1 \"x\" \"DejaVu Sans/Book\" \"\"\n";
+          CHECK(swz_draw_graph((const uint8_t *) typed, strlen(typed), &lim, &gone) == 1 && SAYS("keeps no record") && swz_message_inner_number() == swz_message_font_unrecorded());
+          /* the same file under another name: an index whose line for the font has another key draws the same bytes */
+          snprintf(less, sizeof less, "%s.fonts-renamed.tsv", argv[2]);
+          in = fopen(index_path, "rb"); out = fopen(less, "wb");
+          if (in && out) {
+            static char line2[70000];
+            while (fgets(line2, sizeof line2, in)) {
+              if (strncmp(line2, "DejaVu Sans/Book\t", 17) == 0) { fputs("DejaVu Sans/Book #9", out); fputs(line2 + 16, out); }
+              else fputs(line2, out);
+            }
+          }
+          if (in) fclose(in);
+          if (out) fclose(out);
+          swz_fonts_use_index(less, (uint32_t) strlen(less));
+          CHECK(swz_doc_font(sm, 0, &df) == 0 && df.state == 1);
+          CHECK(swz_draw(sm, root, &lim, &gone) == 0 && memcmp(gone.rgba, sp.rgba, 512 * 512 * 4) == 0);
+          swz_free(gone.rgba);
+          /* another version: the record's checksum is not this machine's file's. It is drawn, and said; the
+             person's word makes this machine's font the document's */
+          swz_fonts_use_index(index_path, (uint32_t) strlen(index_path));
+          uint8_t *other = malloc(sbl);
+          memcpy(other, sb, sbl);
+          int at = -1;
+          for (size_t i = 0; i + 64 <= sbl && at < 0; i++) if (memcmp(other + i, df.sha256.text, 64) == 0) at = (int) i;
+          CHECK(at > 0);
+          if (at > 0) other[at] = other[at] == '0' ? '1' : '0';
+          swz_doc *so = swz_open_k(other, sbl);
+          CHECK(so != NULL);
+          if (so) {
+            uint32_t nl3 = 0;
+            CHECK(swz_doc_font(so, 0, &df) == 0 && df.state == 2 && df.recorded == 1);
+            CHECK(swz_draw(so, root, &lim, &gone) == 0 && memcmp(gone.rgba, sp.rgba, 512 * 512 * 4) == 0);
+            const char *said3 = swz_draw_notes(&nl3);
+            CHECK(nl3 > 0 && strstr(said3, "another version") != NULL);
+            swz_free(gone.rgba);
+            CHECK(swz_take_font(so, "DejaVu Sans/Book", 16) == 0 && swz_doc_font(so, 0, &df) == 0 && df.state == 0);
+            CHECK(swz_draw(so, root, &lim, &gone) == 0);
+            said3 = swz_draw_notes(&nl3);
+            CHECK(strstr(said3, "another version") == NULL);
+            swz_free(gone.rgba);
+            swz_close(so);
+          }
+          free(other);
+        }
+        swz_fonts_use_index(index_path, (uint32_t) strlen(index_path));
+        swz_free(sp.rgba);
+        swz_free(sb);
+        if (sm) swz_close(sm);
+        swz_close(sd);
+        printf("fonts: a seed placed, drawn, recorded, refused when its font is gone, drawn again with another font\n");
+      } else printf("no font index with DejaVu Sans was named (SWZ_FONTINDEX): the fonts' checks were left out\n");
+    }
 
     /* Wavelet: no project file in fr_public uses it, so it is checked against itself: decoding what was
        encoded gives the picture back, to within one step of a channel (its halving rounds). */

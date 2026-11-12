@@ -1,0 +1,2 @@
+v0 Flat - 9 9 #ff000000
+v1 Text v0 0.5 0.5 0.2 0 #ffe0c080 3 2 0 1 "Stereo\nWerkkzeug" "times new roman"

@@ -1,0 +1,2 @@
+v0 Flat - 9 9 #ff000000
+v1 Text v0 0.5 0.5 0.16 0 #ff80ffc0 3 0 0 1 2 0 0 "สวัสดี น้ำ" "Noto Sans Thai/Regular" ""

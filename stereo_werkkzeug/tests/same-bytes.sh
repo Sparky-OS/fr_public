@@ -1,6 +1,6 @@
 #!/bin/sh
 # The same procedure draws the same bytes everywhere: the 854 named textures of kkrieger.k (and a fitted
-# procedure of the modern operators), drawn by the glibc
+# procedure of the modern operators, and texts drawn with this machine's fonts), drawn by the glibc
 # build, the musl build and the WebAssembly build, each compared with the others and with the reference table.
 #
 #   tests/same-bytes.sh GLIBC_DIR MUSL_DIR WASM_DIR... [-- FR_PUBLIC_DIR]
@@ -123,6 +123,69 @@ for f in "$REF"/fit2e/*.sha256; do grep -q "^fit2e/$(basename "$f" .sha256)	$(ca
 [ "$miss" = 0 ] && ok "the reference's rows for the fitter's procedures are the checksums of the fitter's own drawings (tests/reference/fit2e/*.sha256)" || bad "$miss rows of the reference are not the fitter's own checksums"
 sed 's/0/1/' "$T/gnu8.tsv" > "$T/changed8.tsv"
 cmp -s "$T/changed8.tsv" "$REF/m8-operators.tsv" && bad "control: a changed table passed" || ok "control: a table with one changed checksum is not the reference"
+
+# 8. Text: FreeType, HarfBuzz and the edition's renderer are compiled into every build. The font index each build
+#    writes for this machine's fonts is the same file, and every graph of tests/text (werkkzeug3's own Text, and
+#    version 2: outlines of every kind, a colour bitmap, variable axes, shaped scripts, right-to-left runs, seeds,
+#    a procedure that calls a seed) is drawn to the same bytes by every build. The reference table
+#    (tests/reference/text.tsv) holds for the fonts of tests/reference/text-fonts.tsv; on a machine with other
+#    font files the builds are still compared with each other, and the comparison with the reference is said
+#    to be left out.
+TX="$HERE/text"
+FD="--dir=/usr/share/fonts"; [ -d /usr/local/share/fonts ] && FD="$FD --dir=/usr/local/share/fonts"
+"$GNU/wz" fontindex machine=/usr/share/fonts machine=/usr/local/share/fonts > "$T/ix-gnu.tsv" 2> "$T/ix-gnu.err"
+"$MUSL/wz" fontindex machine=/usr/share/fonts machine=/usr/local/share/fonts > "$T/ix-musl.tsv" 2> "$T/ix-musl.err"
+cmp -s "$T/ix-gnu.tsv" "$T/ix-musl.tsv" && [ "$(wc -l < "$T/ix-gnu.tsv")" -gt 1 ] && ok "the font index of this machine's fonts ($(tail -n 1 "$T/ix-gnu.err")) is the same file from the glibc and the musl build" || bad "the font index differs between the glibc and the musl build, or holds no font: $(tail -n 1 "$T/ix-gnu.err") | $(tail -n 1 "$T/ix-musl.err")"
+n=0
+for d in $WASMS; do
+  n=$((n+1))
+  # shellcheck disable=SC2086
+  "$WT" run $FD "$d/wz.wasm" fontindex machine=/usr/share/fonts machine=/usr/local/share/fonts > "$T/ix-wasm$n.tsv" 2> "$T/ix-wasm$n.err"
+  cmp -s "$T/ix-gnu.tsv" "$T/ix-wasm$n.tsv" && ok "the font index from WebAssembly build $n ($(basename "$d")) is the same file" || bad "the font index from WebAssembly build $n differs: $(tail -n 1 "$T/ix-wasm$n.err" | cut -c1-200)"
+done
+tablet() { # tablet OUT COMMAND...: NAME, tab, SHA-256 of the picture's bytes, for every graph of tests/text
+  o=$1; shift; : > "$o"
+  for f in "$TX"/*.txt; do
+    "$@" drawgraph "$f" "$T/tt.raw" --fonts "$T/ix-gnu.tsv" > /dev/null 2>&1
+    printf '%s\t%s\n' "$(basename "$f" .txt)" "$(tail -c +9 "$T/tt.raw" 2>/dev/null | sha256sum | cut -d' ' -f1)" >> "$o"; rm -f "$T/tt.raw"
+  done
+}
+fontsnow() { # the font files the test's graphs draw with: SHA-256, tab, the font's name in the index
+  for k in "Liberation Sans/Regular" "Liberation Serif/Regular" "DejaVu Sans/Book" "Noto Color Emoji/Regular" "Noto Sans Arabic/Regular" "Noto Sans Devanagari/Regular" "Noto Sans Thai/Regular" "Noto Sans Hebrew/Regular" "Noto Sans CJK JP/Regular" "Inter Variable/Regular" "Cantarell/Regular" "Nimbus Sans/Regular" "Font Awesome 7 Free Solid/Solid" "Font Awesome 7 Free Solid/Solid #2" "FontAwesome/Regular" "FontAwesome/Regular #3" "Noto Sans Symbols2/Regular" "D050000L/Regular" "Material Icons/Regular"; do
+    printf '%s\t%s\n' "$("$GNU/wz" font "$k" --fonts "$T/ix-gnu.tsv" 2>/dev/null | sed -n 's/^sha256\t//p')" "$k"
+  done
+}
+if [ -n "${SWZ_WRITE_REFERENCE:-}" ]; then tablet "$REF/text.tsv" "$GNU/wz"; fontsnow > "$REF/text-fonts.tsv"; echo "wrote $REF/text.tsv and $REF/text-fonts.tsv from the glibc build"; fi
+rows=$(grep -c . "$REF/text.tsv")
+tablet "$T/gnut.tsv" "$GNU/wz"
+tablet "$T/muslt.tsv" "$MUSL/wz"
+drawn_all() { ! grep -q "	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\$" "$1"; }   # no picture is missing (the checksum of nothing)
+drawn_all "$T/gnut.tsv" && ok "glibc build: all $rows Text graphs are drawn" || bad "glibc build: $(grep -c "	e3b0c442" "$T/gnut.tsv") of $rows Text graphs were not drawn, first: $(grep "	e3b0c442" "$T/gnut.tsv" | head -n 1 | cut -f1)"
+samet() { # samet NAME A B
+  if cmp -s "$2" "$3"; then ok "$1: $rows of $rows Text graphs the same bytes"
+  else bad "$1: $(diff "$2" "$3" | grep -c '^<') of $rows Text graphs differ, first: $(diff "$2" "$3" | grep '^<' | head -n 1 | cut -f1)"; fi
+}
+samet "glibc and musl" "$T/gnut.tsv" "$T/muslt.tsv"
+n=0
+for d in $WASMS; do
+  n=$((n+1))
+  # shellcheck disable=SC2086
+  tablet "$T/wasmt$n.tsv" "$WT" run $FD --dir="$TX" --dir="$T" "$d/wz.wasm"
+  samet "glibc and WebAssembly $n ($(basename "$d"))" "$T/gnut.tsv" "$T/wasmt$n.tsv"
+done
+fontsnow > "$T/fonts-now.tsv"
+if cmp -s "$T/fonts-now.tsv" "$REF/text-fonts.tsv"; then
+  ok "this machine's font files are the reference's ($(grep -c . "$REF/text-fonts.tsv") files by SHA-256, tests/reference/text-fonts.tsv)"
+  samet "glibc and the reference table (tests/reference/text.tsv)" "$T/gnut.tsv" "$REF/text.tsv"
+else
+  bad "this machine's font files are not the ones the reference table was drawn with ($(diff "$T/fonts-now.tsv" "$REF/text-fonts.tsv" | grep -c '^>') of $(grep -c . "$REF/text-fonts.tsv") differ or are missing, first: $(diff "$T/fonts-now.tsv" "$REF/text-fonts.tsv" | grep '^>' | head -n 1 | cut -f2)): the builds were compared with each other above, the comparison with the reference is left out"
+fi
+sed 's/0/1/' "$T/gnut.tsv" > "$T/changedt.tsv"
+cmp -s "$T/changedt.tsv" "$REF/text.tsv" && bad "control: a changed Text table passed" || ok "control: a Text table with one changed checksum is not the reference"
+# a font taken away: the same graph is refused by the font's name, by every build, and nothing else is drawn in its place
+grep -v "^Font Awesome 7 Free Solid/Solid	" "$T/ix-gnu.tsv" > "$T/ix-less.tsv"
+"$GNU/wz" drawgraph "$TX/seed-glyf-snowflake.txt" "$T/gone.raw" --fonts "$T/ix-less.tsv" > "$T/gone.out" 2>&1; rc=$?
+[ "$rc" = 1 ] && [ ! -s "$T/gone.raw" ] && grep -q 'the font "Font Awesome 7 Free Solid/Solid" is not on this machine' "$T/gone.out" && ok "a font taken out of the index: the Text is refused by the font's name and no picture is written ($(cut -c1-110 "$T/gone.out"))" || bad "a missing font was not refused by name (exit $rc): $(cut -c1-200 "$T/gone.out")"
 
 echo "$pass steps passed, $fail failed"
 [ "$fail" = 0 ]
