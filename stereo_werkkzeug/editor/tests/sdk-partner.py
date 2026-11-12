@@ -121,6 +121,18 @@ async def pairs(c):
     check("every call came back with the two eyes' checksum, and every second one with the stereo PNG",
           all(not p["refused"] and p["sha256"] for p in record["pairs"]) and all(p["png_bytes"] > 1000 for p in record["pairs"][0::2]), record["pairs"])
     check("the answers agree with each other", len(set(p["sha256"] for p in record["pairs"])) == 1 and len(set(p["eye_width"] for p in record["pairs"])) == 1, record["pairs"])
+    # the material view through the same window: a texture on a cube, drawn by the editor outside its window's thread
+    import base64
+    textures = data(await c.call_tool("list_textures", {})).get("textures", [])
+    r = await c.call_tool("draw_material", {"texture": textures[0]["id"], "shape": "cube", "eye_width": 128})
+    d = data(r)
+    picture = [x for x in r.content if getattr(x, "type", "") == "image"]
+    png = base64.b64decode(picture[0].data) if picture else b""
+    record["material"] = {"refused": bool(r.is_error), "cameras": d.get("cameras"), "eye_width": d.get("eye_width"), "front": d.get("parallax_front_px"), "behind": d.get("parallax_behind_px"), "png_bytes": len(png), "said": text(r)[:200] if r.is_error else ""}
+    check("draw_material through the person's window: the texture on a cube, two cameras, a stereo PNG with sTER, the cube's nearest corner in front of the screen and the wall behind",
+          not r.is_error and d.get("cameras") == 2 and d.get("eye_width") == 128 and png[37:41] == b"sTER" and d.get("parallax_front_px", 0) > 0 and d.get("parallax_behind_px", 0) > 0, record["material"])
+    r1 = await c.call_tool("draw_material", {"texture": textures[0]["id"], "shape": "cube", "eye_width": 128, "one_camera": True, "picture": "none"})
+    check("with one camera nothing lies in front or behind", not r1.is_error and data(r1).get("cameras") == 1 and data(r1).get("parallax_front_px") == 0, data(r1))
 
 
 async def main():
@@ -129,7 +141,7 @@ async def main():
     async with Client(params, mode="auto", client_info=mcp.Implementation(name="sdk-partner", version="1"), read_timeout_seconds=120) as c:
         record["protocol_version"] = c.protocol_version
         tools = (await c.list_tools()).tools
-        check("28 tools through the attached server", len(tools) == 28, len(tools))
+        check("30 tools through the attached server", len(tools) == 30, len(tools))
         info = data(await c.call_tool("project_info", {}))
         if SCENARIO.startswith("fit-partner"):
             await fits(c)
