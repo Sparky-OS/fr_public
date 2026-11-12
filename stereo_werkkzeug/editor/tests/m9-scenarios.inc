@@ -210,6 +210,8 @@ int fontMissing(MainWindow *w, const QString &)
               && !messageButton(fm, w->takeFontAction()));
     check(QStringLiteral("the preview draws nothing in the font's place: it refuses by the font's name"), previewSettled(w) && !pv->refusal().isEmpty() && pv->refusal().contains(QStringLiteral("Font Awesome 7 Free Solid")) && pv->checksum() != sum, pv->refusal());
     out << "said: " << pv->refusal() << "\n";
+    check(QStringLiteral("the core's own words inside its refusal (what the font does not state, a licence class that is words) are in the window's language too"),
+          QLocale().language() == QLocale::English || !pv->refusal().contains(QStringLiteral("not stated")), pv->refusal());
     check(QStringLiteral("picture: a font is missing"), capture(QStringLiteral("n01-font-missing")));
 
     // choice 1: without the texts

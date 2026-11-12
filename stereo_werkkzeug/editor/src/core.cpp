@@ -33,6 +33,29 @@ const QHash<quint32, const Entry *> &table()
 }
 }
 
+/// A value the core puts into a sentence is a name, a number or a file, and stays as it is. A few values are the
+/// core's own words (what a font does not state, a licence class that is words): they are said in the person's
+/// language, with the entries the window uses for the same words.
+static QString valueShown(const QString &v)
+{
+    if (v == QLatin1String("(not stated)")) {
+        return i18nc("@info a value a font does not state", "not stated");
+    }
+    if (v == QLatin1String("not stated in the font")) {
+        return i18nc("@info a font's licence class", "not stated in the font");
+    }
+    if (v == QLatin1String("personal use only")) {
+        return i18nc("@info a font's licence class", "personal use only");
+    }
+    if (v == QLatin1String("public-domain")) {
+        return i18nc("@info a font's licence class", "public domain");
+    }
+    if (v == QLatin1String("other (the font's own words)")) {
+        return i18nc("@info a font's licence class", "other (see the font's own words)");
+    }
+    return v;
+}
+
 int Core::catalogueSize()
 {
     return int(std::size(entries));
@@ -47,7 +70,7 @@ QString Core::sentence(quint32 number, const QStringList &values, const QString 
     }
     KLocalizedString s = e->text;
     for (const QString &v : values) {
-        s = s.subs(v);
+        s = s.subs(valueShown(v));
     }
     return s.toString();
 }
