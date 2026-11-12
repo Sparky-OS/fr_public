@@ -2,7 +2,8 @@
 
 **For** whoever builds or replaces the fitter that Stereo Werkkzeug's Fit tool starts.
 
-This folder is a copy of the edition's "procedures from pixels" work: the program that reads a picture's pixels and finds a procedure that draws a picture like it, and the nine modern operators it builds with (`pixels/ops/`: Noise, Cells, Tiles, Ramp, Layer, Shade, Scatter, Wear, Tint).
+This folder is a copy of the edition's "procedures from pixels" work: the program that reads a picture's pixels and finds a procedure that draws a picture like it, and the twelve modern operators it builds with (`pixels/ops/`: Noise, Cells, Tiles, Ramp, Layer, Shade, Scatter, Wear, Tint, and Quad, Grid and Stack, which lay whole procedures: four, eight or sixteen for one picture, or results over each other).
+This copy is the work at its tenth round (ORDER 508, milestone 2e; the skill's commit `dfb0eee`).
 It is carried as it was written, in the layout of its own home (the public skill `stereo-two-cameras`, folder `references/procedural-texture-fit`, of [Sparky Stereo OS](https://github.com/Sparky-OS/sparky-stereo-os)), so that its next version takes this one's place by replacing the folder.
 Not one file here is changed.
 
@@ -26,6 +27,9 @@ The program it makes, `OUTDIR/p2p`, is installed as `swz-p2p` beside `swz-fit` (
 The window and the partners' server never start the fitter themselves.
 They start `swz-fit` (`../src/fitrun.zig`), the one program that knows how the fitter is started and what it writes, and read its lines: `note`, `step`, `procedure`, `done`, `refused`.
 A `procedure` line carries the window of the picture the procedure draws, so a fitter that answers with several procedures for one picture needs a change in `swz-fit` only.
+
+That is how the tenth round came in: `swz-fit --procedures 4|4x2|2x4|16` cuts the picture into tiles, has the fitter fit each tile by its own recipe (a tile that is not square beside its mirror image, simple procedures, each with seeds of its own) and join them with its own `quad` and `grid` commands; `--layers 1,4` lays whole results over each other with its `stack` command.
+The answer is still one procedure for the whole picture, whose last operator is a Quad, a Grid or a Stack, and the window places it with the code it had.
 
 ## Licence and credits
 
