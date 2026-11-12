@@ -312,7 +312,7 @@ int fitCounts(MainWindow *w, const QString &)
         int loads = 0;
         if (page >= 0) {
             for (const OpView &o2 : doc->pageOps(page)) {
-                loads += o2.className == QLatin1String("Load") && o2.y == top.y - 1;
+                loads += o2.className == QLatin1String("Load") && o2.y == top.y - 1 && o2.x >= top.x && o2.x < top.x + top.width; // the Loads that stand on it
             }
         }
         check(QStringLiteral("%1 procedures: the adapter was asked for them; a %2 stands on the page with %3 procedures above it, each a named stack of its own; one step of the person's")
