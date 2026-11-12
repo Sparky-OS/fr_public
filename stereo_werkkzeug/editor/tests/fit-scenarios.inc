@@ -409,6 +409,57 @@ QRect differingBox(const Eyes &e)
 }
 
 // Milestone 6's corrections: 3D from the start for a stereo project and the opt-out kept; no limit on the depth;
+/// A JPEG file's parts: every segment before its first scan (marker, length, payload, as the file holds them),
+/// and everything from the first start-of-scan marker to the file's end (the compressed picture).
+struct JpegParts {
+    QList<QByteArray> segments;
+    QByteArray scans;
+    /// The JPS descriptor's four bytes (separation, flags, layout, type), or empty when the file has no JPS block.
+    QByteArray descriptor() const
+    {
+        for (const QByteArray &s : segments) {
+            if (quint8(s[1]) == 0xe3 && s.mid(4, 8) == "_JPSJPS_" && s.size() >= 18) {
+                return s.mid(14, 4);
+            }
+        }
+        return QByteArray();
+    }
+    /// Whether every segment of `before` that is not a JPS block stands in this file too, in the same order.
+    bool keeps(const JpegParts &before) const
+    {
+        int at = 0;
+        for (const QByteArray &s : before.segments) {
+            if (quint8(s[1]) == 0xe3 && s.mid(4, 8) == "_JPSJPS_") {
+                continue;
+            }
+            while (at < segments.size() && segments[at] != s) {
+                ++at;
+            }
+            if (at == segments.size()) {
+                return false;
+            }
+            ++at;
+        }
+        return true;
+    }
+};
+
+JpegParts jpegParts(const QByteArray &b)
+{
+    JpegParts p;
+    qsizetype at = 2;
+    while (at + 4 <= b.size() && quint8(b[at]) == 0xff && quint8(b[at + 1]) != 0xda) {
+        const qsizetype len = (qsizetype(quint8(b[at + 2])) << 8 | quint8(b[at + 3])) + 2;
+        if (at + len > b.size()) {
+            break;
+        }
+        p.segments << b.mid(at, len);
+        at += len;
+    }
+    p.scans = b.mid(at);
+    return p;
+}
+
 // the Stereo panel inside its dock; a picture with a depth map; JPS and MPO corrections saved; a floated preview.
 int corrections(MainWindow *w, const QString &)
 {
@@ -530,7 +581,7 @@ int corrections(MainWindow *w, const QString &)
             check(QStringLiteral("picture: a picture with its depth map and the shared depth controls"), capture(QStringLiteral("c07-depth-controls")));
             // an option of the library changed by the person: kept for this file, and the eyes follow
             panel->depthSettings()->setStrength(panel->depthSettings()->strength() * 0.5);
-            check(QStringLiteral("the depth's strength halved in the shared controls: the right eye changes (the library's fromDepth makes it the person's way), the left eye is the picture still, and the choice is kept for this file"),
+            check(QStringLiteral("the depth's strength halved in the shared controls: the right eye changes (the shared reader's load makes the eyes the person's way; the editor makes none of its own), the left eye is the picture still, and the choice is kept for this file"),
                   waitFor([&] { return panel->photographRight() != r; }, 5000) && panel->photographLeft() == l && !Photograph::stored(path).depth.isEmpty() && QString::fromUtf8(fileBytes(stateFile)).contains(QStringLiteral("Depth=")),
                   Photograph::stored(path).depth);
             QString text;
@@ -557,13 +608,17 @@ int corrections(MainWindow *w, const QString &)
         c.swap = true;
         panel->setCorrection(c);
         check(QStringLiteral("Swap left and right eyes: the left eye is red; kept in the program's state, the file untouched"), red(panel->photographLeft()) && blue(panel->photographRight()) && Photograph::stored(jps).swap && fileBytes(jps) == before);
-        check(QStringLiteral("Save the Correction to the File: the JPS gets its own block and is read back"), panel->saveCorrectionToFile(), panel->photographSaid());
+        check(QStringLiteral("Save the Correction to the File: the shared library writes the JPS descriptor, and the file is read back"), panel->saveCorrectionToFile(), panel->photographSaid());
         out << "said: " << panel->photographSaid() << "\n";
         const QByteArray after = fileBytes(jps);
-        const qsizetype at = after.indexOf("_JPSJPS_");
-        check(QStringLiteral("the file now holds the block _JPSJPS_ in an APP3 segment right after its first two bytes: stereo, side by side, the left eye first"),
-              at == 6 && quint8(after[2]) == 0xff && quint8(after[3]) == 0xe3 && after.mid(at + 8, 8) == QByteArray("\x00\x04\x00\x04\x02\x01\x00\x00", 8), QString::fromLatin1(after.mid(2, 22).toHex(' ')));
-        check(QStringLiteral("not one byte of the picture was touched: after the block the file is the file it was"), after.size() == before.size() + 20 && after.mid(22) == before.mid(2) && after.left(2) == before.left(2));
+        const JpegParts was = jpegParts(before), now = jpegParts(after);
+        check(QStringLiteral("the shared library wrote the file's own mark: a block _JPSJPS_ in an APP3 segment whose descriptor says a stereo picture, side by side, the left eye first"),
+              was.descriptor().isEmpty() && now.descriptor().size() == 4 && quint8(now.descriptor()[3]) == 1 && quint8(now.descriptor()[2]) == 2 && (quint8(now.descriptor()[1]) & 4) != 0, QString::fromLatin1(now.descriptor().toHex(' ')));
+        check(QStringLiteral("the save changed the file's metadata only and compressed nothing again: the scan data (%1 bytes, from the first start-of-scan marker to the file's end) is the same bytes before and after, and every segment the file had is still there, in its order")
+                  .arg(was.scans.size()),
+              !was.scans.isEmpty() && now.scans == was.scans && now.keeps(was) && now.segments.size() == was.segments.size() + 1 && after.left(2) == before.left(2),
+              QStringLiteral("%1 and %2 segments; file %3 and %4 bytes").arg(was.segments.size()).arg(now.segments.size()).arg(before.size()).arg(after.size()));
+        out << "save.jps: " << before.size() << " bytes before, " << after.size() << " after; scan data " << was.scans.size() << " bytes, SHA-256 " << sha256(was.scans).left(16) << " before and " << sha256(now.scans).left(16) << " after\n";
         check(QStringLiteral("the correction is forgotten and the option unmarked; read with nothing chosen, the file gives the left eye red"),
               !Photograph::stored(jps).isSet() && !panel->swapBox()->isChecked() && red(panel->photographLeft()) && blue(panel->photographRight()) && Photograph::read(jps, PhotoCorrection()).found.contains(QStringLiteral("as the file says")),
               Photograph::read(jps, PhotoCorrection()).found);
@@ -576,10 +631,12 @@ int corrections(MainWindow *w, const QString &)
         panel->setCorrection(t);
         check(QStringLiteral("a JPS packed top and bottom, its packing chosen by hand: the left eye red (the top picture), each eye 256 by 192"), red(panel->photographLeft()) && blue(panel->photographRight()) && panel->photographLeft().size() == QSize(256, 192),
               panel->photographSaid());
-        check(QStringLiteral("saved into the file: the block says one over the other, the left eye first; read back with nothing chosen it gives the same eyes; the picture's bytes untouched"),
-              panel->saveCorrectionToFile() && fileBytes(tabJps).mid(14, 8) == QByteArray("\x00\x04\x00\x04\x03\x01\x00\x00", 8) && fileBytes(tabJps).mid(22) == tabBefore.mid(2) && !Photograph::stored(tabJps).isSet() && red(panel->photographLeft())
-                  && panel->photographLeft().size() == QSize(256, 192),
-              panel->photographSaid());
+        const bool tabSaved = panel->saveCorrectionToFile();
+        const JpegParts tabWas = jpegParts(tabBefore), tabNow = jpegParts(fileBytes(tabJps));
+        check(QStringLiteral("saved into the file: the descriptor says one over the other, the left eye first; read back with nothing chosen it gives the same eyes; the scan data is the same bytes"),
+              tabSaved && tabNow.descriptor().size() == 4 && quint8(tabNow.descriptor()[3]) == 1 && quint8(tabNow.descriptor()[2]) == 3 && (quint8(tabNow.descriptor()[1]) & 4) != 0 && tabNow.scans == tabWas.scans && tabNow.keeps(tabWas)
+                  && !Photograph::stored(tabJps).isSet() && red(panel->photographLeft()) && panel->photographLeft().size() == QSize(256, 192),
+              panel->photographSaid() + QLatin1Char(' ') + QString::fromLatin1(tabNow.descriptor().toHex(' ')));
     }
     // an MPO file: the two pictures' numbers exchanged
     {
@@ -589,7 +646,7 @@ int corrections(MainWindow *w, const QString &)
         PhotoCorrection wrongWay;
         wrongWay.packing = panel->packingBox()->itemData(panel->packingBox()->findText(QStringLiteral("Top and bottom"))).toInt();
         QString text;
-        check(QStringLiteral("a packing chosen by hand has no place in an MPO: saving it is refused with the reason, the file untouched"), !Photograph::saveToFile(mpo, wrongWay, &text) && text.contains(QStringLiteral("two whole pictures")) && fileBytes(mpo) == before, text);
+        check(QStringLiteral("a packing chosen by hand has no place in an MPO: saving it is refused with the reason, the file untouched"), !Photograph::saveToFile(mpo, wrongWay, &text) && text.contains(QStringLiteral("MPO")) && text.contains(QStringLiteral("untouched")) && fileBytes(mpo) == before, text);
         PhotoCorrection c;
         c.swap = true;
         panel->setCorrection(c);
@@ -601,9 +658,35 @@ int corrections(MainWindow *w, const QString &)
         for (qsizetype i = 0; i < qMin(after.size(), before.size()); ++i) {
             changed += after[i] != before[i];
         }
-        check(QStringLiteral("exactly two bytes of the file changed: the two pictures' numbers; both pictures are as they were"), after.size() == before.size() && changed == 2, QString::number(changed));
+        // every changed byte lies in an MPF segment (APP2, "MPF"), where the pictures' numbers are kept
+        int outside = 0;
+        for (qsizetype i = 0; i < qMin(after.size(), before.size()); ++i) {
+            if (after[i] == before[i]) {
+                continue;
+            }
+            bool inMpf = false;
+            for (qsizetype m = before.indexOf(QByteArray("MPF\0", 4)); m >= 4 && !inMpf; m = before.indexOf(QByteArray("MPF\0", 4), m + 1)) {
+                const qsizetype start = m - 4, len = (qsizetype(quint8(before[m - 2])) << 8 | quint8(before[m - 1])) + 2;
+                inMpf = quint8(before[start]) == 0xff && quint8(before[start + 1]) == 0xe2 && i >= start && i < start + len;
+            }
+            outside += !inMpf;
+        }
+        check(QStringLiteral("the shared library changed %1 bytes of the file, every one inside an MPF segment, where the two pictures' numbers are kept; the file's size and both compressed pictures are as they were").arg(changed),
+              after.size() == before.size() && changed >= 2 && changed <= 16 && outside == 0, QStringLiteral("%1 changed, %2 outside").arg(changed).arg(outside));
         check(QStringLiteral("the correction is forgotten and the option unmarked; read with nothing chosen, the file gives the left eye red"),
               !Photograph::stored(mpo).isSet() && !panel->swapBox()->isChecked() && red(panel->photographLeft()) && blue(panel->photographRight()));
+    }
+    // an MPO whose pictures do not say which view the pair is counted from: by the format's own rules it is not a
+    // whole stereo pair, and the shared library leaves it as it is and says why
+    {
+        const QString incomplete = fx + QStringLiteral("/save-incomplete.mpo");
+        const QByteArray before = fileBytes(incomplete);
+        PhotoCorrection c;
+        c.swap = true;
+        QString text;
+        check(QStringLiteral("an MPO without base-viewpoint numbers: the shared library refuses to write into it and says why; the file is untouched, and the editor writes nothing of its own"),
+              !before.isEmpty() && !Photograph::saveToFile(incomplete, c, &text) && text.contains(QStringLiteral("base-viewpoint")) && text.contains(QStringLiteral("untouched")) && fileBytes(incomplete) == before, text);
+        out << "said: " << text << "\n";
     }
     check(QStringLiteral("the Stereo panel fits its dock: a stereo photograph"), fits(), fitsSaid());
     check(QStringLiteral("picture: the Stereo panel, a stereo photograph"), capture(QStringLiteral("c09-panel-photograph")));

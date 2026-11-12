@@ -41,18 +41,22 @@ def segment(marker, payload):
 
 # MPO (CIPA DC-007, Multi-Picture Format): two whole JPEG pictures. The first carries the MP Index IFD (MPFVersion
 # 0xB000, NumberOfImages 0xB001, MPEntry 0xB002) and its own MP Attribute IFD; each picture says which view it is
-# (MPIndividualNum 0xB101: 1 the left eye, 2 the right), and both entries are of the type "multi-frame image,
-# disparity" (0x020002), which is the format's stereo pair.
-def mpo(first, second, first_view, second_view):
+# (MPIndividualNum 0xB101: 1 the left eye, 2 the right) and which view the pair's distances are counted from
+# (BaseViewpointNum 0xB204, the same in both), and both entries are of the type "multi-frame image, disparity"
+# (0x020002), which is the format's stereo pair. `base` False leaves BaseViewpointNum out: a file the format's own
+# rules call incomplete, for the proof that such a file is refused and left as it is.
+def mpo(first, second, first_view, second_view, base=True):
     a, b = jpeg(first), jpeg(second)
     entry = lambda tag, typ, count, value: struct.pack("<HHII", tag, typ, count, value)
     header = b"II" + struct.pack("<HI", 42, 8)
     version = int.from_bytes(b"0100", "little")
+    n = 3 if base else 2
+    basenum = entry(0xB204, 4, 1, 1) if base else b""
     attr_at = 8 + 2 + 3 * 12 + 4
-    entries_at = attr_at + 2 + 2 * 12 + 4
+    entries_at = attr_at + 2 + n * 12 + 4
     index = struct.pack("<H", 3) + entry(0xB000, 7, 4, version) + entry(0xB001, 4, 1, 2) + entry(0xB002, 7, 32, entries_at) + struct.pack("<I", attr_at)
-    attr = struct.pack("<H", 2) + entry(0xB000, 7, 4, version) + entry(0xB101, 4, 1, first_view) + struct.pack("<I", 0)
-    second_tiff = header + struct.pack("<H", 2) + entry(0xB000, 7, 4, version) + entry(0xB101, 4, 1, second_view) + struct.pack("<I", 0)
+    attr = struct.pack("<H", n) + entry(0xB000, 7, 4, version) + entry(0xB101, 4, 1, first_view) + basenum + struct.pack("<I", 0)
+    second_tiff = header + struct.pack("<H", n) + entry(0xB000, 7, 4, version) + entry(0xB101, 4, 1, second_view) + basenum + struct.pack("<I", 0)
     second_file = b[:2] + segment(0xE2, b"MPF\0" + second_tiff) + b[2:]
     first_size = len(a) + 4 + 4 + entries_at + 32
     # an entry: attributes and type, size, offset from the first picture's MP header, two dependent-picture numbers
@@ -116,4 +120,5 @@ over.save(os.path.join(out, "picture-depth-tab.png"))
 side_by_side(left, right).save(os.path.join(out, "save.jps"), format="JPEG", quality=95)
 tab.save(os.path.join(out, "save-tab.jps"), format="JPEG", quality=95)
 open(os.path.join(out, "save.mpo"), "wb").write(mpo(right, left, 1, 2))
+open(os.path.join(out, "save-incomplete.mpo"), "wb").write(mpo(right, left, 1, 2, base=False))
 print("made", sorted(os.listdir(out)))
