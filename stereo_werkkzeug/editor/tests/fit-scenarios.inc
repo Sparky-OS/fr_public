@@ -733,6 +733,18 @@ int fitReal(MainWindow *w, const QString &)
         while (fit->busy() && clicks < 2000) {
             const bool before = fit->notes()->isVisible();
             const QPoint at = toggle->mapTo(w, QPoint(0, 0));
+            // where each part of the tool stands, for the line a lost click writes
+            auto stand = [&] {
+                QStringList l;
+                const QList<QWidget *> parts = fit->findChildren<QWidget *>(QString(), Qt::FindDirectChildrenOnly);
+                for (QWidget *x : parts) {
+                    if (!x->objectName().isEmpty() && x->isVisible()) {
+                        l << QStringLiteral("%1 %2+%3").arg(x->objectName()).arg(x->mapTo(w, QPoint(0, 0)).y()).arg(x->height());
+                    }
+                }
+                return l.join(QStringLiteral(", "));
+            };
+            const QString stoodAt = stand();
             const QString stateBefore = fit->stateLabel()->text();
             clickWidget(toggle);
             const bool took = waitFor([&] { return fit->notes()->isVisible() != before; }, 1000);
@@ -741,7 +753,8 @@ int fitReal(MainWindow *w, const QString &)
             if (!took) {
                 const QPoint now = toggle->mapTo(w, QPoint(0, 0));
                 out << file << ": click " << clicks << " at " << wall.elapsed() << " ms did not land: the button stood at " << at.x() << "," << at.y() << " and stands at " << now.x() << "," << now.y()
-                    << "; the fitter " << (fit->busy() ? "still runs" : "has ended") << "; the tool said \"" << stateBefore.left(60) << "\" and says \"" << fit->stateLabel()->text().left(60) << "\"\n";
+                    << "; the fitter " << (fit->busy() ? "still runs" : "has ended") << "; the tool said \"" << stateBefore.left(60) << "\" and says \"" << fit->stateLabel()->text().left(60) << "\"\n"
+                    << file << ": the tool's parts stood at: " << stoodAt << "\n" << file << ": and stand at: " << stand() << "\n";
             }
             if (clicks == 3) {
                 capture(QStringLiteral("d-%1-running").arg(base));

@@ -21,6 +21,16 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 
+// A label whose sentence changes while the person works keeps the room of its tallest sentence so far: the
+// buttons below it never move under the pointer (real clicks were lost at a fit's end, measured).
+static void keepRoom(QLabel *label)
+{
+    const int need = label->heightForWidth(label->width());
+    if (need > label->minimumHeight()) {
+        label->setMinimumHeight(need);
+    }
+}
+
 FitTool::FitTool(Document *doc, QWidget *parent)
     : QWidget(parent)
     , m_doc(doc)
@@ -63,10 +73,10 @@ FitTool::FitTool(Document *doc, QWidget *parent)
     m_state = new QLabel(this);
     m_state->setObjectName(QStringLiteral("fitState"));
     m_state->setWordWrap(true);
-    // Room for five lines from the start: the sentence at a fit's end is longer than the one while it runs, and
+    // Room for seven lines from the start, and never less than the tallest sentence so far (keepRoom): the sentence at a fit's end is longer than the one while it runs, and
     // the buttons below must not move under the pointer at that moment (a real click was lost there, measured).
     m_state->setAlignment(Qt::AlignLeft | Qt::AlignTop);
-    m_state->setMinimumHeight(5 * m_state->fontMetrics().lineSpacing());
+    m_state->setMinimumHeight(7 * m_state->fontMetrics().lineSpacing());
     layout->addWidget(m_state);
     // what stands below keeps its place while the fit runs: the bar's room is kept when it is hidden
     QSizePolicy keep = QSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
@@ -107,6 +117,9 @@ FitTool::FitTool(Document *doc, QWidget *parent)
     m_compareSaid = new QLabel(this);
     m_compareSaid->setObjectName(QStringLiteral("fitCompareSaid"));
     m_compareSaid->setWordWrap(true);
+    // its sentence goes away when the procedure is placed: the room stays, so that nothing below moves up then
+    m_compareSaid->setAlignment(Qt::AlignLeft | Qt::AlignTop);
+    m_compareSaid->setMinimumHeight(3 * m_compareSaid->fontMetrics().lineSpacing());
     layout->addWidget(m_compareSaid);
     auto *views = new QHBoxLayout;
     auto column = [this, views](const QString &caption, const char *name) {
@@ -202,10 +215,12 @@ FitTool::FitTool(Document *doc, QWidget *parent)
             m_procedureView->setImage(d.image());
             m_procedureSum = d.checksum;
             m_compareSaid->setText(i18nc("@info %1 %2 a size, %3 a number of operators", "The procedure is drawn at the picture's size, %1 × %2 pixels, from %3 operators.", d.width, d.height, d.ops));
+            keepRoom(m_compareSaid);
         } else {
             m_procedureView->setImage(QImage());
             m_procedureSum.clear();
             m_compareSaid->setText(d.refusal);
+            keepRoom(m_compareSaid);
         }
         Q_EMIT settled();
     });
@@ -238,6 +253,7 @@ FitTool::FitTool(Document *doc, QWidget *parent)
 void FitTool::setState(const QString &text)
 {
     m_state->setText(text);
+    keepRoom(m_state);
 }
 
 // Which picture the fitter reads, and for how long: the fitter does not say how far it is.
@@ -630,6 +646,7 @@ void FitTool::showCompare()
     m_procedureView->setImage(QImage());
     m_procedureSum.clear();
     m_compareSaid->setText(m_shownTargets.isEmpty() ? QString() : m_placed[eye] == 0 ? i18nc("@info", "The square the fitter reads. The procedure is shown beside it once it is found.") : QString());
+    keepRoom(m_compareSaid);
     m_soon.start();
 }
 
@@ -647,6 +664,7 @@ void FitTool::drawProcedure()
     if (!m_doc->packedGraph(id, &graph, &refusal)) {
         m_procedureView->setImage(QImage());
         m_compareSaid->setText(refusal);
+        keepRoom(m_compareSaid);
         return;
     }
     // at the picture's own size, so that 1:1 compares pixel with pixel
