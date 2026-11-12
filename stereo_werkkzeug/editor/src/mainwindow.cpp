@@ -8,6 +8,8 @@
 #include "pictureview.h"
 #include "document.h"
 #include "fittool.h"
+#include "fonts.h"
+#include "glyphbrowser.h"
 #include "journalview.h"
 #include "pagecanvas.h"
 #include "parampanel.h"
@@ -30,6 +32,7 @@
 #include <QDockWidget>
 #include <QFile>
 #include <QFileDialog>
+#include <QGuiApplication>
 #include <QInputDialog>
 #include <QMenu>
 #include <QPainter>
@@ -55,6 +58,29 @@ MainWindow::MainWindow(QWidget *parent)
     m_message->setObjectName(QStringLiteral("windowMessage"));
     m_message->setWordWrap(true);
     m_message->hide();
+    // a font the project names and this machine does not have: said for as long as it is so, with the person's
+    // choices as buttons. Never another font in its place behind the person's back.
+    m_fontMessage = new KMessageWidget(centre);
+    m_fontMessage->setObjectName(QStringLiteral("fontMessage"));
+    m_fontMessage->setWordWrap(true);
+    m_fontMessage->setCloseButtonVisible(false);
+    m_fontMessage->hide();
+    m_chooseFont = new QAction(QIcon::fromTheme(QStringLiteral("preferences-desktop-font")), i18nc("@action:button", "Choose Another Font…"), this);
+    m_chooseFont->setObjectName(QStringLiteral("fontChoose"));
+    m_lookForFonts = new QAction(QIcon::fromTheme(QStringLiteral("view-refresh")), i18nc("@action:button", "Look for Fonts Again"), this);
+    m_lookForFonts->setObjectName(QStringLiteral("fontLookAgain"));
+    m_drawWithoutText = new QAction(QIcon::fromTheme(QStringLiteral("draw-text")), i18nc("@action:button", "Draw Without the Texts"), this);
+    m_drawWithoutText->setObjectName(QStringLiteral("fontDrawWithout"));
+    m_takeFont = new QAction(QIcon::fromTheme(QStringLiteral("dialog-ok-apply")), i18nc("@action:button", "Take This Machine's Font"), this);
+    m_takeFont->setObjectName(QStringLiteral("fontTake"));
+    connect(m_chooseFont, &QAction::triggered, this, &MainWindow::chooseAnotherFont);
+    connect(m_lookForFonts, &QAction::triggered, this, &MainWindow::lookForFonts);
+    connect(m_drawWithoutText, &QAction::triggered, this, [this] {
+        m_textHandsOn->setChecked(true); // the View menu's own switch: the preview says how many texts were left out
+    });
+    connect(m_takeFont, &QAction::triggered, this, [this] {
+        m_doc->takeFont(m_fontAsked);
+    });
     m_canvas = new PageCanvas(m_doc, centre);
     m_canvas->setObjectName(QStringLiteral("pageCanvas"));
     m_scroll = new QScrollArea(centre);
@@ -62,6 +88,7 @@ MainWindow::MainWindow(QWidget *parent)
     m_scroll->setFrameShape(QFrame::NoFrame);
     layout->addWidget(m_scroll, 1);
     // under the page, so that the page does not move under the person's pointer when something is said
+    layout->addWidget(m_fontMessage);
     layout->addWidget(m_message);
     setCentralWidget(centre);
 
@@ -135,6 +162,27 @@ MainWindow::MainWindow(QWidget *parent)
     tabifyDockWidget(previewDock, m_fitDock);
     previewDock->raise();
     m_hub->setFitTool(m_fit);
+
+    // the glyph browser: this machine's fonts, the fonts of drawings first; a glyph as a seed
+    {
+        QString said;
+        if (!Fonts::self()->ensure(&said) && !said.isEmpty()) {
+            QMetaObject::invokeMethod(this, [this, said] { say(said, true); }, Qt::QueuedConnection);
+        }
+    }
+    m_glyphs = new GlyphBrowser(this);
+    m_glyphDock = dock(QStringLiteral("glyphs"), i18nc("@title:window the glyphs of this machine's fonts", "Glyphs"), m_glyphs, Qt::LeftDockWidgetArea);
+    tabifyDockWidget(operatorsDock, m_glyphDock);
+    operatorsDock->raise();
+    connect(m_glyphs, &GlyphBrowser::placeAsked, this, [this](quint32 fontIndex, quint32 character, const QString &glyphName) {
+        placeSeed(fontIndex, character, glyphName);
+    });
+    connect(m_glyphs, &GlyphBrowser::lookAgainAsked, this, &MainWindow::lookForFonts);
+    connect(Fonts::self(), &Fonts::changed, this, [this] {
+        showFonts();
+        m_preview->setTextHandsOn(m_textHandsOn && m_textHandsOn->isChecked()); // drawn again: a font that was missing may be here now
+        m_compare->setTextHandsOn(m_textHandsOn && m_textHandsOn->isChecked());
+    });
     connect(m_fit, &FitTool::chooseAsked, this, &MainWindow::chooseFitPicture);
     connect(m_fit, &FitTool::optionsAsked, this, [this] {
         // not modal for the whole program: the partners' socket and the previews go on behind it
@@ -301,7 +349,7 @@ void MainWindow::setupActions()
     ac->setDefaultShortcut(m_preview->actualSizeAction(), QKeySequence(Qt::CTRL | Qt::Key_1));
 
     m_textHandsOn = new KToggleAction(i18nc("@option:check", "Draw Past Text Operators"), this);
-    m_textHandsOn->setToolTip(i18nc("@info:tooltip", "The Text operator comes with a later version. Unmarked, a texture that has one is not drawn, and that is said. Marked, a Text operator hands its input on undrawn, and the preview says how many did."));
+    m_textHandsOn->setToolTip(i18nc("@info:tooltip", "Unmarked, a Text operator is drawn with its font; a font that is not on this machine is said by name, and nothing is drawn in its place. Marked, every Text operator hands its input on undrawn, and the preview says how many did."));
     m_textHandsOn->setChecked(KSharedConfig::openConfig()->group(QStringLiteral("Drawing")).readEntry("TextHandsOn", false));
     ac->addAction(QStringLiteral("view_text_hands_on"), m_textHandsOn);
     connect(m_textHandsOn, &KToggleAction::toggled, this, [this](bool on) {
@@ -310,7 +358,9 @@ void MainWindow::setupActions()
         group.sync();
         m_preview->setTextHandsOn(on);
         m_compare->setTextHandsOn(on);
+        showFonts(); // the font message says that the texts are left out, and no longer offers it
     });
+    ac->addAction(QStringLiteral("tools_look_for_fonts"), m_lookForFonts);
     m_compare->setTextHandsOn(m_textHandsOn->isChecked());
     m_preview->setTextHandsOn(m_textHandsOn->isChecked());
 
@@ -360,7 +410,160 @@ void MainWindow::say(const QString &sentence, bool isRefusal)
 
 bool MainWindow::modified() const
 {
-    return m_doc->isOpen() && m_doc->appliedSteps() != m_savedSteps;
+    return m_doc->isOpen() && (m_doc->appliedSteps() != m_savedSteps || m_doc->recordsTouched());
+}
+
+void MainWindow::showFonts()
+{
+    // The first font of the project that is not on this machine, else the first that is here in another
+    // version; nothing when every font is here as the project names it.
+    const QList<DocFontView> fonts = m_doc->fonts();
+    const DocFontView *missing = nullptr, *other = nullptr;
+    for (const DocFontView &f : fonts) {
+        if (f.state == 3 && !missing) {
+            missing = &f;
+        } else if (f.state == 2 && !other) {
+            other = &f;
+        }
+    }
+    // said once for each state: the message's buttons stay where they are while nothing about the fonts changes
+    const QString state = missing ? QStringLiteral("missing %1 %2 %3 %4").arg(missing->key).arg(missing->uses).arg(missing->recorded).arg(m_textHandsOn && m_textHandsOn->isChecked())
+                          : other ? QStringLiteral("other %1 %2 %3").arg(other->key, other->hereVersion, other->sha256)
+                                  : QString();
+    if (state == m_fontState && m_fontMessage->isVisible() == !state.isEmpty()) {
+        return;
+    }
+    m_fontState = state;
+    for (QAction *a : {m_chooseFont, m_lookForFonts, m_drawWithoutText, m_takeFont}) {
+        m_fontMessage->removeAction(a);
+    }
+    auto orNotStated = [](const QString &v) {
+        return v.isEmpty() ? i18nc("@info a value a font does not state", "not stated") : v;
+    };
+    if (missing) {
+        m_fontAsked = missing->key;
+        const QString by = !missing->designer.isEmpty() ? missing->designer : missing->copyright;
+        QString text = missing->recorded
+            ? i18ncp("@info %1 a number, %2 a font's family and style, %3 its PostScript name, %4 its file, %5 who made it, %6 its licence class",
+                     "The font “%2” is not on this machine, and %1 text of this project is drawn with it. The project was made with it: PostScript name %3, file %4, made by: %5; its licence class: %6. Nothing is fetched, and no other font is drawn in its place.",
+                     "The font “%2” is not on this machine, and %1 texts of this project are drawn with it. The project was made with it: PostScript name %3, file %4, made by: %5; its licence class: %6. Nothing is fetched, and no other font is drawn in its place.",
+                     int(missing->uses), missing->family + QLatin1Char(' ') + missing->style, orNotStated(missing->postscript), orNotStated(missing->file), orNotStated(by.left(120)), orNotStated(missing->licence))
+            : i18ncp("@info %1 a number, %2 a font's name",
+                     "The font “%2” is not on this machine, and %1 text of this project is drawn with it. The project keeps no record of where the font came from. Nothing is fetched, and no other font is drawn in its place.",
+                     "The font “%2” is not on this machine, and %1 texts of this project are drawn with it. The project keeps no record of where the font came from. Nothing is fetched, and no other font is drawn in its place.", int(missing->uses), missing->key);
+        if (m_textHandsOn && m_textHandsOn->isChecked()) {
+            text += QLatin1Char(' ') + i18nc("@info", "The pictures are drawn without their texts, as you chose.");
+        }
+        m_fontMessage->setMessageType(KMessageWidget::Error);
+        m_fontMessage->setText(text);
+        m_fontMessage->addAction(m_chooseFont);
+        m_fontMessage->addAction(m_lookForFonts);
+        if (m_textHandsOn && !m_textHandsOn->isChecked()) {
+            m_fontMessage->addAction(m_drawWithoutText);
+        }
+        m_fontMessage->animatedShow();
+    } else if (other) {
+        m_fontAsked = other->key;
+        m_fontMessage->setMessageType(KMessageWidget::Warning);
+        m_fontMessage->setText(i18nc("@info %1 a font, %2 this machine's version, %3 the project's version",
+                                     "The font “%1” on this machine is another version (%2) than the one this project was made with (%3). It is drawn with this machine's, and the texts may look different.", other->key, orNotStated(other->hereVersion),
+                                     orNotStated(other->version)));
+        m_fontMessage->addAction(m_takeFont);
+        m_fontMessage->addAction(m_chooseFont);
+        m_fontMessage->animatedShow();
+    } else {
+        m_fontAsked.clear();
+        m_fontMessage->animatedHide();
+    }
+}
+
+void MainWindow::lookForFonts()
+{
+    QString said;
+    QGuiApplication::setOverrideCursor(Qt::WaitCursor);
+    const bool found = Fonts::self()->lookAgain(&said);
+    QGuiApplication::restoreOverrideCursor();
+    if (!found) {
+        say(said.isEmpty() ? i18nc("@info", "No font was found in this machine's font folders, so no text can be drawn.") : said, true);
+        return;
+    }
+    say(i18ncp("@info", "This machine's font folders were read again: %1 font.", "This machine's font folders were read again: %1 fonts.", Fonts::self()->list().size()), false);
+}
+
+bool MainWindow::chooseFont(const QString &from, const QString &to)
+{
+    return m_doc->replaceFont(from, to, i18nc("a step in the journal: the font before, the font after", "Another font for the texts of %1: %2", from, to));
+}
+
+void MainWindow::chooseAnotherFont()
+{
+    if (m_fontAsked.isEmpty()) {
+        return;
+    }
+    QStringList names;
+    const QList<FontView> list = Fonts::self()->list();
+    for (const FontView &f : list) {
+        names << f.key; // the fonts of drawings first
+    }
+    if (names.isEmpty()) {
+        say(i18nc("@info %1 is what the core said", "This machine's fonts are not listed: %1. “Look for Fonts Again” lists them.", Fonts::self()->problem()), true);
+        return;
+    }
+    // not modal for the whole program: the partners' socket and the previews go on behind it
+    const QString from = m_fontAsked;
+    auto *dialog = new QInputDialog(this);
+    dialog->setObjectName(QStringLiteral("fontChooser"));
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setWindowTitle(i18nc("@title:window", "Choose Another Font"));
+    dialog->setLabelText(i18nc("@label:listbox %1 a font", "The texts that name “%1” are drawn with:", from));
+    dialog->setComboBoxItems(names);
+    dialog->setComboBoxEditable(false);
+    connect(dialog, &QInputDialog::textValueSelected, this, [this, from](const QString &to) {
+        if (!to.isEmpty()) {
+            chooseFont(from, to);
+        }
+    });
+    dialog->open();
+}
+
+bool MainWindow::placeSeed(quint32 fontIndex, quint32 character, const QString &glyphName, const QString &name)
+{
+    if (!m_doc->isOpen()) {
+        say(i18nc("@info", "No project is open to place a seed in. Start a new project or open one first."), true);
+        return false;
+    }
+    const QString code = QStringLiteral("u%1").arg(character, 4, 16, QLatin1Char('0'));
+    QString base = name;
+    if (base.isEmpty()) {
+        // the name the font gives the glyph where it is plain letters, else the character's number
+        QString plain;
+        for (const QChar c : glyphName) {
+            if (c.unicode() < 128 && (c.isLetterOrNumber() || c == QLatin1Char('-') || c == QLatin1Char('_'))) {
+                plain += c;
+            }
+        }
+        base = QStringLiteral("seed.") + (plain.isEmpty() ? code : plain.left(20));
+    }
+    // a name of its own in the project: seed.snowflake, seed.snowflake.2 ...
+    QString unique = base;
+    const QStringList taken = m_doc->namedOperators();
+    QStringList pages;
+    for (int i = 0; i < m_doc->pageCount(); ++i) {
+        pages << m_doc->pageName(i);
+    }
+    for (int n = 2; taken.contains(unique) || pages.contains(unique); ++n) {
+        unique = base + QLatin1Char('.') + QString::number(n);
+    }
+    quint32 root = 0, bytes = 0;
+    const QString label = i18nc("a step in the journal: a character's number, a font, the seed's name", "Place the glyph %1 of %2 as the seed %3", code.toUpper().replace(0, 1, QStringLiteral("U+")), m_glyphs->fontKey(), unique);
+    if (!m_doc->placeSeed(fontIndex, character, unique, label, &root, &bytes)) {
+        return false;
+    }
+    m_canvas->select(root);
+    say(i18nc("@info %1 the seed's name, %2 a number of bytes", "The glyph is placed as the seed “%1”, on a page of its own: a black Flat and under it a Text of the one glyph, %2 bytes. A procedure takes it through a Load operator named “%1”.", unique,
+              QLocale().toString(bytes)),
+        false);
+    return true;
 }
 
 void MainWindow::reloadPages()
@@ -401,6 +604,7 @@ void MainWindow::projectChanged()
     const QString name = !m_url.isEmpty() ? m_url.fileName() : open ? m_shownName : QString();
     setCaption(name, modified());
     showMarks();
+    showFonts();
     if (open) {
         const swz_doc_info_t info = m_doc->info();
         m_facts->setText(i18nc("@info:status the open project: file format version, pages, operators", "werkkzeug3 project, version %1: %2 pages, %3 operators", QString::number(info.version), QLocale().toString(info.pages),
@@ -451,6 +655,7 @@ bool MainWindow::load(const QByteArray &bytes, const QUrl &url, const QString &s
     m_shownName = shownName;
     m_overwriteAllowed = false;
     m_savedSteps = 0;
+    m_doc->recordsSaved();
     m_message->hide();
     m_hub->setProjectName(url.isEmpty() ? shownName : url.fileName());
     m_preview->setPinned(false); // a pin is to an operator of the project that was open
@@ -646,6 +851,7 @@ bool MainWindow::writeTo(const QUrl &url)
     m_url = url;
     m_shownName.clear();
     m_savedSteps = m_doc->appliedSteps();
+    m_doc->recordsSaved();
     m_recent->addUrl(url);
     m_recent->saveEntries(KSharedConfig::openConfig()->group(QStringLiteral("Recent Files")));
     m_hub->setProjectName(url.fileName());

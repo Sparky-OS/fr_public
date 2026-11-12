@@ -16,6 +16,7 @@ class OpPalette;
 class CompareView;
 class StereoPanel;
 class FitTool;
+class GlyphBrowser;
 class KSelectAction;
 class QDockWidget;
 class KMessageWidget;
@@ -62,6 +63,20 @@ public:
     StereoPanel *stereoPanel() const { return m_stereo; }
     FitTool *fitTool() const { return m_fit; }
     QDockWidget *fitDock() const { return m_fitDock; }
+    GlyphBrowser *glyphBrowser() const { return m_glyphs; }
+    QDockWidget *glyphDock() const { return m_glyphDock; }
+    /// What the window says about a font the project names and this machine does not have (or has in another
+    /// version), with the person's choices as its buttons.
+    KMessageWidget *fontMessage() const { return m_fontMessage; }
+    QAction *chooseFontAction() const { return m_chooseFont; }
+    QAction *lookForFontsAction() const { return m_lookForFonts; }
+    QAction *drawWithoutTextAction() const { return m_drawWithoutText; }
+    QAction *takeFontAction() const { return m_takeFont; }
+    KToggleAction *textHandsOnAction() const { return m_textHandsOn; }
+    /// The person's "Choose Another Font": every Text of the project that names `from` names `to`.
+    bool chooseFont(const QString &from, const QString &to);
+    /// Lays the glyph on a page of its own as a seed named `name`; an empty name gives one from the glyph.
+    bool placeSeed(quint32 fontIndex, quint32 character, const QString &glyphName, const QString &name = QString());
     QDockWidget *previewDock() const { return m_previewDock; }
     QScrollArea *stereoScroll() const { return m_stereoScroll; }
     /// The three 3D options, and nothing else: show in 3D, the render resolution per eye, Display Settings.
@@ -94,6 +109,8 @@ public Q_SLOTS:
     void choosePhotograph();
     void chooseFitPicture();
     void openDisplaySettings();
+    void lookForFonts();
+    void chooseAnotherFont();
 
 protected:
     bool queryClose() override;
@@ -108,6 +125,7 @@ private:
     QString journalState() const;
     bool load(const QByteArray &bytes, const QUrl &url, const QString &shownName, QString *refusal);
     void showMarks();
+    void showFonts();
     void canvasMenu(const QPoint &pos);
 
     Document *m_doc;
@@ -123,6 +141,15 @@ private:
     StereoPanel *m_stereo = nullptr;
     FitTool *m_fit = nullptr;
     QDockWidget *m_fitDock = nullptr;
+    GlyphBrowser *m_glyphs = nullptr;
+    QDockWidget *m_glyphDock = nullptr;
+    KMessageWidget *m_fontMessage = nullptr;
+    QAction *m_chooseFont = nullptr;
+    QAction *m_lookForFonts = nullptr;
+    QAction *m_drawWithoutText = nullptr;
+    QAction *m_takeFont = nullptr;
+    QString m_fontAsked; // the font the font message is about
+    QString m_fontState; // what the font message says now, so that it is said once
     QDockWidget *m_previewDock = nullptr;
     QScrollArea *m_stereoScroll = nullptr;
     KToggleAction *m_show3D = nullptr;

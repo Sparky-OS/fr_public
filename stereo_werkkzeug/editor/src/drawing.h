@@ -29,6 +29,9 @@ struct Drawn {
     QString checksum;
     /// When not ok: why, in the person's language, and as the core said it in English (for a partner).
     QString refusal, refusalEnglish;
+    /// What the drawing said beside its picture, one sentence per line, as the font renderer writes them: the
+    /// font that drew each text, a font that stood in for a name, a character a font has no glyph for.
+    QString notes;
 
     QImage image() const;
 };

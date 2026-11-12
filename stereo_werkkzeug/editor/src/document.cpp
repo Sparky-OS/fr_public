@@ -67,6 +67,7 @@ Document::~Document()
 void Document::close()
 {
     ++m_generation;
+    m_recordsTouched = false;
     if (m_doc) {
         swz_close(m_doc);
         m_doc = nullptr;
@@ -541,4 +542,96 @@ bool Document::stereoJob(quint32 eyeWidth, QByteArray *job, QString *refusal) co
     *job = QByteArray(reinterpret_cast<const char *>(bytes), qsizetype(len));
     swz_free(bytes);
     return true;
+}
+
+QList<DocFontView> Document::fonts() const
+{
+    QList<DocFontView> all;
+    if (!m_doc) {
+        return all;
+    }
+    auto text = [](const swz_text_t &t) {
+        return QString::fromUtf8(t.text, qsizetype(t.len));
+    };
+    const uint32_t n = swz_doc_font_count(m_doc);
+    for (uint32_t i = 0; i < n; ++i) {
+        swz_doc_font_t f;
+        if (swz_doc_font(m_doc, i, &f) != 0) {
+            continue;
+        }
+        DocFontView v;
+        v.key = text(f.key);
+        v.family = text(f.family);
+        v.style = text(f.style);
+        v.version = text(f.version);
+        v.postscript = text(f.postscript);
+        v.sha256 = text(f.sha256);
+        v.licence = text(f.licence);
+        v.file = text(f.file);
+        v.designer = text(f.designer);
+        v.copyright = text(f.copyright);
+        v.licenceUrl = text(f.licence_url);
+        v.hereVersion = text(f.here_version);
+        v.state = int(f.state);
+        v.recorded = f.recorded != 0;
+        v.uses = f.uses;
+        all << v;
+    }
+    return all;
+}
+
+bool Document::replaceFont(const QString &from, const QString &to, const QString &label)
+{
+    const QByteArray a = from.toUtf8(), b = to.toUtf8();
+    return change(label, [&](swz_doc *d) {
+        uint32_t changed = 0;
+        return swz_replace_font(d, a.constData(), uint32_t(a.size()), b.constData(), uint32_t(b.size()), &changed) == 0;
+    });
+}
+
+bool Document::takeFont(const QString &key)
+{
+    if (!m_doc) {
+        return false;
+    }
+    const QByteArray k = key.toUtf8();
+    if (swz_take_font(m_doc, k.constData(), uint32_t(k.size())) != 0) {
+        Q_EMIT refused(Core::said());
+        return false;
+    }
+    m_recordsTouched = true;
+    Q_EMIT changed();
+    return true;
+}
+
+bool Document::placeSeed(quint32 fontIndex, quint32 character, const QString &name, const QString &label, quint32 *root, quint32 *bytes)
+{
+    if (!m_doc) {
+        return false;
+    }
+    QByteArray pageName;
+    QString refusal;
+    if (!projectText(name, &pageName, &refusal)) {
+        Q_EMIT refused(refusal);
+        return false;
+    }
+    char *script = nullptr;
+    size_t length = 0;
+    uint32_t cost = 0;
+    if (swz_seed_script(fontIndex, character, 0.75f, 1, 512, &script, &length, &cost) != 0) {
+        Q_EMIT refused(Core::said());
+        return false;
+    }
+    uint32_t id = 0;
+    const bool placed = change(label, [&](swz_doc *d) {
+        uint32_t page = 0;
+        return swz_add_page(d, pageName.constData(), uint32_t(pageName.size()), &page) == 0
+            && swz_place_procedure(d, page, pageName.constData(), uint32_t(pageName.size()), script, length, 0, &id) == 0;
+    });
+    swz_free(script);
+    if (placed) {
+        *root = id;
+        *bytes = cost;
+    }
+    return placed;
 }

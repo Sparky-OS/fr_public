@@ -290,7 +290,11 @@ void Preview::finished(const Drawn &d)
     }
     if (d.textHandedOn != 0) {
         m_facts_text += QLatin1Char('\n')
-            + i18ncp("@info", "%1 Text operator handed its input on undrawn: the Text operator comes with a later version.", "%1 Text operators handed their input on undrawn: the Text operator comes with a later version.", int(d.textHandedOn));
+            + i18ncp("@info", "%1 Text operator handed its input on undrawn, as “Draw Past Text Operators” asks.", "%1 Text operators handed their input on undrawn, as “Draw Past Text Operators” asks.", int(d.textHandedOn));
+    }
+    if (!d.notes.isEmpty()) {
+        // which font drew each text, in the font renderer's own words
+        m_facts_text += QLatin1Char('\n') + i18nc("@info %1 is what the font renderer said, in its own words", "The font renderer says: %1", d.notes);
     }
     if (m_shape < 0) {
         m_view->setImage(m_image);

@@ -9,7 +9,9 @@
 45390187	the text has no end line: it was cut short
 75160720	line %1: %2 line without owner=
 85052653	mask of pictures of different sizes
+91564011	%1 fonts are named; a document holds at most %2
 94935280	%1 does not make a texture
+95567819	%1 keeps its text in the form of files older than version 6, which this program does not draw
 100007016	VectorPath is not built yet
 117105653	the graph's result is operator %1; it has %2
 138825683	an operator's name has at most %1 bytes in werkkzeug3; "%2" has %3
@@ -23,11 +25,15 @@
 237819483	the graph's result was not drawn
 239387225	out of memory for the old animations
 274029941	the packed graph has no operator
+277811333	line %1: more than %2 strings in quotes
 287341573	a picture is handed out with 8 or 16 bits a channel, not %1
 310434779	a step needs a label that says what it does
 311150213	line %1: a tail line holds one run of hexadecimal digits
 347182251	the file's stereo values are damaged
+368144994	the document names %1 fonts; there is no font %2
 410914384	this operator draws a 3D scene into the texture, which is not built yet
+415636778	the fitter's answer, line %1: the texts of %2 are not what a Text holds: at most %3, each as whole bytes in hexadecimal, %4 bytes in all
+430866264	the file's fonts part is damaged: its values do not fill it as its length says
 431722992	the file's stereo values are written in form %1; this program reads form %2
 437834991	there is no class number %1; the table has %2
 443368687	merge mode %1 is outside 0..10
@@ -46,6 +52,7 @@
 568394259	line %1: %2 line without head=
 578176362	line %1: a %2 line holds one string in quotes
 601419190	operator %1: version %2 has no anim lines
+602190113	line %1: a font line holds %2 values in quotes, each of at most %3 bytes, and a text has at most %4 font lines
 621886377	out of memory for the picture
 632579325	page %1: version %2 has no splines
 640883376	the file ends inside a page (at byte %1)
@@ -68,6 +75,7 @@
 767282757	no suggestion is waiting
 769305750	line %1: %2: the input %3 is not defined above it
 770351273	the fitter's answer has more than %1 operators
+780882571	line %1: %2 %3: only a Text has strings in quotes
 793902615	line %1: %2 line without b=
 800860024	%1 names nothing to load
 802209128	line %1: a string in quotes is wanted, not %2
@@ -99,10 +107,12 @@
 1010428893	operator %1 (%2) hands on one input and has %3
 1026671991	line %1: a second line of parameter words
 1059755813	line %1: %2 line without owners=
+1061826949	a Text is drawn with a font of this machine, and %1
 1073504418	the chunk is of kind 0x%1, a werkkzeug3 document is 0x%2
 1078973804	%1 loads "%2", and no operator has that name
 1082584778	operator %1: %2 parameter words, its convention 0x%3 says %4
 1092945123	operator %1: %2 links, its convention 0x%3 says %4
+1104775526	a Text is drawn with a font of this machine, and no font index was named: make one with "wz fontindex" and name it with --fonts or SWZ_FONTINDEX (the editor makes its own)
 1115569542	the fitter's answer, line %1: %2 does not make a picture
 1122688019	the drawing's process could not be started (no pipe)
 1133148101	line %1: a %2 line outside an operator
@@ -111,6 +121,7 @@
 1155839623	operator %1 (Stack): %2
 1176812895	an author is a person (0) or a partner (1), not %1
 1182413501	the deepest height (%1) must be below the surface's (%2) when something lies behind
+1185874074	the font "%1" has no glyph for U+%2
 1187591356	line %1: %2 numbers wanted in "%3"
 1197505373	the string holds a zero byte, which would end it in werkkzeug3
 1213151932	an operator is at least one cell wide, not %1
@@ -124,7 +135,6 @@
 1278961950	the mark before the operators' binary objects is missing (at byte %1)
 1283412256	input %1 is missing
 1300560681	the document's parts end at byte %1 and its header says byte %2
-1304395908	the font renderer (the Text operator) is not built into this version
 1309630370	out of memory for the typed text
 1317408497	a page counts %1 splines, more than the file can hold
 1323077173	line %1: %2: more than %3 inputs
@@ -134,6 +144,7 @@
 1364977139	line %1: version %2; werkkzeug3 has %3 to %4
 1369266627	the file ends inside the outer header (at byte %1)
 1385786473	%1 has %2 parameter words; this operator reads %3
+1393693076	line %1: a string is longer than %2 bytes
 1423112871	the PNG's stereo mark (sTER) or its width is not as the specification asks
 1427725494	the operator code crashed while drawing (signal %1); it ran in a process of its own, so nothing else was harmed
 1434539058	out of memory for strings
@@ -150,6 +161,7 @@
 1531785587	line %1: %2: "%3" is not a whole number
 1534533775	the stereo picture is not complete: no operator of the document is named as the relief
 1539373280	page %1: a channel says %2 keys and holds %3 words
+1544391632	the file's fonts are written in form %1; this program reads form %2
 1546190455	line %1: %2 line without extra=
 1551589487	line %1: %2 line without sample=
 1553430781	line %1: "%2" is not a number
@@ -171,6 +183,7 @@
 1688885605	%1 is its own input, through loads and stores
 1694227482	line %1: more than %2 operators
 1697182730	%1 parameter words; a texture operator has at most 32
+1698448304	Text has %1 parameter words and its version needs %2
 1704158837	operator %1 (%2) has %3 inputs and takes %4
 1720768048	out of memory for a string
 1721011215	has %1 parameter words; this operator reads %2
@@ -196,8 +209,10 @@
 1884428985	operator %1 (%2): value %3 does not read back as the same number
 1898074547	the drawing was stopped after %1 seconds, before operator %2 of %3 (%4); the limit is %5 seconds
 1902501321	line %1: a page line wants the page's name in quotes
+1905324170	line %1: %2: Text version %3 is not known (the tenth value is 2 for any font, any character; werkkzeug3's own Text has nine values)
 1919351782	out of memory for the remarks
 1934059798	the page already holds operators; a procedure is placed on an empty page
+1936850460	the text rule is 0 (draw) or 1 (hand on), not %1
 1944587679	line %1: %2 line without scratch=
 1950618755	line %1: the outer form has version 1 only, not %2
 1956057514	the bytes are not a packed graph (STG2)
@@ -211,6 +226,7 @@
 2019790289	the loads and stores from %1 lead back to themselves
 2027001392	a step is open; commit or cancel it before trying a place
 2030798282	line %1: %2 line without fake=
+2033061121	the font's name is too long: %1
 2033736319	there is no operator at place %1; the document has %2
 2050739783	operator %1 (%2) lays whole procedures, each on its own canvas, and stands %3; it is a procedure's last operator (a Stack may lay Quads and Grids)
 2062344704	this is not a werkkzeug3 project: it starts with neither "nova" nor "<<<<"
@@ -223,6 +239,7 @@
 2206735413	the graph has no operator
 2211447305	the operator code stopped on its own check (%1, wz3_bitmap_code.cpp line %2)
 2221385419	operator %1 (%2): %3 by %4 tiles take %5 procedures, the graph gives %6
+2225861676	the Text names no font: choose one (the glyph browser lists this machine's fonts)
 2226580207	the file ends inside the demo's settings (at byte %1)
 2231009804	line %1: %2: there is no operator %3
 2234204533	line %1: edge is wrap or cut, not %2
@@ -239,6 +256,7 @@
 2339901144	the stereo picture is not complete: no operator of the document is named as the relief or as the right eye
 2354137050	a %1x%2 picture needs about %3 MB while it is made and the drawing already holds %4 MB; the limit is %5 MB
 2360741089	takes at least one input
+2394193415	the glyph of U+%1 in "%2" has no ink: there is nothing to place
 2399916165	line %1: depth: the levels black, surface and white are whole numbers 0 to 255, not %2
 2402989351	the operator its link names is marked as an error
 2409041576	the bytes are neither typed text nor a packed graph (STG2)
@@ -261,6 +279,7 @@
 2567382977	frequency %1 and octaves %2 are outside 0..16
 2567554415	colour mode %1 is outside 0..5
 2578474795	line %1: more than %2 numbers in "%3"
+2580971930	there is no font %1; the font index holds %2
 2584752812	an operator above it is itself marked as an error
 2593837892	the packed graph's depth is not a number
 2597522406	line %1: depth: "%2" is not a number
@@ -273,10 +292,12 @@
 2680642303	there is nothing to undo
 2690973459	there is no page %1
 2722519881	operator #%1 (%2): takes %3 input(s), the graph gives %4
+2725756239	Text version %1 is not known (1: werkkzeug3's, 2: any font, any character)
 2743579076	%1: %2 %3 is outside %4..%5
 2744153388	a link holds a zero byte, which would end it in werkkzeug3
 2745393290	operator %1 has %2 strings; string %3 does not exist
 2756182061	a step needs its author's name
+2815373799	a seed fills %1 of the picture's side; it must be above 0.01 and at most 4
 2821116112	there is nothing to do again
 2829201015	a step is open; commit or cancel it before undoing
 2837659635	operator %1 (%2) has %3 inputs; the portable forms hold %4
@@ -308,6 +329,7 @@
 3095275302	the file ends inside an operator's string (at byte %1)
 3095733127	a partner's suggestion waits for the person's answer; take it or drop it first
 3106993851	%1 gave nothing for these values
+3107964303	the text's size is outside what this program draws: a font height above 0 and at most 64 pictures, a character width of 0 to 64 pictures
 3111391643	a spline counts %1 channels, more than the file can hold
 3113405261	mask mode %1 is outside 0..3
 3145576034	operator %1 of %2 (%3): a picture of %4 by %5 pixels does not fit the memory limit of %6 MB
@@ -319,12 +341,12 @@
 3185867452	operator %1: an animation operator of kind %2 with the wrong extra words or name
 3208448629	line %1: "%2" is not a line this text has
 3212478969	operator %1 has %2 parameter words; words %3 to %4 do not exist
+3235509402	U+%1 is not a character
 3236079313	operator %1 (Stack): its procedure %2 makes a picture of %3 by %4 pixels and the canvas is %5; an operator of werkkzeug3 under a Stack must make a picture of the canvas's size
 3249576745	operator #%1 (%2): a whole number is cut short
 3252383865	bump of pictures of different sizes
 3265472833	out of memory for the text's words
 3266578406	the material view was asked for with values that do not fit
-3280452325	Text is not built yet: it needs the font renderer that comes with a later version
 3299554104	line %1: "%2" is not a colour (#aarrggbb)
 3305560019	the file's picture depth is written in form %1; this program reads form %2
 3330425865	operators with a binary object cannot be added yet
@@ -356,14 +378,17 @@
 3619473922	the fitter's answer, line %1: an operator line is NAME OPERATOR INPUTS WORDS
 3621321132	operator %1 (Stack): a picture of %2 by %3 pixels does not fit the memory limit of %4 MB
 3626537522	the eye width %1 is outside 8..16384
+3639533014	space %1 around letters is outside 0..1024
 3644537697	the person has not yet chosen how partners work here; ask once, offering all three ways (apply and show, suggest only, ask each time), and keep the answer
 3646342547	the file ends inside the old animations (at byte %1)
 3659358310	%1 takes %2 to %3 input(s) and has %4
 3681168613	a placed procedure needs a name
 3686729368	line %1: %2 does not fit 32 bits
+3699702258	the font "%1" is not on this machine, and the document keeps no record of where it came from. Choose another font for the text, or install the font and look for fonts again
 3702986190	operator #%1: the number %2 is not an operator
 3715998251	the file ends inside an operator's splines (at byte %1)
 3716715221	a stereo photograph as the source needs the photograph's file name
+3738813844	the font file %1 cannot be read
 3750147175	out of memory for the graph
 3778263158	line %1: %2 line without words=
 3789102207	line %1: depth: black (%2) must be below surface (%3) when something sinks
@@ -379,15 +404,18 @@
 3865544278	the two pictures are %1x%2 and %3x%4; they must match, nothing is resized
 3867358165	operator %1 takes operator %2, which is not before it
 3882143224	the text is empty
+3883280473	the font %1 %2 is not on this machine. The document was made with it: PostScript name %3, file %4 (SHA-256 %5), by %6; its licence class: %7. Nothing is fetched and no other font is drawn in its place: choose another font for the text, or install this font and look for fonts again
 3890299590	out of memory for a spline's keys
 3917797398	the file ends inside a spline (at byte %1)
 3919908739	the procedure needs more than the %1 rows of a page
 3920643883	an operator above it makes another kind of thing than it takes
 3954924351	size exponents %1 and %2 are outside 0..13 (a side of 1 to 8192 pixels)
+3956239281	a text of %1 bytes is longer than the packed graph holds (65535)
 3982511155	operator %1 (%2): value %3 is too long to type
 3983578715	operator %1 (%2): a picture of %3 by %4 pixels does not fit the memory limit of %5 MB
 3991504554	height %1: no operator has that name
 4003856403	out of memory for the text's bytes
+4018951807	a seed's picture has a side that is a power of two from 16 to 4096, not %1
 4022021294	operator %1: an oldstring line holds 32 words
 4025738518	operator %1 (%2): value %3 is not a finite number, which typed text cannot say
 4026937409	the drawing's process ended without an answer (exit status %1)
@@ -396,20 +424,26 @@
 4052304404	operator %1 is of class 0x%2, which the portable forms do not have
 4053611068	a page needs a name
 4054524652	a %1x%2 picture is too small for the operators (they work four pixels at a time)
-4082478618	the text rule is 0 (refuse) or 1 (hand on), not %1
+4088496531	the packed graph ends inside its strings or its fonts
 4090864386	line %1: %2 line without song=
 4091357666	a link has at most %1 bytes in werkkzeug3; "%2" has %3
-4095569121	the fitter's answer, line %1: %2 carries a text, and placing an operator with a text is not built yet
+4092939685	the font "%1" is not on this machine
 4107554712	out of memory for the journal
 4137090697	the partner mode is 1 (apply and show), 2 (suggest only) or 3 (ask each time), not %1
 4143883756	the journal has %1 steps; step %2 does not exist
 4161513494	out of memory for the catalogue
 4174837213	wavelet steps %1 are outside 0..16
+4176471183	flags 0x%1 hold bits werkkzeug3's Text does not have
 4187143464	the packed graph's height operator %1 does not exist
+4190157913	the glyph form is 0 (the richest the font holds) to 5, not %1
+4195132817	line %1: werkkzeug3's own Text holds 8-bit text, and U+%2 is not one byte; give the Text twelve values (version 2) for any character
 4214227361	the fitter's answer, line %1: %2 takes %3, which no line before it makes
 4216641412	line %1: "%2" is not a word
+4227029674	operator #%1 is a Text and the packed graph carries no strings
 4227729113	line %1: %2 line without version=
 4229752258	the memory limit is %1 MB; it must be 1 to 65536
+4229760505	no Text of the document names the font "%1"
+4250721691	line %1: a string in quotes is not written as JSON writes one (UTF-8; the escapes are \" \\ \n \r \t and \u with four hexadecimal digits)
 4258293446	line %1: depth takes five numbers: sunk and pop in pixels for an eye 1920 wide, then the heights of black, surface and white
 4265601023	out of memory for the pages
 4266634332	the number of operators above it is not what its class takes

@@ -175,15 +175,22 @@ void Drawing::ended(int exitCode, bool crashed)
             std::memcpy(&d.behindPx, out.constData() + 44, 4);
             std::memcpy(&d.frontPx, out.constData() + 48, 4);
         }
-        if (qint64(out.size()) - head != qint64(d.width) * d.height * (d.bits == 16 ? 8 : 4) || d.width == 0 || d.height == 0) {
+        // after the picture's bytes, when the drawing has something to say beside it: "SWZN", a length, the lines
+        const qint64 pictureBytes = qint64(d.width) * d.height * (d.bits == 16 ? 8 : 4);
+        qint64 rest = qint64(out.size()) - head - pictureBytes;
+        if (rest >= 8 && out.mid(head + pictureBytes, 4) == "SWZN" && qint64(u32(out, head + pictureBytes + 4)) == rest - 8) {
+            d.notes = QString::fromUtf8(out.constData() + head + pictureBytes + 8, rest - 8).trimmed();
+            rest = 0;
+        }
+        if (rest != 0 || d.width == 0 || d.height == 0) {
             d.refusal = i18nc("@info", "The drawing program's answer is not a whole picture.");
             d.refusalEnglish = QStringLiteral("The drawing program's answer is not a whole picture.");
         } else {
             d.ok = true;
-            d.rgba = out.mid(head);
+            d.rgba = out.mid(head, pictureBytes);
             QCryptographicHash hash(QCryptographicHash::Sha256);
             hash.addData(QByteArrayView(out.constData() + 4, 8)); // width and height, as `wz manifest` hashes them
-            hash.addData(QByteArrayView(out.constData() + head, out.size() - head));
+            hash.addData(QByteArrayView(out.constData() + head, pictureBytes));
             d.checksum = QString::fromLatin1(hash.result().toHex());
         }
     } else if (exitCode == 1 && out.startsWith("SWZR")) {

@@ -118,7 +118,14 @@
 
 #include <stereo_werkkzeug_front.h>
 
+#include "fonts.h"
+#include "glyphbrowser.h"
 #include "photograph.h"
+#include <QCryptographicHash>
+#include <QInputDialog>
+#include <QListWidget>
+#include <QStandardItemModel>
+#include <QToolButton>
 #include <stereo-layer/depthsettings.h>
 #include "stereoarea.h"
 #include "stereopanel.h"
@@ -1867,6 +1874,7 @@ int partner(MainWindow *w, const QString &fr, const QString &scenario, const QSt
 #include "stereo-scenarios.inc"
 #include "fit-scenarios.inc"
 #include "m8-scenarios.inc"
+#include "m9-scenarios.inc"
 }
 
 int main(int argc, char **argv)
@@ -1919,7 +1927,8 @@ int main(int argc, char **argv)
                                    QStringLiteral("show-ask"), QStringLiteral("partner-draws"), QStringLiteral("desktop"), QStringLiteral("stereo-relief"),
                                    QStringLiteral("stereo-pair"), QStringLiteral("stereo-refused"), QStringLiteral("stereo-photo"), QStringLiteral("stereo-examples"),
                                    QStringLiteral("fit-tool"), QStringLiteral("fit-photo"), QStringLiteral("fit-partner"), QStringLiteral("fit-partner-suggest"), QStringLiteral("stereo-partner"),
-                                   QStringLiteral("corrections"), QStringLiteral("panel-fits"), QStringLiteral("fit-real"), QStringLiteral("material"), QStringLiteral("depth16"), QStringLiteral("fit-options")}
+                                   QStringLiteral("corrections"), QStringLiteral("panel-fits"), QStringLiteral("fit-real"), QStringLiteral("material"), QStringLiteral("depth16"), QStringLiteral("fit-options"),
+                                   QStringLiteral("glyphs"), QStringLiteral("font-missing"), QStringLiteral("fit-counts")}
                            .contains(scenario);
     if (scenario.startsWith(QLatin1String("fit-partner")) || scenario == QLatin1String("stereo-partner")) {
         KConfigGroup group = KSharedConfig::openConfig()->group(QStringLiteral("Partners"));
@@ -1936,6 +1945,21 @@ int main(int argc, char **argv)
         KConfigGroup group = KSharedConfig::openConfig()->group(QStringLiteral("Partners"));
         group.writeEntry("Mode", scenario == QLatin1String("show-ask") ? "AskEachTime" : scenario == QLatin1String("show-apply") || scenario == QLatin1String("partner-draws") ? "ApplyAndShow" : "SuggestOnly");
         group.sync();
+    }
+    if (scenario == QLatin1String("font-missing")) {
+        // this proof's machine: its font folders are one folder with five font files, copied from the system's,
+        // so that a font can be taken away and put back. Set before the window lists the machine's fonts.
+        const QString dir = outDir + QStringLiteral("/machine-fonts");
+        QDir().mkpath(dir);
+        const QStringList wanted = {QStringLiteral("fa-solid-900.ttf"), QStringLiteral("DejaVuSans.ttf"), QStringLiteral("LiberationSans-Regular.ttf"), QStringLiteral("NotoSansSymbols2-Regular.ttf"), QStringLiteral("D050000L.otf")};
+        QDirIterator it(QStringLiteral("/usr/share/fonts"), QDir::Files, QDirIterator::Subdirectories);
+        while (it.hasNext()) {
+            const QString f = it.next();
+            if (wanted.contains(QFileInfo(f).fileName()) && !QFileInfo::exists(dir + QLatin1Char('/') + QFileInfo(f).fileName())) {
+                QFile::copy(f, dir + QLatin1Char('/') + QFileInfo(f).fileName());
+            }
+        }
+        qputenv("SWZ_FONT_DIRS", QFile::encodeName(dir));
     }
     QApplication::setWindowIcon(MainWindow::programIcon());
     auto *window = new MainWindow;
@@ -1986,6 +2010,12 @@ int main(int argc, char **argv)
         depthSixteen(window, fr);
     } else if (scenario == QLatin1String("fit-options")) {
         fitOptions(window, fr);
+    } else if (scenario == QLatin1String("glyphs")) {
+        glyphs(window, fr);
+    } else if (scenario == QLatin1String("font-missing")) {
+        fontMissing(window, fr);
+    } else if (scenario == QLatin1String("fit-counts")) {
+        fitCounts(window, fr);
     } else if (scenario == QLatin1String("open-edit")) {
         openEdit(window, fr);
     } else if (scenario == QLatin1String("build")) {

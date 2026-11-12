@@ -61,6 +61,17 @@ struct StereoView {
     bool operator==(const StereoView &o) const = default;
 };
 
+/// A font the project's Text operators name: what the project keeps about it, and whether it is on this machine.
+struct DocFontView {
+    QString key, family, style, version, postscript, sha256, licence, file, designer, copyright, licenceUrl;
+    QString hereVersion; // this machine's version, where another version than the project's is here
+    /// 0 on this machine as the project names it; 1 the same file under another name; 2 another version of the
+    /// font (drawn, and said); 3 not on this machine (refused by name, nothing drawn in its place).
+    int state = 0;
+    bool recorded = false; // the values are the project's own record of the font
+    quint32 uses = 0;
+};
+
 class Document : public QObject
 {
     Q_OBJECT
@@ -130,6 +141,20 @@ public:
     /// One journalled step. False, with the reason said, when the core refuses.
     bool setBits(int bits, const QString &label);
 
+    /// The fonts the project's Text operators name, each once.
+    QList<DocFontView> fonts() const;
+    /// One step of the person's: every Text that names `from` names `to`, a font of this machine, from now on.
+    bool replaceFont(const QString &from, const QString &to, const QString &label);
+    /// This machine's font of that name becomes the one the project keeps its record of. Not a step of the
+    /// journal: the window asks again before it closes a project changed this way.
+    bool takeFont(const QString &key);
+    bool recordsTouched() const { return m_recordsTouched; }
+    void recordsSaved() { m_recordsTouched = false; }
+    /// One step of the person's: a new page named `name` with the glyph of `character` in the font at `fontIndex`
+    /// as a named procedure (a black Flat, and under it a Text of the one glyph, centred). Returns the
+    /// procedure's operator and what its Text costs in bytes.
+    bool placeSeed(quint32 fontIndex, quint32 character, const QString &name, const QString &label, quint32 *root, quint32 *bytes);
+
     /// Tries a place without taking it: for the operator `id`, or with id 0 for a new one of `opClass` on `page`.
     PlaceTrial tryPlace(quint32 id, quint32 opClass, int page, int x, int y, int width) const;
 
@@ -153,4 +178,5 @@ private:
     swz_doc *m_doc = nullptr;
     quint32 m_generation = 0;
     QString m_person;
+    bool m_recordsTouched = false;
 };

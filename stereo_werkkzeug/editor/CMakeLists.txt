@@ -7,7 +7,7 @@
 #
 # Licence: BSD 2-clause, see ../LICENSE.txt. The operators are Farbrausch's.
 cmake_minimum_required(VERSION 3.22)
-project(stereowerkkzeug VERSION 0.7 LANGUAGES CXX)
+project(stereowerkkzeug VERSION 0.8 LANGUAGES CXX)
 
 set(QT_MIN_VERSION "6.8.0")
 set(KF_MIN_VERSION "6.10.0")
@@ -38,18 +38,24 @@ add_custom_command(OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/wayland-viewporter-client-
     COMMAND ${WAYLAND_SCANNER} private-code ${VIEWPORTER_XML} ${CMAKE_CURRENT_BINARY_DIR}/wayland-viewporter-protocol.c
     DEPENDS ${VIEWPORTER_XML} VERBATIM)
 # A project's stereo photograph is read by the edition's shared readers (stereo-layer, GPL-2.0-or-later): every
-# packing the specifications list, one policy for every program.
-find_package(StereoLayer 1.17 REQUIRED)
+# packing the specifications list, one policy for every program. 1.17.4 makes the two eyes of a picture with its
+# depth map the person's way for every depth layout; 1.17.5 writes a JPEG's own stereo mark into the file without
+# compressing the picture again (Stereo::Picture::saveCorrection). The editor has no copy of either.
+find_package(StereoLayer 1.17.5 REQUIRED)
 find_package(KF6 ${KF_MIN_VERSION} REQUIRED COMPONENTS CoreAddons Config ConfigWidgets I18n KIO WidgetsAddons XmlGui)
 
-set(SWZ_CORE_DIR "" CACHE PATH "The folder the core's build.sh wrote: libstereo_werkkzeug.a, libswz_front.a, their headers, swz-draw, swz-mcp, wz")
-foreach(part libstereo_werkkzeug.a libswz_front.a stereo_werkkzeug.h stereo_werkkzeug_front.h swz-draw swz-fit swz-mcp wz)
+set(SWZ_CORE_DIR "" CACHE PATH "The folder the core's build.sh wrote: libstereo_werkkzeug.a, libswz_fonts.a, libswz_front.a, their headers, swz-draw, swz-mcp, wz")
+foreach(part libstereo_werkkzeug.a libswz_fonts.a libswz_front.a stereo_werkkzeug.h stereo_werkkzeug_front.h swz-draw swz-fit swz-mcp wz)
     if(NOT EXISTS "${SWZ_CORE_DIR}/${part}")
         message(FATAL_ERROR "SWZ_CORE_DIR (${SWZ_CORE_DIR}) has no ${part}: run ../build.sh first and name its output folder with -DSWZ_CORE_DIR=")
     endif()
 endforeach()
 add_library(swz_core STATIC IMPORTED)
 set_target_properties(swz_core PROPERTIES IMPORTED_LOCATION "${SWZ_CORE_DIR}/libstereo_werkkzeug.a" INTERFACE_INCLUDE_DIRECTORIES "${SWZ_CORE_DIR}")
+# FreeType, HarfBuzz and the edition's Text renderer, compiled by the core's build for the core (the same
+# sources for every target, so that a text draws the same bytes everywhere); the core's library asks for them
+add_library(swz_fonts STATIC IMPORTED)
+set_target_properties(swz_fonts PROPERTIES IMPORTED_LOCATION "${SWZ_CORE_DIR}/libswz_fonts.a")
 add_library(swz_front STATIC IMPORTED)
 set_target_properties(swz_front PROPERTIES IMPORTED_LOCATION "${SWZ_CORE_DIR}/libswz_front.a" INTERFACE_INCLUDE_DIRECTORIES "${SWZ_CORE_DIR}")
 
@@ -64,6 +70,8 @@ add_library(swzeditor STATIC
     src/fitoptions.cpp
     src/fitrun.cpp
     src/fittool.cpp
+    src/fonts.cpp
+    src/glyphbrowser.cpp
     src/journalview.cpp
     src/mainwindow.cpp
     src/mainwindow_stereo.cpp
@@ -101,7 +109,7 @@ target_link_libraries(swzeditor PUBLIC
     Qt6::Widgets Qt6::Network Qt6::Svg
     KF6::CoreAddons KF6::ConfigCore KF6::ConfigGui KF6::ConfigWidgets KF6::I18n KF6::KIOCore KF6::WidgetsAddons KF6::XmlGui
     Qt6::GuiPrivate PkgConfig::StereoDeclare PkgConfig::WaylandClient Stereo::Layer
-    swz_front swz_core)
+    swz_front swz_core swz_fonts)
 
 # libcpp-abort.cpp goes into each program itself: the core's archive asks for it after the editor's own archive was read
 add_executable(stereowerkkzeug src/main.cpp src/libcpp-abort.cpp)
@@ -132,6 +140,9 @@ endif()
 # the partners' server an assistant starts, and the core's command
 install(PROGRAMS "${SWZ_CORE_DIR}/swz-mcp" "${SWZ_CORE_DIR}/wz" DESTINATION ${KDE_INSTALL_BINDIR})
 install(FILES ../LICENSE.txt ../maths/musl/COPYRIGHT DESTINATION ${KDE_INSTALL_DATADIR}/stereowerkkzeug/licences)
+# the licences of the libraries the Text operator draws through, compiled into the core: FreeType (the FreeType
+# License), HarfBuzz, SheenBidi, plutovg, plutosvg, libpng, zlib and Brotli; the core's build put them there
+install(DIRECTORY "${SWZ_CORE_DIR}/licences/" DESTINATION ${KDE_INSTALL_DATADIR}/stereowerkkzeug/licences)
 
 ki18n_install(po)
 

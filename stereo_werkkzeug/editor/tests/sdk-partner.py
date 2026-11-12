@@ -141,7 +141,7 @@ async def main():
     async with Client(params, mode="auto", client_info=mcp.Implementation(name="sdk-partner", version="1"), read_timeout_seconds=120) as c:
         record["protocol_version"] = c.protocol_version
         tools = (await c.list_tools()).tools
-        check("30 tools through the attached server", len(tools) == 30, len(tools))
+        check("33 tools through the attached server", len(tools) == 33, len(tools))
         info = data(await c.call_tool("project_info", {}))
         if SCENARIO.startswith("fit-partner"):
             await fits(c)
