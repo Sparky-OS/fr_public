@@ -29,6 +29,24 @@ QString codeName(quint32 character)
 }
 }
 
+void GlyphBrowser::fitSentences()
+{
+    // at the panel's own width: a label's width is its old one until the layout has run again
+    const int wide = contentsRect().width() - (layout() ? layout()->contentsMargins().left() + layout()->contentsMargins().right() : 0);
+    for (QLabel *label : {m_about, m_facts}) {
+        if (label && wide > 0) {
+            label->setMinimumHeight(0); // a label's height for a width is never less than its least height: measure without one
+            label->setMinimumHeight(label->text().isEmpty() ? 0 : label->heightForWidth(wide));
+        }
+    }
+}
+
+void GlyphBrowser::resizeEvent(QResizeEvent *event)
+{
+    QWidget::resizeEvent(event);
+    fitSentences();
+}
+
 GlyphBrowser::GlyphBrowser(QWidget *parent)
     : QWidget(parent)
 {
@@ -59,12 +77,13 @@ GlyphBrowser::GlyphBrowser(QWidget *parent)
     m_grid->setResizeMode(QListView::Adjust);
     m_grid->setMovement(QListView::Static);
     m_grid->setAccessibleName(i18nc("@info accessible name", "Glyphs of the font"));
+    m_grid->setMinimumHeight(60 + 8); // one row of glyphs at least; the grid takes the room that is left
+    // its own preferred height (a list's 192 pixels) is not asked for: inside the scroll area that height would
+    // push the button below the dock's edge
+    m_grid->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Ignored);
     layout->addWidget(m_grid, 1);
-    m_about = new QLabel(this);
-    m_about->setObjectName(QStringLiteral("glyphAbout"));
-    m_about->setWordWrap(true);
-    m_about->setTextInteractionFlags(Qt::TextSelectableByMouse);
-    layout->addWidget(m_about);
+    // What the person needs to place a glyph comes first (the chosen glyph and the button); the font's description
+    // and the look for fonts follow, and in a short dock they are reached by the panel's scroll bar.
     m_facts = new QLabel(this);
     m_facts->setObjectName(QStringLiteral("glyphFacts"));
     m_facts->setWordWrap(true);
@@ -73,6 +92,11 @@ GlyphBrowser::GlyphBrowser(QWidget *parent)
     m_place->setObjectName(QStringLiteral("glyphPlace"));
     m_place->setToolTip(i18nc("@info:tooltip", "Lays the chosen glyph on a page of its own as a named procedure: the glyph, white on black. A procedure takes it through a Load operator of that name."));
     layout->addWidget(m_place);
+    m_about = new QLabel(this);
+    m_about->setObjectName(QStringLiteral("glyphAbout"));
+    m_about->setWordWrap(true);
+    m_about->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    layout->addWidget(m_about);
     m_look = new QPushButton(QIcon::fromTheme(QStringLiteral("view-refresh")), i18nc("@action:button", "Look for Fonts Again"), this);
     m_look->setObjectName(QStringLiteral("glyphLookAgain"));
     m_look->setToolTip(i18nc("@info:tooltip", "Reads this machine's font folders again, so that a font installed since is found. Nothing is fetched."));
@@ -192,6 +216,7 @@ void GlyphBrowser::showFont()
     if (!font.isValid()) {
         const QString problem = Fonts::self()->problem();
         m_about->setText(problem.isEmpty() ? i18nc("@info", "No font is chosen.") : i18nc("@info %1 is what the core said", "This machine's fonts are not listed: %1. “Look for Fonts Again” lists them.", problem));
+        fitSentences();
         return;
     }
     const quint32 index = font.toUInt();
@@ -237,6 +262,7 @@ void GlyphBrowser::showFont()
         about += QLatin1Char(' ') + i18nc("@info %1 and %2 are numbers", "The first %1 of %2 glyphs are shown; search to find the others.", QLocale().toString(shown), QLocale().toString(matching));
     }
     m_about->setText(about);
+    fitSentences();
     if (!m_pending.isEmpty()) {
         m_draw.start();
     }
@@ -271,6 +297,7 @@ void GlyphBrowser::showGlyph()
     m_place->setEnabled(item && font.isValid());
     if (!item || !font.isValid()) {
         m_facts->clear();
+        fitSentences();
         return;
     }
     const quint32 c = item->data(characterRole).toUInt();
@@ -280,10 +307,12 @@ void GlyphBrowser::showGlyph()
     if (swz_seed_script(font.toUInt(), c, 0.75f, 1, 512, &script, &length, &bytes) != 0) {
         m_place->setEnabled(false);
         m_facts->setText(i18nc("@info %1 a character's number", "%1 has no ink to place: it is a blank.", codeName(c)));
+        fitSentences();
         return;
     }
     swz_free(script);
     const QString name = item->data(nameRole).toString();
     m_facts->setText(name.isEmpty() ? i18nc("@info %1 a character's number, %2 a number of bytes", "%1. As a seed its Text costs %2 bytes.", codeName(c), QLocale().toString(bytes))
                                     : i18nc("@info %1 a character's number, %2 the glyph's name, %3 a number of bytes", "%1 “%2”. As a seed its Text costs %3 bytes.", codeName(c), name, QLocale().toString(bytes)));
+    fitSentences();
 }

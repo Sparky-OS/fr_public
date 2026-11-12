@@ -171,7 +171,14 @@ MainWindow::MainWindow(QWidget *parent)
         }
     }
     m_glyphs = new GlyphBrowser(this);
-    m_glyphDock = dock(QStringLiteral("glyphs"), i18nc("@title:window the glyphs of this machine's fonts", "Glyphs"), m_glyphs, Qt::LeftDockWidgetArea);
+    // in a scroll area, like the other tools: in a short dock the font's description and the buttons keep their
+    // room and a scroll bar appears, instead of a sentence cut in the middle
+    auto *glyphScroll = new QScrollArea(this);
+    glyphScroll->setObjectName(QStringLiteral("glyphScroll"));
+    glyphScroll->setWidgetResizable(true);
+    glyphScroll->setFrameShape(QFrame::NoFrame);
+    glyphScroll->setWidget(m_glyphs);
+    m_glyphDock = dock(QStringLiteral("glyphs"), i18nc("@title:window the glyphs of this machine's fonts", "Glyphs"), glyphScroll, Qt::LeftDockWidgetArea);
     tabifyDockWidget(operatorsDock, m_glyphDock);
     operatorsDock->raise();
     connect(m_glyphs, &GlyphBrowser::placeAsked, this, [this](quint32 fontIndex, quint32 character, const QString &glyphName) {
@@ -465,9 +472,14 @@ void MainWindow::showFonts()
     } else if (other) {
         m_fontAsked = other->key;
         m_fontMessage->setMessageType(KMessageWidget::Warning);
-        m_fontMessage->setText(i18nc("@info %1 a font, %2 this machine's version, %3 the project's version",
-                                     "The font “%1” on this machine is another version (%2) than the one this project was made with (%3). It is drawn with this machine's, and the texts may look different.", other->key, orNotStated(other->hereVersion),
-                                     orNotStated(other->version)));
+        // two files of one font can name the same version (a distribution's rebuild): then the checksum is what differs
+        m_fontMessage->setText(other->hereVersion == other->version
+                                   ? i18nc("@info %1 a font, %2 the version both files name",
+                                           "The font “%1” on this machine is not the file this project was made with: both name the version %2, and their checksums differ. It is drawn with this machine's, and the texts may look different.", other->key,
+                                           orNotStated(other->version))
+                                   : i18nc("@info %1 a font, %2 this machine's version, %3 the project's version",
+                                           "The font “%1” on this machine is another version (%2) than the one this project was made with (%3). It is drawn with this machine's, and the texts may look different.", other->key,
+                                           orNotStated(other->hereVersion), orNotStated(other->version)));
         m_fontMessage->addAction(m_takeFont);
         m_fontMessage->addAction(m_chooseFont);
         m_fontMessage->animatedShow();

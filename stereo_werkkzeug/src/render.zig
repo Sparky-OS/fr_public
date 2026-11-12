@@ -171,7 +171,10 @@ fn textStrings(c: *Ctx, node: graph.Node, i: usize, total: usize) Refused!TextSt
         font = got.key;
         if (got.how == .other_version) {
             const made = if (rec) |r| r.get("version") else "";
-            noteLine("{s} {s}: this machine's font is another version ({s}) than the one the document was made with ({s}); it is drawn, and the text may differ. \"Take This Font\" makes it the document's", .{ got.row.family, got.row.style, got.row.version, made });
+            if (std.mem.eql(u8, got.row.version, made))
+                noteLine("{s} {s}: this machine's font file is not the one the document was made with (both name the version {s}, their checksums differ); it is drawn, and the text may differ. The document's record can take this machine's font", .{ got.row.family, got.row.style, made })
+            else
+                noteLine("{s} {s}: this machine's font is another version ({s}) than the one the document was made with ({s}); it is drawn, and the text may differ. The document's record can take this machine's font", .{ got.row.family, got.row.style, got.row.version, made });
         }
     }
     const text = a.dupeZ(u8, node.strings[0]) catch return msg.oom("the drawing");

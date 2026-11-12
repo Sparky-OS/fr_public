@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: stereowerkkzeug\n"
 "Report-Msgid-Bugs-To: https://github.com/Sparky-OS/sparky-stereo-os/issues\n"
-"POT-Creation-Date: 2026-11-12 20:33+0000\n"
+"POT-Creation-Date: 2026-11-12 23:40+0000\n"
 "PO-Revision-Date: 2026-11-11 12:00+0000\n"
 "Last-Translator: Daniel Campos Ramos\n"
 "Language-Team: Sparky Stereo OS\n"
@@ -2424,6 +2424,14 @@ msgstr ""
 "A fonte “%1” nesta máquina é de outra versão (%2) que a usada para fazer "
 "este projeto (%3). É desenhada com a desta máquina, e os textos podem ficar "
 "diferentes."
+
+#, kde-format
+msgctxt "@info %1 a font, %2 the version both files name"
+msgid ""
+"The font “%1” on this machine is not the file this project was made with: "
+"both name the version %2, and their checksums differ. It is drawn with this "
+"machine's, and the texts may look different."
+msgstr "A fonte “%1” nesta máquina não é o arquivo com que este projeto foi feito: os dois indicam a versão %2, e as somas de verificação diferem. Ela é desenhada com a desta máquina, e os textos podem ficar diferentes."
 
 #, kde-format
 msgctxt "@info %1 a number, %2 a font's name"

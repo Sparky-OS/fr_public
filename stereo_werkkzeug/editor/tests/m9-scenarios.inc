@@ -16,12 +16,25 @@ QToolButton *messageButton(KMessageWidget *message, QAction *action)
     return nullptr;
 }
 
+/// A part of the glyph panel brought into view, as a person scrolls to it in a short dock, then clicked.
+bool clickInPanel(MainWindow *w, QWidget *part)
+{
+    if (auto *area = w->glyphDock()->findChild<QScrollArea *>(QStringLiteral("glyphScroll"))) {
+        area->ensureWidgetVisible(part, 0, 8);
+        QTest::qWait(150);
+    }
+    return clickWidget(part);
+}
+
 /// A real click on a glyph of the browser's grid.
 bool clickGlyph(GlyphBrowser *gb, int row)
 {
     QListWidgetItem *item = gb->grid()->item(row);
     if (!item) {
         return false;
+    }
+    if (auto *area = gb->window()->findChild<QScrollArea *>(QStringLiteral("glyphScroll"))) {
+        area->ensureWidgetVisible(gb->grid(), 0, 8);
     }
     gb->grid()->scrollToItem(item);
     QTest::qWait(120);
@@ -105,7 +118,7 @@ int glyphs(MainWindow *w, const QString &)
     check(QStringLiteral("picture: the glyph browser"), capture(QStringLiteral("g01-glyph-browser")));
     // placed
     check(QStringLiteral("Place as a Seed, by a real click: one step of the person's; a page of its own with a Flat and a Text; the seed is selected"),
-          clickWidget(gb->placeButton()) && waitFor([&] { return doc->journal().size() == 1; }, 5000) && !doc->journal().constLast().partner && pageNamed(doc, QStringLiteral("seed.snowflake")) >= 0
+          clickInPanel(w, gb->placeButton()) && waitFor([&] { return doc->journal().size() == 1; }, 5000) && !doc->journal().constLast().partner && pageNamed(doc, QStringLiteral("seed.snowflake")) >= 0
               && doc->pageOps(pageNamed(doc, QStringLiteral("seed.snowflake"))).size() == 2 && w->canvas()->selected() == opAnywhere(doc, QStringLiteral("seed.snowflake")),
           doc->journal().isEmpty() ? QString() : doc->journal().constLast().label);
     OpView seed;
@@ -140,7 +153,7 @@ int glyphs(MainWindow *w, const QString &)
     // a second glyph, by a real click on another picture
     const int other = rowOfCharacter(gb, 0xf06c);
     check(QStringLiteral("another glyph (the leaf, U+F06C) chosen and placed by real clicks: a second seed on its own page, a second step"),
-          other >= 0 && clickGlyph(gb, other) && waitFor([&] { return gb->character() == 0xf06c; }, 3000) && clickWidget(gb->placeButton()) && waitFor([&] { return doc->journal().size() == 2; }, 5000)
+          other >= 0 && clickGlyph(gb, other) && waitFor([&] { return gb->character() == 0xf06c; }, 3000) && clickInPanel(w, gb->placeButton()) && waitFor([&] { return doc->journal().size() == 2; }, 5000)
               && pageNamed(doc, QStringLiteral("seed.leaf")) >= 0);
     // a procedure takes the seed through a Load: here by the document's own step, as the page's canvas does
     // saved: what the project keeps about its font
@@ -167,6 +180,29 @@ int glyphs(MainWindow *w, const QString &)
     check(QStringLiteral("the compositor drew two eyes that differ inside the 3D area and nowhere else"), e.taken && e.two && differing(e, area) > 50 && differing(e, e.left.rect(), area) == 0, QString::number(differing(e, area)));
     w->shownOnAction()->setCurrentItem(0);
     Q_EMIT w->shownOnAction()->indexTriggered(0);
+    check(QStringLiteral("in the dock as it opens, what places a glyph is in view without scrolling: the grid, the chosen glyph's line and Place as a Seed"),
+          [&] {
+              auto *area = w->glyphDock()->findChild<QScrollArea *>(QStringLiteral("glyphScroll"));
+              if (!area) {
+                  return false;
+              }
+              area->verticalScrollBar()->setValue(0);
+              QTest::qWait(100);
+              const QRect view = area->viewport()->rect();
+              return view.contains(gb->placeButton()->mapTo(area->viewport(), gb->placeButton()->rect().center())) && view.contains(gb->grid()->mapTo(area->viewport(), QPoint(4, 4)));
+          }(),
+          QStringLiteral("the panel is %1 px tall in a view of %2 px").arg(gb->height()).arg(w->glyphDock()->height()));
+    check(QStringLiteral("the glyph panel shows its two sentences whole (each has the height its words need at the panel's width), in a scroll area of its dock"),
+          gb->about()->height() >= gb->about()->heightForWidth(gb->about()->width()) && gb->glyphFacts()->height() >= gb->glyphFacts()->heightForWidth(gb->glyphFacts()->width()) && !gb->about()->text().isEmpty()
+              && w->glyphDock()->findChild<QScrollArea *>(QStringLiteral("glyphScroll")),
+          QStringLiteral("%1 of %2 px, %3 of %4 px; the panel %5 px wide, its sentences %6 px wide, %7 letters")
+              .arg(gb->about()->height())
+              .arg(gb->about()->heightForWidth(gb->about()->width()))
+              .arg(gb->glyphFacts()->height())
+              .arg(gb->glyphFacts()->heightForWidth(gb->glyphFacts()->width()))
+              .arg(gb->width())
+              .arg(gb->about()->width())
+              .arg(gb->about()->text().size()));
     out << "said: " << gb->onlyDrawings()->text() << " | " << gb->placeButton()->text() << " | " << gb->lookAgainButton()->text() << " | " << gb->filter()->placeholderText() << " | " << w->glyphDock()->windowTitle() << " | "
         << (model ? model->item(0)->text() : QString()) << " | " << gb->about()->text() << " | " << gb->glyphFacts()->text() << "\n";
     return 0;
@@ -186,7 +222,7 @@ int fontMissing(MainWindow *w, const QString &)
     QLabel *facts = pv->findChild<QLabel *>(QStringLiteral("previewFacts"));
     check(QStringLiteral("this proof's machine has five font files, and the editor listed them"), Fonts::self()->list().size() == 5 && !fontBytes.isEmpty(), QString::number(Fonts::self()->list().size()));
     raiseDock(w->glyphDock());
-    check(QStringLiteral("a new project; the snowflake of %1 is placed as a seed and drawn").arg(key), w->newProject() && gb->choose(key, 0xf2dc) && clickWidget(gb->placeButton()) && waitFor([&] { return doc->journal().size() == 1; }, 5000) && previewSettled(w)
+    check(QStringLiteral("a new project; the snowflake of %1 is placed as a seed and drawn").arg(key), w->newProject() && gb->choose(key, 0xf2dc) && clickInPanel(w, gb->placeButton()) && waitFor([&] { return doc->journal().size() == 1; }, 5000) && previewSettled(w)
               && qRed(pv->image().pixel(256, 256)) > 200, pv->refusal());
     const QString sum = pv->checksum();
     const QString saved = outDir + QStringLiteral("/seed.k");
@@ -198,7 +234,7 @@ int fontMissing(MainWindow *w, const QString &)
 
     // the font is taken off the machine
     check(QStringLiteral("the font's file is removed from the machine's font folder"), QFile::remove(fontFile) && !QFileInfo::exists(fontFile));
-    check(QStringLiteral("Look for Fonts Again, by a real click in the glyph browser: four fonts now"), clickWidget(gb->lookAgainButton()) && waitFor([&] { return Fonts::self()->list().size() == 4; }, 20000), QString::number(Fonts::self()->list().size()));
+    check(QStringLiteral("Look for Fonts Again, by a real click in the glyph browser: four fonts now"), clickInPanel(w, gb->lookAgainButton()) && waitFor([&] { return Fonts::self()->list().size() == 4; }, 20000), QString::number(Fonts::self()->list().size()));
     KMessageWidget *fm = w->fontMessage();
     check(QStringLiteral("the window says which font is missing: its family and style, its PostScript name, its file, whose work it is, its licence class, and that nothing is drawn in its place"),
           waitFor([&] { return fm->isVisible(); }, 5000) && fm->messageType() == KMessageWidget::Error && fm->text().contains(QStringLiteral("Font Awesome 7 Free Solid")) && fm->text().contains(rec.postscript) && fm->text().contains(QStringLiteral("fa-solid-900.ttf"))
@@ -266,11 +302,12 @@ int fontMissing(MainWindow *w, const QString &)
     check(QStringLiteral("the font's file is replaced by one with another checksum (the same font with one more byte after its end)"), changed.open(QIODevice::Append) && changed.write("\n", 1) == 1);
     changed.close();
     check(QStringLiteral("Look for Fonts Again: the window says that this machine's font is another version than the one the project was made with, and that it is drawn"),
-          clickWidget(gb->lookAgainButton()) && waitFor([&] { return fm->isVisible() && fm->messageType() == KMessageWidget::Warning; }, 20000) && doc->fonts().constFirst().state == 2 && fm->text().contains(key) && messageButton(fm, w->takeFontAction())
+          clickInPanel(w, gb->lookAgainButton()) && waitFor([&] { return fm->isVisible() && fm->messageType() == KMessageWidget::Warning; }, 20000) && doc->fonts().constFirst().state == 2 && fm->text().contains(key) && messageButton(fm, w->takeFontAction())
               && !messageButton(fm, w->drawWithoutTextAction()),
           fm->text());
     out << "said: " << fm->text() << "\n";
-    check(QStringLiteral("the preview draws with this machine's font and says that it is another version"), previewSettled(w) && pv->refusal().isEmpty() && !pv->image().isNull() && facts->text().contains(QStringLiteral("another version")), facts->text());
+    check(QStringLiteral("the preview draws with this machine's font and says that it is another version"), waitFor([&] { return previewSettled(w) && (facts->text().contains(QStringLiteral("another version")) || facts->text().contains(QStringLiteral("is not the one the document was made with"))); }, 15000) && pv->refusal().isEmpty() && !pv->image().isNull(),
+          facts->text());
     check(QStringLiteral("picture: another version of the font"), capture(QStringLiteral("n03-another-version")));
     check(QStringLiteral("Take This Machine's Font, by a real click: the project's record is this machine's file from now on; the message goes; the project counts as changed"),
           clickWidget(messageButton(fm, w->takeFontAction())) && waitFor([&] { return !fm->isVisible(); }, 3000) && doc->fonts().constFirst().state == 0 && doc->fonts().constFirst().sha256 != rec.sha256 && w->modified(), fm->text());

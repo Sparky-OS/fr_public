@@ -45,7 +45,14 @@ Q_SIGNALS:
     void placeAsked(quint32 fontIndex, quint32 character, const QString &glyphName);
     void lookAgainAsked();
 
+protected:
+    void resizeEvent(QResizeEvent *event) override;
+
 private:
+    /// The two sentences under the grid get the height their words need at the panel's width, so that the panel
+    /// scrolls in a short dock instead of cutting a sentence.
+    void fitSentences();
+
     void showFont();
     void showGlyph();
     void drawSome();
