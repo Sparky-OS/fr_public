@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: stereowerkkzeug\n"
 "Report-Msgid-Bugs-To: https://github.com/Sparky-OS/sparky-stereo-os/issues\n"
-"POT-Creation-Date: 2026-11-12 00:41+0000\n"
+"POT-Creation-Date: 2026-11-12 17:22+0000\n"
 "PO-Revision-Date: 2026-11-11 12:00+0000\n"
 "Last-Translator: Daniel Campos Ramos\n"
 "Language-Team: Sparky Stereo OS\n"
@@ -28,6 +28,12 @@ msgid " s"
 msgstr " s"
 
 #, kde-format
+msgctxt ""
+"@item:inlistbox %1 a font, %2 its licence class, %3 where it is published"
+msgid "%1 (%2; %3)"
+msgstr "%1 (%2; %3)"
+
+#, kde-format
 msgctxt "@item a step's author: an AI partner, by its name"
 msgid "%1 (AI partner)"
 msgstr "%1（AI 伙伴）"
@@ -35,13 +41,12 @@ msgstr "%1（AI 伙伴）"
 #, kde-format
 msgctxt "@info"
 msgid ""
-"%1 Text operator handed its input on undrawn: the Text operator comes with a "
-"later version."
+"%1 Text operator handed its input on undrawn, as “Draw Past Text Operators” "
+"asks."
 msgid_plural ""
-"%1 Text operators handed their input on undrawn: the Text operator comes "
-"with a later version."
-msgstr[0] ""
-"%1 个 Text 操作符未绘制就传递了输入：Text 操作符将在以后的版本中提供。"
+"%1 Text operators handed their input on undrawn, as “Draw Past Text "
+"Operators” asks."
+msgstr[0] "按“越过 Text 操作符绘制”的要求，%1 个 Text 操作符没有绘制而直接传递了输入。"
 
 #, kde-format
 msgctxt "@info %1 what was done, %2 the rules' reason"
@@ -86,6 +91,10 @@ msgstr ""
 "此窗口。"
 
 #, kde-format
+msgid "%1 fonts are named; a document holds at most %2"
+msgstr "指定了 %1 个字体；一个文档最多容纳 %2 个"
+
+#, kde-format
 msgid "%1 gave nothing for these values"
 msgstr "%1 对这些值没有给出任何结果"
 
@@ -102,6 +111,11 @@ msgstr "%1 有了新名称。"
 msgctxt "@info %1 an operator"
 msgid "%1 has its new width."
 msgstr "%1 有了新宽度。"
+
+#, kde-format
+msgctxt "@info %1 a character's number"
+msgid "%1 has no ink to place: it is a blank."
+msgstr "%1 没有可放置的墨迹：它是空白。"
 
 #, kde-format
 msgid "%1 has nothing above it"
@@ -124,6 +138,12 @@ msgstr "%1 不再被旁路。"
 #, kde-format
 msgid "%1 is not drawn: %2"
 msgstr "%1 未绘制：%2"
+
+#, kde-format
+msgid ""
+"%1 keeps its text in the form of files older than version 6, which this "
+"program does not draw"
+msgstr "%1 以早于版本 6 的文件形式保存文本，本程序不绘制这种形式"
 
 #, kde-format
 msgid "%1 loads \"%2\", and no operator has that name"
@@ -234,6 +254,12 @@ msgid "%1 × %1 Pixels"
 msgstr "%1 × %1 像素"
 
 #, kde-format
+msgctxt ""
+"@info:tooltip %1 a character's number, %2 the name the font gives its glyph"
+msgid "%1 “%2”"
+msgstr "%1“%2”"
+
+#, kde-format
 msgctxt "an operator's class and its name"
 msgid "%1 “%2”"
 msgstr "%1“%2”"
@@ -244,9 +270,28 @@ msgid "%1 “%2”"
 msgstr "%1“%2”"
 
 #, kde-format
+msgctxt ""
+"@info %1 a character's number, %2 the glyph's name, %3 a number of bytes"
+msgid "%1 “%2”. As a seed its Text costs %3 bytes."
+msgstr "%1“%2”。作为种子，它的 Text 占 %3 字节。"
+
+#, kde-format
 msgctxt "@info %1 a file's name, %2 %3 its size"
 msgid "%1, %2 × %3 pixels."
 msgstr "%1，%2 × %3 像素。"
+
+#, kde-format
+msgctxt ""
+"@info %1 a font, %2 its version, %3 a licence class, %4 and %5 numbers"
+msgid ""
+"%1, %2. Licence class, as the font states it: %3. %4 characters, %5 of them "
+"drawings."
+msgstr "%1，%2。字体自身声明的许可类别：%3。%4 个字符，其中 %5 个是图画。"
+
+#, kde-format
+msgctxt "@info %1 a character's number, %2 a number of bytes"
+msgid "%1. As a seed its Text costs %2 bytes."
+msgstr "%1。作为种子，它的 Text 占 %2 字节。"
 
 #, kde-format
 msgctxt "@label a parameter's name, as werkkzeug3 writes it, before its value"
@@ -369,15 +414,6 @@ msgstr "砖墙"
 msgctxt "@item:inmenu"
 msgid "A Cube"
 msgstr "立方体"
-
-#, kde-format
-msgctxt "@info"
-msgid ""
-"A JPEG file's stereo mark is looked for in files whose name ends in .jps: "
-"give the file that name and save the correction again."
-msgstr ""
-"JPEG 文件的立体标记要在名称以 .jps 结尾的文件中查找：请给文件取这样的名称，然"
-"后再次保存校正。"
 
 #, kde-format
 msgctxt "@action:inmenu a small starting project"
@@ -591,6 +627,11 @@ msgstr ""
 "此窗口收不到它们的请求。"
 
 #, kde-format
+msgctxt "a step in the journal: the font before, the font after"
+msgid "Another font for the texts of %1: %2"
+msgstr "为 %1 的文本换用另一种字体：%2"
+
+#, kde-format
 msgctxt "@info"
 msgid ""
 "Another project was opened while the picture was being fitted. Nothing was "
@@ -687,6 +728,11 @@ msgid "By"
 msgstr "作者"
 
 #, kde-format
+msgctxt "@info %1 is who made a font, in the font's own words"
+msgid "By: %1"
+msgstr "作者：%1"
+
+#, kde-format
 msgctxt "@action switch an operator's bypass on or off"
 msgid "Bypass"
 msgstr "旁路"
@@ -730,6 +776,16 @@ msgstr "图像的校验和"
 msgctxt "@info %1 is a number"
 msgid "Choices that are not as the fitter starts: %1."
 msgstr "与拟合器初始状态不同的选项：%1。"
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Choose Another Font"
+msgstr "选择另一种字体"
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Choose Another Font…"
+msgstr "选择另一种字体…"
 
 #, kde-format
 msgctxt "@title:window"
@@ -827,6 +883,11 @@ msgstr "越过 Text 操作符绘制"
 msgctxt "@title:menu"
 msgid "Draw Procedures Without a Size At"
 msgstr "无尺寸过程的绘制尺寸"
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Draw Without the Texts"
+msgstr "不带文本绘制"
 
 #, kde-format
 msgctxt "@title:tab"
@@ -967,6 +1028,21 @@ msgstr ""
 "项目的两个过程。每个运算符都可以更改，撤销会一步一步退回。"
 
 #, kde-format
+msgctxt "@info accessible name"
+msgid "Font"
+msgstr "字体"
+
+#, kde-format
+msgctxt "@item:inlistbox a heading in the list of fonts"
+msgid "Fonts of drawings"
+msgstr "图画字体"
+
+#, kde-format
+msgctxt "@item:inlistbox a heading in the list of fonts"
+msgid "Fonts of drawings that are not on this machine"
+msgstr "这台机器上没有的图画字体"
+
+#, kde-format
 msgctxt "@info:tooltip"
 msgid ""
 "For a photograph whose eyes are the wrong way round. Kept for this one file "
@@ -988,6 +1064,16 @@ msgstr "带边框的瓷砖"
 
 msgid "GeloetTex is not built yet"
 msgstr "GeloetTex 尚未包含"
+
+#, kde-format
+msgctxt "@title:window the glyphs of this machine's fonts"
+msgid "Glyphs"
+msgstr "字形"
+
+#, kde-format
+msgctxt "@info accessible name"
+msgid "Glyphs of the font"
+msgstr "字体的字形"
 
 #, kde-format
 msgctxt "@info:tooltip"
@@ -1160,6 +1246,13 @@ msgstr ""
 "拟合器在自身读数太弱时会省略的图层。当您的眼睛在图像中看到它时，请要求它。"
 
 #, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Lays the chosen glyph on a page of its own as a named procedure: the glyph, "
+"white on black. A procedure takes it through a Load operator of that name."
+msgstr "把所选字形作为一个有名称的过程放在它自己的页面上：黑底白色的字形。过程通过同名的 Load 操作符取用它。"
+
+#, kde-format
 msgctxt "@item:inlistbox which eye's picture and procedure are compared"
 msgid "Left eye"
 msgstr "左眼"
@@ -1173,6 +1266,11 @@ msgstr "左眼："
 msgctxt "@item:inlistbox prefix"
 msgid "Left eye: "
 msgstr "左眼："
+
+#, kde-format
+msgctxt "@info:tooltip %1 a licence class, %2 a number, %3 a number"
+msgid "Licence class: %1. %2 characters, %3 of them drawings."
+msgstr "许可类别：%1。%2 个字符，其中 %3 个是图画。"
 
 #, kde-format
 msgctxt ""
@@ -1189,6 +1287,18 @@ msgstr "链接到项目中有名称的操作符"
 msgctxt "@title:window"
 msgid "Link to an Operator"
 msgstr "链接到操作符"
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Look for Fonts Again"
+msgstr "重新查找字体"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Marked, the font's symbols, ornaments and icons are shown and its letters "
+"are left out. Unmarked, every character the font has."
+msgstr "选中时，显示字体的符号、装饰和图标，不显示字母。未选中时，显示字体的每个字符。"
 
 #, kde-format
 msgctxt "@info:tooltip"
@@ -1322,6 +1432,17 @@ msgstr "不选择：有伙伴连接时再次询问我"
 
 #, kde-format
 msgctxt "@info"
+msgid "No font is chosen."
+msgstr "没有选择字体。"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"No font was found in this machine's font folders, so no text can be drawn."
+msgstr "在这台机器的字体文件夹中没有找到字体，因此无法绘制文本。"
+
+#, kde-format
+msgctxt "@info"
 msgid "No operator is selected."
 msgstr "未选择操作符。"
 
@@ -1357,6 +1478,12 @@ msgid ""
 "No project is open to place a procedure in. Start a new project or open one "
 "first."
 msgstr "没有打开可放置过程的项目。请先新建或打开一个项目。"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"No project is open to place a seed in. Start a new project or open one first."
+msgstr "没有打开可放置种子的项目。请先新建或打开一个项目。"
 
 #, kde-format
 msgctxt "@info"
@@ -1430,6 +1557,11 @@ msgid "One procedure"
 msgstr "一个过程"
 
 #, kde-format
+msgctxt "@option:check"
+msgid "Only drawings"
+msgstr "仅图画"
+
+#, kde-format
 msgctxt "@title:window"
 msgid "Open a werkkzeug3 Project"
 msgstr "打开 werkkzeug3 项目"
@@ -1456,6 +1588,11 @@ msgstr "操作符"
 msgctxt "@info accessible name of the page view"
 msgid "Operators of the page"
 msgstr "页面的操作符"
+
+#, kde-format
+msgctxt "@item:inlistbox a heading in the list of fonts"
+msgid "Other fonts"
+msgstr "其他字体"
 
 #, kde-format
 msgctxt "@title:window the list of the project's pages"
@@ -1517,6 +1654,16 @@ msgid "Pixel for Pixel"
 msgstr "像素对像素"
 
 #, kde-format
+msgctxt "@action:button"
+msgid "Place as a Seed"
+msgstr "作为种子放置"
+
+#, kde-format
+msgctxt "a step in the journal: a character's number, a font, the seed's name"
+msgid "Place the glyph %1 of %2 as the seed %3"
+msgstr "把 %2 的字形 %1 作为种子 %3 放置"
+
+#, kde-format
 msgctxt "@title:window the picture of the selected operator"
 msgid "Preview"
 msgstr "预览"
@@ -1540,6 +1687,13 @@ msgstr "按文件所述读取：%1，%2。"
 msgctxt "@info %1 a packing, %2 an order"
 msgid "Read as you chose: %1, %2."
 msgstr "按您的选择读取：%1，%2。"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Reads this machine's font folders again, so that a font installed since is "
+"found. Nothing is fetched."
+msgstr "重新读取这台机器的字体文件夹，以便找到此后安装的字体。不会下载任何东西。"
 
 #, kde-format
 msgctxt "@label"
@@ -1614,6 +1768,16 @@ msgstr "将项目另存为"
 msgctxt "@item a group of operator classes, as werkkzeug3 names it"
 msgid "Scene"
 msgstr "场景"
+
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Search by the glyph's name or number…"
+msgstr "按字形的名称或编号搜索…"
+
+#, kde-format
+msgctxt "@info accessible name"
+msgid "Search the glyphs"
+msgstr "搜索字形"
 
 #, kde-format
 msgctxt "@info accessible name"
@@ -1838,6 +2002,11 @@ msgid "Take"
 msgstr "采纳"
 
 #, kde-format
+msgctxt "@action:button"
+msgid "Take This Machine's Font"
+msgstr "采用这台机器的字体"
+
+#, kde-format
 msgctxt "@info"
 msgid ""
 "Take it and the change is made under the partner's name; you can undo it. "
@@ -1881,10 +2050,14 @@ msgctxt "@info:tooltip how many operators a class takes"
 msgid "Takes %1 to %2 operators."
 msgstr "接受 %1 到 %2 个操作符。"
 
+#, kde-format
+msgid "Text has %1 parameter words and its version needs %2"
+msgstr "Text 有 %1 个参数字，而它的版本需要 %2 个"
+
+#, kde-format
 msgid ""
-"Text is not built yet: it needs the font renderer that comes with a later "
-"version"
-msgstr "Text 尚未包含：它需要以后的版本才有的字体渲染器"
+"Text version %1 is not known (1: werkkzeug3's, 2: any font, any character)"
+msgstr "不认识 Text 的版本 %1（1：werkkzeug3 的版本，2：任意字体、任意字符）"
 
 #, kde-format
 msgctxt "@item a group of operator classes, as werkkzeug3 names it"
@@ -1902,31 +2075,17 @@ msgid "The Picture's Own Size"
 msgstr "图像自身的大小"
 
 #, kde-format
-msgctxt "@info:tooltip"
-msgid ""
-"The Text operator comes with a later version. Unmarked, a texture that has "
-"one is not drawn, and that is said. Marked, a Text operator hands its input "
-"on undrawn, and the preview says how many did."
-msgstr ""
-"Text 操作符将在以后的版本中提供。未勾选时，含有它的纹理不会绘制，并会说明原"
-"因。勾选时，Text 操作符不绘制而直接传递输入，预览会显示有多少个这样做。"
-
-#, kde-format
 msgctxt "@item:inmenu what the preview shows the picture on"
 msgid "The Texture Itself"
 msgstr "纹理本身"
 
 #, kde-format
-msgctxt "@info %1 is a file"
+msgctxt ""
+"@info %1 is a file, %2 is the shared library's reason, a sentence of its own"
 msgid ""
-"The correction for “%1” was not written into the file: a JPEG file's own "
-"stereo mark holds two eyes side by side, one over the other, or in "
-"alternating rows, and this picture is packed another way. The file is "
+"The correction for “%1” was not written into the file. %2 The file is "
 "untouched, and your correction stays kept for it in this program."
-msgstr ""
-"“%1”的校正未写入文件：JPEG 文件自身的立体标记可表示左右并排、上下排列或隔行交"
-"替的两只眼睛，而这张图像采用了其他排列方式。文件未被改动，您的校正仍在本程序"
-"中为它保留。"
+msgstr "“%1”的校正没有写入文件。%2 文件未被改动，您的校正仍为它保存在本程序中。"
 
 #, kde-format
 msgctxt "@info %1 is a file"
@@ -1943,18 +2102,6 @@ msgstr ""
 #, kde-format
 msgctxt "@info %1 is a file"
 msgid ""
-"The correction for “%1” was not written into the file: an MPO file holds two "
-"whole pictures, one for each eye, and its own mark says only which is which. "
-"A packing chosen by hand has no place in it. The file is untouched, and your "
-"correction stays kept for it in this program."
-msgstr ""
-"“%1”的校正未写入文件：MPO 文件包含两张完整的图像，每只眼睛一张，其自身的标记"
-"只说明哪张是哪只眼睛的。手动选择的排列方式在其中没有位置。文件未被改动，您的"
-"校正仍在本程序中为它保留。"
-
-#, kde-format
-msgctxt "@info %1 is a file"
-msgid ""
 "The correction for “%1” was not written into the file: how two eyes are made "
 "from a picture and its depth map is a choice of yours for viewing, and no "
 "picture format has a mark for it. The file is untouched, and your choice "
@@ -1963,17 +2110,6 @@ msgstr ""
 "“%1”的校正未写入文件：如何由图像及其深度图生成两只眼睛，是您为观看所做的选"
 "择，没有任何图像格式为此提供标记。文件未被改动，您的选择仍在本程序中为它保"
 "留。"
-
-#, kde-format
-msgctxt "@info %1 is a file, %2 a number"
-msgid ""
-"The correction for “%1” was not written into the file: its two pictures "
-"should each carry a number that says whose eye's it is, and %2 such numbers "
-"were found. The file is untouched, and your correction stays kept for it in "
-"this program."
-msgstr ""
-"“%1”的校正未写入文件：它的两张图像应各带一个说明属于哪只眼睛的编号，而找到了 "
-"%2 个这样的编号。文件未被改动，您的校正仍在本程序中为它保留。"
 
 #, kde-format
 msgctxt "@info %1 is a file"
@@ -2073,6 +2209,11 @@ msgid "The finest grain"
 msgstr "最细的颗粒"
 
 #, kde-format
+msgctxt "@info %1 and %2 are numbers"
+msgid "The first %1 of %2 glyphs are shown; search to find the others."
+msgstr "显示了 %2 个字形中的前 %1 个；其余的请搜索查找。"
+
+#, kde-format
 msgctxt "@info %1 a partner's name, %2 seconds"
 msgid ""
 "The fit %1 started has ended after %2 s; its procedure goes to the project "
@@ -2160,9 +2301,65 @@ msgid ""
 msgstr "无法放置拟合器的过程；原因已在窗口中说明。撤销可收回其中已放置的部分。"
 
 #, kde-format
+msgctxt "@info %1 is what the font renderer said, in its own words"
+msgid "The font renderer says: %1"
+msgstr "字体渲染器说：%1"
+
+#, kde-format
+msgctxt "@info %1 a font, %2 this machine's version, %3 the project's version"
+msgid ""
+"The font “%1” on this machine is another version (%2) than the one this "
+"project was made with (%3). It is drawn with this machine's, and the texts "
+"may look different."
+msgstr "这台机器上的字体“%1”与制作本项目时所用的版本（%3）不同（%2）。它用这台机器上的字体绘制，文本的样子可能不同。"
+
+#, kde-format
+msgctxt "@info %1 a number, %2 a font's name"
+msgid ""
+"The font “%2” is not on this machine, and %1 text of this project is drawn "
+"with it. The project keeps no record of where the font came from. Nothing is "
+"fetched, and no other font is drawn in its place."
+msgid_plural ""
+"The font “%2” is not on this machine, and %1 texts of this project are drawn "
+"with it. The project keeps no record of where the font came from. Nothing is "
+"fetched, and no other font is drawn in its place."
+msgstr[0] "字体“%2”不在这台机器上，而本项目有 %1 处文本用它绘制。项目没有保存这个字体来源的记录。不会下载任何东西，也不会用别的字体代替它绘制。"
+
+#, kde-format
+msgctxt ""
+"@info %1 a number, %2 a font's family and style, %3 its PostScript name, %4 "
+"its file, %5 who made it, %6 its licence class"
+msgid ""
+"The font “%2” is not on this machine, and %1 text of this project is drawn "
+"with it. The project was made with it: PostScript name %3, file %4, made by: "
+"%5; its licence class: %6. Nothing is fetched, and no other font is drawn in "
+"its place."
+msgid_plural ""
+"The font “%2” is not on this machine, and %1 texts of this project are drawn "
+"with it. The project was made with it: PostScript name %3, file %4, made by: "
+"%5; its licence class: %6. Nothing is fetched, and no other font is drawn in "
+"its place."
+msgstr[0] "字体“%2”不在这台机器上，而本项目有 %1 处文本用它绘制。项目是用它制作的：PostScript 名称 %3，文件 %4，制作者：%5；许可类别：%6。不会下载任何东西，也不会用别的字体代替它绘制。"
+
+#, kde-format
+msgctxt "@info %1 the seed's name, %2 a number of bytes"
+msgid ""
+"The glyph is placed as the seed “%1”, on a page of its own: a black Flat and "
+"under it a Text of the one glyph, %2 bytes. A procedure takes it through a "
+"Load operator named “%1”."
+msgstr "字形已作为种子“%1”放在它自己的页面上：一个黑色的 Flat，下面是只含这一个字形的 Text，共 %2 字节。过程通过名为“%1”的 Load 操作符取用它。"
+
+#, kde-format
 msgctxt "@option:check"
 msgid "The joint's colour from its darkest line"
 msgstr "取接缝最暗的线作为接缝的颜色"
+
+#, kde-format
+msgctxt "@info %1 is a file"
+msgid ""
+"The list of this machine's fonts could not be written to “%1”. Until then no "
+"text is drawn."
+msgstr "无法把这台机器的字体列表写入“%1”。在此之前不绘制任何文本。"
 
 #, kde-format
 msgctxt "@info:credit"
@@ -2277,6 +2474,11 @@ msgstr "图像的边长小于 64 像素。拟合器读取 64 像素或更大的�
 msgctxt "@option:check"
 msgid "The picture tiles"
 msgstr "图像可平铺"
+
+#, kde-format
+msgctxt "@info"
+msgid "The pictures are drawn without their texts, as you chose."
+msgstr "按您的选择，图片不带文本绘制。"
 
 #, kde-format
 msgctxt "@info"
@@ -2412,6 +2614,11 @@ msgstr ""
 "符。"
 
 #, kde-format
+msgctxt "@label:listbox %1 a font"
+msgid "The texts that name “%1” are drawn with:"
+msgstr "指定了“%1”的文本改用以下字体绘制："
+
+#, kde-format
 msgctxt "@info:tooltip"
 msgid ""
 "The texture itself, or the texture on a lit sphere, plane or cube with its "
@@ -2420,15 +2627,6 @@ msgid ""
 msgstr ""
 "纹理本身，或贴在受光的球体、平面或立方体上的纹理（带浮雕）。贴在物体上时，预"
 "览是一个 3D 场景：在 3D 屏幕上每只眼都有自己的相机，物体位于屏幕处。"
-
-#, kde-format
-msgctxt "@info"
-msgid ""
-"The two eyes are made from the picture and its depth map by the edition's "
-"shared library, its own way: for this layout it takes no other choice yet."
-msgstr ""
-"两只眼睛由本版本的共享库按其自己的方式从图像及其深度图生成：对于这种布局，它"
-"尚不接受其他选择。"
 
 #, kde-format
 msgctxt "@info"
@@ -2469,6 +2667,26 @@ msgid ""
 msgstr ""
 "此桌面不接受立体声明，因此预览保持 2D。3D 需要一个能向每只眼显示各自图像的桌"
 "面，例如 Stereo KWin 桌面；在那里，显示设置可开启屏幕的 3D。"
+
+#, kde-format
+msgctxt "@info"
+msgid "This machine's font folders were read again: %1 font."
+msgid_plural "This machine's font folders were read again: %1 fonts."
+msgstr[0] "已重新读取这台机器的字体文件夹：%1 个字体。"
+
+#, kde-format
+msgctxt "@info %1 is what the core said"
+msgid ""
+"This machine's fonts are not listed: %1. “Look for Fonts Again” lists them."
+msgstr "这台机器的字体尚未列出：%1。“重新查找字体”会列出它们。"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"This machine's fonts could not be listed: the program that lists them (wz "
+"fontindex) is not installed beside the editor, or did not finish. Until then "
+"no text is drawn."
+msgstr "无法列出这台机器的字体：列出字体的程序（wz fontindex）没有安装在编辑器旁边，或者没有运行完。在此之前不绘制任何文本。"
 
 #, kde-format
 msgctxt "@info"
@@ -2556,6 +2774,10 @@ msgid "Two procedures, one for each eye"
 msgstr "两个过程，每只眼一个"
 
 #, kde-format
+msgid "U+%1 is not a character"
+msgstr "U+%1 不是字符"
+
+#, kde-format
 msgctxt "@action:button undo the step that is compared"
 msgid "Undo This Step"
 msgstr "撤销此步骤"
@@ -2564,6 +2786,14 @@ msgstr "撤销此步骤"
 msgctxt "@item a step's state"
 msgid "Undone"
 msgstr "已撤销"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Unmarked, a Text operator is drawn with its font; a font that is not on this "
+"machine is said by name, and nothing is drawn in its place. Marked, every "
+"Text operator hands its input on undrawn, and the preview says how many did."
+msgstr "未选中时，Text 操作符用它的字体绘制；这台机器上没有的字体会按名称说明，并且不会用别的东西代替它绘制。选中时，每个 Text 操作符都不绘制而直接传递输入，预览会说明有多少个。"
 
 #, kde-format
 msgctxt "@info:tooltip"
@@ -2726,6 +2956,16 @@ msgid ""
 "holds %4 MB; the limit is %5 MB"
 msgstr "%1x%2 的图像在生成时需要约 %3 MB，而绘制已占用 %4 MB；限制为 %5 MB"
 
+#, kde-format
+msgid "a Text is drawn with a font of this machine, and %1"
+msgstr "Text 用这台机器的字体绘制，而 %1"
+
+msgid ""
+"a Text is drawn with a font of this machine, and no font index was named: "
+"make one with \"wz fontindex\" and name it with --fonts or SWZ_FONTINDEX "
+"(the editor makes its own)"
+msgstr "Text 用这台机器的字体绘制，但没有指定字体索引：请用 \"wz fontindex\" 生成一个，并用 --fonts 或 SWZ_FONTINDEX 指定它（编辑器会自己生成）"
+
 msgid "a change needs an open step, so that it has an author and can be undone"
 msgstr "更改需要一个打开的步骤，这样它才有作者并且可以撤销"
 
@@ -2779,6 +3019,16 @@ msgid "a placed procedure needs a name"
 msgstr "放置的过程需要一个名称"
 
 #, kde-format
+msgid ""
+"a seed fills %1 of the picture's side; it must be above 0.01 and at most 4"
+msgstr "种子占图片边长的 %1；该值必须大于 0.01 且不超过 4"
+
+#, kde-format
+msgid ""
+"a seed's picture has a side that is a power of two from 16 to 4096, not %1"
+msgstr "种子图片的边长是 16 到 4096 之间的 2 的幂，而不是 %1"
+
+#, kde-format
 msgid "a spline counts %1 channels, more than the file can hold"
 msgstr "样条记有 %1 个通道，超过文件所能容纳的数量"
 
@@ -2809,6 +3059,10 @@ msgstr "步骤需要其作者的名称"
 
 msgid "a stereo photograph as the source needs the photograph's file name"
 msgstr "以立体照片为来源时需要照片的文件名"
+
+#, kde-format
+msgid "a text of %1 bytes is longer than the packed graph holds (65535)"
+msgstr "%1 字节的文本超过了打包图所能容纳的长度（65535）"
 
 #, kde-format
 msgid ""
@@ -2880,6 +3134,10 @@ msgid "eight procedures, two across and four down"
 msgstr "八个过程，横向两个、纵向四个"
 
 #, kde-format
+msgid "flags 0x%1 hold bits werkkzeug3's Text does not have"
+msgstr "标志 0x%1 含有 werkkzeug3 的 Text 所没有的位"
+
+#, kde-format
 msgctxt "@info how many procedures a picture gets"
 msgid "four procedures, one for each quarter"
 msgstr "四个过程，每个四分之一一个"
@@ -2943,6 +3201,10 @@ msgstr "第 %1 行：\"%2\" 不是字"
 #, kde-format
 msgid "line %1: %2 %3: %4 values, the operator takes %5"
 msgstr "第 %1 行：%2 %3：有 %4 个值，操作符接受 %5 个"
+
+#, kde-format
+msgid "line %1: %2 %3: only a Text has strings in quotes"
+msgstr "第 %1 行：%2 %3：只有 Text 才有引号中的字符串"
 
 #, kde-format
 msgid "line %1: %2 %3: takes %4 input(s), the graph gives %5"
@@ -3101,6 +3363,12 @@ msgid "line %1: %2: \"%3\" is not a whole number"
 msgstr "第 %1 行：%2：\"%3\" 不是整数"
 
 #, kde-format
+msgid ""
+"line %1: %2: Text version %3 is not known (the tenth value is 2 for any "
+"font, any character; werkkzeug3's own Text has nine values)"
+msgstr "第 %1 行：%2：不认识 Text 的版本 %3（任意字体、任意字符时第十个值为 2；werkkzeug3 自己的 Text 有九个值）"
+
+#, kde-format
 msgid "line %1: %2: more than %3 inputs"
 msgstr "第 %1 行：%2：输入超过 %3 个"
 
@@ -3137,6 +3405,12 @@ msgid "line %1: a chan line outside a spline"
 msgstr "第 %1 行：chan 行出现在样条之外"
 
 #, kde-format
+msgid ""
+"line %1: a font line holds %2 values in quotes, each of at most %3 bytes, "
+"and a text has at most %4 font lines"
+msgstr "第 %1 行：font 行含有 %2 个引号中的值，每个最多 %3 字节，一份文本最多有 %4 个 font 行"
+
+#, kde-format
 msgid "line %1: a page line wants the page's name in quotes"
 msgstr "第 %1 行：page 行需要带引号的页面名称"
 
@@ -3157,8 +3431,18 @@ msgid "line %1: a string ends in a backslash"
 msgstr "第 %1 行：字符串以反斜杠结尾"
 
 #, kde-format
+msgid ""
+"line %1: a string in quotes is not written as JSON writes one (UTF-8; the "
+"escapes are \\\" \\\\ \\n \\r \\t and \\u with four hexadecimal digits)"
+msgstr "第 %1 行：引号中的字符串不是按 JSON 的写法书写的（UTF-8；转义为 \\\" \\\\ \\n \\r \\t 以及带四位十六进制数字的 \\u）"
+
+#, kde-format
 msgid "line %1: a string in quotes is wanted, not %2"
 msgstr "第 %1 行：需要带引号的字符串，而不是 %2"
+
+#, kde-format
+msgid "line %1: a string is longer than %2 bytes"
+msgstr "第 %1 行：字符串超过 %2 字节"
 
 #, kde-format
 msgid "line %1: a tail line holds one run of hexadecimal digits"
@@ -3255,6 +3539,10 @@ msgid "line %1: more than %2 operators"
 msgstr "第 %1 行：操作符超过 %2 个"
 
 #, kde-format
+msgid "line %1: more than %2 strings in quotes"
+msgstr "第 %1 行：引号中的字符串超过 %2 个"
+
+#, kde-format
 msgid "line %1: more than %2 words"
 msgstr "第 %1 行：字超过 %2 个"
 
@@ -3327,6 +3615,12 @@ msgid "line %1: version %2; werkkzeug3 has %3 to %4"
 msgstr "第 %1 行：版本 %2；werkkzeug3 有 %3 到 %4"
 
 #, kde-format
+msgid ""
+"line %1: werkkzeug3's own Text holds 8-bit text, and U+%2 is not one byte; "
+"give the Text twelve values (version 2) for any character"
+msgstr "第 %1 行：werkkzeug3 自己的 Text 保存 8 位文本，而 U+%2 不是一个字节；要使用任意字符，请给 Text 十二个值（版本 2）"
+
+#, kde-format
 msgid "lit %1: no operator has that name"
 msgstr "lit %1：没有操作符叫这个名称"
 
@@ -3360,6 +3654,10 @@ msgstr "musl"
 msgid "new size %1, %2 is outside 0..14"
 msgstr "新尺寸 %1, %2 超出 0..14"
 
+#, kde-format
+msgid "no Text of the document names the font \"%1\""
+msgstr "文档中没有 Text 指定字体 \"%1\""
+
 msgid "no step is open"
 msgstr "没有打开的步骤"
 
@@ -3370,6 +3668,11 @@ msgstr "没有建议在等待"
 msgctxt "@info no operator is named for this yet"
 msgid "not named yet"
 msgstr "尚未指定"
+
+#, kde-format
+msgctxt "@info a value a font does not state"
+msgid "not stated"
+msgstr "未声明"
 
 msgid "nothing is wrong with it"
 msgstr "它没有问题"
@@ -3398,6 +3701,10 @@ msgstr "操作符 #%1 (%2)：输入 %3 未在其上方定义"
 #, kde-format
 msgid "operator #%1 (%2): takes %3 input(s), the graph gives %4"
 msgstr "操作符 #%1 (%2)：接受 %3 个输入，图给出 %4 个"
+
+#, kde-format
+msgid "operator #%1 is a Text and the packed graph carries no strings"
+msgstr "操作符 #%1 是 Text，而打包图不带字符串"
 
 #, kde-format
 msgid "operator #%1: the number %2 is not an operator"
@@ -3733,6 +4040,10 @@ msgid "size exponents %1 and %2 are outside 0..13 (a side of 1 to 8192 pixels)"
 msgstr "尺寸指数 %1 和 %2 超出 0..13（边长 1 到 8192 像素）"
 
 #, kde-format
+msgid "space %1 around letters is outside 0..1024"
+msgstr "字母周围的间距 %1 超出 0..1024"
+
+#, kde-format
 msgid "takes %1 input(s) and has %2"
 msgstr "接受 %1 个输入，却有 %2 个"
 
@@ -3755,6 +4066,11 @@ msgstr "PNG 的有效位（sBIT）不符合规范的要求"
 msgid ""
 "the PNG's stereo mark (sTER) or its width is not as the specification asks"
 msgstr "PNG 的立体标记（sTER）或其宽度不符合规范的要求"
+
+msgid ""
+"the Text names no font: choose one (the glyph browser lists this machine's "
+"fonts)"
+msgstr "Text 没有指定字体：请选择一个（字形浏览器列出这台机器的字体）"
 
 msgid "the bytes are neither typed text nor a packed graph (STG2)"
 msgstr "这些字节既不是类型化文本，也不是打包图 (STG2)"
@@ -3801,6 +4117,10 @@ msgstr "文档不是立体的：它没有指定带浮雕的图像，也没有指
 #, kde-format
 msgid "the document is version %1; werkkzeug3 reads %2 to %3"
 msgstr "文档的版本是 %1；werkkzeug3 读取 %2 到 %3"
+
+#, kde-format
+msgid "the document names %1 fonts; there is no font %2"
+msgstr "文档指定了 %1 个字体；没有字体 %2"
 
 #, kde-format
 msgid "the document says it is %1 words long, and no \">>>>\" stands there"
@@ -4007,6 +4327,15 @@ msgid ""
 msgstr "文件说它的图像每通道有 %1 位；本程序给出 8 位或 16 位"
 
 #, kde-format
+msgid "the file's fonts are written in form %1; this program reads form %2"
+msgstr "文件中的字体按格式 %1 写入；本程序读取格式 %2"
+
+msgid ""
+"the file's fonts part is damaged: its values do not fill it as its length "
+"says"
+msgstr "文件的字体部分已损坏：其中的值没有按其长度所示填满它"
+
+#, kde-format
 msgid ""
 "the file's picture depth is written in form %1; this program reads form %2"
 msgstr "文件的图像深度以形式 %1 写入；本程序读取形式 %2"
@@ -4031,13 +4360,6 @@ msgstr "拟合器的答案没有 out 行：没有说明哪个运算符是图像"
 #, kde-format
 msgid "the fitter's answer, line %1: \"%2\" is not a word in hexadecimal"
 msgstr "拟合器的答案，第 %1 行：“%2”不是十六进制的字"
-
-#, kde-format
-msgid ""
-"the fitter's answer, line %1: %2 carries a text, and placing an operator "
-"with a text is not built yet"
-msgstr ""
-"拟合器的答案，第 %1 行：%2 带有文本，而放置带文本的运算符的功能尚未构建"
 
 #, kde-format
 msgid "the fitter's answer, line %1: %2 does not make a picture"
@@ -4088,11 +4410,53 @@ msgid "the fitter's answer, line %1: the name %2 is used twice"
 msgstr "拟合器的答案，第 %1 行：名称 %2 使用了两次"
 
 #, kde-format
+msgid ""
+"the fitter's answer, line %1: the texts of %2 are not what a Text holds: at "
+"most %3, each as whole bytes in hexadecimal, %4 bytes in all"
+msgstr "拟合器的回答，第 %1 行：%2 的文本不符合 Text 所容纳的形式：最多 %3 个，每个都是十六进制的完整字节，总共 %4 字节"
+
+#, kde-format
 msgid "the fitter's answer, line %1: there is no operator %2 in this program"
 msgstr "拟合器的答案，第 %1 行：本程序中没有运算符 %2"
 
-msgid "the font renderer (the Text operator) is not built into this version"
-msgstr "此版本未包含字体渲染器（Text 操作符）"
+#, kde-format
+msgid "the font \"%1\" has no glyph for U+%2"
+msgstr "字体 \"%1\" 没有 U+%2 的字形"
+
+#, kde-format
+msgid "the font \"%1\" is not on this machine"
+msgstr "字体 \"%1\" 不在这台机器上"
+
+#, kde-format
+msgid ""
+"the font \"%1\" is not on this machine, and the document keeps no record of "
+"where it came from. Choose another font for the text, or install the font "
+"and look for fonts again"
+msgstr "字体 \"%1\" 不在这台机器上，文档也没有保存它来源的记录。请为文本选择另一种字体，或者安装该字体后重新查找字体"
+
+#, kde-format
+msgid ""
+"the font %1 %2 is not on this machine. The document was made with it: "
+"PostScript name %3, file %4 (SHA-256 %5), by %6; its licence class: %7. "
+"Nothing is fetched and no other font is drawn in its place: choose another "
+"font for the text, or install this font and look for fonts again"
+msgstr "字体 %1 %2 不在这台机器上。文档是用它制作的：PostScript 名称 %3，文件 %4（SHA-256 %5），制作者 %6；许可类别：%7。不会下载任何东西，也不会用别的字体代替它绘制：请为文本选择另一种字体，或者安装这个字体后重新查找字体"
+
+#, kde-format
+msgid "the font file %1 cannot be read"
+msgstr "无法读取字体文件 %1"
+
+#, kde-format
+msgid "the font's name is too long: %1"
+msgstr "字体的名称太长：%1"
+
+#, kde-format
+msgid "the glyph form is 0 (the richest the font holds) to 5, not %1"
+msgstr "字形形式为 0（字体所含最丰富的形式）到 5，而不是 %1"
+
+#, kde-format
+msgid "the glyph of U+%1 in \"%2\" has no ink: there is nothing to place"
+msgstr "\"%2\" 中 U+%1 的字形没有墨迹：没有可放置的东西"
 
 #, kde-format
 msgid "the graph has %1 operators; the portable forms hold %2"
@@ -4163,7 +4527,9 @@ msgstr "请求材质视图时给出的值不合适"
 msgid ""
 "the material view's relief is read 0 (by the rule), 1 (from the picture's "
 "brightness) or 2 (from its alpha), not %1"
-msgstr "材质视图的浮雕读取方式为 0（按规则）、1（取图像的亮度）或 2（取图像的 alpha），不是 %1"
+msgstr ""
+"材质视图的浮雕读取方式为 0（按规则）、1（取图像的亮度）或 2（取图像的 "
+"alpha），不是 %1"
 
 #, kde-format
 msgid ""
@@ -4222,6 +4588,9 @@ msgstr "外层形式写着版本 %1；werkkzeug3 只读取 1"
 #, kde-format
 msgid "the packed graph counts %1 operators; the form holds %2"
 msgstr "打包图记有 %1 个操作符；该形式可容纳 %2 个"
+
+msgid "the packed graph ends inside its strings or its fonts"
+msgstr "打包图在其字符串或字体中间结束"
 
 #, kde-format
 msgid "the packed graph ends inside operator #%1"
@@ -4359,8 +4728,13 @@ msgid "the text is empty"
 msgstr "文本为空"
 
 #, kde-format
-msgid "the text rule is 0 (refuse) or 1 (hand on), not %1"
-msgstr "文本规则是 0（拒绝）或 1（传递），而不是 %1"
+msgid "the text rule is 0 (draw) or 1 (hand on), not %1"
+msgstr "文本规则为 0（绘制）或 1（传递），而不是 %1"
+
+msgid ""
+"the text's size is outside what this program draws: a font height above 0 "
+"and at most 64 pictures, a character width of 0 to 64 pictures"
+msgstr "文本的大小超出了本程序的绘制范围：字体高度大于 0 且不超过 64 幅图片，字符宽度为 0 到 64 幅图片"
 
 #, kde-format
 msgctxt "@info %1 width, %2 height, %3 seconds"
@@ -4387,6 +4761,10 @@ msgstr "小波需要偶数边长，而图像为 %1x%2"
 #, kde-format
 msgid "there is no class number %1; the table has %2"
 msgstr "没有类编号 %1；表中有 %2 个"
+
+#, kde-format
+msgid "there is no font %1; the font index holds %2"
+msgstr "没有字体 %1；字体索引中有 %2 个"
 
 #, kde-format
 msgid "there is no operator %1"
@@ -4507,15 +4885,6 @@ msgstr "“%1”是您打开的文件。要用更改后的项目覆盖它吗？�
 #, kde-format
 msgctxt "@info %1 is a file"
 msgid ""
-"“%1” needs nothing written: an MPO file says itself which picture is which "
-"eye's, and you chose no swap for it."
-msgstr ""
-"“%1”无需写入任何内容：MPO 文件自己说明了哪张图像属于哪只眼睛，而您没有为它选"
-"择交换。"
-
-#, kde-format
-msgctxt "@info %1 is a file"
-msgid ""
 "“%1” now carries its stereo mark itself, and read back it gives the same two "
 "eyes. The correction kept for it in this program is no longer needed and was "
 "forgotten."
@@ -4545,3 +4914,105 @@ msgid ""
 msgstr ""
 "“%1”已写入，但重新读回时它不是所导出的立体图像。请不要依赖该文件；请重新导"
 "出。"
+
+#, kde-format
+#~ msgctxt "@info"
+#~ msgid ""
+#~ "%1 Text operator handed its input on undrawn: the Text operator comes "
+#~ "with a later version."
+#~ msgid_plural ""
+#~ "%1 Text operators handed their input on undrawn: the Text operator comes "
+#~ "with a later version."
+#~ msgstr[0] ""
+#~ "%1 个 Text 操作符未绘制就传递了输入：Text 操作符将在以后的版本中提供。"
+
+#, kde-format
+#~ msgctxt "@info"
+#~ msgid ""
+#~ "A JPEG file's stereo mark is looked for in files whose name ends in .jps: "
+#~ "give the file that name and save the correction again."
+#~ msgstr ""
+#~ "JPEG 文件的立体标记要在名称以 .jps 结尾的文件中查找：请给文件取这样的名"
+#~ "称，然后再次保存校正。"
+
+#~ msgid ""
+#~ "Text is not built yet: it needs the font renderer that comes with a later "
+#~ "version"
+#~ msgstr "Text 尚未包含：它需要以后的版本才有的字体渲染器"
+
+#, kde-format
+#~ msgctxt "@info:tooltip"
+#~ msgid ""
+#~ "The Text operator comes with a later version. Unmarked, a texture that "
+#~ "has one is not drawn, and that is said. Marked, a Text operator hands its "
+#~ "input on undrawn, and the preview says how many did."
+#~ msgstr ""
+#~ "Text 操作符将在以后的版本中提供。未勾选时，含有它的纹理不会绘制，并会说明"
+#~ "原因。勾选时，Text 操作符不绘制而直接传递输入，预览会显示有多少个这样做。"
+
+#, kde-format
+#~ msgctxt "@info %1 is a file"
+#~ msgid ""
+#~ "The correction for “%1” was not written into the file: a JPEG file's own "
+#~ "stereo mark holds two eyes side by side, one over the other, or in "
+#~ "alternating rows, and this picture is packed another way. The file is "
+#~ "untouched, and your correction stays kept for it in this program."
+#~ msgstr ""
+#~ "“%1”的校正未写入文件：JPEG 文件自身的立体标记可表示左右并排、上下排列或隔"
+#~ "行交替的两只眼睛，而这张图像采用了其他排列方式。文件未被改动，您的校正仍在"
+#~ "本程序中为它保留。"
+
+#, kde-format
+#~ msgctxt "@info %1 is a file"
+#~ msgid ""
+#~ "The correction for “%1” was not written into the file: an MPO file holds "
+#~ "two whole pictures, one for each eye, and its own mark says only which is "
+#~ "which. A packing chosen by hand has no place in it. The file is "
+#~ "untouched, and your correction stays kept for it in this program."
+#~ msgstr ""
+#~ "“%1”的校正未写入文件：MPO 文件包含两张完整的图像，每只眼睛一张，其自身的标"
+#~ "记只说明哪张是哪只眼睛的。手动选择的排列方式在其中没有位置。文件未被改动，"
+#~ "您的校正仍在本程序中为它保留。"
+
+#, kde-format
+#~ msgctxt "@info %1 is a file, %2 a number"
+#~ msgid ""
+#~ "The correction for “%1” was not written into the file: its two pictures "
+#~ "should each carry a number that says whose eye's it is, and %2 such "
+#~ "numbers were found. The file is untouched, and your correction stays kept "
+#~ "for it in this program."
+#~ msgstr ""
+#~ "“%1”的校正未写入文件：它的两张图像应各带一个说明属于哪只眼睛的编号，而找到"
+#~ "了 %2 个这样的编号。文件未被改动，您的校正仍在本程序中为它保留。"
+
+#, kde-format
+#~ msgctxt "@info"
+#~ msgid ""
+#~ "The two eyes are made from the picture and its depth map by the edition's "
+#~ "shared library, its own way: for this layout it takes no other choice yet."
+#~ msgstr ""
+#~ "两只眼睛由本版本的共享库按其自己的方式从图像及其深度图生成：对于这种布局，"
+#~ "它尚不接受其他选择。"
+
+#, kde-format
+#~ msgid ""
+#~ "the fitter's answer, line %1: %2 carries a text, and placing an operator "
+#~ "with a text is not built yet"
+#~ msgstr ""
+#~ "拟合器的答案，第 %1 行：%2 带有文本，而放置带文本的运算符的功能尚未构建"
+
+#~ msgid "the font renderer (the Text operator) is not built into this version"
+#~ msgstr "此版本未包含字体渲染器（Text 操作符）"
+
+#, kde-format
+#~ msgid "the text rule is 0 (refuse) or 1 (hand on), not %1"
+#~ msgstr "文本规则是 0（拒绝）或 1（传递），而不是 %1"
+
+#, kde-format
+#~ msgctxt "@info %1 is a file"
+#~ msgid ""
+#~ "“%1” needs nothing written: an MPO file says itself which picture is "
+#~ "which eye's, and you chose no swap for it."
+#~ msgstr ""
+#~ "“%1”无需写入任何内容：MPO 文件自己说明了哪张图像属于哪只眼睛，而您没有为它"
+#~ "选择交换。"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: stereowerkkzeug\n"
 "Report-Msgid-Bugs-To: https://github.com/Sparky-OS/sparky-stereo-os/issues\n"
-"POT-Creation-Date: 2026-11-12 00:41+0000\n"
+"POT-Creation-Date: 2026-11-12 17:22+0000\n"
 "PO-Revision-Date: 2026-11-11 12:00+0000\n"
 "Last-Translator: Daniel Campos Ramos\n"
 "Language-Team: Sparky Stereo OS\n"
@@ -28,6 +28,12 @@ msgid " s"
 msgstr " s"
 
 #, kde-format
+msgctxt ""
+"@item:inlistbox %1 a font, %2 its licence class, %3 where it is published"
+msgid "%1 (%2; %3)"
+msgstr "%1 (%2; %3)"
+
+#, kde-format
 msgctxt "@item a step's author: an AI partner, by its name"
 msgid "%1 (AI partner)"
 msgstr "%1（AI パートナー）"
@@ -35,14 +41,12 @@ msgstr "%1（AI パートナー）"
 #, kde-format
 msgctxt "@info"
 msgid ""
-"%1 Text operator handed its input on undrawn: the Text operator comes with a "
-"later version."
+"%1 Text operator handed its input on undrawn, as “Draw Past Text Operators” "
+"asks."
 msgid_plural ""
-"%1 Text operators handed their input on undrawn: the Text operator comes "
-"with a later version."
-msgstr[0] ""
-"%1 個の Text オペレーターが入力を描かずに渡しました。Text オペレーターは今後"
-"のバージョンで対応します。"
+"%1 Text operators handed their input on undrawn, as “Draw Past Text "
+"Operators” asks."
+msgstr[0] "「Text オペレーターを飛ばして描く」の指定どおり、%1 個の Text オペレーターが入力を描かずに渡しました。"
 
 #, kde-format
 msgctxt "@info %1 what was done, %2 the rules' reason"
@@ -87,6 +91,10 @@ msgstr ""
 "ケットを作成できず、AI パートナーはこのウィンドウに届きません。"
 
 #, kde-format
+msgid "%1 fonts are named; a document holds at most %2"
+msgstr "%1 個のフォントが指定されています。ドキュメントが持てるのは最大 %2 個です"
+
+#, kde-format
 msgid "%1 gave nothing for these values"
 msgstr "%1 はこれらの値では何も返しませんでした"
 
@@ -103,6 +111,11 @@ msgstr "%1 に新しい名前が付きました。"
 msgctxt "@info %1 an operator"
 msgid "%1 has its new width."
 msgstr "%1 は新しい幅になりました。"
+
+#, kde-format
+msgctxt "@info %1 a character's number"
+msgid "%1 has no ink to place: it is a blank."
+msgstr "%1 には配置するインクがありません。空白です。"
 
 #, kde-format
 msgid "%1 has nothing above it"
@@ -125,6 +138,12 @@ msgstr "%1 のバイパスを解除しました。"
 #, kde-format
 msgid "%1 is not drawn: %2"
 msgstr "%1 は描かれません: %2"
+
+#, kde-format
+msgid ""
+"%1 keeps its text in the form of files older than version 6, which this "
+"program does not draw"
+msgstr "%1 はバージョン 6 より古いファイルの形式でテキストを保持しており、このプログラムはそれを描きません"
 
 #, kde-format
 msgid "%1 loads \"%2\", and no operator has that name"
@@ -238,6 +257,12 @@ msgid "%1 × %1 Pixels"
 msgstr "%1 × %1 ピクセル"
 
 #, kde-format
+msgctxt ""
+"@info:tooltip %1 a character's number, %2 the name the font gives its glyph"
+msgid "%1 “%2”"
+msgstr "%1「%2」"
+
+#, kde-format
 msgctxt "an operator's class and its name"
 msgid "%1 “%2”"
 msgstr "%1「%2」"
@@ -248,9 +273,28 @@ msgid "%1 “%2”"
 msgstr "%1「%2」"
 
 #, kde-format
+msgctxt ""
+"@info %1 a character's number, %2 the glyph's name, %3 a number of bytes"
+msgid "%1 “%2”. As a seed its Text costs %3 bytes."
+msgstr "%1「%2」。シードとしての Text は %3 バイトです。"
+
+#, kde-format
 msgctxt "@info %1 a file's name, %2 %3 its size"
 msgid "%1, %2 × %3 pixels."
 msgstr "%1、%2 × %3 ピクセル。"
+
+#, kde-format
+msgctxt ""
+"@info %1 a font, %2 its version, %3 a licence class, %4 and %5 numbers"
+msgid ""
+"%1, %2. Licence class, as the font states it: %3. %4 characters, %5 of them "
+"drawings."
+msgstr "%1、%2。フォント自身が示すライセンスの種類: %3。%4 文字、うち %5 文字が絵です。"
+
+#, kde-format
+msgctxt "@info %1 a character's number, %2 a number of bytes"
+msgid "%1. As a seed its Text costs %2 bytes."
+msgstr "%1。シードとしての Text は %2 バイトです。"
 
 #, kde-format
 msgctxt "@label a parameter's name, as werkkzeug3 writes it, before its value"
@@ -377,15 +421,6 @@ msgstr "レンガの壁"
 msgctxt "@item:inmenu"
 msgid "A Cube"
 msgstr "立方体"
-
-#, kde-format
-msgctxt "@info"
-msgid ""
-"A JPEG file's stereo mark is looked for in files whose name ends in .jps: "
-"give the file that name and save the correction again."
-msgstr ""
-"JPEG ファイルのステレオマークは、名前が .jps で終わるファイルで探されます。"
-"ファイルにその名前を付けて、もう一度補正を保存してください。"
 
 #, kde-format
 msgctxt "@action:inmenu a small starting project"
@@ -606,6 +641,11 @@ msgstr ""
 "す。AI パートナーはそのウィンドウで作業し、このウィンドウには届きません。"
 
 #, kde-format
+msgctxt "a step in the journal: the font before, the font after"
+msgid "Another font for the texts of %1: %2"
+msgstr "%1 のテキストに別のフォント: %2"
+
+#, kde-format
 msgctxt "@info"
 msgid ""
 "Another project was opened while the picture was being fitted. Nothing was "
@@ -704,6 +744,11 @@ msgid "By"
 msgstr "作成者"
 
 #, kde-format
+msgctxt "@info %1 is who made a font, in the font's own words"
+msgid "By: %1"
+msgstr "作者: %1"
+
+#, kde-format
 msgctxt "@action switch an operator's bypass on or off"
 msgid "Bypass"
 msgstr "バイパス"
@@ -747,6 +792,16 @@ msgstr "画像のチェックサム"
 msgctxt "@info %1 is a number"
 msgid "Choices that are not as the fitter starts: %1."
 msgstr "フィッターの初期状態と異なる選択: %1。"
+
+#, kde-format
+msgctxt "@title:window"
+msgid "Choose Another Font"
+msgstr "別のフォントを選ぶ"
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Choose Another Font…"
+msgstr "別のフォントを選ぶ…"
 
 #, kde-format
 msgctxt "@title:window"
@@ -846,6 +901,11 @@ msgstr "Text オペレーターを飛ばして描く"
 msgctxt "@title:menu"
 msgid "Draw Procedures Without a Size At"
 msgstr "サイズを持たないプロシージャの描画サイズ"
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Draw Without the Texts"
+msgstr "テキストなしで描く"
 
 #, kde-format
 msgctxt "@title:tab"
@@ -990,6 +1050,21 @@ msgstr ""
 "ターも変更でき、「元に戻す」で 1 ステップずつ戻れます。"
 
 #, kde-format
+msgctxt "@info accessible name"
+msgid "Font"
+msgstr "フォント"
+
+#, kde-format
+msgctxt "@item:inlistbox a heading in the list of fonts"
+msgid "Fonts of drawings"
+msgstr "絵のフォント"
+
+#, kde-format
+msgctxt "@item:inlistbox a heading in the list of fonts"
+msgid "Fonts of drawings that are not on this machine"
+msgstr "このマシンにない絵のフォント"
+
+#, kde-format
 msgctxt "@info:tooltip"
 msgid ""
 "For a photograph whose eyes are the wrong way round. Kept for this one file "
@@ -1012,6 +1087,16 @@ msgstr "枠のあるタイル"
 
 msgid "GeloetTex is not built yet"
 msgstr "GeloetTex はまだ組み込まれていません"
+
+#, kde-format
+msgctxt "@title:window the glyphs of this machine's fonts"
+msgid "Glyphs"
+msgstr "グリフ"
+
+#, kde-format
+msgctxt "@info accessible name"
+msgid "Glyphs of the font"
+msgstr "フォントのグリフ"
 
 #, kde-format
 msgctxt "@info:tooltip"
@@ -1188,6 +1273,13 @@ msgstr ""
 "ください。"
 
 #, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Lays the chosen glyph on a page of its own as a named procedure: the glyph, "
+"white on black. A procedure takes it through a Load operator of that name."
+msgstr "選んだグリフを、名前付きのプロシージャとして専用のページに置きます。黒地に白のグリフです。プロシージャはその名前の Load オペレーターで取り込みます。"
+
+#, kde-format
 msgctxt "@item:inlistbox which eye's picture and procedure are compared"
 msgid "Left eye"
 msgstr "左目"
@@ -1201,6 +1293,11 @@ msgstr "左目:"
 msgctxt "@item:inlistbox prefix"
 msgid "Left eye: "
 msgstr "左目: "
+
+#, kde-format
+msgctxt "@info:tooltip %1 a licence class, %2 a number, %3 a number"
+msgid "Licence class: %1. %2 characters, %3 of them drawings."
+msgstr "ライセンスの種類: %1。%2 文字、うち %3 文字が絵です。"
 
 #, kde-format
 msgctxt ""
@@ -1217,6 +1314,18 @@ msgstr "プロジェクトの名前付きオペレーターにリンク"
 msgctxt "@title:window"
 msgid "Link to an Operator"
 msgstr "オペレーターにリンク"
+
+#, kde-format
+msgctxt "@action:button"
+msgid "Look for Fonts Again"
+msgstr "フォントをもう一度探す"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Marked, the font's symbols, ornaments and icons are shown and its letters "
+"are left out. Unmarked, every character the font has."
+msgstr "チェックすると、フォントの記号、飾り、アイコンを表示し、文字は省きます。外すと、フォントのすべての文字を表示します。"
 
 #, kde-format
 msgctxt "@info:tooltip"
@@ -1352,6 +1461,17 @@ msgstr "選択なし: パートナーが接続したときにもう一度確認�
 
 #, kde-format
 msgctxt "@info"
+msgid "No font is chosen."
+msgstr "フォントが選ばれていません。"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"No font was found in this machine's font folders, so no text can be drawn."
+msgstr "このマシンのフォントフォルダーにフォントが見つからなかったため、テキストを描けません。"
+
+#, kde-format
+msgctxt "@info"
 msgid "No operator is selected."
 msgstr "オペレーターが選択されていません。"
 
@@ -1394,6 +1514,12 @@ msgid ""
 msgstr ""
 "プロシージャを配置するプロジェクトが開かれていません。先に新しいプロジェクト"
 "を始めるか、プロジェクトを開いてください。"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"No project is open to place a seed in. Start a new project or open one first."
+msgstr "シードを置くプロジェクトが開かれていません。まず新しいプロジェクトを始めるか、開いてください。"
 
 #, kde-format
 msgctxt "@info"
@@ -1472,6 +1598,11 @@ msgid "One procedure"
 msgstr "一つのプロシージャ"
 
 #, kde-format
+msgctxt "@option:check"
+msgid "Only drawings"
+msgstr "絵だけ"
+
+#, kde-format
 msgctxt "@title:window"
 msgid "Open a werkkzeug3 Project"
 msgstr "werkkzeug3 プロジェクトを開く"
@@ -1499,6 +1630,11 @@ msgstr "オペレーター"
 msgctxt "@info accessible name of the page view"
 msgid "Operators of the page"
 msgstr "ページのオペレーター"
+
+#, kde-format
+msgctxt "@item:inlistbox a heading in the list of fonts"
+msgid "Other fonts"
+msgstr "その他のフォント"
 
 #, kde-format
 msgctxt "@title:window the list of the project's pages"
@@ -1560,6 +1696,16 @@ msgid "Pixel for Pixel"
 msgstr "等倍"
 
 #, kde-format
+msgctxt "@action:button"
+msgid "Place as a Seed"
+msgstr "シードとして置く"
+
+#, kde-format
+msgctxt "a step in the journal: a character's number, a font, the seed's name"
+msgid "Place the glyph %1 of %2 as the seed %3"
+msgstr "%2 のグリフ %1 をシード %3 として置く"
+
+#, kde-format
 msgctxt "@title:window the picture of the selected operator"
 msgid "Preview"
 msgstr "プレビュー"
@@ -1583,6 +1729,13 @@ msgstr "ファイルの記述どおりに読みました: %1、%2。"
 msgctxt "@info %1 a packing, %2 an order"
 msgid "Read as you chose: %1, %2."
 msgstr "選択どおりに読みました: %1、%2。"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Reads this machine's font folders again, so that a font installed since is "
+"found. Nothing is fetched."
+msgstr "このマシンのフォントフォルダーを読み直し、その後にインストールされたフォントを見つけます。何もダウンロードしません。"
 
 #, kde-format
 msgctxt "@label"
@@ -1657,6 +1810,16 @@ msgstr "名前を付けてプロジェクトを保存"
 msgctxt "@item a group of operator classes, as werkkzeug3 names it"
 msgid "Scene"
 msgstr "シーン"
+
+#, kde-format
+msgctxt "@info:placeholder"
+msgid "Search by the glyph's name or number…"
+msgstr "グリフの名前か番号で探す…"
+
+#, kde-format
+msgctxt "@info accessible name"
+msgid "Search the glyphs"
+msgstr "グリフを探す"
 
 #, kde-format
 msgctxt "@info accessible name"
@@ -1885,6 +2048,11 @@ msgid "Take"
 msgstr "採用"
 
 #, kde-format
+msgctxt "@action:button"
+msgid "Take This Machine's Font"
+msgstr "このマシンのフォントを採用する"
+
+#, kde-format
 msgctxt "@info"
 msgid ""
 "Take it and the change is made under the partner's name; you can undo it. "
@@ -1930,12 +2098,14 @@ msgctxt "@info:tooltip how many operators a class takes"
 msgid "Takes %1 to %2 operators."
 msgstr "%1 ～ %2 個のオペレーターを受け取ります。"
 
+#, kde-format
+msgid "Text has %1 parameter words and its version needs %2"
+msgstr "Text のパラメーターワードは %1 個ですが、このバージョンには %2 個必要です"
+
+#, kde-format
 msgid ""
-"Text is not built yet: it needs the font renderer that comes with a later "
-"version"
-msgstr ""
-"Text はまだ組み込まれていません。今後のバージョンで入るフォントレンダラーが必"
-"要です"
+"Text version %1 is not known (1: werkkzeug3's, 2: any font, any character)"
+msgstr "Text のバージョン %1 は不明です (1: werkkzeug3 のもの、2: 任意のフォント、任意の文字)"
 
 #, kde-format
 msgctxt "@item a group of operator classes, as werkkzeug3 names it"
@@ -1954,33 +2124,17 @@ msgid "The Picture's Own Size"
 msgstr "画像そのものの大きさ"
 
 #, kde-format
-msgctxt "@info:tooltip"
-msgid ""
-"The Text operator comes with a later version. Unmarked, a texture that has "
-"one is not drawn, and that is said. Marked, a Text operator hands its input "
-"on undrawn, and the preview says how many did."
-msgstr ""
-"Text オペレーターは今後のバージョンで対応します。オフの場合、Text を含むテク"
-"スチャは描かれず、その旨が表示されます。オンの場合、Text オペレーターは入力を"
-"描かずに渡し、プレビューにその数が表示されます。"
-
-#, kde-format
 msgctxt "@item:inmenu what the preview shows the picture on"
 msgid "The Texture Itself"
 msgstr "テクスチャそのもの"
 
 #, kde-format
-msgctxt "@info %1 is a file"
+msgctxt ""
+"@info %1 is a file, %2 is the shared library's reason, a sentence of its own"
 msgid ""
-"The correction for “%1” was not written into the file: a JPEG file's own "
-"stereo mark holds two eyes side by side, one over the other, or in "
-"alternating rows, and this picture is packed another way. The file is "
+"The correction for “%1” was not written into the file. %2 The file is "
 "untouched, and your correction stays kept for it in this program."
-msgstr ""
-"「%1」の補正はファイルに書き込まれませんでした。JPEG ファイル自身のステレオ"
-"マークが表せるのは、サイドバイサイド、上下、または行交互の 2 つの目で、この画"
-"像は別の方法でパックされています。ファイルは変更されておらず、補正はこのプロ"
-"グラムにそのファイル用として保存されたままです。"
+msgstr "「%1」の補正はファイルに書き込まれませんでした。%2 ファイルはそのままで、補正はこのプログラムに保持されています。"
 
 #, kde-format
 msgctxt "@info %1 is a file"
@@ -1998,19 +2152,6 @@ msgstr ""
 #, kde-format
 msgctxt "@info %1 is a file"
 msgid ""
-"The correction for “%1” was not written into the file: an MPO file holds two "
-"whole pictures, one for each eye, and its own mark says only which is which. "
-"A packing chosen by hand has no place in it. The file is untouched, and your "
-"correction stays kept for it in this program."
-msgstr ""
-"「%1」の補正はファイルに書き込まれませんでした。MPO ファイルは目ごとに 1 枚ず"
-"つ、2 枚の完全な画像を持ち、そのマークはどちらがどちらかを示すだけです。手で"
-"選んだパッキングを入れる場所はありません。ファイルは変更されておらず、補正は"
-"このプログラムにそのファイル用として保存されたままです。"
-
-#, kde-format
-msgctxt "@info %1 is a file"
-msgid ""
 "The correction for “%1” was not written into the file: how two eyes are made "
 "from a picture and its depth map is a choice of yours for viewing, and no "
 "picture format has a mark for it. The file is untouched, and your choice "
@@ -2020,19 +2161,6 @@ msgstr ""
 "の目をどう作るかは、表示のためのあなたの選択であり、それを表すマークを持つ画"
 "像形式はありません。ファイルは変更されておらず、選択はこのプログラムにその"
 "ファイル用として保存されたままです。"
-
-#, kde-format
-msgctxt "@info %1 is a file, %2 a number"
-msgid ""
-"The correction for “%1” was not written into the file: its two pictures "
-"should each carry a number that says whose eye's it is, and %2 such numbers "
-"were found. The file is untouched, and your correction stays kept for it in "
-"this program."
-msgstr ""
-"「%1」の補正はファイルに書き込まれませんでした。2 枚の画像はそれぞれ、どちら"
-"の目のものかを示す番号を持つはずですが、そのような番号は %2 個見つかりまし"
-"た。ファイルは変更されておらず、補正はこのプログラムにそのファイル用として保"
-"存されたままです。"
 
 #, kde-format
 msgctxt "@info %1 is a file"
@@ -2141,6 +2269,11 @@ msgid "The finest grain"
 msgstr "最も細かい粒"
 
 #, kde-format
+msgctxt "@info %1 and %2 are numbers"
+msgid "The first %1 of %2 glyphs are shown; search to find the others."
+msgstr "%2 個のグリフのうち最初の %1 個を表示しています。残りは検索で見つけてください。"
+
+#, kde-format
 msgctxt "@info %1 a partner's name, %2 seconds"
 msgid ""
 "The fit %1 started has ended after %2 s; its procedure goes to the project "
@@ -2239,9 +2372,65 @@ msgstr ""
 "います。「元に戻す」で、配置された分を取り消せます。"
 
 #, kde-format
+msgctxt "@info %1 is what the font renderer said, in its own words"
+msgid "The font renderer says: %1"
+msgstr "フォントレンダラーの出力: %1"
+
+#, kde-format
+msgctxt "@info %1 a font, %2 this machine's version, %3 the project's version"
+msgid ""
+"The font “%1” on this machine is another version (%2) than the one this "
+"project was made with (%3). It is drawn with this machine's, and the texts "
+"may look different."
+msgstr "このマシンのフォント「%1」は、このプロジェクトを作ったときのもの (%3) とは別のバージョン (%2) です。このマシンのフォントで描かれ、テキストの見た目が変わることがあります。"
+
+#, kde-format
+msgctxt "@info %1 a number, %2 a font's name"
+msgid ""
+"The font “%2” is not on this machine, and %1 text of this project is drawn "
+"with it. The project keeps no record of where the font came from. Nothing is "
+"fetched, and no other font is drawn in its place."
+msgid_plural ""
+"The font “%2” is not on this machine, and %1 texts of this project are drawn "
+"with it. The project keeps no record of where the font came from. Nothing is "
+"fetched, and no other font is drawn in its place."
+msgstr[0] "フォント「%2」はこのマシンになく、このプロジェクトのテキスト %1 個がこのフォントで描かれます。プロジェクトにはフォントの出どころの記録がありません。何もダウンロードせず、代わりに別のフォントで描くこともしません。"
+
+#, kde-format
+msgctxt ""
+"@info %1 a number, %2 a font's family and style, %3 its PostScript name, %4 "
+"its file, %5 who made it, %6 its licence class"
+msgid ""
+"The font “%2” is not on this machine, and %1 text of this project is drawn "
+"with it. The project was made with it: PostScript name %3, file %4, made by: "
+"%5; its licence class: %6. Nothing is fetched, and no other font is drawn in "
+"its place."
+msgid_plural ""
+"The font “%2” is not on this machine, and %1 texts of this project are drawn "
+"with it. The project was made with it: PostScript name %3, file %4, made by: "
+"%5; its licence class: %6. Nothing is fetched, and no other font is drawn in "
+"its place."
+msgstr[0] "フォント「%2」はこのマシンになく、このプロジェクトのテキスト %1 個がこのフォントで描かれます。プロジェクトはこのフォントで作られました: PostScript 名 %3、ファイル %4、作者: %5、ライセンスの種類: %6。何もダウンロードせず、代わりに別のフォントで描くこともしません。"
+
+#, kde-format
+msgctxt "@info %1 the seed's name, %2 a number of bytes"
+msgid ""
+"The glyph is placed as the seed “%1”, on a page of its own: a black Flat and "
+"under it a Text of the one glyph, %2 bytes. A procedure takes it through a "
+"Load operator named “%1”."
+msgstr "グリフをシード「%1」として専用のページに置きました。黒い Flat と、その下にこのグリフ 1 つの Text、%2 バイトです。プロシージャは「%1」という名前の Load オペレーターで取り込みます。"
+
+#, kde-format
 msgctxt "@option:check"
 msgid "The joint's colour from its darkest line"
 msgstr "目地の色を最も暗い線から取る"
+
+#, kde-format
+msgctxt "@info %1 is a file"
+msgid ""
+"The list of this machine's fonts could not be written to “%1”. Until then no "
+"text is drawn."
+msgstr "このマシンのフォント一覧を「%1」に書き込めませんでした。それまでテキストは描かれません。"
 
 #, kde-format
 msgctxt "@info:credit"
@@ -2373,6 +2562,11 @@ msgstr ""
 msgctxt "@option:check"
 msgid "The picture tiles"
 msgstr "画像はタイル状に繰り返す"
+
+#, kde-format
+msgctxt "@info"
+msgid "The pictures are drawn without their texts, as you chose."
+msgstr "選択どおり、画像はテキストなしで描かれます。"
 
 #, kde-format
 msgctxt "@info"
@@ -2520,6 +2714,11 @@ msgstr ""
 "バイト文字 (Latin-1) で保持するため、この文字は扱えません。"
 
 #, kde-format
+msgctxt "@label:listbox %1 a font"
+msgid "The texts that name “%1” are drawn with:"
+msgstr "「%1」を指定しているテキストを描くフォント:"
+
+#, kde-format
 msgctxt "@info:tooltip"
 msgid ""
 "The texture itself, or the texture on a lit sphere, plane or cube with its "
@@ -2529,15 +2728,6 @@ msgstr ""
 "テクスチャそのもの、または光を当てた球、平面、立方体に貼ったテクスチャ (レ"
 "リーフ付き)。物体の上では、プレビューは 3D シーンです。3D 画面ではそれぞれの"
 "目に専用のカメラがあり、物体は画面の位置に立ちます。"
-
-#, kde-format
-msgctxt "@info"
-msgid ""
-"The two eyes are made from the picture and its depth map by the edition's "
-"shared library, its own way: for this layout it takes no other choice yet."
-msgstr ""
-"2 つの目は、画像とその深度マップから、エディションの共有ライブラリーがそれ自"
-"身の方法で作ります。このレイアウトでは、まだほかの選択を受け付けません。"
 
 #, kde-format
 msgctxt "@info"
@@ -2583,6 +2773,26 @@ msgstr ""
 "す。3D には、Stereo KWin デスクトップのように、左右の目それぞれに画像を表示す"
 "るデスクトップが必要です。そこでは、ディスプレイ設定で画面の 3D を有効にしま"
 "す。"
+
+#, kde-format
+msgctxt "@info"
+msgid "This machine's font folders were read again: %1 font."
+msgid_plural "This machine's font folders were read again: %1 fonts."
+msgstr[0] "このマシンのフォントフォルダーを読み直しました: フォント %1 個。"
+
+#, kde-format
+msgctxt "@info %1 is what the core said"
+msgid ""
+"This machine's fonts are not listed: %1. “Look for Fonts Again” lists them."
+msgstr "このマシンのフォントは一覧にありません: %1。「フォントをもう一度探す」で一覧を作ります。"
+
+#, kde-format
+msgctxt "@info"
+msgid ""
+"This machine's fonts could not be listed: the program that lists them (wz "
+"fontindex) is not installed beside the editor, or did not finish. Until then "
+"no text is drawn."
+msgstr "このマシンのフォントを一覧にできませんでした。一覧を作るプログラム (wz fontindex) がエディターの隣にインストールされていないか、終了しませんでした。それまでテキストは描かれません。"
 
 #, kde-format
 msgctxt "@info"
@@ -2677,6 +2887,10 @@ msgid "Two procedures, one for each eye"
 msgstr "2 つのプロシージャ (片目に 1 つずつ)"
 
 #, kde-format
+msgid "U+%1 is not a character"
+msgstr "U+%1 は文字ではありません"
+
+#, kde-format
 msgctxt "@action:button undo the step that is compared"
 msgid "Undo This Step"
 msgstr "このステップを元に戻す"
@@ -2685,6 +2899,14 @@ msgstr "このステップを元に戻す"
 msgctxt "@item a step's state"
 msgid "Undone"
 msgstr "取り消し済み"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"Unmarked, a Text operator is drawn with its font; a font that is not on this "
+"machine is said by name, and nothing is drawn in its place. Marked, every "
+"Text operator hands its input on undrawn, and the preview says how many did."
+msgstr "チェックを外すと、Text オペレーターはそのフォントで描かれます。このマシンにないフォントは名前で知らせ、代わりのものは何も描きません。チェックすると、すべての Text オペレーターは入力を描かずに渡し、プレビューがその数を示します。"
 
 #, kde-format
 msgctxt "@info:tooltip"
@@ -2856,6 +3078,16 @@ msgstr ""
 "%1x%2 の画像は作成中に約 %3 MB 必要で、描画はすでに %4 MB 使っています。制限"
 "は %5 MB です"
 
+#, kde-format
+msgid "a Text is drawn with a font of this machine, and %1"
+msgstr "Text はこのマシンのフォントで描かれますが、%1"
+
+msgid ""
+"a Text is drawn with a font of this machine, and no font index was named: "
+"make one with \"wz fontindex\" and name it with --fonts or SWZ_FONTINDEX "
+"(the editor makes its own)"
+msgstr "Text はこのマシンのフォントで描かれますが、フォントインデックスが指定されていません。\"wz fontindex\" で作成し、--fonts または SWZ_FONTINDEX で指定してください (エディターは自分で作成します)"
+
 msgid "a change needs an open step, so that it has an author and can be undone"
 msgstr ""
 "変更には開いたステップが必要です。作成者を持ち、元に戻せるようにするためです"
@@ -2920,6 +3152,16 @@ msgid "a placed procedure needs a name"
 msgstr "配置するプロシージャには名前が必要です"
 
 #, kde-format
+msgid ""
+"a seed fills %1 of the picture's side; it must be above 0.01 and at most 4"
+msgstr "シードは画像の一辺の %1 を占めます。0.01 より大きく 4 以下でなければなりません"
+
+#, kde-format
+msgid ""
+"a seed's picture has a side that is a power of two from 16 to 4096, not %1"
+msgstr "シードの画像の一辺は 16 から 4096 までの 2 のべき乗です。%1 ではありません"
+
+#, kde-format
 msgid "a spline counts %1 channels, more than the file can hold"
 msgstr "スプラインのチャンネル数が %1 で、ファイルに収まる数を超えています"
 
@@ -2952,6 +3194,10 @@ msgstr "ステップには作成者の名前が必要です"
 
 msgid "a stereo photograph as the source needs the photograph's file name"
 msgstr "ステレオ写真を元にするには、写真のファイル名が必要です"
+
+#, kde-format
+msgid "a text of %1 bytes is longer than the packed graph holds (65535)"
+msgstr "%1 バイトのテキストは、パックされたグラフが保持できる長さ (65535) を超えています"
 
 #, kde-format
 msgid ""
@@ -3029,6 +3275,10 @@ msgid "eight procedures, two across and four down"
 msgstr "八つのプロシージャ (横に二つ、縦に四つ)"
 
 #, kde-format
+msgid "flags 0x%1 hold bits werkkzeug3's Text does not have"
+msgstr "フラグ 0x%1 には werkkzeug3 の Text にないビットが含まれています"
+
+#, kde-format
 msgctxt "@info how many procedures a picture gets"
 msgid "four procedures, one for each quarter"
 msgstr "四つのプロシージャ (四分の一ごとに一つ)"
@@ -3094,6 +3344,10 @@ msgstr "%1 行目: \"%2\" はワードではありません"
 #, kde-format
 msgid "line %1: %2 %3: %4 values, the operator takes %5"
 msgstr "%1 行目: %2 %3: 値が %4 個、オペレーターが受け取るのは %5 個"
+
+#, kde-format
+msgid "line %1: %2 %3: only a Text has strings in quotes"
+msgstr "%1 行目: %2 %3: 引用符で囲んだ文字列を持つのは Text だけです"
 
 #, kde-format
 msgid "line %1: %2 %3: takes %4 input(s), the graph gives %5"
@@ -3252,6 +3506,12 @@ msgid "line %1: %2: \"%3\" is not a whole number"
 msgstr "%1 行目: %2: \"%3\" は整数ではありません"
 
 #, kde-format
+msgid ""
+"line %1: %2: Text version %3 is not known (the tenth value is 2 for any "
+"font, any character; werkkzeug3's own Text has nine values)"
+msgstr "%1 行目: %2: Text のバージョン %3 は不明です (任意のフォント・任意の文字では 10 番目の値が 2 です。werkkzeug3 自身の Text は値が 9 個です)"
+
+#, kde-format
 msgid "line %1: %2: more than %3 inputs"
 msgstr "%1 行目: %2: 入力が %3 個を超えています"
 
@@ -3288,6 +3548,12 @@ msgid "line %1: a chan line outside a spline"
 msgstr "%1 行目: chan 行がスプラインの外にあります"
 
 #, kde-format
+msgid ""
+"line %1: a font line holds %2 values in quotes, each of at most %3 bytes, "
+"and a text has at most %4 font lines"
+msgstr "%1 行目: font 行は引用符で囲んだ値を %2 個持ち、各値は最大 %3 バイトです。テキストが持てる font 行は最大 %4 行です"
+
+#, kde-format
 msgid "line %1: a page line wants the page's name in quotes"
 msgstr "%1 行目: page 行には引用符で囲んだページ名が必要です"
 
@@ -3308,8 +3574,18 @@ msgid "line %1: a string ends in a backslash"
 msgstr "%1 行目: 文字列がバックスラッシュで終わっています"
 
 #, kde-format
+msgid ""
+"line %1: a string in quotes is not written as JSON writes one (UTF-8; the "
+"escapes are \\\" \\\\ \\n \\r \\t and \\u with four hexadecimal digits)"
+msgstr "%1 行目: 引用符で囲んだ文字列が JSON の書き方になっていません (UTF-8。エスケープは \\\" \\\\ \\n \\r \\t と、16 進 4 桁の \\u です)"
+
+#, kde-format
 msgid "line %1: a string in quotes is wanted, not %2"
 msgstr "%1 行目: 引用符で囲んだ文字列が必要で、%2 ではありません"
+
+#, kde-format
+msgid "line %1: a string is longer than %2 bytes"
+msgstr "%1 行目: 文字列が %2 バイトを超えています"
 
 #, kde-format
 msgid "line %1: a tail line holds one run of hexadecimal digits"
@@ -3415,6 +3691,10 @@ msgid "line %1: more than %2 operators"
 msgstr "%1 行目: オペレーターが %2 個を超えています"
 
 #, kde-format
+msgid "line %1: more than %2 strings in quotes"
+msgstr "%1 行目: 引用符で囲んだ文字列が %2 個を超えています"
+
+#, kde-format
 msgid "line %1: more than %2 words"
 msgstr "%1 行目: ワードが %2 個を超えています"
 
@@ -3491,6 +3771,12 @@ msgid "line %1: version %2; werkkzeug3 has %3 to %4"
 msgstr "%1 行目: バージョン %2。werkkzeug3 は %3 から %4 です"
 
 #, kde-format
+msgid ""
+"line %1: werkkzeug3's own Text holds 8-bit text, and U+%2 is not one byte; "
+"give the Text twelve values (version 2) for any character"
+msgstr "%1 行目: werkkzeug3 自身の Text は 8 ビットのテキストを保持し、U+%2 は 1 バイトではありません。任意の文字を使うには Text に 12 個の値 (バージョン 2) を与えてください"
+
+#, kde-format
 msgid "lit %1: no operator has that name"
 msgstr "lit %1: その名前のオペレーターはありません"
 
@@ -3524,6 +3810,10 @@ msgstr "musl"
 msgid "new size %1, %2 is outside 0..14"
 msgstr "新しいサイズ %1, %2 は 0..14 の範囲外です"
 
+#, kde-format
+msgid "no Text of the document names the font \"%1\""
+msgstr "ドキュメントのどの Text もフォント \"%1\" を指定していません"
+
 msgid "no step is open"
 msgstr "開いているステップはありません"
 
@@ -3534,6 +3824,11 @@ msgstr "待っている提案はありません"
 msgctxt "@info no operator is named for this yet"
 msgid "not named yet"
 msgstr "まだ指定されていません"
+
+#, kde-format
+msgctxt "@info a value a font does not state"
+msgid "not stated"
+msgstr "記載なし"
 
 msgid "nothing is wrong with it"
 msgstr "問題はありません"
@@ -3563,6 +3858,10 @@ msgstr "オペレーター #%1 (%2): 入力 %3 がそれより上で定義され
 msgid "operator #%1 (%2): takes %3 input(s), the graph gives %4"
 msgstr ""
 "オペレーター #%1 (%2): 入力を %3 個受け取りますが、グラフは %4 個渡しています"
+
+#, kde-format
+msgid "operator #%1 is a Text and the packed graph carries no strings"
+msgstr "オペレーター #%1 は Text ですが、パックされたグラフに文字列がありません"
 
 #, kde-format
 msgid "operator #%1: the number %2 is not an operator"
@@ -3934,6 +4233,10 @@ msgstr ""
 "サイズの指数 %1 と %2 は 0..13 の範囲外です (一辺 1 から 8192 ピクセル)"
 
 #, kde-format
+msgid "space %1 around letters is outside 0..1024"
+msgstr "文字のまわりの余白 %1 は 0..1024 の範囲外です"
+
+#, kde-format
 msgid "takes %1 input(s) and has %2"
 msgstr "入力を %1 個受け取りますが、%2 個あります"
 
@@ -3959,6 +4262,11 @@ msgid ""
 "the PNG's stereo mark (sTER) or its width is not as the specification asks"
 msgstr ""
 "PNG のステレオのマーク (sTER) または幅が、仕様の求めるとおりではありません"
+
+msgid ""
+"the Text names no font: choose one (the glyph browser lists this machine's "
+"fonts)"
+msgstr "Text にフォントが指定されていません。選んでください (グリフブラウザーにこのマシンのフォントの一覧があります)"
 
 msgid "the bytes are neither typed text nor a packed graph (STG2)"
 msgstr ""
@@ -4017,6 +4325,10 @@ msgstr ""
 msgid "the document is version %1; werkkzeug3 reads %2 to %3"
 msgstr ""
 "ドキュメントはバージョン %1 です。werkkzeug3 が読めるのは %2 から %3 です"
+
+#, kde-format
+msgid "the document names %1 fonts; there is no font %2"
+msgstr "ドキュメントは %1 個のフォントを指定しています。フォント %2 はありません"
 
 #, kde-format
 msgid "the document says it is %1 words long, and no \">>>>\" stands there"
@@ -4260,6 +4572,15 @@ msgstr ""
 "たは 16 ビットを扱います"
 
 #, kde-format
+msgid "the file's fonts are written in form %1; this program reads form %2"
+msgstr "ファイルのフォントは形式 %1 で書かれています。このプログラムが読むのは形式 %2 です"
+
+msgid ""
+"the file's fonts part is damaged: its values do not fill it as its length "
+"says"
+msgstr "ファイルのフォント部分が壊れています。値が、長さの示すとおりに収まっていません"
+
+#, kde-format
 msgid ""
 "the file's picture depth is written in form %1; this program reads form %2"
 msgstr ""
@@ -4290,14 +4611,6 @@ msgstr ""
 #, kde-format
 msgid "the fitter's answer, line %1: \"%2\" is not a word in hexadecimal"
 msgstr "フィッターの答え、%1 行目: 「%2」は 16 進数のワードではありません"
-
-#, kde-format
-msgid ""
-"the fitter's answer, line %1: %2 carries a text, and placing an operator "
-"with a text is not built yet"
-msgstr ""
-"フィッターの答え、%1 行目: %2 はテキストを持っていますが、テキストを持つオペ"
-"レーターの配置はまだ作られていません"
 
 #, kde-format
 msgid "the fitter's answer, line %1: %2 does not make a picture"
@@ -4359,13 +4672,54 @@ msgid "the fitter's answer, line %1: the name %2 is used twice"
 msgstr "フィッターの答え、%1 行目: 名前 %2 が 2 回使われています"
 
 #, kde-format
+msgid ""
+"the fitter's answer, line %1: the texts of %2 are not what a Text holds: at "
+"most %3, each as whole bytes in hexadecimal, %4 bytes in all"
+msgstr "フィッターの応答、%1 行目: %2 のテキストは Text が保持する形ではありません。最大 %3 個、それぞれ 16 進の完全なバイト列、合計 %4 バイトまでです"
+
+#, kde-format
 msgid "the fitter's answer, line %1: there is no operator %2 in this program"
 msgstr ""
 "フィッターの答え、%1 行目: このプログラムにオペレーター %2 はありません"
 
-msgid "the font renderer (the Text operator) is not built into this version"
-msgstr ""
-"フォントレンダラー (Text オペレーター) はこのバージョンに組み込まれていません"
+#, kde-format
+msgid "the font \"%1\" has no glyph for U+%2"
+msgstr "フォント \"%1\" には U+%2 のグリフがありません"
+
+#, kde-format
+msgid "the font \"%1\" is not on this machine"
+msgstr "フォント \"%1\" はこのマシンにありません"
+
+#, kde-format
+msgid ""
+"the font \"%1\" is not on this machine, and the document keeps no record of "
+"where it came from. Choose another font for the text, or install the font "
+"and look for fonts again"
+msgstr "フォント \"%1\" はこのマシンになく、ドキュメントにはその出どころの記録がありません。テキストに別のフォントを選ぶか、フォントをインストールしてフォントをもう一度探してください"
+
+#, kde-format
+msgid ""
+"the font %1 %2 is not on this machine. The document was made with it: "
+"PostScript name %3, file %4 (SHA-256 %5), by %6; its licence class: %7. "
+"Nothing is fetched and no other font is drawn in its place: choose another "
+"font for the text, or install this font and look for fonts again"
+msgstr "フォント %1 %2 はこのマシンにありません。ドキュメントはこのフォントで作られました: PostScript 名 %3、ファイル %4 (SHA-256 %5)、作者 %6、ライセンスの種類: %7。何もダウンロードせず、代わりに別のフォントで描くこともしません。テキストに別のフォントを選ぶか、このフォントをインストールしてフォントをもう一度探してください"
+
+#, kde-format
+msgid "the font file %1 cannot be read"
+msgstr "フォントファイル %1 を読めません"
+
+#, kde-format
+msgid "the font's name is too long: %1"
+msgstr "フォントの名前が長すぎます: %1"
+
+#, kde-format
+msgid "the glyph form is 0 (the richest the font holds) to 5, not %1"
+msgstr "グリフの形式は 0 (フォントが持つ最も豊かな形式) から 5 までです。%1 ではありません"
+
+#, kde-format
+msgid "the glyph of U+%1 in \"%2\" has no ink: there is nothing to place"
+msgstr "\"%2\" の U+%1 のグリフにはインクがありません。配置するものがありません"
 
 #, kde-format
 msgid "the graph has %1 operators; the portable forms hold %2"
@@ -4442,7 +4796,9 @@ msgstr "素材ビューが合わない値で求められました"
 msgid ""
 "the material view's relief is read 0 (by the rule), 1 (from the picture's "
 "brightness) or 2 (from its alpha), not %1"
-msgstr "素材ビューのレリーフの読み取り元は 0 (規則による)、1 (画像の明るさ)、2 (画像のアルファ) です。%1 ではありません"
+msgstr ""
+"素材ビューのレリーフの読み取り元は 0 (規則による)、1 (画像の明るさ)、2 (画像"
+"のアルファ) です。%1 ではありません"
 
 #, kde-format
 msgid ""
@@ -4512,6 +4868,9 @@ msgid "the packed graph counts %1 operators; the form holds %2"
 msgstr ""
 "パックされたグラフのオペレーター数は %1 です。この形式が保持できるのは %2 個"
 "です"
+
+msgid "the packed graph ends inside its strings or its fonts"
+msgstr "パックされたグラフが文字列またはフォントの途中で終わっています"
 
 #, kde-format
 msgid "the packed graph ends inside operator #%1"
@@ -4669,8 +5028,13 @@ msgid "the text is empty"
 msgstr "テキストが空です"
 
 #, kde-format
-msgid "the text rule is 0 (refuse) or 1 (hand on), not %1"
-msgstr "テキスト規則は 0 (拒否) か 1 (渡す) で、%1 ではありません"
+msgid "the text rule is 0 (draw) or 1 (hand on), not %1"
+msgstr "テキストの規則は 0 (描く) か 1 (渡す) です。%1 ではありません"
+
+msgid ""
+"the text's size is outside what this program draws: a font height above 0 "
+"and at most 64 pictures, a character width of 0 to 64 pictures"
+msgstr "テキストの大きさが、このプログラムが描ける範囲の外です。フォントの高さは 0 より大きく画像 64 枚分まで、文字の幅は画像 0 から 64 枚分までです"
 
 #, kde-format
 msgctxt "@info %1 width, %2 height, %3 seconds"
@@ -4699,6 +5063,10 @@ msgstr "ウェーブレットには偶数の辺が必要ですが、画像は %1
 #, kde-format
 msgid "there is no class number %1; the table has %2"
 msgstr "クラス番号 %1 はありません。表には %2 個あります"
+
+#, kde-format
+msgid "there is no font %1; the font index holds %2"
+msgstr "フォント %1 はありません。フォントインデックスには %2 個あります"
 
 #, kde-format
 msgid "there is no operator %1"
@@ -4833,15 +5201,6 @@ msgstr ""
 #, kde-format
 msgctxt "@info %1 is a file"
 msgid ""
-"“%1” needs nothing written: an MPO file says itself which picture is which "
-"eye's, and you chose no swap for it."
-msgstr ""
-"「%1」には何も書き込む必要がありません。MPO ファイルは、どの画像がどちらの目"
-"のものかを自分で示しており、あなたは入れ替えを選んでいません。"
-
-#, kde-format
-msgctxt "@info %1 is a file"
-msgid ""
 "“%1” now carries its stereo mark itself, and read back it gives the same two "
 "eyes. The correction kept for it in this program is no longer needed and was "
 "forgotten."
@@ -4873,3 +5232,116 @@ msgid ""
 msgstr ""
 "「%1」を書き込みましたが、読み戻すと、書き出したステレオ画像ではありませんで"
 "した。このファイルは信用せず、もう一度書き出してください。"
+
+#, kde-format
+#~ msgctxt "@info"
+#~ msgid ""
+#~ "%1 Text operator handed its input on undrawn: the Text operator comes "
+#~ "with a later version."
+#~ msgid_plural ""
+#~ "%1 Text operators handed their input on undrawn: the Text operator comes "
+#~ "with a later version."
+#~ msgstr[0] ""
+#~ "%1 個の Text オペレーターが入力を描かずに渡しました。Text オペレーターは今"
+#~ "後のバージョンで対応します。"
+
+#, kde-format
+#~ msgctxt "@info"
+#~ msgid ""
+#~ "A JPEG file's stereo mark is looked for in files whose name ends in .jps: "
+#~ "give the file that name and save the correction again."
+#~ msgstr ""
+#~ "JPEG ファイルのステレオマークは、名前が .jps で終わるファイルで探されま"
+#~ "す。ファイルにその名前を付けて、もう一度補正を保存してください。"
+
+#~ msgid ""
+#~ "Text is not built yet: it needs the font renderer that comes with a later "
+#~ "version"
+#~ msgstr ""
+#~ "Text はまだ組み込まれていません。今後のバージョンで入るフォントレンダラー"
+#~ "が必要です"
+
+#, kde-format
+#~ msgctxt "@info:tooltip"
+#~ msgid ""
+#~ "The Text operator comes with a later version. Unmarked, a texture that "
+#~ "has one is not drawn, and that is said. Marked, a Text operator hands its "
+#~ "input on undrawn, and the preview says how many did."
+#~ msgstr ""
+#~ "Text オペレーターは今後のバージョンで対応します。オフの場合、Text を含むテ"
+#~ "クスチャは描かれず、その旨が表示されます。オンの場合、Text オペレーターは"
+#~ "入力を描かずに渡し、プレビューにその数が表示されます。"
+
+#, kde-format
+#~ msgctxt "@info %1 is a file"
+#~ msgid ""
+#~ "The correction for “%1” was not written into the file: a JPEG file's own "
+#~ "stereo mark holds two eyes side by side, one over the other, or in "
+#~ "alternating rows, and this picture is packed another way. The file is "
+#~ "untouched, and your correction stays kept for it in this program."
+#~ msgstr ""
+#~ "「%1」の補正はファイルに書き込まれませんでした。JPEG ファイル自身のステレ"
+#~ "オマークが表せるのは、サイドバイサイド、上下、または行交互の 2 つの目で、"
+#~ "この画像は別の方法でパックされています。ファイルは変更されておらず、補正は"
+#~ "このプログラムにそのファイル用として保存されたままです。"
+
+#, kde-format
+#~ msgctxt "@info %1 is a file"
+#~ msgid ""
+#~ "The correction for “%1” was not written into the file: an MPO file holds "
+#~ "two whole pictures, one for each eye, and its own mark says only which is "
+#~ "which. A packing chosen by hand has no place in it. The file is "
+#~ "untouched, and your correction stays kept for it in this program."
+#~ msgstr ""
+#~ "「%1」の補正はファイルに書き込まれませんでした。MPO ファイルは目ごとに 1 "
+#~ "枚ずつ、2 枚の完全な画像を持ち、そのマークはどちらがどちらかを示すだけで"
+#~ "す。手で選んだパッキングを入れる場所はありません。ファイルは変更されておら"
+#~ "ず、補正はこのプログラムにそのファイル用として保存されたままです。"
+
+#, kde-format
+#~ msgctxt "@info %1 is a file, %2 a number"
+#~ msgid ""
+#~ "The correction for “%1” was not written into the file: its two pictures "
+#~ "should each carry a number that says whose eye's it is, and %2 such "
+#~ "numbers were found. The file is untouched, and your correction stays kept "
+#~ "for it in this program."
+#~ msgstr ""
+#~ "「%1」の補正はファイルに書き込まれませんでした。2 枚の画像はそれぞれ、どち"
+#~ "らの目のものかを示す番号を持つはずですが、そのような番号は %2 個見つかりま"
+#~ "した。ファイルは変更されておらず、補正はこのプログラムにそのファイル用とし"
+#~ "て保存されたままです。"
+
+#, kde-format
+#~ msgctxt "@info"
+#~ msgid ""
+#~ "The two eyes are made from the picture and its depth map by the edition's "
+#~ "shared library, its own way: for this layout it takes no other choice yet."
+#~ msgstr ""
+#~ "2 つの目は、画像とその深度マップから、エディションの共有ライブラリーがそれ"
+#~ "自身の方法で作ります。このレイアウトでは、まだほかの選択を受け付けません。"
+
+#, kde-format
+#~ msgid ""
+#~ "the fitter's answer, line %1: %2 carries a text, and placing an operator "
+#~ "with a text is not built yet"
+#~ msgstr ""
+#~ "フィッターの答え、%1 行目: %2 はテキストを持っていますが、テキストを持つオ"
+#~ "ペレーターの配置はまだ作られていません"
+
+#~ msgid "the font renderer (the Text operator) is not built into this version"
+#~ msgstr ""
+#~ "フォントレンダラー (Text オペレーター) はこのバージョンに組み込まれていま"
+#~ "せん"
+
+#, kde-format
+#~ msgid "the text rule is 0 (refuse) or 1 (hand on), not %1"
+#~ msgstr "テキスト規則は 0 (拒否) か 1 (渡す) で、%1 ではありません"
+
+#, kde-format
+#~ msgctxt "@info %1 is a file"
+#~ msgid ""
+#~ "“%1” needs nothing written: an MPO file says itself which picture is "
+#~ "which eye's, and you chose no swap for it."
+#~ msgstr ""
+#~ "「%1」には何も書き込む必要がありません。MPO ファイルは、どの画像がどちらの"
+#~ "目のものかを自分で示しており、あなたは入れ替えを選んでいません。"
