@@ -202,8 +202,9 @@ int fontMissing(MainWindow *w, const QString &)
     KMessageWidget *fm = w->fontMessage();
     check(QStringLiteral("the window says which font is missing: its family and style, its PostScript name, its file, whose work it is, its licence class, and that nothing is drawn in its place"),
           waitFor([&] { return fm->isVisible(); }, 5000) && fm->messageType() == KMessageWidget::Error && fm->text().contains(QStringLiteral("Font Awesome 7 Free Solid")) && fm->text().contains(rec.postscript) && fm->text().contains(QStringLiteral("fa-solid-900.ttf"))
-              && fm->text().contains(rec.licence) && doc->fonts().constFirst().state == 3,
+              && fm->text().contains(Fonts::licenceShown(rec.licence)) && doc->fonts().constFirst().state == 3,
           fm->text());
+    check(QStringLiteral("a licence class that is words is said in the window's language"), QLocale().language() == QLocale::English || !fm->text().contains(QStringLiteral("not stated in the font")), fm->text());
     out << "said: " << fm->text() << "\n";
     check(QStringLiteral("its three choices are buttons: Choose Another Font, Look for Fonts Again, Draw Without the Texts"), messageButton(fm, w->chooseFontAction()) && messageButton(fm, w->lookForFontsAction()) && messageButton(fm, w->drawWithoutTextAction())
               && !messageButton(fm, w->takeFontAction()));

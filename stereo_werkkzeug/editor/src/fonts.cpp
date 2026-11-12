@@ -166,6 +166,23 @@ QList<FontView> Fonts::list() const
     return all;
 }
 
+QString Fonts::licenceShown(const QString &licenceClass)
+{
+    if (licenceClass.isEmpty() || licenceClass == QLatin1String("not stated in the font")) {
+        return i18nc("@info a font's licence class", "not stated in the font");
+    }
+    if (licenceClass == QLatin1String("personal use only")) {
+        return i18nc("@info a font's licence class", "personal use only");
+    }
+    if (licenceClass == QLatin1String("public-domain")) {
+        return i18nc("@info a font's licence class", "public domain");
+    }
+    if (licenceClass == QLatin1String("other (the font's own words)")) {
+        return i18nc("@info a font's licence class", "other (see the font's own words)");
+    }
+    return licenceClass;
+}
+
 QList<KnownFont> Fonts::knownDrawingFonts(const QList<FontView> &have)
 {
     // The fonts of drawings the edition's font collection found (ORDER 508, its themed fonts), each with the

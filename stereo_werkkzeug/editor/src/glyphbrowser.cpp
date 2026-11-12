@@ -125,7 +125,7 @@ void GlyphBrowser::reload()
         }
         auto *item = new QStandardItem(f.key);
         item->setData(f.index, fontRole);
-        item->setToolTip(i18nc("@info:tooltip %1 a licence class, %2 a number, %3 a number", "Licence class: %1. %2 characters, %3 of them drawings.", f.licenceClass, QLocale().toString(f.chars), QLocale().toString(f.drawings)));
+        item->setToolTip(i18nc("@info:tooltip %1 a licence class, %2 a number, %3 a number", "Licence class: %1. %2 characters, %3 of them drawings.", Fonts::licenceShown(f.licenceClass), QLocale().toString(f.chars), QLocale().toString(f.drawings)));
         model->appendRow(item);
     }
     const QList<KnownFont> known = Fonts::knownDrawingFonts(m_list);
@@ -227,7 +227,7 @@ void GlyphBrowser::showFont()
         m_pending << shown;
         ++shown;
     }
-    QString about = i18nc("@info %1 a font, %2 its version, %3 a licence class, %4 and %5 numbers", "%1, %2. Licence class, as the font states it: %3. %4 characters, %5 of them drawings.", f.key, f.version, f.licenceClass, QLocale().toString(f.chars),
+    QString about = i18nc("@info %1 a font, %2 its version, %3 a licence class, %4 and %5 numbers", "%1, %2. Licence class, as the font states it: %3. %4 characters, %5 of them drawings.", f.key, f.version, Fonts::licenceShown(f.licenceClass), QLocale().toString(f.chars),
                           QLocale().toString(f.drawings));
     const QString by = !f.designer.isEmpty() ? f.designer : f.copyright;
     if (!by.isEmpty()) {

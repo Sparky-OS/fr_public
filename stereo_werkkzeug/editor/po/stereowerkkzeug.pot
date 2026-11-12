@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: stereowerkkzeug\n"
 "Report-Msgid-Bugs-To: https://github.com/Sparky-OS/sparky-stereo-os/issues\n"
-"POT-Creation-Date: 2026-11-12 17:22+0000\n"
+"POT-Creation-Date: 2026-11-12 20:33+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3556,6 +3556,11 @@ msgctxt "@info a value a font does not state"
 msgid "not stated"
 msgstr ""
 
+#, kde-format
+msgctxt "@info a font's licence class"
+msgid "not stated in the font"
+msgstr ""
+
 msgid "nothing is wrong with it"
 msgstr ""
 
@@ -3772,6 +3777,11 @@ msgstr ""
 msgid "operators with a binary object cannot be added yet"
 msgstr ""
 
+#, kde-format
+msgctxt "@info a font's licence class"
+msgid "other (see the font's own words)"
+msgstr ""
+
 msgid "out of memory for a binary object"
 msgstr ""
 
@@ -3887,6 +3897,11 @@ msgid "page %1: version %2 has no splines"
 msgstr ""
 
 #, kde-format
+msgctxt "@info a font's licence class"
+msgid "personal use only"
+msgstr ""
+
+#, kde-format
 msgctxt "a step's label in the journal"
 msgid "pictures of 16 bits a channel"
 msgstr ""
@@ -3894,6 +3909,11 @@ msgstr ""
 #, kde-format
 msgctxt "a step's label in the journal"
 msgid "pictures of 8 bits a channel"
+msgstr ""
+
+#, kde-format
+msgctxt "@info a font's licence class"
+msgid "public domain"
 msgstr ""
 
 #, kde-format

@@ -48,6 +48,9 @@ public:
     QList<FontView> list() const;
     /// The fonts of drawings of the edition's collection that are not among `have`.
     static QList<KnownFont> knownDrawingFonts(const QList<FontView> &have);
+    /// A licence class as the window shows it: the core's classes are licences' own short names (OFL, MIT, ...),
+    /// and four of them are words, which are said in the person's language.
+    static QString licenceShown(const QString &licenceClass);
     int count() const;
 
 Q_SIGNALS:

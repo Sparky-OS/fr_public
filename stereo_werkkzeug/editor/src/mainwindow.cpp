@@ -447,7 +447,7 @@ void MainWindow::showFonts()
             ? i18ncp("@info %1 a number, %2 a font's family and style, %3 its PostScript name, %4 its file, %5 who made it, %6 its licence class",
                      "The font “%2” is not on this machine, and %1 text of this project is drawn with it. The project was made with it: PostScript name %3, file %4, made by: %5; its licence class: %6. Nothing is fetched, and no other font is drawn in its place.",
                      "The font “%2” is not on this machine, and %1 texts of this project are drawn with it. The project was made with it: PostScript name %3, file %4, made by: %5; its licence class: %6. Nothing is fetched, and no other font is drawn in its place.",
-                     int(missing->uses), missing->family + QLatin1Char(' ') + missing->style, orNotStated(missing->postscript), orNotStated(missing->file), orNotStated(by.left(120)), orNotStated(missing->licence))
+                     int(missing->uses), missing->family + QLatin1Char(' ') + missing->style, orNotStated(missing->postscript), orNotStated(missing->file), orNotStated(by.left(120)), Fonts::licenceShown(missing->licence))
             : i18ncp("@info %1 a number, %2 a font's name",
                      "The font “%2” is not on this machine, and %1 text of this project is drawn with it. The project keeps no record of where the font came from. Nothing is fetched, and no other font is drawn in its place.",
                      "The font “%2” is not on this machine, and %1 texts of this project are drawn with it. The project keeps no record of where the font came from. Nothing is fetched, and no other font is drawn in its place.", int(missing->uses), missing->key);
