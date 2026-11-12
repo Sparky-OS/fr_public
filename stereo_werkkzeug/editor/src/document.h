@@ -122,6 +122,13 @@ public:
     bool setStereo(const StereoView &values, const QString &label);
     /// What the drawing process needs to draw the project's two eyes (side by side, the left eye first).
     bool stereoJob(quint32 eyeWidth, QByteArray *job, QString *refusal) const;
+    /// What the drawing process needs to draw the material view of operator `id`: the texture on a lit sphere
+    /// (0), plane (1) or cube (2) with its relief, seen by two cameras (or by one, in the middle).
+    bool materialJob(quint32 id, int shape, bool twoCameras, int eyeWidth, int eyeHeight, double yaw, double pitch, QByteArray *job, QString *refusal) const;
+    /// The bits of each channel of the pictures the project gives: 8 or 16.
+    int bits() const;
+    /// One journalled step. False, with the reason said, when the core refuses.
+    bool setBits(int bits, const QString &label);
 
     /// Tries a place without taking it: for the operator `id`, or with id 0 for a new one of `opClass` on `page`.
     PlaceTrial tryPlace(quint32 id, quint32 opClass, int page, int x, int y, int width) const;

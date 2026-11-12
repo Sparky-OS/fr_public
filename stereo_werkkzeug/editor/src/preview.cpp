@@ -245,7 +245,26 @@ void Preview::start()
         Q_EMIT settled();
         return;
     }
-    m_drawing.start(graph, m_memoryMb, m_seconds, m_textHandsOn, m_canvas);
+    m_drawing.start(graph, m_memoryMb, m_seconds, m_textHandsOn, m_canvas, m_doc->bits());
+}
+
+void Preview::setShownOn(int shape)
+{
+    if (shape == m_shape) {
+        return;
+    }
+    m_shape = shape;
+    m_soon.start();
+}
+
+void Preview::turnObject(double yaw, double pitch)
+{
+    m_yaw += yaw;
+    m_yaw -= std::floor(m_yaw);
+    m_pitch = qBound(-0.2, m_pitch + pitch, 0.2);
+    if (m_shape >= 0) {
+        startEyes();
+    }
 }
 
 void Preview::finished(const Drawn &d)
@@ -257,20 +276,30 @@ void Preview::finished(const Drawn &d)
     }
     say(QString());
     m_image = d.image();
+    m_texture = m_image;
+    m_bitsDrawn = d.bits;
     m_checksum = d.checksum;
     m_seconds_taken = d.seconds;
     m_sum->setText(m_checksum);
     m_sum->setCursorPosition(0);
     m_facts_text = i18ncp("@info %2 width, %3 height, %4 seconds; %1 operators", "%2 × %3 pixels, %1 operator, %4 s", "%2 × %3 pixels, %1 operators, %4 s", int(d.ops), QString::number(d.width), QString::number(d.height),
                           QLocale().toString(d.seconds, 'f', 3));
+    if (d.bits == 16) {
+        // said, not passed over: where the chain is narrower than the project's pictures
+        m_facts_text += QLatin1Char('\n') + i18nc("@info", "16 bits a channel (the operators hold 15). This window shows 8; saved and exported pictures keep 16.");
+    }
     if (d.textHandedOn != 0) {
         m_facts_text += QLatin1Char('\n')
             + i18ncp("@info", "%1 Text operator handed its input on undrawn: the Text operator comes with a later version.", "%1 Text operators handed their input on undrawn: the Text operator comes with a later version.", int(d.textHandedOn));
     }
-    m_view->setImage(m_image);
+    if (m_shape < 0) {
+        m_view->setImage(m_image);
+    }
     showFacts();
     startEyes();
-    Q_EMIT settled();
+    if (m_shape < 0) {
+        Q_EMIT settled();
+    }
 }
 
 void Preview::set3D(bool on)
@@ -301,6 +330,9 @@ bool Preview::shownInStereo() const
 
 bool Preview::showsStereoPicture() const
 {
+    if (m_shape >= 0 && shownOperator() != 0 && !(m_photo->isChecked() && m_photo->isEnabled())) {
+        return true; // the texture on an object is a scene with two eyes, whatever the project is
+    }
     const StereoView st = m_doc->stereo();
     if (st.kind == SWZ_STEREO_NONE) {
         return false;
@@ -327,6 +359,26 @@ void Preview::startEyes()
         return;
     }
     const StereoView st = m_doc->stereo();
+    if (m_shape >= 0 && !(m_photo->isChecked() && m_photo->isEnabled())) {
+        // the texture on an object: one world, two cameras. With 3D off, or on a desktop that takes no stereo
+        // declaration, one camera in the middle draws the one picture the window shows.
+        QByteArray job;
+        QString refusal;
+        const bool two = m_3d && StereoArea::isPrepared(window());
+        const int largest = m_view->largestEye();
+        const int side = largest > 0 ? qMin(largest, 1024) : 768;
+        if (!m_doc->materialJob(shownOperator(), m_shape, two, side, side, m_yaw, m_pitch, &job, &refusal)) {
+            m_left = QImage();
+            m_right = QImage();
+            m_eyesRefusal = refusal;
+            say(refusal);
+            showEyes();
+            Q_EMIT settled();
+            return;
+        }
+        m_eyesDrawing.start(job, m_memoryMb, m_seconds, m_textHandsOn, m_canvas, m_doc->bits());
+        return;
+    }
     if (st.kind == SWZ_STEREO_PHOTOGRAPH && (st.first == 0 || st.second == 0)) {
         // the procedures are still to be made: the photograph's eyes alone
         m_left = QImage();
@@ -345,7 +397,7 @@ void Preview::startEyes()
         showEyes();
         return;
     }
-    m_eyesDrawing.start(job, m_memoryMb, m_seconds, m_textHandsOn, m_canvas);
+    m_eyesDrawing.start(job, m_memoryMb, m_seconds, m_textHandsOn, m_canvas, m_doc->bits());
 }
 
 void Preview::eyesFinished(const Drawn &d)
@@ -358,6 +410,19 @@ void Preview::eyesFinished(const Drawn &d)
         const QImage both = d.image();
         m_left = both.copy(0, 0, int(d.width / 2), int(d.height));
         m_right = both.copy(int(d.width / 2), 0, int(d.width / 2), int(d.height));
+    }
+    if (m_shape >= 0 && !(m_photo->isChecked() && m_photo->isEnabled())) {
+        if (d.ok) {
+            // what the window itself shows is the scene too: the left camera's picture (the one camera's, in 2D)
+            m_image = m_left;
+            m_view->setImage(m_image);
+            m_facts_text = i18nc("@info %1 width, %2 height, %3 seconds", "the texture on an object, each eye %1 × %2 pixels, %3 s", QString::number(m_left.width()), QString::number(m_left.height()), QLocale().toString(d.seconds, 'f', 3));
+            if (d.bits == 16) {
+                m_facts_text += QLatin1Char('\n') + i18nc("@info", "16 bits a channel (the operators hold 15). This window shows 8; saved and exported pictures keep 16.");
+            }
+        } else {
+            say(d.refusal);
+        }
     }
     showEyes();
     Q_EMIT settled();
@@ -407,7 +472,7 @@ void Preview::sayStereo()
     QString said;
     // 3D is marked from the start, so only a stereo project has something to say: one that is not stereo is
     // shown as it always was, on every desktop
-    if (m_3d && m_doc->stereo().kind != SWZ_STEREO_NONE) {
+    if (m_3d && (m_doc->stereo().kind != SWZ_STEREO_NONE || m_shape >= 0)) {
         const StereoArea::Desktop desk = StereoArea::desktop();
         if (desk == StereoArea::Desktop::NotWayland || desk == StereoArea::Desktop::NoProtocol) {
             said = i18nc("@info", "This desktop takes no stereo declaration, so the preview stays 2D. 3D needs a desktop that shows each eye its own picture, as the Stereo KWin desktop does; there, Display Settings turn a screen's 3D on.");
@@ -447,6 +512,10 @@ void Preview::showFacts()
     if (m_view->shownInStereo()) {
         const QSize eye = m_view->eyeSizeShown();
         text += i18nc("@info added to the line that says the size the picture is shown at; %1 width, %2 height", "; in 3D, each eye %1 × %2", QString::number(eye.width()), QString::number(eye.height()));
+        if (m_bitsDrawn == 16) {
+            text += QLatin1Char('\n') + (m_view->stereoBitsShown() == 16 ? i18nc("@info", "The desktop takes the 3D picture with 16 bits a channel.")
+                                                                         : i18nc("@info", "The desktop takes no 16-bit picture here, so the 3D picture is handed over with 8 bits a channel."));
+        }
     }
     m_facts->setText(text);
 }

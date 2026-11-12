@@ -73,8 +73,10 @@ void PictureView::setEyes(const QImage &left, const QImage &right)
         m_left = QImage();
         m_right = QImage();
     } else {
-        m_left = left.convertToFormat(QImage::Format_RGB32);
-        m_right = right.convertToFormat(QImage::Format_RGB32);
+        // eyes of 16 bits a channel stay so on their way to the desktop
+        m_deep = left.depth() == 64;
+        m_left = left.convertToFormat(m_deep ? QImage::Format_RGBX64 : QImage::Format_RGB32);
+        m_right = right.convertToFormat(m_deep ? QImage::Format_RGBX64 : QImage::Format_RGB32);
     }
     ++m_serial;
     if (m_left.isNull() && !m_stereoFailure.isEmpty()) {
@@ -165,8 +167,29 @@ void PictureView::updateStereo()
                 + QByteArray::number(ch) + ' ' + QByteArray::number(k) + ' ' + QByteArray::number(inWindow.x()) + ' ' + QByteArray::number(inWindow.y()) + ' '
                 + QByteArray::number(inWindow.width()) + ' ' + QByteArray::number(inWindow.height());
             if (key != m_composedKey || !m_area->shown()) {
-                QImage eyes(2 * ew, eh, QImage::Format_RGB32);
-                for (int e = 0; e < 2; ++e) {
+                QImage eyes(2 * ew, eh, m_deep ? QImage::Format_RGBX64 : QImage::Format_RGB32);
+                for (int e = 0; e < 2 && m_deep; ++e) {
+                    // the same copying and the same mean of k by k pixels, on samples of 16 bits
+                    const QImage &eye = e ? m_right : m_left;
+                    for (int y = 0; y < eh; ++y) {
+                        QRgba64 *out = reinterpret_cast<QRgba64 *>(eyes.scanLine(y)) + e * ew;
+                        for (int x = 0; x < ew; ++x) {
+                            quint64 r = 0, g = 0, b = 0;
+                            for (int j = 0; j < k; ++j) {
+                                const QRgba64 *in = reinterpret_cast<const QRgba64 *>(eye.constScanLine((y0 + y * k + j) % h));
+                                for (int i = 0; i < k; ++i) {
+                                    const QRgba64 c = in[(x0 + x * k + i) % w];
+                                    r += c.red();
+                                    g += c.green();
+                                    b += c.blue();
+                                }
+                            }
+                            const quint64 n = quint64(k) * quint64(k);
+                            out[x] = QRgba64::fromRgba64(quint16((r + n / 2) / n), quint16((g + n / 2) / n), quint16((b + n / 2) / n), 0xffff);
+                        }
+                    }
+                }
+                for (int e = 0; e < 2 && !m_deep; ++e) {
                     const QImage &eye = e ? m_right : m_left;
                     for (int y = 0; y < eh; ++y) {
                         QRgb *out = reinterpret_cast<QRgb *>(eyes.scanLine(y)) + e * ew;
@@ -199,6 +222,7 @@ void PictureView::updateStereo()
                 }
                 const bool ok = m_area->show(top->windowHandle(), inWindow, eyes);
                 m_stereoShown = ok;
+                m_stereoBits = ok ? m_area->bitsShown() : 8;
                 if (ok) {
                     m_composedKey = key;
                     m_eyeShown = QSize(ew, eh);

@@ -42,6 +42,10 @@ QString piece(const QByteArray &b, qsizetype *at)
 
 QImage Drawn::image() const
 {
+    if (ok && bits == 16 && rgba.size() == qsizetype(width) * height * 8) {
+        // sixteen bits a channel: Qt's RGBA64 holds the samples in the machine's own byte order, as they came
+        return QImage(reinterpret_cast<const uchar *>(rgba.constData()), int(width), int(height), int(width) * 8, QImage::Format_RGBA64).copy();
+    }
     if (!ok || rgba.size() != qsizetype(width) * height * 4) {
         return QImage();
     }
@@ -94,7 +98,7 @@ void Drawing::stop()
     }
 }
 
-void Drawing::start(const QByteArray &graph, int memoryMb, double seconds, bool textHandsOn, int canvas)
+void Drawing::start(const QByteArray &graph, int memoryMb, double seconds, bool textHandsOn, int canvas, int bits)
 {
     stop();
     const QString path = program();
@@ -111,6 +115,9 @@ void Drawing::start(const QByteArray &graph, int memoryMb, double seconds, bool 
     }
     if (canvas > 0) {
         args << QStringLiteral("--canvas") << QString::number(canvas);
+    }
+    if (bits == 16) {
+        args << QStringLiteral("--bits") << QStringLiteral("16");
     }
     m_stoppedByLimit = false;
     m_seconds = seconds;
@@ -150,9 +157,12 @@ void Drawing::ended(int exitCode, bool crashed)
     } else if (crashed) {
         d.refusal = i18nc("@info", "The operator code crashed while drawing. It ran in a process of its own, so the project and the window are unharmed.");
         d.refusalEnglish = QStringLiteral("The operator code crashed while drawing. It ran in a process of its own, so the project is unharmed.");
-    } else if (exitCode == 0 && (out.startsWith("SWZP") || out.startsWith("SWZS")) && out.size() >= 52) {
-        // "SWZS": the two eyes of a stereo job, with four more numbers before the picture's bytes
-        const qsizetype head = out.startsWith("SWZS") ? 52 : 36;
+    } else if (exitCode == 0 && (out.startsWith("SWZP") || out.startsWith("SWZS") || out.startsWith("SWP6") || out.startsWith("SWS6")) && out.size() >= 52) {
+        // "SWZS": the two eyes of a stereo job, with four more numbers before the picture's bytes;
+        // "SWP6" and "SWS6": the same at 16 bits a channel, two bytes a sample
+        const bool pair = out.startsWith("SWZS") || out.startsWith("SWS6");
+        d.bits = out.startsWith("SWP6") || out.startsWith("SWS6") ? 16 : 8;
+        const qsizetype head = pair ? 52 : 36;
         d.width = u32(out, 4);
         d.height = u32(out, 8);
         d.ops = u32(out, 12);
@@ -165,7 +175,7 @@ void Drawing::ended(int exitCode, bool crashed)
             std::memcpy(&d.behindPx, out.constData() + 44, 4);
             std::memcpy(&d.frontPx, out.constData() + 48, 4);
         }
-        if (qint64(out.size()) - head != qint64(d.width) * d.height * 4 || d.width == 0 || d.height == 0) {
+        if (qint64(out.size()) - head != qint64(d.width) * d.height * (d.bits == 16 ? 8 : 4) || d.width == 0 || d.height == 0) {
             d.refusal = i18nc("@info", "The drawing program's answer is not a whole picture.");
             d.refusalEnglish = QStringLiteral("The drawing program's answer is not a whole picture.");
         } else {

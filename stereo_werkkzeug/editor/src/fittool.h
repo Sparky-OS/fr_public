@@ -9,6 +9,7 @@
 
 #include "document.h"
 #include "drawing.h"
+#include "fitoptions.h"
 #include "fitrun.h"
 
 #include <QElapsedTimer>
@@ -49,12 +50,21 @@ public:
     /// eye's first), or the reason in English.
     using PartnerDone = std::function<void(bool ok, const QString &refusalEnglish, const QString &name, const QList<QByteArray> &scripts)>;
     /// The same fit started by a partner: nothing is placed here, the answers go to `done`.
-    void startForPartner(const QString &partner, bool photograph, const QString &name, const PartnerDone &done);
+    /// `ask` is what the partner asked of the fit, as the core checked it (swz-fit's arguments).
+    void startForPartner(const QString &partner, bool photograph, const QString &name, const QStringList &ask, const PartnerDone &done);
+
+    /// What the person asks of the next fit (how many procedures, a result laid underneath, the fitter's choices).
+    FitOptions options() const { return m_options; }
+    void setOptions(const FitOptions &options);
 
     // for a look from outside (the proofs)
     QPushButton *chooseButton() const { return m_choose; }
     QPushButton *photographButton() const { return m_usePhoto; }
     QPushButton *startButton() const { return m_start; }
+    QPushButton *optionsButton() const { return m_optionsButton; }
+    QLabel *optionsLabel() const { return m_optionsSaid; }
+    /// What the last fit asked of the fitter (swz-fit's arguments).
+    QStringList lastAsk() const { return m_ask; }
     QPushButton *stopButton() const { return m_stop; }
     QListWidget *stepList() const { return m_steps; }
     QPlainTextEdit *notes() const { return m_notes; }
@@ -82,6 +92,8 @@ Q_SIGNALS:
     /// The fit ended (placed, refused or stopped).
     void settled();
     void chooseAsked();
+    /// The person asks for the choices' dialog (the window opens it).
+    void optionsAsked();
 
 private:
     void begin(const QList<QImage> &pictures);
@@ -125,6 +137,10 @@ private:
     double m_seconds = 30;
     QString m_procedureSum;
 
+    FitOptions m_options;
+    QStringList m_ask;          // what this fit asks of the fitter
+    QPushButton *m_optionsButton;
+    QLabel *m_optionsSaid;
     QLabel *m_pictureLabel;
     QPushButton *m_choose;
     QPushButton *m_usePhoto;

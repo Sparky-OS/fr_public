@@ -68,6 +68,17 @@ public:
     void setLargestEye(int pixels);
     /// The two eyes of the project's stereo photograph, as its reader gave them (null images when there is none).
     void setPhotograph(const QImage &left, const QImage &right);
+    /// What the picture is shown on: -1 the texture itself (the first setting), 0 a lit sphere, 1 a plane, 2 a
+    /// cube with the texture and its relief. On an object the preview is a real 3D scene, drawn with two cameras
+    /// where the desktop takes a stereo declaration and 3D is on, with one camera otherwise.
+    void setShownOn(int shape);
+    int shownOn() const { return m_shape; }
+    /// Turns the object: parts of a whole turn about its upright axis and about the axis across.
+    void turnObject(double yaw, double pitch);
+    double objectYaw() const { return m_yaw; }
+    double objectPitch() const { return m_pitch; }
+    /// The bits of a channel of the picture last drawn (8 or 16), and whether the desktop took the 3D picture at them.
+    int bitsDrawn() const { return m_bitsDrawn; }
     /// True while what the preview shows is in 3D.
     bool shownInStereo() const;
     /// The two eyes the preview shows or would show in 3D, as they were drawn; null when the picture has one view.
@@ -127,4 +138,8 @@ private:
     QImage m_photoLeft, m_photoRight;
     QString m_eyesRefusal;
     QString m_stereoSaid;
+    int m_shape = -1;
+    double m_yaw = 0.08, m_pitch = 0.06;
+    QImage m_texture;               // the texture itself, kept while an object is shown
+    int m_bitsDrawn = 8;
 };

@@ -39,6 +39,7 @@
 #include "core.h"
 #include "document.h"
 #include "fittool.h"
+#include "fitoptions.h"
 #include "mainwindow.h"
 #include "oppalette.h"
 #include "pagecanvas.h"
@@ -64,6 +65,8 @@
 #include <QDBusMessage>
 #include <QDBusUnixFileDescriptor>
 #include <QDialog>
+#include <cmath>
+#include <QImageReader>
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QFileInfo>
@@ -1863,6 +1866,7 @@ int partner(MainWindow *w, const QString &fr, const QString &scenario, const QSt
 }
 #include "stereo-scenarios.inc"
 #include "fit-scenarios.inc"
+#include "m8-scenarios.inc"
 }
 
 int main(int argc, char **argv)
@@ -1915,7 +1919,7 @@ int main(int argc, char **argv)
                                    QStringLiteral("show-ask"), QStringLiteral("partner-draws"), QStringLiteral("desktop"), QStringLiteral("stereo-relief"),
                                    QStringLiteral("stereo-pair"), QStringLiteral("stereo-refused"), QStringLiteral("stereo-photo"), QStringLiteral("stereo-examples"),
                                    QStringLiteral("fit-tool"), QStringLiteral("fit-photo"), QStringLiteral("fit-partner"), QStringLiteral("fit-partner-suggest"), QStringLiteral("stereo-partner"),
-                                   QStringLiteral("corrections"), QStringLiteral("panel-fits"), QStringLiteral("fit-real")}
+                                   QStringLiteral("corrections"), QStringLiteral("panel-fits"), QStringLiteral("fit-real"), QStringLiteral("material"), QStringLiteral("depth16"), QStringLiteral("fit-options")}
                            .contains(scenario);
     if (scenario.startsWith(QLatin1String("fit-partner")) || scenario == QLatin1String("stereo-partner")) {
         KConfigGroup group = KSharedConfig::openConfig()->group(QStringLiteral("Partners"));
@@ -1976,6 +1980,12 @@ int main(int argc, char **argv)
         stereoPhoto(window, fr);
     } else if (scenario == QLatin1String("stereo-examples")) {
         stereoExamples(window, fr);
+    } else if (scenario == QLatin1String("material")) {
+        materialView(window, fr);
+    } else if (scenario == QLatin1String("depth16")) {
+        depthSixteen(window, fr);
+    } else if (scenario == QLatin1String("fit-options")) {
+        fitOptions(window, fr);
     } else if (scenario == QLatin1String("open-edit")) {
         openEdit(window, fr);
     } else if (scenario == QLatin1String("build")) {

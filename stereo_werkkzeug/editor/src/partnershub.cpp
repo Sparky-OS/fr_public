@@ -391,7 +391,7 @@ void PartnersHub::drain()
             handle(socket, line);
             m_busy = false;
             const QString tool = QJsonDocument::fromJson(line).object().value(QLatin1String("tool")).toString();
-            if (tool == QLatin1String("draw_texture") || tool == QLatin1String("draw_stereo") || tool == QLatin1String("fit_picture")) {
+            if (tool == QLatin1String("draw_texture") || tool == QLatin1String("draw_stereo") || tool == QLatin1String("draw_material") || tool == QLatin1String("fit_picture")) {
                 m_heldByDrawMs = qMax(m_heldByDrawMs, held.elapsed());
             } else if (held.elapsed() > m_heldMs && m_askDialog.isNull()) { // the person's own time to answer is not the tool's
                 m_heldMs = held.elapsed();
@@ -515,7 +515,7 @@ void PartnersHub::handleDraw(QLocalSocket *socket, const QString &partner, const
     connect(drawing, &Drawing::finished, this, [this, socket, partner, args, id, generation](const Drawn &d) {
         drawEnded(socket, partner, args, id, generation, d);
     });
-    drawing->start(graph, m_memoryMb, m_seconds, begun.text_rule != 0, m_canvas);
+    drawing->start(graph, m_memoryMb, m_seconds, begun.text_rule != 0, m_canvas, int(swz_bits(m_doc->handle())));
 }
 
 void PartnersHub::drawEnded(QLocalSocket *socket, const QString &partner, const QByteArray &args, quint32 id, quint32 generation, const Drawn &d)
@@ -540,6 +540,7 @@ void PartnersHub::drawEnded(QLocalSocket *socket, const QString &partner, const 
         picture.text_handed_on = d.textHandedOn;
         picture.seconds = d.seconds;
         picture.peak_bytes = d.peakBytes;
+        picture.bits = quint32(d.bits);
         swz_partner_answer_t out{};
         const int rc = swz_partner_draw_end(m_doc->handle(), &hostHolder.host, partner.toUtf8().constData(), args.constData(), size_t(args.size()), id, &picture, &out);
         if (rc != 0) {
@@ -557,11 +558,13 @@ void PartnersHub::drawEnded(QLocalSocket *socket, const QString &partner, const 
 }
 
 // draw_stereo: the two eyes are drawn by swz-draw from the stereo job of this moment, like the preview's.
-void PartnersHub::handleStereo(QLocalSocket *socket, const QString &partner, const QByteArray &args)
+void PartnersHub::handleStereo(QLocalSocket *socket, const QString &partner, const QByteArray &args, bool material)
 {
     const Host hostHolder(this);
     swz_partner_draw_t begun{};
-    const int rc = swz_partner_stereo_begin(m_doc->handle(), &hostHolder.host, partner.toUtf8().constData(), args.constData(), size_t(args.size()), &begun);
+    // draw_material is drawn the same way from its own job: the texture on an object, seen by two cameras
+    const int rc = material ? swz_partner_material_begin(m_doc->handle(), &hostHolder.host, partner.toUtf8().constData(), args.constData(), size_t(args.size()), &begun)
+                            : swz_partner_stereo_begin(m_doc->handle(), &hostHolder.host, partner.toUtf8().constData(), args.constData(), size_t(args.size()), &begun);
     if (rc != 0) {
         answer(socket, true, rc == 2 ? QByteArray("The call's arguments are not a JSON object.") : QByteArray("The editor ran out of memory for the answer."), QByteArray());
         return;
@@ -576,7 +579,7 @@ void PartnersHub::handleStereo(QLocalSocket *socket, const QString &partner, con
     const quint32 generation = m_doc->generation();
     auto *drawing = new Drawing(this);
     m_draws.insert(socket, drawing);
-    connect(drawing, &Drawing::finished, this, [this, socket, partner, args, generation](const Drawn &d) {
+    connect(drawing, &Drawing::finished, this, [this, socket, partner, args, generation, material](const Drawn &d) {
         Drawing *under = m_draws.value(socket);
         if (!under) {
             return; // the partner left meanwhile
@@ -586,7 +589,7 @@ void PartnersHub::handleStereo(QLocalSocket *socket, const QString &partner, con
         if (!d.ok) {
             answer(socket, true, d.refusalEnglish.toUtf8(), QByteArray());
         } else if (generation != m_doc->generation() || !m_doc->isOpen()) {
-            answer(socket, true, "The person opened another project while the two eyes were being drawn; call draw_stereo again.", QByteArray());
+            answer(socket, true, "The person opened another project while the two eyes were being drawn; call the tool again.", QByteArray());
         } else {
             const Host holder(this);
             swz_pair_t pair{};
@@ -597,12 +600,15 @@ void PartnersHub::handleStereo(QLocalSocket *socket, const QString &partner, con
             pair.pair.text_handed_on = d.textHandedOn;
             pair.pair.seconds = d.seconds;
             pair.pair.peak_bytes = d.peakBytes;
+            pair.pair.bits = quint32(d.bits);
             pair.eye_width = d.eyeWidth != 0 ? d.eyeWidth : d.width / 2;
             pair.cut = d.cut;
             pair.behind_px = d.behindPx;
             pair.front_px = d.frontPx;
             swz_partner_answer_t out{};
-            if (swz_partner_stereo_end(m_doc->handle(), &holder.host, partner.toUtf8().constData(), args.constData(), size_t(args.size()), &pair, &out) != 0) {
+            const int ended = material ? swz_partner_material_end(m_doc->handle(), &holder.host, partner.toUtf8().constData(), args.constData(), size_t(args.size()), &pair, &out)
+                                       : swz_partner_stereo_end(m_doc->handle(), &holder.host, partner.toUtf8().constData(), args.constData(), size_t(args.size()), &pair, &out);
+            if (ended != 0) {
                 answer(socket, true, "The editor ran out of memory for the answer.", QByteArray());
             } else {
                 answer(socket, out.refused != 0, QByteArray(out.text, qsizetype(out.text_len)), out.png_base64 ? QByteArray(out.png_base64, qsizetype(out.png_base64_len)) : QByteArray());
@@ -615,7 +621,7 @@ void PartnersHub::handleStereo(QLocalSocket *socket, const QString &partner, con
         m_heldByDrawMs = qMax(m_heldByDrawMs, held.elapsed());
         QTimer::singleShot(0, this, &PartnersHub::drain);
     });
-    drawing->start(job, m_memoryMb, m_seconds, begun.text_rule != 0, m_canvas);
+    drawing->start(job, m_memoryMb, m_seconds, begun.text_rule != 0, m_canvas, int(swz_bits(m_doc->handle())));
 }
 
 // fit_picture: the fitter runs in the window's Fit tool, on the picture the person chose; what it finds is laid
@@ -643,7 +649,7 @@ void PartnersHub::handleFit(QLocalSocket *socket, const QString &partner, const 
     const QString name = partner.isEmpty() ? i18nc("a partner that gave no name", "an unnamed partner") : partner;
     m_waiting.insert(socket);
     log(i18nc("@info activity line", "%1 started the fitter on the picture you chose.", name));
-    m_fitTool->startForPartner(name, begun.which == SWZ_FIT_PHOTOGRAPH, QString::fromLatin1(begun.name), [this, socket, partner, args, generation](bool ok, const QString &refusalEnglish, const QString &fitName, const QList<QByteArray> &scripts) {
+    m_fitTool->startForPartner(name, begun.which == SWZ_FIT_PHOTOGRAPH, QString::fromLatin1(begun.name), FitOptions::fromPartner(begun.args, begun.args_len), [this, socket, partner, args, generation](bool ok, const QString &refusalEnglish, const QString &fitName, const QList<QByteArray> &scripts) {
         if (!m_waiting.contains(socket)) {
             return; // the partner left meanwhile
         }
@@ -716,8 +722,8 @@ void PartnersHub::handle(QLocalSocket *socket, const QByteArray &line)
         handleDraw(socket, partner, args); // answered when the picture is there; the window goes on meanwhile
         return;
     }
-    if (tool == QLatin1String("draw_stereo")) {
-        handleStereo(socket, partner, args); // the two eyes are drawn the same way, outside the window's thread
+    if (tool == QLatin1String("draw_stereo") || tool == QLatin1String("draw_material")) {
+        handleStereo(socket, partner, args, tool == QLatin1String("draw_material")); // the two eyes are drawn the same way, outside the window's thread
         return;
     }
     if (tool == QLatin1String("fit_picture")) {

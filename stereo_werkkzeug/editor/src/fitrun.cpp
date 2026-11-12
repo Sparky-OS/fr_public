@@ -107,7 +107,7 @@ void FitRun::fail(const QString &refusal, const QString &english)
     Q_EMIT finished(false, refusal, english);
 }
 
-void FitRun::start(const QImage &square)
+void FitRun::start(const QImage &square, const QStringList &ask)
 {
     stop();
     m_steps.clear();
@@ -131,7 +131,7 @@ void FitRun::start(const QImage &square)
         fail(i18nc("@info", "The picture could not be written for the fitter: no room in the folder for temporary files."), QStringLiteral("The picture could not be written for the fitter."));
         return;
     }
-    QStringList args;
+    QStringList args = ask;
     if (full.width() > 512) {
         args << QStringLiteral("--full") << fullPath;
     }

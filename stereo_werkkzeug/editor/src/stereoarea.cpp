@@ -37,11 +37,21 @@ struct Link {
     wl_subcompositor *subcompositor = nullptr;
     wl_shm *shm = nullptr;
     wp_viewporter *viewporter = nullptr;
+    bool deepFormat = false; // wl_shm offers xbgr16161616: 16 bits a channel
     bool announced = false; // the compositor offers kde_stereo_content_manager_v1
     bool started = false;   // the declaration library took it
     int error = 0;
     StereoArea::Desktop state = StereoArea::Desktop::NotWayland;
 };
+
+// what buffer formats the compositor takes through wl_shm (wl_shm.format, sent once for each)
+void onShmFormat(void *data, wl_shm *, uint32_t format)
+{
+    if (format == WL_SHM_FORMAT_XBGR16161616) {
+        static_cast<Link *>(data)->deepFormat = true;
+    }
+}
+const wl_shm_listener shmListener = {onShmFormat};
 
 void onGlobal(void *data, wl_registry *registry, uint32_t name, const char *interface, uint32_t version)
 {
@@ -52,6 +62,7 @@ void onGlobal(void *data, wl_registry *registry, uint32_t name, const char *inte
         l->subcompositor = static_cast<wl_subcompositor *>(wl_registry_bind(registry, name, &wl_subcompositor_interface, 1));
     } else if (!strcmp(interface, wl_shm_interface.name)) {
         l->shm = static_cast<wl_shm *>(wl_registry_bind(registry, name, &wl_shm_interface, 1));
+        wl_shm_add_listener(l->shm, &shmListener, l);
     } else if (!strcmp(interface, wp_viewporter_interface.name)) {
         l->viewporter = static_cast<wp_viewporter *>(wl_registry_bind(registry, name, &wp_viewporter_interface, 1));
     } else if (!strcmp(interface, "kde_stereo_content_manager_v1")) {
@@ -86,6 +97,7 @@ Link &link()
     wl_proxy_wrapper_destroy(wrapper);
     wl_registry_add_listener(l.registry, &registryListener, &l);
     wl_display_roundtrip_queue(l.display, l.queue);
+    wl_display_roundtrip_queue(l.display, l.queue); // once more: wl_shm says its formats after it is bound
     if (!l.announced || !l.compositor || !l.subcompositor || !l.shm || !l.viewporter) {
         l.state = StereoArea::Desktop::NoProtocol;
         return l;
@@ -139,6 +151,7 @@ public:
 };
 
 struct Buffer {
+    bool deep = false; // 16 bits a channel
     wl_buffer *buffer = nullptr;
     uchar *data = nullptr;
     size_t size = 0;
@@ -162,9 +175,9 @@ void dropBuffer(Buffer &b)
     b = {};
 }
 
-bool makeBuffer(Buffer &b, Link &l, const QSize &pixels)
+bool makeBuffer(Buffer &b, Link &l, const QSize &pixels, bool deep)
 {
-    const int stride = pixels.width() * 4;
+    const int stride = pixels.width() * (deep ? 8 : 4);
     const size_t size = size_t(stride) * size_t(pixels.height());
     const int fd = memfd_create("stereowerkkzeug-eyes", MFD_CLOEXEC);
     if (fd < 0) {
@@ -181,7 +194,10 @@ bool makeBuffer(Buffer &b, Link &l, const QSize &pixels)
     }
     wl_shm_pool *pool = wl_shm_create_pool(l.shm, fd, int(size));
     close(fd);
-    b.buffer = wl_shm_pool_create_buffer(pool, 0, pixels.width(), pixels.height(), stride, WL_SHM_FORMAT_XRGB8888);
+    // 16 bits a channel: red, green, blue and an unused fourth, each two bytes, the low byte first; that is
+    // wl_shm's xbgr16161616 and the bytes of Qt's RGBX64 on this machine
+    b.buffer = wl_shm_pool_create_buffer(pool, 0, pixels.width(), pixels.height(), stride, deep ? WL_SHM_FORMAT_XBGR16161616 : WL_SHM_FORMAT_XRGB8888);
+    b.deep = deep;
     wl_shm_pool_destroy(pool);
     wl_proxy_set_queue(reinterpret_cast<wl_proxy *>(b.buffer), l.queue);
     wl_buffer_add_listener(b.buffer, &bufferListener, &b);
@@ -193,6 +209,7 @@ bool makeBuffer(Buffer &b, Link &l, const QSize &pixels)
 }
 
 struct StereoArea::Private {
+    int bits = 8;
     QPointer<QWindow> window;
     wl_surface *parent = nullptr;
     wl_surface *surface = nullptr;
@@ -256,6 +273,11 @@ bool StereoArea::shown() const
     return d->shown;
 }
 
+int StereoArea::bitsShown() const
+{
+    return d->shown ? d->bits : 8;
+}
+
 QString StereoArea::failure() const
 {
     return d->failure;
@@ -302,6 +324,8 @@ bool StereoArea::show(QWindow *window, const QRect &rect, const QImage &eyes)
         hide();
         return false;
     }
+    // 16 bits a channel go to the desktop as they are where it offers a buffer format that holds them
+    const bool deep = eyes.depth() == 64 && l.deepFormat;
     auto *native = window->nativeInterface<QNativeInterface::Private::QWaylandWindow>();
     wl_surface *parent = native ? native->surface() : nullptr;
     if (!parent) {
@@ -344,10 +368,10 @@ bool StereoArea::show(QWindow *window, const QRect &rect, const QImage &eyes)
         if (b.busy) {
             continue;
         }
-        if (b.buffer && b.pixels != eyes.size()) {
+        if (b.buffer && (b.pixels != eyes.size() || b.deep != deep)) {
             dropBuffer(b);
         }
-        if (!b.buffer && !makeBuffer(b, l, eyes.size())) {
+        if (!b.buffer && !makeBuffer(b, l, eyes.size(), deep)) {
             continue;
         }
         buffer = &b;
@@ -356,10 +380,13 @@ bool StereoArea::show(QWindow *window, const QRect &rect, const QImage &eyes)
     if (!buffer) {
         return d->shown; // every buffer is still with the compositor: the picture before stays a moment longer
     }
-    const QImage rgb = eyes.format() == QImage::Format_RGB32 ? eyes : eyes.convertToFormat(QImage::Format_RGB32);
+    const QImage::Format wanted = deep ? QImage::Format_RGBX64 : QImage::Format_RGB32;
+    const QImage rgb = eyes.format() == wanted ? eyes : eyes.convertToFormat(wanted);
+    const size_t rowBytes = size_t(rgb.width()) * (deep ? 8 : 4);
     for (int y = 0; y < rgb.height(); ++y) {
-        memcpy(buffer->data + size_t(y) * size_t(rgb.width()) * 4, rgb.constScanLine(y), size_t(rgb.width()) * 4);
+        memcpy(buffer->data + size_t(y) * rowBytes, rgb.constScanLine(y), rowBytes);
     }
+    d->bits = deep ? 16 : 8;
     // the window's surface starts at Qt's own frame, when Qt draws one
     const QRect placed = rect.translated(window->frameMargins().left(), window->frameMargins().top());
     if (placed != d->placed) {

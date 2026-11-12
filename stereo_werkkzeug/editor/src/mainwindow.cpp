@@ -136,6 +136,15 @@ MainWindow::MainWindow(QWidget *parent)
     previewDock->raise();
     m_hub->setFitTool(m_fit);
     connect(m_fit, &FitTool::chooseAsked, this, &MainWindow::chooseFitPicture);
+    connect(m_fit, &FitTool::optionsAsked, this, [this] {
+        // not modal for the whole program: the partners' socket and the previews go on behind it
+        auto *dialog = new FitOptionsDialog(m_fit->options(), this);
+        dialog->setAttribute(Qt::WA_DeleteOnClose);
+        connect(dialog, &QDialog::accepted, this, [this, dialog] {
+            m_fit->setOptions(dialog->options());
+        });
+        dialog->open();
+    });
     connect(m_fit, &FitTool::said, this, [this](const QString &sentence, bool isRefusal) {
         say(sentence, isRefusal);
     });

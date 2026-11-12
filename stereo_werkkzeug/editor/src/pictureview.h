@@ -53,6 +53,10 @@ public:
     /// 1: the declaration failed. 2: the two eyes are larger than a surface can hold.
     int stereoFailureKind() const { return m_stereoFailureKind; }
 
+    /// The bits of a channel the desktop took the 3D picture with (8 or 16).
+    int stereoBitsShown() const { return m_stereoBits; }
+    int largestEye() const { return m_largestEye; }
+
 Q_SIGNALS:
     void zoomChanged();
     /// The 3D area came, went, or failed.
@@ -87,4 +91,6 @@ private:
     int m_stereoFailureKind = 0;
     quint64 m_serial = 0;      // another number for every new pair of eyes
     QByteArray m_composedKey;  // what the surface holds now
+    bool m_deep = false;    // the two eyes have 16 bits a channel
+    int m_stereoBits = 8;
 };

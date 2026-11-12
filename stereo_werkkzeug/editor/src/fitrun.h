@@ -10,6 +10,7 @@
 #include <QList>
 #include <QObject>
 #include <QString>
+#include <QStringList>
 #include <memory>
 
 class QProcess;
@@ -44,8 +45,10 @@ public:
     /// the reason in `said` when the picture is too small.
     static QImage readable(const QImage &picture, QString *said);
 
-    /// Starts the fit of `square` (what readable() gave). A fit under way is ended first.
-    void start(const QImage &square);
+    /// Starts the fit of `square` (what readable() gave). A fit under way is ended first. `ask` is what is asked
+    /// of the fit, as swz-fit's own arguments (how many procedures, a result laid underneath, the fitter's
+    /// choices); empty for one procedure as the fitter starts.
+    void start(const QImage &square, const QStringList &ask = {});
     void stop();
     bool busy() const { return m_process != nullptr; }
     /// Where the fit program is; empty when it was not found.

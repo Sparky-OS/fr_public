@@ -61,6 +61,7 @@ add_library(swzeditor STATIC
     src/core.cpp
     src/document.cpp
     src/drawing.cpp
+    src/fitoptions.cpp
     src/fitrun.cpp
     src/fittool.cpp
     src/journalview.cpp

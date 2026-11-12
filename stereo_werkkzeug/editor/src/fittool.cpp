@@ -38,6 +38,17 @@ FitTool::FitTool(Document *doc, QWidget *parent)
     m_start = new QPushButton(QIcon::fromTheme(QStringLiteral("media-playback-start")), i18nc("@action:button", "Fit the Picture"), this);
     m_start->setObjectName(QStringLiteral("fitStart"));
     m_start->setToolTip(i18nc("@info:tooltip", "Starts the fitter on the chosen picture. It reads the picture's pixels and finds operators that draw a picture like it; what it finds is laid on a new page, where you can change every operator."));
+    m_optionsButton = new QPushButton(QIcon::fromTheme(QStringLiteral("configure")), i18nc("@action:button", "How to Fit…"), this);
+    m_optionsButton->setObjectName(QStringLiteral("fitOptions"));
+    m_optionsButton->setToolTip(i18nc("@info:tooltip", "How many procedures the picture gets (one, four, eight or sixteen), a result laid underneath, and what the fitter is asked for."));
+    m_optionsSaid = new QLabel(this);
+    m_optionsSaid->setObjectName(QStringLiteral("fitOptionsSaid"));
+    m_optionsSaid->setWordWrap(true);
+    m_optionsSaid->setText(m_options.said());
+    auto *optionsRow = new QHBoxLayout;
+    optionsRow->addWidget(m_optionsButton);
+    optionsRow->addWidget(m_optionsSaid, 1);
+    layout->addLayout(optionsRow);
     auto *startRow = new QHBoxLayout;
     startRow->addWidget(m_start, 1);
     layout->addLayout(startRow);
@@ -140,6 +151,7 @@ FitTool::FitTool(Document *doc, QWidget *parent)
 
 
     connect(m_choose, &QPushButton::clicked, this, &FitTool::chooseAsked);
+    connect(m_optionsButton, &QPushButton::clicked, this, &FitTool::optionsAsked);
     connect(m_start, &QPushButton::clicked, this, [this] {
         QString text;
         if (!startFit(false, &text)) {
@@ -253,6 +265,7 @@ void FitTool::refreshButtons()
 {
     const bool running = busy();
     m_choose->setEnabled(!running);
+    m_optionsButton->setEnabled(!running);
     m_start->setEnabled(!running && !m_picture.isNull() && m_doc->isOpen());
     const bool photo = m_doc->isOpen() && m_doc->stereo().kind == SWZ_STEREO_PHOTOGRAPH && !m_photoLeft.isNull() && !m_photoRight.isNull();
     m_usePhoto->setVisible(m_doc->isOpen() && m_doc->stereo().kind == SWZ_STEREO_PHOTOGRAPH);
@@ -360,11 +373,18 @@ bool FitTool::startFit(bool photograph, QString *said)
     }
     m_photograph = photograph;
     m_forPartner = false;
+    m_ask = m_options.arguments();
     begin(pictures);
     return true;
 }
 
-void FitTool::startForPartner(const QString &partner, bool photograph, const QString &name, const PartnerDone &done)
+void FitTool::setOptions(const FitOptions &options)
+{
+    m_options = options;
+    m_optionsSaid->setText(m_options.said());
+}
+
+void FitTool::startForPartner(const QString &partner, bool photograph, const QString &name, const QStringList &ask, const PartnerDone &done)
 {
     if (busy()) {
         done(false, QStringLiteral("A fit is already running in the person's editor; call again when it has ended."), QString(), {});
@@ -397,6 +417,7 @@ void FitTool::startForPartner(const QString &partner, bool photograph, const QSt
     m_forPartner = true;
     m_partner = partner;
     m_partnerDone = done;
+    m_ask = ask;
     begin(pictures);
 }
 
@@ -425,7 +446,7 @@ void FitTool::begin(const QList<QImage> &pictures)
 void FitTool::next()
 {
     const int which = int(m_targets.size()) - m_queue;
-    m_run.start(m_targets.at(which));
+    m_run.start(m_targets.at(which), m_ask);
     refreshButtons();
     sayProgress();
 }

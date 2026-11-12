@@ -14,8 +14,10 @@ class QProcess;
 
 struct Drawn {
     bool ok = false;
-    /// The picture: width * height * 4 bytes of red, green, blue, alpha.
+    /// The picture: red, green, blue, alpha for each of width * height pixels; one byte a sample at 8 bits, two
+    /// (the low byte first) at 16.
     QByteArray rgba;
+    int bits = 8;
     quint32 width = 0, height = 0, ops = 0, textHandedOn = 0;
     double seconds = 0;
     quint64 peakBytes = 0;
@@ -40,7 +42,8 @@ public:
 
     /// Draws a packed graph. A drawing still under way is ended first, without a word: a newer one replaced it.
     /// `canvas` is the side, in pixels, at which operators without a size of their own are drawn; 0 is 512.
-    void start(const QByteArray &graph, int memoryMb, double seconds, bool textHandsOn, int canvas = 0);
+    /// `bits` is 8 or 16 bits a channel for the picture that comes back.
+    void start(const QByteArray &graph, int memoryMb, double seconds, bool textHandsOn, int canvas = 0, int bits = 8);
     void stop();
     bool busy() const { return m_process != nullptr; }
 

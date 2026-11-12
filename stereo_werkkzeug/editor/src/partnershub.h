@@ -91,7 +91,7 @@ private:
     void drain();
     void handle(QLocalSocket *socket, const QByteArray &line);
     void handleDraw(QLocalSocket *socket, const QString &partner, const QByteArray &args);
-    void handleStereo(QLocalSocket *socket, const QString &partner, const QByteArray &args);
+    void handleStereo(QLocalSocket *socket, const QString &partner, const QByteArray &args, bool material = false);
     void handleFit(QLocalSocket *socket, const QString &partner, const QByteArray &args);
     void afterChange(const QString &partner, const QString &tool, bool refused, const QByteArray &text, quint32 appliedBefore, quint32 shownId);
     void drawEnded(QLocalSocket *socket, const QString &partner, const QByteArray &args, quint32 id, quint32 generation, const Drawn &d);

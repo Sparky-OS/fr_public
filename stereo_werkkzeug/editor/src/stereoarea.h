@@ -49,6 +49,9 @@ public:
     /// Lets the surface go, with its declaration.
     void reset();
     bool shown() const;
+    /// The bits of a channel of the picture the surface holds: 16 when `eyes` had 16 and the desktop offers a
+    /// buffer format of 16 bits a channel (wl_shm's xbgr16161616), else 8.
+    int bitsShown() const;
     /// Why the compositor's declaration failed for this surface, in the system's words; empty when nothing failed.
     QString failure() const;
 

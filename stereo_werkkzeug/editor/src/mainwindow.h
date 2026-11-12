@@ -70,6 +70,8 @@ public:
     QAction *displaySettingsAction() const { return m_displaySettings; }
     /// The size at which procedures without a size of their own are drawn (View menu).
     KSelectAction *canvasAction() const { return m_canvasAction; }
+    KSelectAction *shownOnAction() const { return m_shownOn; }
+    KSelectAction *depthAction() const { return m_depthAction; }
     static QList<int> canvasSizes();
     /// Writes the two eyes the preview shows as a stereo PNG (sTER) to a new file and reads it back. False with
     /// the reason in `said`.
@@ -126,6 +128,8 @@ private:
     KToggleAction *m_show3D = nullptr;
     KSelectAction *m_resolution = nullptr;
     KSelectAction *m_canvasAction = nullptr;
+    KSelectAction *m_shownOn = nullptr;
+    KSelectAction *m_depthAction = nullptr;
     QAction *m_displaySettings = nullptr;
     QAction *m_exportStereo = nullptr;
     QString m_shownName; // what the title says for a project without a file

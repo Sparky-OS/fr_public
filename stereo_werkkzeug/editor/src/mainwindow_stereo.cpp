@@ -95,6 +95,53 @@ void MainWindow::setupStereo()
         m_preview->setLargestEye(w);
     });
 
+    // what the preview shows the picture on: itself, or a lit object (a real 3D scene, drawn with two cameras)
+    m_shownOn = new KSelectAction(QIcon::fromTheme(QStringLiteral("draw-cuboid")), i18nc("@title:menu", "Show the Picture On"), this);
+    m_shownOn->setToolTip(i18nc("@info:tooltip", "The texture itself, or the texture on a lit sphere, plane or cube with its relief. On an object the preview is a 3D scene: on a 3D screen each eye gets its own camera, and the object stands at the screen."));
+    ac->addAction(QStringLiteral("preview_shown_on"), m_shownOn);
+    m_shownOn->addAction(i18nc("@item:inmenu what the preview shows the picture on", "The Texture Itself"));
+    m_shownOn->addAction(i18nc("@item:inmenu", "A Sphere"));
+    m_shownOn->addAction(i18nc("@item:inmenu", "A Plane"));
+    m_shownOn->addAction(i18nc("@item:inmenu", "A Cube"));
+    m_shownOn->setCurrentItem(0);
+    connect(m_shownOn, &KSelectAction::indexTriggered, this, [this](int index) {
+        m_preview->setShownOn(index - 1);
+    });
+    const struct { const char *name; QString text; const char *icon; double yaw, pitch; QKeySequence key; } turns[] = {
+        {"preview_turn_left", i18nc("@action:inmenu turn the object the picture is shown on", "Turn the Object Left"), "object-rotate-left", -1.0 / 24, 0, QKeySequence(Qt::ALT | Qt::Key_Left)},
+        {"preview_turn_right", i18nc("@action:inmenu", "Turn the Object Right"), "object-rotate-right", 1.0 / 24, 0, QKeySequence(Qt::ALT | Qt::Key_Right)},
+        {"preview_turn_up", i18nc("@action:inmenu", "Tilt the Object Up"), "go-up", 0, 1.0 / 48, QKeySequence(Qt::ALT | Qt::Key_Up)},
+        {"preview_turn_down", i18nc("@action:inmenu", "Tilt the Object Down"), "go-down", 0, -1.0 / 48, QKeySequence(Qt::ALT | Qt::Key_Down)},
+    };
+    for (const auto &t : turns) {
+        auto *turn = new QAction(QIcon::fromTheme(QLatin1String(t.icon)), t.text, this);
+        ac->addAction(QLatin1String(t.name), turn);
+        ac->setDefaultShortcut(turn, t.key);
+        const double yaw = t.yaw, pitch = t.pitch;
+        connect(turn, &QAction::triggered, this, [this, yaw, pitch] {
+            m_preview->turnObject(yaw, pitch);
+        });
+    }
+    // the bits of each channel of the project's pictures: the project's own value, a step in its journal
+    m_depthAction = new KSelectAction(i18nc("@title:menu", "Bits per Channel of the Project's Pictures"), this);
+    m_depthAction->setToolTip(i18nc("@info:tooltip", "8 bits, as werkkzeug3's textures have, or 16. At 16 the drawings, the exported stereo pictures and what partners get keep the fifteen bits the operators hold; nothing is narrowed on the way."));
+    ac->addAction(QStringLiteral("project_depth"), m_depthAction);
+    m_depthAction->addAction(i18nc("@item:inmenu bits of each colour channel", "8 Bits"));
+    m_depthAction->addAction(i18nc("@item:inmenu", "16 Bits"));
+    connect(m_depthAction, &KSelectAction::indexTriggered, this, [this](int index) {
+        const int bits = index == 1 ? 16 : 8;
+        if (m_doc->isOpen() && m_doc->bits() != bits) {
+            m_doc->setBits(bits, bits == 16 ? i18nc("a step's label in the journal", "pictures of 16 bits a channel") : i18nc("a step's label in the journal", "pictures of 8 bits a channel"));
+        }
+        m_depthAction->setCurrentItem(m_doc->bits() == 16 ? 1 : 0);
+    });
+    auto followDepth = [this] {
+        m_depthAction->setEnabled(m_doc->isOpen());
+        m_depthAction->setCurrentItem(m_doc->bits() == 16 ? 1 : 0);
+    };
+    connect(m_doc, &Document::changed, this, followDepth);
+    followDepth();
+
     m_displaySettings = new QAction(QIcon::fromTheme(QStringLiteral("preferences-desktop-display")), i18nc("@action:inmenu", "Display Settings…"), this);
     m_displaySettings->setToolTip(i18nc("@info:tooltip", "Opens the desktop's Display Settings, where each screen's 3D is turned on and its format, eye order and depth are set."));
     ac->addAction(QStringLiteral("stereo_display_settings"), m_displaySettings);
@@ -177,7 +224,11 @@ void MainWindow::exportStereo()
 
 bool MainWindow::exportStereoTo(const QString &path, QString *said)
 {
-    QImage left = m_preview->leftEye().convertToFormat(QImage::Format_RGBA8888), right = m_preview->rightEye().convertToFormat(QImage::Format_RGBA8888);
+    // eyes of 16 bits a channel are written with 16: nothing is narrowed on the way to the file
+    const bool deep = m_preview->leftEye().depth() == 64;
+    const QImage::Format format = deep ? QImage::Format_RGBA64 : QImage::Format_RGBA8888;
+    const int px = deep ? 8 : 4; // bytes of a pixel
+    QImage left = m_preview->leftEye().convertToFormat(format), right = m_preview->rightEye().convertToFormat(format);
     if (!left.isNull() && left.size() == right.size() && m_preview->view()->tiled()) {
         // as the preview shows it: three by three, each eye the nine pictures side by side, copied
         QImage l(left.size() * 3, left.format()), r(left.size() * 3, left.format());
@@ -186,7 +237,7 @@ bool MainWindow::exportStereoTo(const QString &path, QString *said)
             QImage &sheet = e ? r : l;
             for (int y = 0; y < sheet.height(); ++y) {
                 for (int k = 0; k < 3; ++k) {
-                    memcpy(sheet.scanLine(y) + qsizetype(k) * one.width() * 4, one.constScanLine(y % one.height()), size_t(one.width()) * 4);
+                    memcpy(sheet.scanLine(y) + qsizetype(k) * one.width() * px, one.constScanLine(y % one.height()), size_t(one.width()) * px);
                 }
             }
         }
@@ -202,14 +253,14 @@ bool MainWindow::exportStereoTo(const QString &path, QString *said)
         return false;
     }
     const int w = left.width(), h = left.height();
-    QByteArray pair(qsizetype(w) * 2 * h * 4, Qt::Uninitialized);
+    QByteArray pair(qsizetype(w) * 2 * h * px, Qt::Uninitialized);
     for (int y = 0; y < h; ++y) {
-        memcpy(pair.data() + qsizetype(y) * w * 8, left.constScanLine(y), size_t(w) * 4);
-        memcpy(pair.data() + qsizetype(y) * w * 8 + qsizetype(w) * 4, right.constScanLine(y), size_t(w) * 4);
+        memcpy(pair.data() + qsizetype(y) * w * 2 * px, left.constScanLine(y), size_t(w) * px);
+        memcpy(pair.data() + qsizetype(y) * w * 2 * px + qsizetype(w) * px, right.constScanLine(y), size_t(w) * px);
     }
     uint8_t *bytes = nullptr;
     size_t len = 0;
-    if (swz_pns(reinterpret_cast<const uint8_t *>(pair.constData()), quint32(w), quint32(h), &bytes, &len) != 0) {
+    if (swz_pns_bits(reinterpret_cast<const uint8_t *>(pair.constData()), quint32(w), quint32(h), deep ? 16 : 8, &bytes, &len) != 0) {
         *said = Core::said();
         return false;
     }
@@ -222,14 +273,15 @@ bool MainWindow::exportStereoTo(const QString &path, QString *said)
     }
     // read back as any reader would: every part's checksum, the stereo mark in its place, each eye's size
     QFile back(path);
-    quint32 eyeWidth = 0, height = 0, mode = 9;
+    swz_pns_info_t info{};
     QByteArray read;
     if (!back.open(QIODevice::ReadOnly) || (read = back.readAll()).isEmpty()
-        || swz_pns_check(reinterpret_cast<const uint8_t *>(read.constData()), size_t(read.size()), &eyeWidth, &height, &mode) != 0 || eyeWidth != quint32(w) || height != quint32(h)
-        || mode != 1) {
+        || swz_pns_info(reinterpret_cast<const uint8_t *>(read.constData()), size_t(read.size()), &info) != 0 || info.eye_width != quint32(w) || info.height != quint32(h)
+        || info.mode != 1 || info.bits != quint32(deep ? 16 : 8) || (deep && info.significant != 15)) {
         *said = i18nc("@info %1 is a file", "“%1” was written, and read back it is not the stereo picture that was exported. Do not rely on that file; export again.", path);
         return false;
     }
-    *said = i18nc("@info %1 is a file, %2 and %3 a size", "Exported “%1”: a stereo PNG, the left eye first, each eye %2 × %3 pixels. It was read back and its stereo mark is in place.", path, QString::number(w), QString::number(h));
+    *said = deep ? i18nc("@info %1 is a file, %2 and %3 a size", "Exported “%1”: a stereo PNG of 16 bits a channel, the left eye first, each eye %2 × %3 pixels. It was read back: its stereo mark is in place and it says that 15 bits are significant, which is what the operators hold.", path, QString::number(w), QString::number(h))
+                 : i18nc("@info %1 is a file, %2 and %3 a size", "Exported “%1”: a stereo PNG, the left eye first, each eye %2 × %3 pixels. It was read back and its stereo mark is in place.", path, QString::number(w), QString::number(h));
     return true;
 }

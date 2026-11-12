@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<gui name="stereowerkkzeug" version="7" xmlns="http://www.kde.org/standards/kxmlgui/1.0"
+<gui name="stereowerkkzeug" version="8" xmlns="http://www.kde.org/standards/kxmlgui/1.0"
      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
      xsi:schemaLocation="http://www.kde.org/standards/kxmlgui/1.0 http://www.kde.org/standards/kxmlgui/1.0/kxmlgui.xsd">
   <MenuBar>
@@ -41,6 +41,13 @@
       <Action name="preview_tiled"/>
       <Action name="preview_photograph"/>
       <Action name="preview_canvas"/>
+      <Action name="project_depth"/>
+      <Separator/>
+      <Action name="preview_shown_on"/>
+      <Action name="preview_turn_left"/>
+      <Action name="preview_turn_right"/>
+      <Action name="preview_turn_up"/>
+      <Action name="preview_turn_down"/>
       <Separator/>
       <Action name="view_text_hands_on"/>
       <Action name="view_show_alpha"/>

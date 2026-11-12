@@ -495,6 +495,41 @@ bool Document::setStereo(const StereoView &v, const QString &label)
     });
 }
 
+bool Document::materialJob(quint32 id, int shape, bool twoCameras, int eyeWidth, int eyeHeight, double yaw, double pitch, QByteArray *job, QString *refusal) const
+{
+    swz_material_t view{};
+    view.shape = quint32(shape);
+    view.two_cameras = twoCameras ? 1 : 0;
+    view.eye_width = quint32(eyeWidth);
+    view.height = quint32(eyeHeight);
+    view.yaw = float(yaw);
+    view.pitch = float(pitch);
+    view.relief = 0.06f; // the relief's deepest point, in parts of the object's radius
+    view.repeats = 1;
+    view.quality = 2;
+    uint8_t *bytes = nullptr;
+    size_t len = 0;
+    if (!m_doc || swz_material_job(m_doc, id, &view, &bytes, &len) != 0) {
+        *refusal = Core::said();
+        return false;
+    }
+    *job = QByteArray(reinterpret_cast<const char *>(bytes), qsizetype(len));
+    swz_free(bytes);
+    return true;
+}
+
+int Document::bits() const
+{
+    return m_doc ? int(swz_bits(m_doc)) : 8;
+}
+
+bool Document::setBits(int bits, const QString &label)
+{
+    return change(label, [bits](swz_doc *d) {
+        return swz_set_bits(d, quint32(bits)) == 0;
+    });
+}
+
 bool Document::stereoJob(quint32 eyeWidth, QByteArray *job, QString *refusal) const
 {
     uint8_t *bytes = nullptr;
