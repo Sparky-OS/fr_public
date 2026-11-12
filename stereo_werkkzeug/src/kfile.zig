@@ -470,6 +470,118 @@ fn putStereo(d: *const Doc, out: *std.ArrayList(u8), a: Alloc) Refused!void {
     P.put(c, 5 + n / 4, stereo_mark_end);
 }
 
+/// What a document keeps about a font one of its Text operators names: enough to find the same font on another
+/// machine, to tell another version of it apart, and to say whose work it is when it is missing. The values are
+/// the font's own (its name tables, its file); nothing is fetched.
+pub const FontRec = struct {
+    pub const field_count = 11;
+    pub const names = [field_count][]const u8{ "key", "family", "style", "version", "postscript", "sha256", "licence", "file", "designer", "copyright", "licence_url" };
+    /// key: the name the Text operator holds (family/style). postscript: the font's PostScript name (OpenType
+    /// name ID 6). sha256: of the font file, in hexadecimal. licence: the licence class read from the font's own
+    /// licence text (name ID 13). file: the font file's own name, without its folder. designer, copyright and
+    /// licence_url: name IDs 9, 0 and 14.
+    f: [field_count][]u8 = [_][]u8{&.{}} ** field_count,
+
+    pub fn get(r: *const FontRec, comptime name: []const u8) []const u8 {
+        inline for (names, 0..) |n, i| if (comptime std.mem.eql(u8, n, name)) return r.f[i];
+        @compileError("no font record field " ++ name);
+    }
+    pub fn set(r: *FontRec, a: Alloc, comptime name: []const u8, v: []const u8) Refused!void {
+        inline for (names, 0..) |n, i| {
+            if (comptime std.mem.eql(u8, n, name)) {
+                const c = a.dupe(u8, v) catch return msg.oom("the file");
+                if (r.f[i].len != 0) a.free(r.f[i]);
+                r.f[i] = c;
+                return;
+            }
+        }
+        @compileError("no font record field " ++ name);
+    }
+    pub fn free(r: *FontRec, a: Alloc) void {
+        for (&r.f) |*x| {
+            if (x.len != 0) a.free(x.*);
+            x.* = &.{};
+        }
+    }
+    pub fn clone(r: FontRec, a: Alloc) Refused!FontRec {
+        var c: FontRec = .{};
+        errdefer c.free(a);
+        for (r.f, 0..) |x, i| c.f[i] = if (x.len != 0) (a.dupe(u8, x) catch return msg.oom("the file")) else &.{};
+        return c;
+    }
+};
+
+/// The fonts part of a file: "SWZF", the form's version, the number of fonts, then for each font its eleven
+/// values (each a length and its bytes, padded to whole words), the length of the whole part, "FZWS". Like the
+/// depth and the stereo parts it stands after everything werkkzeug3 reads, before them; a document whose Text
+/// operators name no font of the font index has none, so its file is the old one.
+pub const fonts_mark: u32 = 0x465a5753; // "SWZF"
+pub const fonts_mark_end: u32 = 0x53575a46; // "FZWS"
+pub const fonts_version: u32 = 1;
+pub const fonts_max = 256;
+pub const font_value_max = 2048;
+
+fn takeFonts(d: *Doc, a: Alloc) Refused!void {
+    const t = d.tail;
+    if (t.len < 20 or std.mem.readInt(u32, t[t.len - 4 ..][0..4], .little) != fonts_mark_end) return;
+    const total: usize = std.mem.readInt(u32, t[t.len - 8 ..][0..4], .little);
+    if (total < 20 or total > t.len or total % 4 != 0) return;
+    const c = t[t.len - total ..];
+    if (std.mem.readInt(u32, c[0..4], .little) != fonts_mark) return;
+    const v = std.mem.readInt(u32, c[4..8], .little);
+    if (v != fonts_version) return msg.refuse("the file's fonts are written in form {d}; this program reads form {d}", .{ v, fonts_version });
+    const count = std.mem.readInt(u32, c[8..12], .little);
+    if (count > fonts_max) return msg.refuse("{d} fonts are named; a document holds at most {d}", .{ count, fonts_max });
+    var p: usize = 12;
+    const end = total - 8;
+    for (0..count) |_| {
+        var r: FontRec = .{};
+        errdefer r.free(a);
+        for (0..FontRec.field_count) |k| {
+            if (p + 4 > end) return msg.refuse("the file's fonts part is damaged: its values do not fill it as its length says", .{});
+            const n: usize = std.mem.readInt(u32, c[p..][0..4], .little);
+            p += 4;
+            const padded = (n + 3) / 4 * 4;
+            if (n > font_value_max or p + padded > end) return msg.refuse("the file's fonts part is damaged: its values do not fill it as its length says", .{});
+            if (n != 0) r.f[k] = a.dupe(u8, c[p .. p + n]) catch return msg.oom("the file");
+            p += padded;
+        }
+        d.fonts.append(a, r) catch return msg.oom("the file");
+    }
+    if (p != end) return msg.refuse("the file's fonts part is damaged: its values do not fill it as its length says", .{});
+    const rest = a.dupe(u8, t[0 .. t.len - total]) catch return msg.oom("the rest of the file");
+    a.free(d.tail);
+    d.tail = if (rest.len == 0) blk: {
+        a.free(rest);
+        break :blk &.{};
+    } else rest;
+}
+
+fn putFonts(d: *const Doc, out: *std.ArrayList(u8), a: Alloc) Refused!void {
+    if (d.fonts.items.len == 0) return;
+    const start = out.items.len;
+    var w: [4]u8 = undefined;
+    const P = struct {
+        fn word(o: *std.ArrayList(u8), al: Alloc, b: *[4]u8, v: u32) Refused!void {
+            std.mem.writeInt(u32, b, v, .little);
+            o.appendSlice(al, b) catch return msg.oom("the file");
+        }
+    };
+    try P.word(out, a, &w, fonts_mark);
+    try P.word(out, a, &w, fonts_version);
+    try P.word(out, a, &w, @intCast(d.fonts.items.len));
+    for (d.fonts.items) |r| {
+        for (r.f) |x| {
+            try P.word(out, a, &w, @intCast(x.len));
+            out.appendSlice(a, x) catch return msg.oom("the file");
+            const pad = (4 - x.len % 4) % 4;
+            out.appendNTimes(a, 0, pad) catch return msg.oom("the file");
+        }
+    }
+    try P.word(out, a, &w, @intCast(out.items.len - start + 8));
+    try P.word(out, a, &w, fonts_mark_end);
+}
+
 pub const Doc = struct {
     a: Alloc,
     outer_nova: bool = false,
@@ -492,6 +604,9 @@ pub const Doc = struct {
     /// The bits of each channel of the picture the document gives: 8, as werkkzeug3's textures, or 16. In the file
     /// it is a part of its own (see `depth_mark`); a document of 8 bits writes none.
     bits: u8 = 8,
+    /// What the document keeps about the fonts its Text operators name (see `FontRec`); in the file a part of its
+    /// own (see `fonts_mark`).
+    fonts: std.ArrayList(FontRec) = .empty,
     /// The id the next new operator gets. Ids start at 1, so that 0 can stand for "no operator" in every front end.
     next_id: u32 = 1,
 
@@ -509,6 +624,8 @@ pub const Doc = struct {
         d.sample_name.free(a);
         if (d.tail.len != 0) a.free(d.tail);
         d.stereo.free(a);
+        for (d.fonts.items) |*r| r.free(a);
+        d.fonts.deinit(a);
         d.* = .{ .a = a };
     }
 
@@ -779,6 +896,7 @@ pub fn read(a: Alloc, bytes: []const u8) Refused!Doc {
     if (r.p < bytes.len) d.tail = a.dupe(u8, bytes[r.p..]) catch return msg.oom("the rest of the file");
     try takeStereo(&d, a);
     try takeDepth(&d, a);
+    try takeFonts(&d, a);
 
     // the page's count word is written from the operators, unless the file held something else
     for (d.pages.items, 0..) |*p, i| {
@@ -921,6 +1039,7 @@ pub fn write(d: *const Doc) Refused![]u8 {
     std.mem.writeInt(u32, w.out.items[size_at..][0..4], @intCast(size_words), .little);
     try w.word(magic_end);
     w.out.appendSlice(a, d.tail) catch return msg.oom("the file");
+    try putFonts(d, &w.out, a);
     try putDepth(d, &w.out, a);
     try putStereo(d, &w.out, a);
     return w.out.toOwnedSlice(a) catch return msg.oom("the file");

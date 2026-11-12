@@ -281,7 +281,11 @@ pub const Node = struct {
     words: []const u32,
     first_input: u32,
     input_count: u16,
+    /// A Text operator's strings: the text, the font's name, and (version 2) the variable font's axis values.
+    /// They are the document's own bytes for a graph taken from a .k file, the graph's own copies otherwise.
+    strings: [max_strings][]const u8 = [_][]const u8{""} ** max_strings,
 };
+pub const max_strings = 3;
 
 /// A texture's operators in the order they are drawn: every node comes after its inputs.
 pub const Flat = struct {
@@ -296,11 +300,23 @@ pub const Flat = struct {
     depth_set: bool = false,
     edge_cut: bool = false,
     depth: [5]f32 = .{ 10, 0, 0, 255, 255 }, // sunk, pop, black, surface, white
+    /// What the document keeps about the fonts its Text operators name (kfile.FontRec): the document's own list
+    /// for a graph taken from a .k file, the graph's own copies (`owns_fonts`) for one that came from bytes.
+    fonts: []const kfile.FontRec = &.{},
+    owns_fonts: bool = false,
 
     pub fn deinit(f: *Flat) void {
         if (f.owns_words) for (f.nodes.items) |n| {
             if (n.words.len != 0) f.a.free(n.words);
+            for (n.strings) |t| if (t.len != 0) f.a.free(t);
         };
+        if (f.owns_fonts) {
+            for (f.fonts) |r| {
+                var x = r;
+                x.free(f.a);
+            }
+            if (f.fonts.len != 0) f.a.free(f.fonts);
+        }
         f.nodes.deinit(f.a);
         f.inputs.deinit(f.a);
     }
@@ -381,7 +397,15 @@ pub fn collect(d: *const Doc, net: *const Net, root: u32) Refused!Flat {
         }
         const node: u32 = @intCast(f.nodes.items.len);
         const from = fr.from;
-        f.nodes.append(a, .{ .class = op.class, .op = fr.op, .words = op.words, .first_input = @intCast(f.inputs.items.len), .input_count = @intCast(ins.len) }) catch return msg.oom("the graph");
+        var strs = [_][]const u8{""} ** max_strings;
+        if (op.class == table.class_text and op.old_string.len != 0)
+            return msg.refuse("{s} keeps its text in the form of files older than version 6, which this program does not draw", .{describeOp(d, fr.op, &b)});
+        if (op.class == table.class_text) {
+            for (op.strings, 0..) |t, k| {
+                if (k < max_strings) strs[k] = t.text();
+            }
+        }
+        f.nodes.append(a, .{ .class = op.class, .op = fr.op, .words = op.words, .first_input = @intCast(f.inputs.items.len), .input_count = @intCast(ins.len), .strings = strs }) catch return msg.oom("the graph");
         f.inputs.appendSlice(a, done.items[from..]) catch return msg.oom("the graph");
         done.shrinkRetainingCapacity(from);
         seen[fr.op] = node;
@@ -392,6 +416,7 @@ pub fn collect(d: *const Doc, net: *const Net, root: u32) Refused!Flat {
         } else result = node;
     }
     f.top = result;
+    f.fonts = d.fonts.items;
     return f;
 }
 

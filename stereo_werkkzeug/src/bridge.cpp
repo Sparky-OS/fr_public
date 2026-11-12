@@ -110,15 +110,58 @@ sBool sImage::Load(const sChar *) { refuse_unbuilt("loading an image file"); ret
 void sImage::BlitFrom(const sImage *, sInt, sInt, sInt, sInt, sInt, sInt) { refuse_unbuilt("Altona's image class"); }
 void sImageI16::Init(sInt, sInt) { refuse_unbuilt("Altona's image class"); }
 sBool sCheckFile(const sChar *) { refuse_unbuilt("loading an image file"); return 0; }
-sFont2D::sFont2D(const sChar *, sInt, sInt, sInt) { refuse_unbuilt("the font renderer (the Text operator)"); }
+// The font renderer behind Altona's sFont2D and its 2D page, only what GenBitmap::Text uses: the edition's
+// renderer on FreeType (fitter/pixels/wzfont.c, ORDER 508), which reads the font's own outlines. As in the
+// fitter's own stand-in (fitter/pixels/shim/font2d.hpp), the size is the height of the em square, as werkkzeug3's
+// FontBegin asked Windows for it, because the graphs drawn here are werkkzeug3's.
+extern "C" {
+int hf_begin(int pagex, int pagey, const char *name, int avgw, int emh, char *err, int errlen);
+int hf_width(const unsigned char *s, int len);
+void hf_abc(int ch, int *abc);
+void hf_print(int x, int y, const unsigned char *s, int len);
+const unsigned char *hf_page(void);
+void hf_end(void);
+const char *hf_notes(void);
+void hf_notes_clear(void);
+int ht2_draw(int XS, int YS, float x, float y, float emh, float avgw, unsigned flags, int extspace, float lineskip,
+             const char *text, const char *key, const char *axes, int palette, int form, unsigned col,
+             uint8_t *out, char *err, int errlen);
+}
+static sInt g_f2d_x, g_f2d_y, g_f2d_height;   // the page GenBitmap::Text asked for, and the font's line height
+static char g_f2d_err[300];                   // why the text could not be drawn; empty when it was
+static void f2d_narrow(const sChar *t, sInt len, unsigned char *out) { for (sInt i = 0; i < len; i++) out[i] = (unsigned char) t[i]; }
+sFont2D::sFont2D(const sChar *name, sInt size, sInt flags, sInt width)
+{
+  char nm[64]; sInt i = 0;
+  for (; name && name[i] && i < 63; i++) nm[i] = (char) name[i];
+  nm[i] = 0;
+  g_f2d_height = 0;
+  if (flags) { snprintf(g_f2d_err, sizeof g_f2d_err, "bold, italics and symbols are Werkkzeug4's; werkkzeug3's Text has none and this program does not draw them"); return; }
+  g_f2d_height = hf_begin(g_f2d_x, g_f2d_y, nm, width, size, g_f2d_err, sizeof g_f2d_err);
+  if (g_f2d_height < 0) g_f2d_height = 0;
+}
 sFont2D::~sFont2D() {}
-sInt sFont2D::GetHeight() { return 0; }
-sInt sFont2D::GetWidth(const sChar *, sInt) { return 0; }
+sInt sFont2D::GetHeight() { return g_f2d_height; }
+sInt sFont2D::GetWidth(const sChar *text, sInt len)
+{
+  if (g_f2d_err[0] || len <= 0) return 0;
+  unsigned char *b = new unsigned char[len]; f2d_narrow(text, len, b);
+  sInt w = hf_width(b, len); delete[] b; return w;
+}
 void sFont2D::SetColor(sInt, sInt) {}
-void sFont2D::Print(sInt, sInt, sInt, const sChar *, sInt) {}
-void sRender2DBegin(sInt, sInt) { refuse_unbuilt("the font renderer (the Text operator)"); }
-void sRender2DEnd() {}
-void sRender2DGet(sU32 *) {}
+void sFont2D::Print(sInt, sInt x, sInt y, const sChar *text, sInt len)
+{
+  if (g_f2d_err[0] || len <= 0) return;
+  unsigned char *b = new unsigned char[len]; f2d_narrow(text, len, b);
+  hf_print(x, y, b, len); delete[] b;
+}
+void sRender2DBegin(sInt xs, sInt ys) { g_f2d_x = xs; g_f2d_y = ys; g_f2d_err[0] = 0; }
+void sRender2DEnd() { hf_end(); }
+void sRender2DGet(sU32 *data)
+{
+  const unsigned char *p = hf_page();
+  for (sInt i = 0; i < g_f2d_x * g_f2d_y; i++) { sU32 v = p ? p[i] : 0; data[i] = v | (v << 8) | (v << 16); }
+}
 void sRect2D(sInt, sInt, sInt, sInt, sInt) {}
 void sSetColor2D(sInt, sU32) {}
 // Werkkzeug4's vector rasteriser (wz4frlib/genvector.cpp) needs more of Altona; until it is built too, the
@@ -189,6 +232,124 @@ extern "C" void swzb_raw16(void *p, uint16_t *dst)
 
 #define SETERR(text, ...) do { swzb_say(err, errlen, SWZ_TEMPLATE(text), ##__VA_ARGS__); return 1; } while (0)
 
+// ---- Text -----------------------------------------------------------------------------------------------------
+// The strings of the next Text operator: the text, the font's name, and for version 2 the variable font's axis
+// values. werkkzeug3's own Text holds 8-bit strings (Windows code page 1252) and names a font as Windows did;
+// version 2 holds UTF-8 and names an entry of the font index.
+static const unsigned char *g_text = (const unsigned char *) "", *g_font = (const unsigned char *) "";
+static const char *g_axes = "";
+extern "C" void swzb_strings(const char *text, const char *font, const char *axes)
+{
+  g_text = (const unsigned char *) (text ? text : "");
+  g_font = (const unsigned char *) (font ? font : "");
+  g_axes = axes ? axes : "";
+}
+// What the font renderer said about the texts drawn since the last clearing: one sentence per line (the font
+// that stood in for a name, the form each glyph was drawn in, every character a font had no glyph for).
+extern "C" const char *swzb_text_notes(void) { return hf_notes(); }
+extern "C" void swzb_text_notes_clear(void) { hf_notes_clear(); }
+
+// werkkzeug3's Bitmap_Text (fr_public/werkkzeug3/genbitmap.cpp), parameter for parameter, as the fitter's own
+// bridge draws it (fitter/pixels/wzbridge.cpp, text_wz3; ORDER 508, milestone 1d):
+//   x, y        where the text starts, in parts of the picture
+//   width       the height of the font's em square, in parts of the picture's height (werkkzeug3 hands
+//               ys*width to CreateFont as the height: FontBegin(xs,ys,font,xs*height,ys*width,4))
+//   height      the average character width, in parts of the picture's width; 0 keeps the font's own
+//   flags       1 centre across, 2 centre down, 0x10..0x70 a font page (one letter after the other), 0x80 keep the drawing
+//   extspace, inspace   the space around every letter of a font page; extspace + 2 pixels also moves a plain text
+//   lineskip    the line's height in font heights
+// A plain text is drawn by Farbrausch's own GenBitmap::Text (Werkkzeug4's copy of the same code, which lacks
+// only the extspace offset: it is added to the position). A font page is not in Werkkzeug4's copy: its loop is
+// werkkzeug3's, taken over line by line.
+static int text_wz3(GenBitmap *bm, sF32 x, sF32 y, sF32 width, sF32 height, sU32 col, sU32 flags, sInt extspace, sF32 inspace, sF32 lineskip,
+                    const unsigned char *text, const unsigned char *font, char *err, int errlen)
+{
+  const sInt alias = 4;
+  sInt xs = bm->XSize * alias, ys = bm->YSize * alias;
+  if (flags & ~0xf3u) SETERR("flags 0x%x hold bits werkkzeug3's Text does not have", (int) flags);
+  if (!(width > 0) || width > 64 || height < 0 || height > 64) SETERR("the text's size is outside what this program draws: a font height above 0 and at most 64 pictures, a character width of 0 to 64 pictures");
+  if (extspace < 0 || extspace > 1024) SETERR("space %d around letters is outside 0..1024", extspace);
+  sInt es = extspace * alias + 2 * alias;
+  sInt page = (flags & 0x70) >> 4;
+  size_t tl = strlen((const char *) text), fl = strlen((const char *) font);
+  if (!page) {
+    sChar *wt = new sChar[tl + 1], *wf = new sChar[fl + 1];
+    for (size_t i = 0; i <= tl; i++) wt[i] = text[i];
+    for (size_t i = 0; i <= fl; i++) wf[i] = font[i];
+    bm->Text(x + (sF32) es / xs, y + (sF32) es / ys, height, width, col, flags & 3, lineskip, wt, wf);
+    delete[] wt; delete[] wf;
+    if (g_f2d_err[0]) { snprintf(err, errlen, "%s", g_f2d_err); return 1; }
+    return 0;
+  }
+  // font page mode (werkkzeug3 only)
+  char nm[64]; size_t k = 0;
+  for (; font[k] && k < 63; k++) nm[k] = (char) font[k];
+  nm[k] = 0;
+  sInt yf = hf_begin(xs, ys, nm, (sInt) (xs * height), (sInt) (ys * width), err, errlen);
+  if (yf < 0) return 1;
+  sInt is = inspace * xs;
+  sInt xp = x * xs + es, yp = y * ys + es;
+  sInt count = 0, chr = 'a', widths[3];
+  const unsigned char *t = text;
+  while (*t || chr < count) {
+    if (t[0] == '-' && t[1] != '-' && t[1] != 0) { t++; count = (*t++) & 255; }
+    if (t[0] == '-' && t[1] == '-') t++;
+    if (chr < count) chr++;
+    else { count = 0; chr = (*t++) & 255; }
+    hf_abc(chr, widths);
+    sInt w1 = widths[1];
+    if (xp + w1 + es + 2 * is >= xs) {
+      yp = (yp + yf + 2 * is + alias - 1) & ~(alias - 1);
+      yp += es;
+      xp = x * xs + es;
+      if (yp + yf + es + 2 * is >= ys) break;
+    }
+    unsigned char c = (unsigned char) chr;
+    hf_print(xp + is - widths[0], yp + is, &c, 1);
+    xp = (xp + w1 + 2 * is + alias - 1) & ~(alias - 1);
+    xp += es;
+  }
+  // write to bitmap: the same averaging of 4 by 4 page pixels and the same fade as GenBitmap::Text
+  const unsigned char *pg = hf_page();
+  __m128i color = GetColor128(col);
+  sInt i = 0;
+  for (sInt yi = 0; yi < bm->YSize; yi++) {
+    const unsigned char *sp = pg + (size_t) yi * xs * alias;
+    for (sInt xi = 0; xi < bm->XSize; xi++) {
+      sU32 fade = 0;
+      for (sInt a = 0; a < 4; a++) for (sInt b = 0; b < 4; b++) fade += sp[b + a * xs];
+      fade >>= 4;
+      fade = (fade) | (fade << 8);
+      FadeOver(bm->Data[i], color, fade);
+      i++; sp += alias;
+    }
+  }
+  hf_end();
+  return 0;
+}
+
+// Version 2: the renderer draws the text as a premultiplied picture of 8 bits a channel; it lies over the input
+// the way GenBitmap::Text's FadeOver lays the operator's colour (where the text covers fully, the text; where it
+// does not, the input). As fitter/pixels/wzbridge.cpp, text_v2.
+static int text_v2(GenBitmap *bm, sF32 x, sF32 y, sF32 width, sF32 height, sU32 col, sU32 flags, sInt extspace, sF32 lineskip,
+                   sInt palette, sInt form, char *err, int errlen)
+{
+  uint8_t *pic = new uint8_t[(size_t) bm->Size * 4];
+  if (ht2_draw(bm->XSize, bm->YSize, x, y, width, height, flags, extspace, lineskip, (const char *) g_text, (const char *) g_font, g_axes,
+               palette, form, col, pic, err, errlen)) { delete[] pic; return 1; }
+  for (sInt i = 0; i < bm->Size; i++) {
+    sU16 *q = (sU16 *) &bm->Data[i];   // blue, green, red, alpha
+    unsigned a = pic[4 * i + 3];
+    if (!a) continue;
+    for (int c = 0; c < 4; c++) {
+      unsigned s15 = ((unsigned) pic[4 * i + c] << 7) | (pic[4 * i + c] >> 1);
+      q[c] = (sU16) (s15 + ((unsigned) q[c] * (255 - a) + 127) / 255);
+    }
+  }
+  delete[] pic;
+  return 0;
+}
+
 // werkkzeug3 class ids (werkkzeug3/werkops.cpp, WerkClasses[])
 enum {
   C_FLAT = 0x21, C_PERLIN = 0x22, C_COLOR = 0x23, C_MERGE = 0x24, C_FORMAT = 0x25, C_RENDERTARGET = 0x26, C_GLOWRECTOLD = 0x27,
@@ -249,7 +410,7 @@ extern "C" int swzb_draws(int cls)
     case C_FLAT: case C_PERLIN: case C_COLOR: case C_MERGE: case C_FORMAT: case C_GLOWRECTOLD: case C_DOTS: case C_BLUR:
     case C_MASK: case C_HSCB: case C_TRANSFORM: case C_DISTORT: case C_NORMALS: case C_LIGHT: case C_BUMP: case C_CELL:
     case C_WAVELET: case C_GRADIENT: case C_RANGE: case C_TRANSFORMMUL: case C_TWIRL: case C_SHARPEN: case C_GLOWRECT:
-    case C_COLORBALANCE: case C_UNWRAP: case C_BRICKS: case C_BULGE: case C_EXPORT: case C_PASTE:
+    case C_COLORBALANCE: case C_UNWRAP: case C_BRICKS: case C_BULGE: case C_EXPORT: case C_PASTE: case C_TEXT:
       return 1;
   }
   return 0;
@@ -374,7 +535,22 @@ static int apply_inner(int cls, const uint32_t *w32, int nwords, int nin, void *
   // Format chooses the texture's storage format on the graphics card and Export writes a file beside the
   // project: neither changes a pixel, and this library writes no file of its own accord.
   else if (IS(C_FORMAT) || IS(C_EXPORT)) { NEED(1); o = clone(I[0]); }
-  else if (IS(C_TEXT)) SETERR("Text is not built yet: it needs the font renderer that comes with a later version");
+  else if (IS(C_TEXT)) {
+    // werkkzeug3's own Text has nine words; version 2 (any font, any character: the edition's extension, ORDER
+    // 508) says so in its tenth word and has twelve
+    NEED(1);
+    if (nwords < 9) SETERR("Text has %d parameter words and its version needs %d", nwords, 9);
+    unsigned version = nwords > 9 ? U(9) : 0;
+    o = clone(I[0]);
+    int bad = 0;
+    if (version == 2) {
+      if (nwords < 12) { delete o; SETERR("Text has %d parameter words and its version needs %d", nwords, 12); }
+      bad = text_v2(o, F(0), F(1), F(2), F(3), U(4), U(5), N(6), F(8), N(10), N(11), err, errlen);
+    }
+    else if (version != 0) { delete o; SETERR("Text version %d is not known (1: werkkzeug3's, 2: any font, any character)", (int) version); }
+    else bad = text_wz3(o, F(0), F(1), F(2), F(3), U(4), U(5), N(6), F(7), F(8), g_text, g_font, err, errlen);
+    if (bad) { delete o; g_said_template = ""; g_said_count = 0; return 1; }
+  }
   else if (IS(C_IMPORT) || IS(C_IMPORT2)) SETERR("Import reads an image file, which is not built yet");
   else if (IS(C_RENDERTARGET) || IS(C_RENDER) || IS(C_RENDERAUTO)) SETERR("this operator draws a 3D scene into the texture, which is not built yet");
   else if (IS(C_VECTORPATH)) SETERR("VectorPath is not built yet");

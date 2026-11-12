@@ -16,6 +16,12 @@ const table = @import("table.zig");
 const stereo = @import("stereo.zig");
 const material = @import("material.zig");
 
+const fonts = @import("fonts.zig");
+
+comptime {
+    _ = @import("capi_fonts.zig"); // the fonts' part of the interface
+}
+
 const alloc = std.heap.c_allocator;
 extern "c" fn free(p: ?*anyopaque) void;
 
@@ -25,7 +31,7 @@ pub const Handle = struct {
     s: journal.Session,
     net: ?graph.Net = null,
 
-    fn stale(h: *Handle) void {
+    pub fn stale(h: *Handle) void {
         if (h.net) |*n| n.deinit();
         h.net = null;
     }
@@ -228,6 +234,9 @@ export fn swz_write_k(h: *Handle, out: *?[*]u8, len: *usize) c_int {
         msg.set("a step is open; commit or cancel it before the document is written", .{});
         return 1;
     }
+    // what the document keeps about the fonts its Text operators name: a font that got no record yet gets one
+    // while it is on this machine, and a record nothing names any more goes
+    fonts.syncRecords(&h.s.doc) catch return 1;
     const b = kfile.write(&h.s.doc) catch return 1;
     give(b, out, len);
     return 0;
@@ -798,7 +807,7 @@ pub const Limits = extern struct {
 pub const Picture = extern struct { width: u32, height: u32, rgba: ?[*]u8, ops: u32, text_handed_on: u32, seconds: f64, peak_bytes: u64, bits: u32 = 8 };
 
 fn limits(l: *const Limits) msg.Refused!render.Limits {
-    if (l.text_rule > 1) return msg.refuse("the text rule is 0 (refuse) or 1 (hand on), not {d}", .{l.text_rule});
+    if (l.text_rule > 1) return msg.refuse("the text rule is 0 (draw) or 1 (hand on), not {d}", .{l.text_rule});
     return .{ .memory_mb = l.memory_mb, .seconds = l.seconds, .text = @enumFromInt(l.text_rule), .canvas = l.canvas, .bits = if (l.bits == 0) 8 else if (l.bits > 255) 255 else @intCast(l.bits) };
 }
 

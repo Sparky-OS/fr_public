@@ -32,6 +32,8 @@ const Node = struct {
     nw: usize = 0,
     in: [max_in]u16 = undefined,
     nin: usize = 0,
+    strs: [3][]const u8 = .{ "", "", "" }, // a Text's strings: the text, the font's name, the axis values
+    nstr: usize = 0,
     used: u16 = 0, // how many inputs of reachable operators name it
     reach: bool = false,
     apart: bool = false, // a whole procedure under a Quad, a Grid or a Stack
@@ -44,6 +46,9 @@ pub const Script = struct {
     nodes: [max_nodes]Node = undefined,
     n: usize = 0,
     root: usize = 0,
+    /// the bytes of the Text operators' strings (the script writes them in hexadecimal)
+    text: [16384]u8 = undefined,
+    text_len: usize = 0,
 
     fn find(s: *const Script, name: []const u8) ?u16 {
         for (s.nodes[0..s.n], 0..) |nd, i| if (std.mem.eql(u8, nd.name, name)) return @intCast(i);
@@ -54,6 +59,7 @@ pub const Script = struct {
 /// Read a script. The names point into `text`.
 pub fn parse(text: []const u8, s: *Script) Refused!void {
     s.n = 0;
+    s.text_len = 0;
     var out: ?usize = null;
     var line_no: usize = 0;
     var lines = std.mem.splitScalar(u8, text, '\n');
@@ -92,11 +98,25 @@ pub fn parse(text: []const u8, s: *Script) Refused!void {
         table.defaultWords(cls, nd.words[0..full]);
         var k: usize = 0;
         while (it.next()) |w| {
-            if (std.mem.startsWith(u8, w, "s=")) return msg.refuse("the fitter's answer, line {d}: {s} carries a text, and placing an operator with a text is not built yet", .{ line_no, first });
+            if (std.mem.startsWith(u8, w, "s=")) {
+                // a Text's string, its bytes in hexadecimal
+                const hex = w[2..];
+                if (cls.id != table.class_text) return msg.refuse("the fitter's answer, line {d}: the texts of {s} are not what a Text holds: at most {d}, each as whole bytes in hexadecimal, {d} bytes in all", .{ line_no, first, nd.strs.len, s.text.len });
+                if (nd.nstr == nd.strs.len) return msg.refuse("the fitter's answer, line {d}: the texts of {s} are not what a Text holds: at most {d}, each as whole bytes in hexadecimal, {d} bytes in all", .{ line_no, first, nd.strs.len, s.text.len });
+                if (hex.len % 2 != 0 or s.text_len + hex.len / 2 > s.text.len) return msg.refuse("the fitter's answer, line {d}: the texts of {s} are not what a Text holds: at most {d}, each as whole bytes in hexadecimal, {d} bytes in all", .{ line_no, first, nd.strs.len, s.text.len });
+                const dst = s.text[s.text_len .. s.text_len + hex.len / 2];
+                _ = std.fmt.hexToBytes(dst, hex) catch return msg.refuse("the fitter's answer, line {d}: the texts of {s} are not what a Text holds: at most {d}, each as whole bytes in hexadecimal, {d} bytes in all", .{ line_no, first, nd.strs.len, s.text.len });
+                s.text_len += dst.len;
+                nd.strs[nd.nstr] = dst;
+                nd.nstr += 1;
+                continue;
+            }
             if (k >= full) return msg.refuse("the fitter's answer, line {d}: {s} gives more than the {d} parameter words {s} has", .{ line_no, first, full, opname });
             nd.words[k] = std.fmt.parseInt(u32, w, 16) catch return msg.refuse("the fitter's answer, line {d}: \"{s}\" is not a word in hexadecimal", .{ line_no, w });
             k += 1;
         }
+        // a Text of nine words is werkkzeug3's own: its version word says so, whatever a new Text starts with
+        if (cls.id == table.class_text and k <= table.text_version and full > table.text_version) nd.words[table.text_version] = 0;
         nd.nw = full;
         s.nodes[s.n] = nd;
         s.n += 1;
@@ -162,6 +182,9 @@ const Placer = struct {
         const cls = table.byId(nd.class).?;
         const named = i == p.s.root or shared(p.s, i);
         nd.id = try p.ses.addOp(.{ .class = nd.class, .conv = cls.conv, .page = p.page, .x = x, .y = y, .width = nd.width, .words = nd.words[0..nd.nw], .name = if (named) try p.nameOf(i) else "" });
+        for (nd.strs[0..nd.nstr], 0..) |t, k| {
+            if (t.len != 0) try p.ses.setString(nd.id, k, t);
+        }
         var cx = x;
         for (nd.in[0..nd.nin]) |in| {
             if (shared(p.s, in)) {

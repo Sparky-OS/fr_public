@@ -9,9 +9,44 @@ pub const Class = gen.Class;
 pub const Param = gen.Param;
 
 /// Every class and every parameter line: Farbrausch's, from their own sources, then the modern operators', then
-/// the ones of fr_public pull request #108.
-pub const params = gen.params ++ modern.params ++ extra.params;
-pub const classes = gen.classes ++ modern.classes(gen.params.len) ++ extra.classes(gen.params.len + modern.params.len);
+/// the ones of fr_public pull request #108, then Text's lines as this program has them.
+pub const params = gen.params ++ modern.params ++ extra.params ++ text_params;
+pub const classes = withText(gen.classes) ++ modern.classes(gen.params.len) ++ extra.classes(gen.params.len + modern.params.len);
+
+// Text. werkkzeug3's own Text has nine parameter words and two strings (the text, the font's name as Windows
+// knew it), and a binary object in which werkkzeug3 kept the font's outline for its player. The edition's
+// version 2 (ORDER 508: any font file, any character, shaped by HarfBuzz) says so in a tenth word and adds the
+// font's colour palette, the glyph form and a third string, the variable font's axis values. A Text added here
+// has the twelve words and the three strings, and starts as version 2; a Text of werkkzeug3 keeps the
+// convention its file gave it (nine words, two strings) and is drawn as werkkzeug3 drew it. The lines below
+// follow werkkzeug3's own in the panel.
+pub const text_version = 9; // the word that says the version: 0 werkkzeug3's own, 2 any font
+pub const text_conv: u32 = 0x4603010c; // twelve words, one input, three strings, no binary object
+const text_added = [_]Param{
+    .{ .kind = .cycle, .label = "Version", .offset = 9, .zones = 1, .def = &.{2}, .def_text = "2", .choices = "werkkzeug3's||any font" },
+    .{ .kind = .cycle, .label = "Glyph form", .offset = 11, .zones = 1, .def = &.{0}, .def_text = "0", .choices = "richest|outline|COLR|SVG|colour bitmap|bitmap strike" },
+    .{ .kind = .int, .label = "Colour palette", .offset = 10, .zones = 1, .def = &.{0}, .def_text = "0", .min = 0, .max = 255, .step = 1 },
+    .{ .kind = .string, .label = "Variable axes", .offset = 2, .zones = 1, .def = &.{} },
+};
+fn textIndex() usize {
+    comptime {
+        @setEvalBranchQuota(100000);
+        for (gen.classes, 0..) |c, i| if (c.id == class_text) return i;
+        @compileError("Farbrausch's table has no Text class");
+    }
+}
+const text_own = gen.classes[textIndex()];
+const text_params = gen.params[text_own.first_param .. text_own.first_param + text_own.param_count].* ++ text_added;
+fn withText(comptime list: anytype) @TypeOf(list) {
+    comptime {
+        var out = list;
+        out[textIndex()].conv = text_conv;
+        out[textIndex()].packing = "eeggcbbggbbb";
+        out[textIndex()].first_param = gen.params.len + modern.params.len + extra.params.len;
+        out[textIndex()].param_count = text_params.len;
+        return out;
+    }
+}
 
 pub const kc_bitmap = 1;
 pub const kc_any = 255;

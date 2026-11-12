@@ -222,8 +222,9 @@ int swz_textures(swz_doc *doc, uint32_t **ids, uint32_t *count);
 typedef struct {
   uint32_t memory_mb;   /* the pictures of one drawing may hold this much at once */
   double seconds;       /* the drawing is stopped after this long, and says so */
-  uint32_t text_rule;   /* 0: a graph with a Text operator is refused by name. 1: Text hands its input on and
-                           the picture says how many did. */
+  uint32_t text_rule;   /* 0: a Text operator is drawn with its font; a font that is not on this machine is
+                           refused by name (see "fonts"). 1: Text hands its input on and the picture says how
+                           many did. */
   uint32_t apart;       /* 0: draw in this process; the time is checked between operators. 1: draw in a process
                            of its own; the limit also ends a running operator, and a crash harms nobody. */
   uint32_t canvas;      /* the side, in pixels, of the picture that operators without a size of their own (the
@@ -259,6 +260,80 @@ int swz_graph_pack(swz_doc *doc, uint32_t id, uint8_t **bytes, size_t *len);
 int swz_draw_graph(const uint8_t *graph, size_t len, const swz_limits_t *limits, swz_picture_t *out);
 /* Typed text to a packed graph (to_text == 0) or a packed graph to typed text (to_text != 0). */
 int swz_graph_convert(const uint8_t *graph, size_t len, int to_text, uint8_t **out, size_t *out_len);
+/* What the last drawing said beside its picture, one sentence per line: the font that drew each text (and the
+ * font that stood in for one of werkkzeug3's names), the form each glyph was drawn in, every character a font
+ * had no glyph for, another version of a font than the document was made with. Empty when there is nothing. */
+const char *swz_draw_notes(uint32_t *len);
+
+/* ---- fonts ------------------------------------------------------------------------------------------------------------- */
+
+/* The Text operator draws through FreeType and HarfBuzz, compiled into the core (the edition's renderer, ORDER
+ * 508). It knows fonts through one font index: a table with a line for every face of every font file under the
+ * folders it was made from (the `wz fontindex` command writes it), keyed "family/style". A Text of version 2 (its
+ * tenth word says 2) names a font by that key; werkkzeug3's own Text names one as Windows did ("arial"), which
+ * resolves to this machine's font of that family or to the free font that stands in for it, said in the notes.
+ *
+ * A document keeps, beside each font name, the font's PostScript name, the SHA-256 of its file, its licence class
+ * and whose work it is (a part of the file werkkzeug3 never reads). So the same file under another name draws,
+ * another version of the font draws and is said, and a font that is not there is refused by name: no other font
+ * is ever drawn in its place unless the person chooses one. Nothing is fetched. */
+
+typedef struct { const char *text; uint32_t len; } swz_text_t;
+
+/* The font index every drawing reads from now on; an empty name is none. What was kept of an earlier index is
+ * dropped, so a font installed since is found. Without this call the environment's SWZ_FONTINDEX is taken. */
+void swz_fonts_use_index(const char *path, uint32_t len);
+const char *swz_fonts_index(uint32_t *len);
+/* How many faces the index holds; 0 when there is none, and swz_fonts_error says why. */
+uint32_t swz_font_count(void);
+const char *swz_fonts_error(uint32_t *len);
+
+typedef struct {
+  swz_text_t key, family, style, version, source, file, format, colour, axes;
+  swz_text_t designer, copyright, licence, licence_url;   /* the font's own words: OpenType name IDs 9, 0, 13, 14 */
+  swz_text_t licence_class;  /* read from those words: OFL, Apache-2.0, UFL, Bitstream-Vera, GPL-font-exception, MIT,
+                                CC0, public-domain, "personal use only", "not stated in the font", or "other" */
+  uint32_t face, glyphs, chars;
+  uint32_t drawings;         /* how many of its characters stand in Unicode blocks of drawings */
+  uint32_t is_drawing;       /* 1: a font of drawings (ornaments, dingbats, icons, patterns) */
+  uint32_t same_as;          /* the place of an earlier line that is the same face of the same file (a folder
+                                reached twice through a link), or 0xffffffff: a list for a person shows it once */
+} swz_font_t;
+int swz_font(uint32_t i, swz_font_t *out);
+int64_t swz_font_find(const char *key, uint32_t len);   /* its place in the index, or -1 */
+/* The characters font i maps, in rising order, from place `first` on; returns how many it maps in all, or -1. */
+int64_t swz_font_chars(uint32_t i, uint32_t first, uint32_t *out, uint32_t max);
+uint32_t swz_char_is_drawing(uint32_t character);
+/* The name the font gives the character's glyph (an icon font's "snowflake"); returns its length. */
+uint32_t swz_glyph_name(uint32_t i, uint32_t character, char *out, uint32_t max);
+/* The glyph as a picture of side by side pixels (RGBA, side * side * 4 bytes), drawn by the Text operator itself,
+ * centred on black: what a seed of it draws. form: 0 the richest form the font holds, 1 the outline in white. */
+int swz_glyph_picture(uint32_t i, uint32_t character, uint32_t side, uint32_t form, uint8_t *rgba);
+/* A glyph as a seed: the script of a black Flat and a Text of the one glyph, centred, its ink `fill` of the
+ * picture's side, for swz_place_procedure. *bytes is what the Text costs (twelve words and its strings). */
+int swz_seed_script(uint32_t i, uint32_t character, float fill, uint32_t form, uint32_t side, char **script, size_t *len, uint32_t *bytes);
+
+typedef struct {
+  swz_text_t key, family, style, version, postscript, sha256, licence, file, designer, copyright, licence_url;
+  uint32_t state;      /* 0 on this machine as the document names it; 1 the same file under another name; 2 another
+                          version of the font (drawn, and said); 3 not on this machine (refused by name) */
+  uint32_t recorded;   /* 1: the values are the document's record; 0: this machine's font's, where there is one */
+  uint32_t uses;       /* how many Text operators name it */
+  swz_text_t here_version;
+} swz_doc_font_t;
+/* The fonts the document's Text operators name, each once. */
+uint32_t swz_doc_font_count(swz_doc *doc);
+int swz_doc_font(swz_doc *doc, uint32_t i, swz_doc_font_t *out);
+/* Inside a step: every Text that names `from` names `to`, a font of this machine's index, from now on. */
+int swz_replace_font(swz_doc *doc, const char *from, uint32_t from_len, const char *to, uint32_t to_len, uint32_t *changed);
+/* This machine's font of that name becomes the one the document keeps its record of. */
+int swz_take_font(swz_doc *doc, const char *key, uint32_t len);
+/* The records brought in line with the Text operators; swz_write_k does it by itself. */
+int swz_sync_fonts(swz_doc *doc);
+/* The numbers of the two sentences that say a font is not on this machine (with the document's record, and
+ * without one): what swz_message_number gives, or swz_message_inner_number inside "operator 3 of 7 (Text): ...". */
+uint32_t swz_message_font_missing(void);
+uint32_t swz_message_font_unrecorded(void);
 
 /* ---- stereo ------------------------------------------------------------------------------------------------------------ */
 

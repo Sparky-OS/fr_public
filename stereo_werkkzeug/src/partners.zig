@@ -1289,7 +1289,15 @@ fn toolDrawTexture(cx: *Ctx, g: Args) Refusal!void {
     const o = &cx.out;
     o.print("{{\"id\":{d},\"name\":", .{id});
     o.latin1(op.name[0..op.name_len]);
-    o.print(",\"width\":{d},\"height\":{d},\"bits_per_channel\":{d},\"operators\":{d},\"text_operators_handed_on\":{d},\"sha256\":\"{s}\",\"sha256_covers\":\"{s}\",\"seconds\":{d:.3},\"peak_megabytes\":{d}}}", .{ pic.width, pic.height, pic.bits, pic.ops, pic.text_handed_on, &std.fmt.bytesToHex(dig, .lower), if (pic.bits == 16) "width and height as two 32-bit little-endian numbers, then red, green, blue and alpha of every pixel, two bytes each, the low byte first" else "width and height as two 32-bit little-endian numbers, then red, green, blue and alpha of every pixel (what `wz manifest` prints)", pic.seconds, pic.peak_bytes >> 20 });
+    o.print(",\"width\":{d},\"height\":{d},\"bits_per_channel\":{d},\"operators\":{d},\"text_operators_handed_on\":{d},\"sha256\":\"{s}\",\"sha256_covers\":\"{s}\",\"seconds\":{d:.3},\"peak_megabytes\":{d}", .{ pic.width, pic.height, pic.bits, pic.ops, pic.text_handed_on, &std.fmt.bytesToHex(dig, .lower), if (pic.bits == 16) "width and height as two 32-bit little-endian numbers, then red, green, blue and alpha of every pixel, two bytes each, the low byte first" else "width and height as two 32-bit little-endian numbers, then red, green, blue and alpha of every pixel (what `wz manifest` prints)", pic.seconds, pic.peak_bytes >> 20 });
+    // what the drawing said beside its picture: the fonts that drew its texts
+    var notes_len: u32 = 0;
+    const notes = c.swz_draw_notes(&notes_len);
+    if (notes_len != 0 and st.split == null) {
+        o.raw(",\"notes\":");
+        o.str(std.mem.trimEnd(u8, notes[0..notes_len], "\n"));
+    }
+    o.raw("}");
     if (as_png) {
         if (pic.bits == 16) {
             cx.image = try deepPng(cx, pic.rgba, pic.width, pic.height, 0);
@@ -1562,6 +1570,155 @@ fn toolRemoveOperator(cx: *Ctx, g: Args) Refusal!void {
     try simpleChange(cx, g, mode, c.swz_remove_op(st.doc, op.id));
 }
 
+// ---- fonts and glyphs ------------------------------------------------------------------------------------------
+
+fn textOf(t: c.swz_text_t) []const u8 {
+    return if (t.len == 0) "" else t.text[0..t.len];
+}
+
+fn fontByKey(cx: *Ctx, key: []const u8) Refusal!u32 {
+    const at = c.swz_font_find(key.ptr, @intCast(key.len));
+    if (at < 0) {
+        var el: u32 = 0;
+        const e = c.swz_fonts_error(&el);
+        if (el != 0) return cx.fail("{s}", .{e[0..el]});
+        return cx.fail("the font \"{s}\" is not on this machine; list_fonts names the fonts that are", .{key[0..@min(key.len, 120)]});
+    }
+    return @intCast(at);
+}
+
+fn toolListFonts(cx: *Ctx, g: Args) Refusal!void {
+    try g.only(&.{ "drawings_only", "contains", "offset", "limit" });
+    const drawings_only = try g.flagOr("drawings_only", false);
+    const contains = try g.textOr("contains", "");
+    const offset = try g.intOr("offset", 0, 1 << 30, 0);
+    const limit = try g.intOr("limit", 1, 500, 100);
+    const n = c.swz_font_count();
+    if (n == 0) {
+        var el: u32 = 0;
+        const e = c.swz_fonts_error(&el);
+        return cx.fail("{s}; the person's editor makes the font index, or \"wz fontindex\" does", .{e[0..el]});
+    }
+    const o = &cx.out;
+    o.raw("{\"fonts\":[");
+    var seen: i64 = 0;
+    var written: i64 = 0;
+    // the fonts of drawings first, then the others, each in the index's order
+    for ([_]u32{ 1, 0 }) |want| {
+        if (want == 0 and drawings_only) break;
+        var i: u32 = 0;
+        while (i < n) : (i += 1) {
+            var f: c.swz_font_t = undefined;
+            if (c.swz_font(i, &f) != 0) return cx.core();
+            if (f.is_drawing != want or f.same_as != 0xffffffff) continue;
+            const key = textOf(f.key);
+            if (contains.len != 0 and std.ascii.indexOfIgnoreCase(key, contains) == null) continue;
+            if (seen >= offset and written < limit) {
+                if (written != 0) o.raw(",");
+                o.raw("{\"font\":");
+                o.str(key);
+                o.raw(",\"version\":");
+                o.str(textOf(f.version));
+                o.raw(",\"licence_class\":");
+                o.str(textOf(f.licence_class));
+                o.raw(",\"designer\":");
+                o.str(textOf(f.designer));
+                o.raw(",\"copyright\":");
+                o.str(textOf(f.copyright)[0..@min(textOf(f.copyright).len, 200)]);
+                o.print(",\"characters\":{d},\"drawings\":{d},\"font_of_drawings\":{s},\"colour\":", .{ f.chars, f.drawings, if (f.is_drawing != 0) "true" else "false" });
+                o.str(textOf(f.colour));
+                o.raw("}");
+                written += 1;
+            }
+            seen += 1;
+        }
+    }
+    o.print("],\"matching\":{d},\"offset\":{d},\"returned\":{d}", .{ seen, offset, written });
+    if (offset + written < seen) o.print(",\"next_offset\":{d}", .{offset + written});
+    o.raw(",\"note\":\"The fonts of this machine, fonts of drawings (ornaments, dingbats, icons, patterns) first. The licence class is what the font itself states (OpenType name IDs 13 and 14); nothing is fetched.\"}");
+}
+
+fn toolListGlyphs(cx: *Ctx, g: Args) Refusal!void {
+    try g.only(&.{ "font", "drawings_only", "contains", "offset", "limit" });
+    const fi = try fontByKey(cx, try g.text("font"));
+    const drawings_only = try g.flagOr("drawings_only", false);
+    const contains = try g.textOr("contains", "");
+    const offset = try g.intOr("offset", 0, 1 << 30, 0);
+    const limit = try g.intOr("limit", 1, 1000, 200);
+    const buf = cx.a.alloc(u32, 70000) catch return cx.fail("out of memory", .{});
+    const total = c.swz_font_chars(fi, 0, buf.ptr, @intCast(buf.len));
+    if (total < 0) return cx.core();
+    const o = &cx.out;
+    o.raw("{\"glyphs\":[");
+    var seen: i64 = 0;
+    var written: i64 = 0;
+    for (buf[0..@intCast(@min(total, @as(i64, @intCast(buf.len))))]) |cp| {
+        const drawing = c.swz_char_is_drawing(cp) != 0;
+        if (drawings_only and !drawing) continue;
+        var nb: [128]u8 = undefined;
+        const name = nb[0..c.swz_glyph_name(fi, cp, &nb, nb.len)];
+        if (contains.len != 0 and std.ascii.indexOfIgnoreCase(name, contains) == null) continue;
+        if (seen >= offset and written < limit) {
+            if (written != 0) o.raw(",");
+            o.print("{{\"character\":\"U+{X:0>4}\",\"name\":", .{cp});
+            o.str(name);
+            o.print(",\"drawing\":{s}}}", .{if (drawing) "true" else "false"});
+            written += 1;
+        }
+        seen += 1;
+    }
+    o.print("],\"characters_in_font\":{d},\"matching\":{d},\"offset\":{d},\"returned\":{d}", .{ total, seen, offset, written });
+    if (offset + written < seen) o.print(",\"next_offset\":{d}", .{offset + written});
+    o.raw("}");
+}
+
+/// "U+2744", a number, or the character itself.
+fn characterOf(cx: *Ctx, t: []const u8) Refusal!u32 {
+    if (t.len > 2 and (t[0] == 'U' or t[0] == 'u') and t[1] == '+') {
+        if (std.fmt.parseInt(u32, t[2..], 16)) |v| return v else |_| {}
+    } else if (t.len != 0) {
+        if (std.unicode.utf8ByteSequenceLength(t[0])) |len| {
+            if (len == t.len) {
+                if (std.unicode.utf8Decode(t)) |v| return v else |_| {}
+            }
+        } else |_| {}
+    }
+    return cx.fail("\"character\" is U+ and the character's number in hexadecimal (U+2744), or the one character itself", .{});
+}
+
+fn toolPlaceGlyph(cx: *Ctx, g: Args) Refusal!void {
+    try g.only(&.{ "font", "character", "name", "fill", "form", "why" });
+    const key = try g.text("font");
+    const fi = try fontByKey(cx, key);
+    const cp = try characterOf(cx, try g.text("character"));
+    const name_utf8 = try g.text("name");
+    const name = try toLatin1(cx, "\"name\"", name_utf8);
+    const fill = try numberOr(g, "fill", 0.75);
+    const form_name = try g.textOr("form", "outline");
+    const form: u32 = if (std.mem.eql(u8, form_name, "outline")) 1 else if (std.mem.eql(u8, form_name, "richest")) 0 else return cx.fail("\"form\" is \"outline\" (a shape, white on black: a seed) or \"richest\" (the richest form the font holds, its colours)", .{});
+    var script: [*c]u8 = null;
+    var len: usize = 0;
+    var bytes: u32 = 0;
+    if (c.swz_seed_script(fi, cp, fill, form, 512, &script, &len, &bytes) != 0) return cx.core();
+    defer c.swz_free(script);
+    var nb: [128]u8 = undefined;
+    const glyph_name = nb[0..c.swz_glyph_name(fi, cp, &nb, nb.len)];
+    const mode = try begin(cx, g, "place the glyph U+{X:0>4} of {s} as the seed \"{s}\"", .{ cp, key[0..@min(key.len, 100)], name_utf8[0..@min(name_utf8.len, 100)] });
+    var page: u32 = 0;
+    var root: u32 = 0;
+    if (c.swz_add_page(st.doc, name.ptr, @intCast(name.len), &page) != 0 or
+        c.swz_place_procedure(st.doc, page, name.ptr, @intCast(name.len), script, len, 0, &root) != 0)
+    {
+        const e = cx.core();
+        cancelStep();
+        return e;
+    }
+    var f: c.swz_font_t = undefined;
+    _ = c.swz_font(fi, &f);
+    const extra = std.fmt.allocPrint(cx.a, ",\"procedure\":{d},\"page\":{d},\"character\":\"U+{X:0>4}\",\"glyph_name\":\"{s}\",\"text_bytes\":{d},\"licence_class\":\"{s}\",\"note\":\"The seed is a named procedure: a black Flat and under it a Text (version 2) of the one glyph, centred. Any procedure takes it through a Load of its name. text_bytes is what the Text costs: its twelve words and its strings.\"", .{ root, page, cp, glyph_name, bytes, textOf(f.licence_class) }) catch return cx.fail("out of memory", .{});
+    try finish(cx, mode, extra);
+}
+
 fn toolAddPage(cx: *Ctx, g: Args) Refusal!void {
     try g.only(&.{ "name", "why" });
     const name_utf8 = try g.text("name");
@@ -1669,6 +1826,9 @@ pub const tools = [_]Tool{
     .{ .name = "draw_material", .title = "Draw the texture on an object", .description = "The material view: one named texture on a lit sphere, plane or cube with its relief, a real 3D scene drawn with two cameras side by side with parallel axes, both looking through one window that stands at the object's centre. Returns the two eyes side by side, the left eye first, as a PNG with the stereo mark sTER, with the parallax of the object's nearest point and of the wall behind it and the scene's own numbers; with one_camera the two halves are the same picture.", .properties = "\"texture\":{\"description\":\"A texture's name, or its id.\"},\"shape\":{\"type\":\"string\",\"enum\":[\"sphere\",\"plane\",\"cube\"]},\"eye_width\":{\"type\":\"integer\",\"minimum\":16,\"maximum\":4096},\"eye_height\":{\"type\":\"integer\",\"minimum\":16,\"maximum\":4096},\"yaw\":{\"type\":\"number\",\"description\":\"How the object is turned about its upright axis, in turns.\"},\"pitch\":{\"type\":\"number\"},\"relief\":{\"type\":\"number\",\"minimum\":0,\"maximum\":0.5,\"description\":\"The deepest point of the relief below the surface, in parts of the object's radius.\"},\"relief_from\":{\"type\":\"string\",\"enum\":[\"rule\",\"brightness\",\"alpha\"],\"description\":\"Where the relief is read when the project names none for this texture: by the rule (a modern operator holds its height in its alpha, any other picture's height is its brightness), or one of the two.\"},\"repeats\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":16},\"one_camera\":{\"type\":\"boolean\"},\"quality\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":2},\"picture\":{\"type\":\"string\",\"enum\":[\"png\",\"none\"]},\"text_hands_on\":{\"type\":\"boolean\"}", .required = "\"texture\"", .call = toolDrawMaterial },
     .{ .name = "set_picture_depth", .title = "Bits of the project's pictures", .description = "Set how many bits each channel of the project's pictures has: 8, as werkkzeug3's textures, or 16. The operators hold fifteen bits a channel while a texture is made; at 16 the drawings and stereo pictures you get keep them (PNG files of 16 bits whose sBIT chunk says 15 are significant). One journalled step.", .properties = "\"bits\":{\"type\":\"integer\",\"enum\":[8,16]}" ++ why_prop, .required = "\"bits\"", .changes = true, .call = toolSetPictureDepth },
     .{ .name = "set_stereo", .title = "Say what makes the project stereo", .description = "Set the project's stereo values; values you leave out stay as they are. kind \"relief\": picture and relief are operator ids, or relief_is_brightness for the picture's own brightness; behind and front are pixels of parallax for an eye 1920 wide; deepest, surface and highest are heights 0 to 255. kinds \"pair\" and \"photograph\": left and right are the operator ids of the two eyes' procedures. kind \"none\": not stereo. One journalled step.", .properties = "\"kind\":{\"type\":\"string\",\"enum\":[\"none\",\"relief\",\"pair\",\"photograph\"]},\"picture\":{\"type\":\"integer\",\"minimum\":1},\"relief\":{\"type\":\"integer\",\"minimum\":1},\"relief_is_brightness\":{\"type\":\"boolean\"},\"left\":{\"type\":\"integer\",\"minimum\":1},\"right\":{\"type\":\"integer\",\"minimum\":1},\"edge\":{\"type\":\"string\",\"enum\":[\"wrap\",\"cut\"]},\"behind\":{\"type\":\"number\",\"minimum\":0},\"front\":{\"type\":\"number\",\"minimum\":0},\"deepest\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":255},\"surface\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":255},\"highest\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":255}" ++ why_prop, .required = "\"kind\"", .changes = true, .call = toolSetStereo },
+    .{ .name = "list_fonts", .title = "This machine's fonts", .description = "The fonts the Text operator can draw with on this machine, fonts of drawings (ornaments, dingbats, icons, patterns) first: each font's name as a Text holds it (family/style), its version, the licence class the font itself states, its designer, and how many of its characters are drawings. A glyph is a small exact drawing a procedure calls in a few bytes.", .properties = "\"drawings_only\":{\"type\":\"boolean\",\"description\":\"Only fonts of drawings.\"},\"contains\":{\"type\":\"string\",\"description\":\"Only fonts whose name holds this text.\"}," ++ paging_props, .call = toolListFonts },
+    .{ .name = "list_glyphs", .title = "A font's characters", .description = "The characters a font maps, with the name the font gives each glyph (an icon font's \"snowflake\") and whether Unicode counts the character as a drawing.", .properties = "\"font\":{\"type\":\"string\",\"description\":\"The font's name as list_fonts gives it.\"},\"drawings_only\":{\"type\":\"boolean\"},\"contains\":{\"type\":\"string\",\"description\":\"Only glyphs whose name holds this text.\"}," ++ paging_props, .required = "\"font\"", .call = toolListGlyphs },
+    .{ .name = "place_glyph", .title = "Place a glyph as a seed", .description = "One step: a new page with a named procedure that draws one glyph centred, white on black (a black Flat and a Text of version 2 under it). A procedure takes the seed through a Load of its name. The answer says what the Text costs in bytes and the font's licence class. The font must be on this machine; nothing is fetched.", .properties = "\"font\":{\"type\":\"string\"},\"character\":{\"type\":\"string\",\"description\":\"U+2744, or the character itself.\"},\"name\":{\"type\":\"string\",\"description\":\"The seed's name, also its page's.\"},\"fill\":{\"type\":\"number\",\"minimum\":0.02,\"maximum\":4,\"description\":\"The ink's longer side in parts of the picture's side (0.75).\"},\"form\":{\"type\":\"string\",\"enum\":[\"outline\",\"richest\"]}" ++ why_prop, .required = "\"font\",\"character\",\"name\"", .changes = true, .call = toolPlaceGlyph },
     .{ .name = "undo", .title = "Take back your last step", .description = "Take back the journal's last step when it is a partner's and the person chose \"apply and show\". In the other ways of working, and for a person's step, only the person undoes.", .properties = "", .changes = true, .call = toolUndo },
 };
 

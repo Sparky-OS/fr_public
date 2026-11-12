@@ -7,7 +7,7 @@ The operators are Farbrausch's own code, as published in this repository and not
 
 **Status: in development.**
 This folder holds the core (the part without a window), the partners' server, and the editor for KDE Plasma: a person makes a texture from an empty page by dragging operators onto it, with a live picture beside, or lets the fitter find a procedure for a picture they chose; AI partners work in the same open project.
-The Text operator and the operators that draw a 3D scene into a texture are not built yet.
+The Text operator draws with any font of the machine, and a glyph is a seed a procedure calls in a few bytes; the operators that draw a 3D scene into a texture are not built yet.
 
 ## What the core does today
 
@@ -23,10 +23,13 @@ The Text operator and the operators that draw a 3D scene into a texture are not 
 - **Lays a procedure the fitter found on a page** (`swz_place_procedure`, `wz place`): the fitter's answer becomes operators stacked by werkkzeug3's own rule, an operator that feeds several others named and reached through Load operators. The core draws the placed procedure to the same bytes the fitter itself draws.
 - **Keeps a journal.** Every change belongs to a step with an author, a person or an AI partner, and a label. Undo gives back the bytes the file was read from. How a partner's steps are taken is the person's choice, asked once: applied and shown, kept as a suggestion, or asked about each time.
 - **Draws textures with Farbrausch's operators**, inside a memory limit and a time limit.
-- **Draws the same bytes everywhere.** The maths the operators call is carried inside (musl's `sinf`, `cosf`, `powf`, `atan2f` and `logf`, see `maths/`), so the 854 named textures of `kkrieger.k` come out byte for byte the same from the glibc build, the musl build and the WebAssembly build. Six of them differ by 1 to 17 bytes from the first reference, which drew with glibc's own functions; `tests/reference/glibc-differences.tsv` lists them.
+- **Draws the same bytes everywhere.** The maths the operators call is carried inside (musl's `sinf`, `cosf`, `powf`, `atan2f` and `logf`, see `maths/`), and so are the font libraries, so the 854 named textures of `kkrieger.k`, their texts among them, and the 25 text drawings of `tests/text` come out byte for byte the same from the glibc build, the musl build and both WebAssembly builds. Six of them differ by 1 to 17 bytes from the first reference, which drew with glibc's own functions; `tests/reference/glibc-differences.tsv` lists them.
 - **Lets an AI partner work on the open project** through the Model Context Protocol (`swz-mcp`, see below): read it, draw it, and change it by steps signed with the partner's name, taken the way the person chose.
 - **Draws a stereo project's two eyes** (`wz stereo`, `swz_draw_stereo`): full side by side, the left eye first, each eye at the picture's own size, and writes them as a stereo PNG with `sTER` (`swz_pns`, checked by `wz pnscheck`). The relief's mapping is the stereo texture module's own: its 27 stereo drawings come out of the core the same, pixel for pixel.
-- **Says what it cannot do.** The Text operator, image import and the operators that draw a 3D scene into a texture are refused by name.
+- **Draws text with any font, and a glyph as a seed.** The Text operator draws through FreeType and HarfBuzz, compiled into the core (the edition's renderer, `fitter/pixels/wzfont.c` and `wztext2.c`, unchanged; `text/` holds them for the core). werkkzeug3's own Text (nine values, a font named as Windows named it) is drawn as werkkzeug3 drew it; where Arial, Times New Roman or Verdana is not installed, the free font that stands in for it draws, and the drawing says so. Version 2 (twelve values; its tenth says 2) draws any character of any font file FreeType opens: outlines of every kind, variable axes, colour glyphs, bitmap strikes, shaped by HarfBuzz in the runs of the Unicode Bidirectional Algorithm. A glyph is a small exact drawing: `wz seed FONT U+2744` gives a Text that draws one glyph centred, 67 to 85 bytes with its font's name.
+- **Knows this machine's fonts through one font index** (`wz fontindex`, the fitter's own indexer): one line for every face of every font file, with the font's own words (designer, copyright, licence) and the Unicode blocks it covers. `wz fonts` lists them, the fonts of drawings (ornaments, dingbats, icons, patterns) first, each with the licence class the font itself states. Nothing is fetched.
+- **Keeps, beside a font's name, what finds the font again.** A project whose Text names a font keeps the font's PostScript name, the SHA-256 of its file, its licence class and whose work it is, in a part of the file that werkkzeug3 never reads (`wz font NAME` shows the record). On another machine the same file under another name draws the same bytes; another version of the font draws and is said; a font that is not there is refused by name, with that record, and no other font is ever drawn in its place unless the person chooses one.
+- **Says what it cannot do.** Image import and the operators that draw a 3D scene into a texture are refused by name.
 
 ## The editor
 
@@ -73,8 +76,11 @@ The stereo scenarios (`editor/tests/stereo-scenarios.inc`) read the compositor's
 ## Try the core
 
 ```sh
-./build.sh /tmp/swz            # needs Zig 0.16
+SWZ_FONT_LIBS=/path/libs ./build.sh /tmp/swz   # needs Zig 0.16, Python 3, and the font libraries' sources (see text/README.md)
 tests/run-all.sh /tmp/swz      # the whole proof, one line per step (needs Python 3 for the partners' part)
+/tmp/swz/wz fontindex > fonts.tsv && export SWZ_FONTINDEX=$PWD/fonts.tsv   # this machine's fonts, for every Text
+/tmp/swz/wz fonts --drawings | head
+/tmp/swz/wz seed "DejaVu Sans/Book" U+2744 > seed.txt && /tmp/swz/wz drawgraph seed.txt seed.png --png
 /tmp/swz/wz textures ../werkkzeug3/data/kkrieger.k | head
 /tmp/swz/wz draw ../werkkzeug3/data/kkrieger.k t.wall.bricks.01 bricks.png --png
 /tmp/swz/wz text ../werkkzeug3/data/kkrieger.k --labels | less
@@ -130,6 +136,8 @@ It speaks the revisions 2025-11-25 (with `initialize`) and 2026-07-28 (every req
 | `src/fit.zig` | a procedure the fitter found, laid on a page as operators |
 | `src/material.zig` | the texture on a lit sphere, plane or cube with its relief, seen by two cameras |
 | `src/ops/` | this tree's own modern operators: Blend, Levels, Warp, SlopeBlur, ColorMatrix |
+| `src/fonts.zig`, `src/capi_fonts.zig` | this machine's fonts as the Text operator knows them, what a project keeps about a font, and what happens when a font is not there |
+| `text/` | the font libraries in the core: the headers they are compiled with, and the edition's Text renderer held for the core (see its README) |
 | `src/extra.zig`, `src/extra_gen.*`, `tools/gen_extra.py`, `extra/pr108/` | the 30 bitmap operators of `fr_public` pull request #108, carried unchanged, and what is made from its operator file |
 | `src/ktg_bridge.cpp`, `extra/openktg/` | OpenKTG's colour matrix, called as published, and why the rest is not carried |
 | `src/fitrun.zig` | `swz-fit`, the one program that knows how the fitter is started and what it writes: one procedure, or tiles cut, fitted and joined, or results laid over each other |
@@ -145,9 +153,10 @@ The operators, the project format and the tables are the work of Farbrausch and 
 The 30 operators in `extra/pr108` are the work of wangxin (wxthss82 on GitHub), from pull request #108 to `fr_public`, under the tree's BSD licence.
 ColorMatrix is OpenKTG's colour matrix, written by Fabian "ryg" Giesen in 2007 and placed in the public domain.
 Quad's and Grid's seam that keeps the detail's contrast follows Eric Heitz and Fabrice Neyret (2018); the relief in the material view follows Fábio Policarpo, Manuel M. Oliveira and João L. D. Comba (2005) and Natalya Tatarchuk (2006); Blend's modes are those of W3C Compositing and Blending Level 1.
+The Text operator draws through FreeType (David Turner, Robert Wilhelm and Werner Lemberg; portions of this software are copyright © 2026 The FreeType Project, www.freetype.org, all rights reserved), HarfBuzz (Behdad Esfahbod and the HarfBuzz contributors), SheenBidi (Muhammad Tayyab Akram), plutovg and plutosvg (Samuel Ugochukwu), libpng (Glenn Randers-Pehrson, Cosmin Truta and the libpng authors), zlib (Jean-loup Gailly and Mark Adler) and Brotli (the Brotli authors, Google); `text/README.md` names each one's licence. The renderer on them is the edition's own (ORDER 508, "procedures from pixels").
 The maths in `maths/musl` is musl's (Rich Felker and the musl contributors; Sun Microsystems and Arm Limited, as its files say), under the MIT licence.
 The partners' server follows the Model Context Protocol and is proved under its official Python SDK.
 The editor is built on Qt and KDE Frameworks (KXmlGui, KConfig, KI18n, KIO, KWidgetsAddons, KCoreAddons).
 The core, the partners' server and the editor were written by Daniel Campos Ramos with Claude (Anthropic), for Sparky Stereo OS, Daniel Ramos's edition of SparkyLinux (by Paweł "pavroo" Pijanowski).
 
-**Licence:** BSD 2-clause, like the tree it sits in; `maths/musl` is under musl's MIT licence; see `LICENSE.txt`.
+**Licence:** BSD 2-clause, like the tree it sits in; `maths/musl` is under musl's MIT licence; see `LICENSE.txt`. The built programs also hold the font libraries, each under its own licence (`text/README.md`).

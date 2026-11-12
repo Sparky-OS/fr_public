@@ -13,6 +13,7 @@
 //!   event op=12 a=... name="" b=... spline="" c=...
 //!   demo words=... name="" song="" sample=""
 //!   tail 6e6f...
+//!   font "key" "family" "style" "version" "postscript" "sha256" "licence" "file" "designer" "copyright" "url"
 //!
 //! The operator's name after `op` is for the reader; `id=` is what counts. A parameter word says its own kind:
 //! `12` a whole number, `0.5` a decimal (always with a point), `#aarrggbb` a colour, `0x3f000000` the word as
@@ -272,6 +273,22 @@ pub fn print(d: *const kfile.Doc, opt: Options) Refused![]u8 {
             } else o.f("\\x{x:0>2}", .{c});
         }
         o.raw("\"\n");
+    }
+    // what the document keeps about the fonts its Text operators name: one line each, the eleven values in quotes
+    for (d.fonts.items) |r| {
+        o.raw("font");
+        for (r.f) |v| {
+            o.raw(" \"");
+            for (v) |c| {
+                if (c == '"' or c == '\\') {
+                    o.f("\\{c}", .{c});
+                } else if (c >= 0x20 and c != 0x7f) {
+                    o.raw(&[_]u8{c});
+                } else o.f("\\x{x:0>2}", .{c});
+            }
+            o.raw("\"");
+        }
+        o.raw("\n");
     }
     o.raw("end\n");
     if (o.failed) return msg.oom("the text");
@@ -670,6 +687,18 @@ pub fn parse(a: Alloc, text: []const u8) Refused!kfile.Doc {
             if (src.text().len > kfile.source_max) return msg.refuse("the photograph's file name is longer than {d} bytes, or holds a zero byte", .{kfile.source_max});
             if (src.text().len != 0) st.source = a.dupe(u8, src.text()) catch return msg.oom("the file");
             d.stereo = st;
+        } else if (is(k, "font")) {
+            if (l.n != 1 + kfile.FontRec.field_count) return msg.refuse("line {d}: a font line holds {d} values in quotes, each of at most {d} bytes, and a text has at most {d} font lines", .{ l.no, kfile.FontRec.field_count, kfile.font_value_max, kfile.fonts_max });
+            if (d.fonts.items.len >= kfile.fonts_max) return msg.refuse("line {d}: a font line holds {d} values in quotes, each of at most {d} bytes, and a text has at most {d} font lines", .{ l.no, kfile.FontRec.field_count, kfile.font_value_max, kfile.fonts_max });
+            var r: kfile.FontRec = .{};
+            errdefer r.free(a);
+            for (0..kfile.FontRec.field_count) |fk| {
+                var v = try strToken(a, &l, l.tok[1 + fk]);
+                defer v.free(a);
+                if (v.text().len > kfile.font_value_max) return msg.refuse("line {d}: a font line holds {d} values in quotes, each of at most {d} bytes, and a text has at most {d} font lines", .{ l.no, kfile.FontRec.field_count, kfile.font_value_max, kfile.fonts_max });
+                if (v.text().len != 0) r.f[fk] = a.dupe(u8, v.text()) catch return msg.oom("the file");
+            }
+            d.fonts.append(a, r) catch return msg.oom("the file");
         } else if (is(k, "end")) {
             try flushBlob(&d, &blob, cur_op, l.no);
             cur_op = null;

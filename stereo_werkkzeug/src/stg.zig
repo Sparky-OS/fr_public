@@ -6,11 +6,19 @@
 //! `edge wrap|cut`; STG2 is the same in bytes. The operator numbers and the kind of every value are that
 //! module's table, repeated here in its order, because the packed form stores an operator as its number.
 //! A graph packed here is byte for byte what that module packs from the same text (tests/run-all.sh).
+//!
+//! Text is the one operator with strings. In typed text they follow its values in quotes, written as JSON writes
+//! a string, as the fitter's own scripts write them (ORDER 508): the text, the font's name, and for version 2
+//! (twelve values: any font, any character) the variable font's axis values. werkkzeug3's own Text holds 8-bit
+//! strings (each character of the typed string is one byte); version 2 holds UTF-8. In the packed form a graph
+//! with a Text sets a flag of the header and carries, after its operators, every Text's three strings and what
+//! the document keeps about its fonts; a graph without a Text packs to the bytes it always did.
 const std = @import("std");
 const msg = @import("msg.zig");
 const graph = @import("graph.zig");
 const table = @import("table.zig");
 const modern = @import("modern.zig");
+const kfile = @import("kfile.zig");
 
 const Alloc = std.mem.Allocator;
 const Refused = msg.Refused;
@@ -29,7 +37,12 @@ const any_inputs = 0xff;
 const Entry = struct { name: []const u8, pack: []const u8, inputs: u8, class: u32 };
 /// The stereo texture module's table, then the modern operators (src/modern.zig) and the ones of pull request
 /// #108 (src/extra.zig) with numbers after it: a graph without them packs to the bytes that module packs.
-pub const entries = module_entries ++ modernEntries() ++ extraEntries();
+pub const entries = module_entries ++ modernEntries() ++ extraEntries() ++ [_]Entry{text2_entry};
+/// Text version 2 (the edition's extension, ORDER 508): werkkzeug3's nine words, then the version (2), the font's
+/// colour palette and the glyph form. It has the last number, after every other operator's.
+const text2_entry: Entry = .{ .name = "Text", .pack = "ffffciiffiii", .inputs = 1, .class = 0x31 };
+const text2_index: u8 = entries.len - 1;
+const flag_strings: u8 = 4;
 
 fn extraEntries() [table.extra.count]Entry {
     comptime {
@@ -84,8 +97,21 @@ const module_entries = [_]Entry{
     .{ .name = "Paste", .pack = "fffffffi", .inputs = 2, .class = 0x43 },
     .{ .name = "Format", .pack = "", .inputs = 1, .class = 0x25 },
     .{ .name = "Pass", .pack = "", .inputs = 1, .class = 0x03 },
-    .{ .name = "Text", .pack = "ffficiiif", .inputs = 1, .class = 0x31 },
+    // werkkzeug3's own packing for Text is "eeggcbbgg": position, size and stretch, the colour, the flags and
+    // the outer space as whole numbers, the inner space and the leading. (The stereo texture module's table had
+    // the stretch and the inner space as whole numbers; it never drew a Text.)
+    .{ .name = "Text", .pack = "ffffciiff", .inputs = 1, .class = 0x31 },
 };
+
+fn isText2(n: graph.Node) bool {
+    return n.class == table.class_text and n.words.len > 9 and n.words[9] != 0;
+}
+
+/// The table's entry for an operator of a graph.
+fn entryOf(n: graph.Node) ?u8 {
+    if (isText2(n)) return text2_index;
+    return byClass(n.class);
+}
 
 fn byName(name: []const u8) ?u8 {
     for (entries, 0..) |e, i| if (std.mem.eql(u8, e.name, name)) return @intCast(i);
@@ -132,7 +158,11 @@ pub fn pack(f: *const Flat) Refused![]u8 {
     h[4] = @intCast(f.nodes.items.len);
     h[5] = @intCast(f.top);
     h[6] = f.height;
-    h[7] = @as(u8, @intFromBool(f.edge_cut)) | (@as(u8, @intFromBool(f.depth_set)) << 1);
+    var has_text = false;
+    for (f.nodes.items) |n| {
+        if (n.class == table.class_text) has_text = true;
+    }
+    h[7] = @as(u8, @intFromBool(f.edge_cut)) | (@as(u8, @intFromBool(f.depth_set)) << 1) | (if (has_text) flag_strings else 0);
     std.mem.writeInt(u32, h[8..12], @bitCast(f.depth[0]), .little);
     std.mem.writeInt(u32, h[12..16], @bitCast(f.depth[1]), .little);
     h[16] = @intFromFloat(f.depth[2]);
@@ -140,7 +170,7 @@ pub fn pack(f: *const Flat) Refused![]u8 {
     h[18] = @intFromFloat(f.depth[4]);
     out.appendSlice(f.a, &h) catch return oom();
     for (f.nodes.items, 0..) |n, i| {
-        const e = byClass(n.class).?;
+        const e = entryOf(n).?;
         out.append(f.a, e) catch return oom();
         out.append(f.a, @intCast(n.input_count)) catch return oom();
         for (f.inputsOf(i)) |x| out.append(f.a, @intCast(x)) catch return oom();
@@ -161,7 +191,42 @@ pub fn pack(f: *const Flat) Refused![]u8 {
             }
         }
     }
+    if (has_text) {
+        // every Text's three strings, in the operators' order, then what the document keeps about its fonts
+        const put16 = struct {
+            fn put(o: *std.ArrayList(u8), al: Alloc, t: []const u8) Refused!void {
+                if (t.len > 0xffff) return msg.refuse("a text of {d} bytes is longer than the packed graph holds (65535)", .{t.len});
+                var b: [2]u8 = undefined;
+                std.mem.writeInt(u16, &b, @intCast(t.len), .little);
+                o.appendSlice(al, &b) catch return msg.oom("the packed graph");
+                o.appendSlice(al, t) catch return msg.oom("the packed graph");
+            }
+        }.put;
+        for (f.nodes.items) |n| {
+            if (n.class != table.class_text) continue;
+            for (n.strings) |t| try put16(&out, f.a, t);
+        }
+        var used: usize = 0;
+        for (f.fonts) |r| {
+            if (fontUsed(f, r.get("key"))) used += 1;
+        }
+        var cb: [2]u8 = undefined;
+        std.mem.writeInt(u16, &cb, @intCast(used), .little);
+        out.appendSlice(f.a, &cb) catch return oom();
+        for (f.fonts) |r| {
+            if (!fontUsed(f, r.get("key"))) continue;
+            for (r.f) |x| try put16(&out, f.a, x);
+        }
+    }
     return out.toOwnedSlice(f.a) catch return oom();
+}
+
+/// Whether a Text of the graph names the font with this key.
+fn fontUsed(f: *const Flat, key: []const u8) bool {
+    for (f.nodes.items) |n| {
+        if (n.class == table.class_text and std.mem.eql(u8, n.strings[1], key)) return true;
+    }
+    return false;
 }
 
 fn addNode(f: *Flat, class: u32, words: []const u32, ins: []const u32) Refused!void {
@@ -171,6 +236,13 @@ fn addNode(f: *Flat, class: u32, words: []const u32, ins: []const u32) Refused!v
         return msg.oom("the graph");
     };
     f.inputs.appendSlice(f.a, ins) catch return msg.oom("the graph");
+}
+
+/// Give the last node added its own copy of a string.
+fn setString(f: *Flat, k: usize, t: []const u8) Refused!void {
+    if (t.len == 0) return;
+    const n = &f.nodes.items[f.nodes.items.len - 1];
+    n.strings[k] = f.a.dupe(u8, t) catch return msg.oom("the graph");
 }
 
 fn checkDepth(d: [5]f32, line_no: usize) Refused!void {
@@ -193,7 +265,8 @@ pub fn unpack(a: Alloc, b: []const u8) Refused!Flat {
     if (count > max_ops) return msg.refuse("the packed graph counts {d} operators; the form holds {d}", .{ count, max_ops });
     f.edge_cut = b[7] & 1 != 0;
     f.depth_set = b[7] & 2 != 0;
-    if (b[7] & 0xfc != 0) return msg.refuse("the packed graph has flags this version does not know (0x{x})", .{b[7]});
+    if (b[7] & 0xf8 != 0) return msg.refuse("the packed graph has flags this version does not know (0x{x})", .{b[7]});
+    const has_strings = b[7] & flag_strings != 0;
     f.depth = .{ @bitCast(std.mem.readInt(u32, b[8..12], .little)), @bitCast(std.mem.readInt(u32, b[12..16], .little)), @floatFromInt(b[16]), @floatFromInt(b[17]), @floatFromInt(b[18]) };
     if (!std.math.isFinite(f.depth[0]) or !std.math.isFinite(f.depth[1])) return msg.refuse("the packed graph's depth is not a number", .{});
     try checkDepth(f.depth, 0);
@@ -235,7 +308,43 @@ pub fn unpack(a: Alloc, b: []const u8) Refused!Flat {
                 p += 4;
             }
         }
+        if (info.class == table.class_text and !has_strings) return msg.refuse("operator #{d} is a Text and the packed graph carries no strings", .{i});
         try addNode(&f, info.class, words[0..info.pack.len], ins[0..nin]);
+    }
+    if (has_strings) {
+        const take16 = struct {
+            fn take(bytes: []const u8, at: *usize) Refused![]const u8 {
+                if (at.* + 2 > bytes.len) return msg.refuse("the packed graph ends inside its strings or its fonts", .{});
+                const n: usize = std.mem.readInt(u16, bytes[at.*..][0..2], .little);
+                at.* += 2;
+                if (at.* + n > bytes.len) return msg.refuse("the packed graph ends inside its strings or its fonts", .{});
+                at.* += n;
+                return bytes[at.* - n .. at.*];
+            }
+        }.take;
+        for (f.nodes.items) |*n| {
+            if (n.class != table.class_text) continue;
+            for (0..graph.max_strings) |k| {
+                const t = try take16(b, &p);
+                if (t.len != 0) n.strings[k] = a.dupe(u8, t) catch return msg.oom("the graph");
+            }
+        }
+        if (p + 2 > b.len) return msg.refuse("the packed graph ends inside its strings or its fonts", .{});
+        const nf: usize = std.mem.readInt(u16, b[p..][0..2], .little);
+        p += 2;
+        if (nf > kfile.fonts_max) return msg.refuse("{d} fonts are named; a document holds at most {d}", .{ nf, kfile.fonts_max });
+        if (nf != 0) {
+            const list = a.alloc(kfile.FontRec, nf) catch return msg.oom("the graph");
+            for (list) |*r| r.* = .{};
+            f.fonts = list;
+            f.owns_fonts = true;
+            for (list) |*r| {
+                for (0..kfile.FontRec.field_count) |k| {
+                    const t = try take16(b, &p);
+                    if (t.len != 0) r.f[k] = a.dupe(u8, t) catch return msg.oom("the graph");
+                }
+            }
+        }
     }
     if (p != b.len) return msg.refuse("{d} bytes follow the packed graph", .{b.len - p});
     f.top = b[5];
@@ -267,6 +376,97 @@ fn parseValue(kind: u8, s: []const u8, line: usize, opname: []const u8) Refused!
     }
 }
 
+/// A string in quotes, as JSON writes one, to its bytes. `eight_bit`: each character is one byte (werkkzeug3's
+/// own Text: Windows code page 1252, the byte's number as the character's); otherwise the bytes are UTF-8.
+fn unquote(q: []const u8, eight_bit: bool, out: []u8, line_no: usize) Refused![]const u8 {
+    var n: usize = 0;
+    var i: usize = 1;
+    const end = q.len - 1;
+    while (i < end) {
+        var cp: u21 = 0;
+        if (q[i] == '\\') {
+            if (i + 1 >= end) return msg.refuse("line {d}: a string in quotes is not written as JSON writes one (UTF-8; the escapes are \\\" \\\\ \\n \\r \\t and \\u with four hexadecimal digits)", .{line_no});
+            const c = q[i + 1];
+            i += 2;
+            switch (c) {
+                '"' => cp = '"',
+                '\\' => cp = '\\',
+                '/' => cp = '/',
+                'b' => cp = 8,
+                'f' => cp = 12,
+                'n' => cp = '\n',
+                'r' => cp = '\r',
+                't' => cp = '\t',
+                'u' => {
+                    if (i + 4 > end) return msg.refuse("line {d}: a string in quotes is not written as JSON writes one (UTF-8; the escapes are \\\" \\\\ \\n \\r \\t and \\u with four hexadecimal digits)", .{line_no});
+                    var v: u21 = std.fmt.parseInt(u16, q[i .. i + 4], 16) catch return msg.refuse("line {d}: a string in quotes is not written as JSON writes one (UTF-8; the escapes are \\\" \\\\ \\n \\r \\t and \\u with four hexadecimal digits)", .{line_no});
+                    i += 4;
+                    if (v >= 0xd800 and v < 0xdc00 and i + 6 <= end and q[i] == '\\' and q[i + 1] == 'u') {
+                        const lo = std.fmt.parseInt(u16, q[i + 2 .. i + 6], 16) catch 0;
+                        if (lo >= 0xdc00 and lo < 0xe000) {
+                            v = 0x10000 + ((v - 0xd800) << 10) + (lo - 0xdc00);
+                            i += 6;
+                        }
+                    }
+                    cp = v;
+                },
+                else => return msg.refuse("line {d}: a string in quotes is not written as JSON writes one (UTF-8; the escapes are \\\" \\\\ \\n \\r \\t and \\u with four hexadecimal digits)", .{line_no}),
+            }
+        } else {
+            const len = std.unicode.utf8ByteSequenceLength(q[i]) catch return msg.refuse("line {d}: a string in quotes is not written as JSON writes one (UTF-8; the escapes are \\\" \\\\ \\n \\r \\t and \\u with four hexadecimal digits)", .{line_no});
+            if (i + len > end) return msg.refuse("line {d}: a string in quotes is not written as JSON writes one (UTF-8; the escapes are \\\" \\\\ \\n \\r \\t and \\u with four hexadecimal digits)", .{line_no});
+            cp = std.unicode.utf8Decode(q[i .. i + len]) catch return msg.refuse("line {d}: a string in quotes is not written as JSON writes one (UTF-8; the escapes are \\\" \\\\ \\n \\r \\t and \\u with four hexadecimal digits)", .{line_no});
+            i += len;
+        }
+        if (eight_bit) {
+            if (cp > 0xff) return msg.refuse("line {d}: werkkzeug3's own Text holds 8-bit text, and U+{X:0>4} is not one byte; give the Text twelve values (version 2) for any character", .{ line_no, cp });
+            if (n + 1 > out.len) return msg.refuse("line {d}: a string is longer than {d} bytes", .{ line_no, out.len });
+            out[n] = @intCast(cp);
+            n += 1;
+        } else {
+            if (cp >= 0xd800 and cp < 0xe000) return msg.refuse("line {d}: a string in quotes is not written as JSON writes one (UTF-8; the escapes are \\\" \\\\ \\n \\r \\t and \\u with four hexadecimal digits)", .{line_no});
+            var b: [4]u8 = undefined;
+            const len = std.unicode.utf8Encode(cp, &b) catch return msg.refuse("line {d}: a string in quotes is not written as JSON writes one (UTF-8; the escapes are \\\" \\\\ \\n \\r \\t and \\u with four hexadecimal digits)", .{line_no});
+            if (n + len > out.len) return msg.refuse("line {d}: a string is longer than {d} bytes", .{ line_no, out.len });
+            @memcpy(out[n .. n + len], b[0..len]);
+            n += len;
+        }
+    }
+    return out[0..n];
+}
+
+/// Bytes as a string in quotes. `eight_bit`: each byte is the character of its number; otherwise the bytes are
+/// UTF-8 and stay as they are.
+fn quote(o: *std.ArrayList(u8), al: Alloc, t: []const u8, eight_bit: bool) Refused!void {
+    const oom = struct {
+        fn no() Refused {
+            return msg.oom("the typed text");
+        }
+    }.no;
+    o.append(al, '"') catch return oom();
+    for (t) |c| {
+        var b: [8]u8 = undefined;
+        const piece: []const u8 = switch (c) {
+            '"' => "\\\"",
+            '\\' => "\\\\",
+            '\n' => "\\n",
+            '\r' => "\\r",
+            '\t' => "\\t",
+            else => blk: {
+                if (c < 0x20 or c == 0x7f) break :blk std.fmt.bufPrint(&b, "\\u{x:0>4}", .{c}) catch unreachable;
+                if (eight_bit and c >= 0x80) {
+                    const len = std.unicode.utf8Encode(c, b[0..4]) catch unreachable;
+                    break :blk b[0..len];
+                }
+                b[0] = c;
+                break :blk b[0..1];
+            },
+        };
+        o.appendSlice(al, piece) catch return oom();
+    }
+    o.append(al, '"') catch return oom();
+}
+
 /// Typed text to a graph. The names are kept only while reading: a graph knows its operators by number.
 pub fn parseText(a: Alloc, text: []const u8) Refused!Flat {
     var f: Flat = .{ .a = a, .owns_words = true };
@@ -284,18 +484,36 @@ pub fn parseText(a: Alloc, text: []const u8) Refused!Flat {
     }.among;
     while (lines.next()) |raw| {
         line_no += 1;
-        var t = raw;
-        if (std.mem.indexOf(u8, t, "#!")) |i| t = t[0..i];
-        t = std.mem.trim(u8, t, " \t\r\n");
+        const t = std.mem.trim(u8, raw, " \t\r\n");
         if (t.len == 0 or t[0] == '#') continue;
+        // words between blanks; a string in quotes is one word and may hold blanks; "#!" outside a string
+        // starts a remark
         var tok: [48][]const u8 = undefined;
+        var strs: [graph.max_strings][]const u8 = undefined;
         var nt: usize = 0;
-        var it = std.mem.tokenizeAny(u8, t, " \t");
-        while (it.next()) |w| {
+        var ns: usize = 0;
+        var at: usize = 0;
+        while (at < t.len) {
+            while (at < t.len and (t[at] == ' ' or t[at] == '\t')) at += 1;
+            if (at >= t.len) break;
+            if (t[at] == '#' and at + 1 < t.len and t[at + 1] == '!') break;
+            const from = at;
+            if (t[at] == '"') {
+                at += 1;
+                while (at < t.len and t[at] != '"') at += if (t[at] == '\\' and at + 1 < t.len) 2 else 1;
+                if (at >= t.len) return msg.refuse("line {d}: a quote is never closed", .{line_no});
+                at += 1;
+                if (ns == strs.len) return msg.refuse("line {d}: more than {d} strings in quotes", .{ line_no, strs.len });
+                strs[ns] = t[from..at];
+                ns += 1;
+                continue;
+            }
+            while (at < t.len and t[at] != ' ' and t[at] != '\t') at += 1;
             if (nt == tok.len) return msg.refuse("line {d}: more than {d} words", .{ line_no, tok.len });
-            tok[nt] = w;
+            tok[nt] = t[from..at];
             nt += 1;
         }
+        if (nt == 0) continue;
         const n = f.nodes.items.len;
         if (nt == 2 and (std.mem.eql(u8, tok[0], "lit") or std.mem.eql(u8, tok[0], "height"))) {
             if (std.mem.eql(u8, tok[0], "lit")) lit_name = tok[1] else height_name = tok[1];
@@ -319,9 +537,12 @@ pub fn parseText(a: Alloc, text: []const u8) Refused!Flat {
         }
         if (nt < 3) return msg.refuse("line {d}: an operator line is NAME OPERATOR INPUTS VALUES...", .{line_no});
         if (n == max_ops) return msg.refuse("line {d}: more than {d} operators", .{ line_no, max_ops });
-        const e = byName(tok[1]) orelse return msg.refuse("line {d}: {s}: there is no operator {s}", .{ line_no, tok[0], tok[1] });
-        const info = entries[e];
+        var e = byName(tok[1]) orelse return msg.refuse("line {d}: {s}: there is no operator {s}", .{ line_no, tok[0], tok[1] });
         const vals = tok[3..nt];
+        // a Text with twelve values is version 2
+        if (entries[e].class == table.class_text and vals.len == text2_entry.pack.len) e = text2_index;
+        const info = entries[e];
+        if (ns != 0 and info.class != table.class_text) return msg.refuse("line {d}: {s} {s}: only a Text has strings in quotes", .{ line_no, tok[0], tok[1] });
         // an earlier version of a modern operator holds fewer words than its table has today
         const earlier = modern.isModern(info.class) and vals.len >= 1 and vals.len < info.pack.len and
             vals.len == modern.wordsAt(info.class, std.fmt.parseInt(u32, vals[0], 10) catch 0);
@@ -344,6 +565,16 @@ pub fn parseText(a: Alloc, text: []const u8) Refused!Flat {
         var words: [32]u32 = undefined;
         for (vals, 0..) |v, k| words[k] = try parseValue(info.pack[k], v, line_no, tok[1]);
         try addNode(&f, info.class, words[0..vals.len], ins[0..nin]);
+        if (info.class == table.class_text) {
+            const v2 = e == text2_index;
+            if (v2 and words[9] != 2) return msg.refuse("line {d}: {s}: Text version {d} is not known (the tenth value is 2 for any font, any character; werkkzeug3's own Text has nine values)", .{ line_no, tok[0], words[9] });
+            if (ns > (if (v2) @as(usize, 3) else 2)) return msg.refuse("line {d}: more than {d} strings in quotes", .{ line_no, if (v2) @as(usize, 3) else 2 });
+            for (strs[0..ns], 0..) |q, k| {
+                var buf: [4096]u8 = undefined;
+                const txt = try unquote(q, !v2, &buf, line_no);
+                try setString(&f, k, txt);
+            }
+        }
         names[n] = tok[0];
     }
     const n = f.nodes.items.len;
@@ -377,7 +608,7 @@ pub fn printText(f: *const Flat) Refused![]u8 {
         }
     };
     for (f.nodes.items, 0..) |n, i| {
-        const e = entries[byClass(n.class).?];
+        const e = entries[entryOf(n).?];
         try P.put(&out, f.a, std.fmt.bufPrint(&b, "v{d} {s} ", .{ i, e.name }) catch unreachable);
         if (n.input_count == 0) try P.put(&out, f.a, "-");
         for (f.inputsOf(i), 0..) |x, k| try P.put(&out, f.a, std.fmt.bufPrint(&b, "{s}v{d}", .{ if (k == 0) "" else ",", x }) catch unreachable);
@@ -396,6 +627,13 @@ pub fn printText(f: *const Flat) Refused![]u8 {
                 else => std.fmt.bufPrint(&b, " {d}", .{@as(i32, @bitCast(w))}) catch unreachable,
             };
             try P.put(&out, f.a, s);
+        }
+        if (n.class == table.class_text) {
+            const v2 = isText2(n);
+            for (n.strings[0..if (v2) 3 else 2]) |t| {
+                try P.put(&out, f.a, " ");
+                try quote(&out, f.a, t, !v2);
+            }
         }
         try P.put(&out, f.a, "\n");
     }

@@ -29,6 +29,19 @@
 //!   wz manifest FILE.k [options]       every named texture's checksum as this build draws it (standard output)
 //!   wz verify FILE.k MANIFEST [opts]   draw every texture the manifest names and compare the pictures' SHA-256
 //!                                      (--control: one bit of one picture is flipped first, so the check must fail)
+//!   wz fontindex [NAME=FOLDER ...]     the font index on standard output: one line for every face of every font
+//!                                      file under the folders (the fitter's own indexer). Without a folder: this
+//!                                      machine's font folders, as source "machine"
+//!   wz fonts [--drawings]              the fonts of the index in use: key, licence class as the font states it, how
+//!                                      much of the font is drawings; fonts of drawings first (--drawings: only those)
+//!   wz font KEY                        what a document keeps about a font: its PostScript name, its file's SHA-256,
+//!                                      its licence class, whose work it is
+//!   wz glyphs KEY [--drawings] [--from N] [--count N]
+//!                                      the characters a font maps, with the names the font gives their glyphs
+//!   wz seed KEY CHARACTER [--fill F] [--form N] [--side N]
+//!                                      a glyph as a seed: the typed graph of a Text that draws it centred, white on
+//!                                      black, and what it costs in bytes. CHARACTER is U+2744, a number, or the
+//!                                      character itself; --fill is the ink's share of the picture's side (0.75)
 //!   wz classes                         the operator table
 //!   wz messages                        every sentence this program can say: number, tab, template with %1 %2 ...
 //!                                      (the catalogue translations are made from; read out of the program itself)
@@ -42,7 +55,8 @@
 //!          --canvas N (the side operators without a size of their own are drawn at, 512),
 //!          --bits N (8 or 16 bits a channel in the picture written, 8),
 //!          --text-hands-on (a Text operator hands its input on; said in the output), --png (OUT is a PNG;
-//!          otherwise width and height as two 32-bit numbers, then RGB bytes)
+//!          otherwise width and height as two 32-bit numbers, then RGB bytes),
+//!          --fonts FILE (the font index a Text draws with; SWZ_FONTINDEX in the environment says the same)
 const std = @import("std");
 const msg = @import("msg.zig");
 const kfile = @import("kfile.zig");
@@ -55,6 +69,7 @@ const stereo = @import("stereo.zig");
 const material = @import("material.zig");
 const table = @import("table.zig");
 const fit = @import("fit.zig");
+const fonts = @import("fonts.zig");
 const capi = @import("capi.zig");
 
 const alloc = std.heap.c_allocator;
@@ -189,6 +204,12 @@ const Opts = struct {
     relief_from: u32 = 0,
     pair: []const u8 = "",
     photograph: []const u8 = "",
+    drawings: bool = false,
+    from: u32 = 0,
+    count: u32 = 0,
+    fill: f32 = 0.75,
+    form: u32 = 1,
+    side: u32 = 512,
     rest: [8][]const u8 = undefined,
     n: usize = 0,
 };
@@ -240,6 +261,36 @@ fn options(args: []const []const u8) ?Opts {
             }
             i += 1;
             if (a[3] == 'a') o.pair = args[i] else o.photograph = args[i];
+        } else if (std.mem.eql(u8, a, "--fonts")) {
+            if (i + 1 >= args.len) {
+                err("{s} needs a font index file", .{a});
+                return null;
+            }
+            i += 1;
+            fonts.useIndex(args[i]);
+        } else if (std.mem.eql(u8, a, "--drawings")) {
+            o.drawings = true;
+        } else if (std.mem.eql(u8, a, "--from") or std.mem.eql(u8, a, "--count") or std.mem.eql(u8, a, "--form") or std.mem.eql(u8, a, "--side")) {
+            if (i + 1 >= args.len) {
+                err("{s} needs a number", .{a});
+                return null;
+            }
+            i += 1;
+            const v = std.fmt.parseInt(u32, args[i], 10) catch {
+                err("{s} {s}: not a whole number", .{ a, args[i] });
+                return null;
+            };
+            if (a[3] == 'r') o.from = v else if (a[2] == 'c') o.count = v else if (a[2] == 's') o.side = v else o.form = v;
+        } else if (std.mem.eql(u8, a, "--fill")) {
+            if (i + 1 >= args.len) {
+                err("{s} needs a number", .{a});
+                return null;
+            }
+            i += 1;
+            o.fill = std.fmt.parseFloat(f32, args[i]) catch {
+                err("--fill {s}: not a number", .{args[i]});
+                return null;
+            };
         } else if (std.mem.eql(u8, a, "--apart")) {
             o.apart = true;
         } else if (std.mem.eql(u8, a, "--text-hands-on")) {
@@ -393,6 +444,15 @@ fn said(pic: *const render.Picture, what: []const u8) void {
     var note: [120]u8 = undefined;
     const t: []const u8 = if (pic.text_handed_on != 0) (std.fmt.bufPrint(&note, "; {d} Text operator(s) NOT drawn, their input handed on", .{pic.text_handed_on}) catch "") else "";
     out("drew {s}: {d} operators, {d}x{d}, {d:.3} s, at most {d} MB of pictures at once{s}", .{ what, pic.ops, pic.w, pic.h, pic.seconds, (pic.peak_bytes + (1 << 20) - 1) >> 20, t });
+    sayNotes();
+}
+
+/// What the last drawing said beside its picture (the fonts that drew its texts), one line each.
+fn sayNotes() void {
+    var it = std.mem.splitScalar(u8, render.notes(), '\n');
+    while (it.next()) |line| {
+        if (line.len != 0) out("note: {s}", .{line});
+    }
 }
 
 fn findTexture(d: *const kfile.Doc, net: *const graph.Net, name: []const u8) ?u32 {
@@ -706,8 +766,166 @@ fn partnersCommand(args: []const []const u8) u8 {
     return 0;
 }
 
+/// wz fontindex: the fitter's own indexer over the folders given, or over this machine's font folders.
+fn fontIndexCommand(args: []const []const u8) u8 {
+    var srcs: [16][*:0]u8 = undefined;
+    var n: usize = 0;
+    if (args.len == 0) {
+        var dirs: [8][512]u8 = undefined;
+        const nd = fonts.machineFolders(&dirs);
+        for (0..nd) |k| {
+            const d = std.mem.sliceTo(&dirs[k], 0);
+            srcs[n] = (std.fmt.allocPrintSentinel(alloc, "machine={s}", .{d}, 0) catch return 1).ptr;
+            n += 1;
+        }
+    } else for (args) |a| {
+        if (n == srcs.len) {
+            err("fontindex takes at most {d} folders", .{srcs.len});
+            return 2;
+        }
+        if (std.mem.indexOfScalar(u8, a, '=') == null) {
+            err("fontindex: a source is NAME=FOLDER (machine=/usr/share/fonts), not {s}", .{a});
+            return 2;
+        }
+        srcs[n] = (alloc.dupeZ(u8, a) catch return 1).ptr;
+        n += 1;
+    }
+    return if (fonts.writeIndex(srcs[0..n]) == 0) 0 else 1;
+}
+
+fn codePoint(t: []const u8) ?u32 {
+    if (t.len > 2 and (t[0] == 'U' or t[0] == 'u') and t[1] == '+') return std.fmt.parseInt(u32, t[2..], 16) catch null;
+    if (t.len > 2 and t[0] == '0' and (t[1] == 'x' or t[1] == 'X')) return std.fmt.parseInt(u32, t[2..], 16) catch null;
+    const len = std.unicode.utf8ByteSequenceLength(t[0]) catch return null;
+    if (len == t.len) return std.unicode.utf8Decode(t) catch null;
+    return std.fmt.parseInt(u32, t, 10) catch null;
+}
+
+/// wz fonts, wz glyphs, wz seed.
+fn fontCommand(cmd: []const u8, a: []const []const u8, o: *const Opts) u8 {
+    const is = struct {
+        fn f(x: []const u8, y: []const u8) bool {
+            return std.mem.eql(u8, x, y);
+        }
+    }.f;
+    const rows = fonts.all();
+    if (fonts.indexError().len != 0) {
+        err("{s}; make an index with \"wz fontindex > FILE\" and name it with --fonts FILE or SWZ_FONTINDEX", .{fonts.indexError()});
+        return 1;
+    }
+    if (is(cmd, "fonts")) {
+        if (a.len != 0) return usage();
+        out("# key, the licence class the font itself states, the share of its characters that are drawings, characters, source", .{});
+        var shown: usize = 0;
+        var drawing_fonts: usize = 0;
+        // the fonts of drawings first, the purest first; then the others in the index's order
+        for ([_]bool{ true, false }) |want| {
+            if (!want and o.drawings) break;
+            var done = alloc.alloc(bool, rows.len) catch return 1;
+            defer alloc.free(done);
+            @memset(done, false);
+            while (true) {
+                var best: ?usize = null;
+                for (rows, 0..) |*r, i| {
+                    if (done[i] or r.isDrawing() != want) continue;
+                    if (!want) {
+                        best = i;
+                        break;
+                    }
+                    if (best == null or r.drawingShare() > rows[best.?].drawingShare()) best = i;
+                }
+                const i = best orelse break;
+                done[i] = true;
+                const r = &rows[i];
+                out("{s}\t{s}\t{d:.2}\t{d}\t{s}", .{ r.key, fonts.licenceClass(r.licence, r.licence_url), r.drawingShare(), r.chars, r.source });
+                shown += 1;
+                if (want) drawing_fonts += 1;
+            }
+        }
+        err("{d} fonts in {s}, {d} of them fonts of drawings; {d} listed", .{ rows.len, fonts.indexPath(), drawing_fonts, shown });
+        return 0;
+    }
+    if (is(cmd, "font")) {
+        // what a document keeps about a font: one line per value
+        if (a.len != 1) return usage();
+        const row = fonts.byKey(a[0]) orelse {
+            err("the font \"{s}\" is not in the font index {s}", .{ a[0], fonts.indexPath() });
+            return 1;
+        };
+        var rec = fonts.recordOf(alloc, row) catch return refused();
+        defer rec.free(alloc);
+        inline for (kfile.FontRec.names, 0..) |nm, i| out("{s}\t{s}", .{ nm, rec.f[i] });
+        out("path\t{s}", .{row.file});
+        return 0;
+    }
+    if (is(cmd, "glyphs")) {
+        if (a.len != 1) return usage();
+        const row = fonts.byKey(a[0]) orelse {
+            err("the font \"{s}\" is not in the font index {s}", .{ a[0], fonts.indexPath() });
+            return 1;
+        };
+        const buf = alloc.alloc(u32, 70000) catch return 1;
+        defer alloc.free(buf);
+        const total = fonts.chars(row.key, 0, buf) catch return refused();
+        var listed: usize = 0;
+        var seen: usize = 0;
+        for (buf[0..@min(total, buf.len)]) |cp| {
+            if (o.drawings and !fonts.isDrawingChar(cp)) continue;
+            seen += 1;
+            if (seen <= o.from) continue;
+            if (o.count != 0 and listed == o.count) break;
+            var nb: [128]u8 = undefined;
+            out("U+{X:0>4}\t{s}\t{s}", .{ cp, if (fonts.isDrawingChar(cp)) "drawing" else "letter", fonts.glyphName(row.key, cp, &nb) });
+            listed += 1;
+        }
+        err("{s}: {d} characters, {d} listed", .{ row.key, total, listed });
+        return 0;
+    }
+    // seed
+    if (a.len != 2) return usage();
+    const row = fonts.byKey(a[0]) orelse {
+        err("the font \"{s}\" is not in the font index {s}", .{ a[0], fonts.indexPath() });
+        return 1;
+    };
+    const cp = codePoint(a[1]) orelse {
+        err("{s} is not a character: write U+2744, a number, or the character itself", .{a[1]});
+        return 2;
+    };
+    var size_code: u32 = 0;
+    while ((@as(u32, 1) << @intCast(size_code)) < o.side and size_code < 13) size_code += 1;
+    if ((@as(u32, 1) << @intCast(size_code)) != o.side or o.side < 16 or o.side > 4096) {
+        err("--side {d}: a picture's side is a power of two from 16 to 4096", .{o.side});
+        return 2;
+    }
+    var w: [12]u32 = undefined;
+    fonts.seedWords(row.key, cp, o.fill, @floatFromInt(o.side), o.form, &w) catch return refused();
+    var ch: [4]u8 = undefined;
+    const cl = std.unicode.utf8Encode(@intCast(cp), &ch) catch {
+        err("U+{X} cannot be written as UTF-8", .{cp});
+        return 2;
+    };
+    var f: graph.Flat = .{ .a = alloc, .owns_words = true };
+    defer f.deinit();
+    const flat_words = [_]u32{ size_code, size_code, 0xff000000 };
+    const fw = alloc.dupe(u32, &flat_words) catch return 1;
+    f.nodes.append(alloc, .{ .class = 0x21, .op = 0xffffffff, .words = fw, .first_input = 0, .input_count = 0 }) catch return 1;
+    const tw = alloc.dupe(u32, &w) catch return 1;
+    var node: graph.Node = .{ .class = table.class_text, .op = 0xffffffff, .words = tw, .first_input = 0, .input_count = 1 };
+    node.strings[0] = alloc.dupe(u8, ch[0..cl]) catch return 1;
+    node.strings[1] = alloc.dupe(u8, row.key) catch return 1;
+    f.nodes.append(alloc, node) catch return 1;
+    f.inputs.append(alloc, 0) catch return 1;
+    f.top = 1;
+    const typed = stg.printText(&f) catch return refused();
+    _ = fwrite(typed.ptr, 1, typed.len, stdout);
+    const packed_bytes = stg.pack(&f) catch return refused();
+    var nb: [128]u8 = undefined;
+    err("the seed: U+{X:0>4} \"{s}\" of {s} ({s}), {d} bytes as a packed graph with its Flat; the Text's own words and strings are {d} bytes", .{ cp, fonts.glyphName(row.key, cp, &nb), row.key, fonts.licenceClass(row.licence, row.licence_url), packed_bytes.len, @as(usize, 48) + cl + row.key.len });
+    return 0;
+}
+
 fn usage() u8 {
-    err("usage: wz info|roundtrip|text|pack|textures|graph|draw|drawall|drawgraph|stereo|stereograph|material|place|pnscheck|convert|script|portable|manifest|verify|classes|messages|edits|partners ... (see the head of src/wz.zig)", .{});
+    err("usage: wz info|roundtrip|text|pack|textures|graph|draw|drawall|drawgraph|stereo|stereograph|material|place|pnscheck|convert|script|portable|manifest|verify|fontindex|fonts|font|glyphs|seed|classes|messages|edits|partners ... (see the head of src/wz.zig)", .{});
     return 2;
 }
 
@@ -733,6 +951,11 @@ fn run(args: []const []const u8) u8 {
     }.f;
 
     if (is(cmd, "partners")) return partnersCommand(args[2..]);
+    if (is(cmd, "fontindex")) return fontIndexCommand(args[2..]);
+    if (is(cmd, "fonts") or is(cmd, "glyphs") or is(cmd, "seed") or is(cmd, "font")) {
+        const o = options(args[2..]) orelse return 2;
+        return fontCommand(cmd, o.rest[0..o.n], &o);
+    }
     if (is(cmd, "roundtrip")) {
         var bad: u8 = 0;
         for (args[2..]) |path| {
@@ -1081,7 +1304,7 @@ fn run(args: []const []const u8) u8 {
             };
             defer f.deinit();
             var pic = drawOne(&f, &o) catch {
-                if (std.mem.indexOf(u8, msg.text(), "Text is not built yet") != null) {
+                if (std.mem.indexOf(u8, msg.text(), "(Text)") != null) {
                     text_refused += 1;
                 } else {
                     refused_n += 1;
@@ -1099,8 +1322,8 @@ fn run(args: []const []const u8) u8 {
                 out("DIFFERENT\t{s}\t{s}", .{ name, got });
             }
         }
-        out("{d} textures in the manifest: {d} drawn to the same picture (SHA-256), {d} different, {d} refused because Text is not built yet, {d} refused otherwise, {d} not in the file", .{ n, same, differ, text_refused, refused_n, missing });
-        return if (differ == 0 and refused_n == 0 and missing == 0 and (text_refused == 0 or o.lim.text == .refuse)) 0 else 1;
+        out("{d} textures in the manifest: {d} drawn to the same picture (SHA-256), {d} different, {d} refused at a Text (its font or the font index), {d} refused otherwise, {d} not in the file", .{ n, same, differ, text_refused, refused_n, missing });
+        return if (differ == 0 and refused_n == 0 and missing == 0 and text_refused == 0) 0 else 1;
     }
     if (is(cmd, "drawgraph") or is(cmd, "convert") or is(cmd, "script")) {
         if (a.len != 2) return usage();
@@ -1130,6 +1353,14 @@ fn run(args: []const []const u8) u8 {
                 if (ins.len == 0) t.append(alloc, '-') catch return 1;
                 for (ins, 0..) |x, k| t.print(alloc, "{s}v{d}", .{ if (k == 0) "" else ",", x }) catch return 1;
                 for (node.words) |w| t.print(alloc, " {x}", .{w}) catch return 1;
+                if (node.class == table.class_text) {
+                    // a Text's strings, their bytes in hexadecimal: two for werkkzeug3's own, three for version 2
+                    const ns: usize = if (fonts.isText2(node.class, node.words)) 3 else 2;
+                    for (node.strings[0..ns]) |st| {
+                        t.appendSlice(alloc, " s=") catch return 1;
+                        for (st) |ch| t.print(alloc, "{x:0>2}", .{ch}) catch return 1;
+                    }
+                }
                 t.append(alloc, '\n') catch return 1;
             }
             t.print(alloc, "out v{d}\n", .{f.top}) catch return 1;
@@ -1286,6 +1517,8 @@ fn run(args: []const []const u8) u8 {
             s.setStereo(st) catch return refused();
             _ = s.commit() catch return refused();
         }
+        // what the document keeps about the fonts its Text operators name
+        fonts.syncRecords(&s.doc) catch return refused();
         const b = kfile.write(&s.doc) catch return refused();
         defer alloc.free(b);
         if (!writeFile(a[1], b)) {
@@ -1293,6 +1526,7 @@ fn run(args: []const []const u8) u8 {
             return 1;
         }
         out("wrote {s}: {d} pages, {d} operators", .{ a[1], s.doc.pages.items.len, s.doc.ops.items.len });
+        for (s.doc.fonts.items) |r| out("font: {s} (PostScript name {s}; file {s}, SHA-256 {s}; licence class: {s})", .{ r.get("key"), r.get("postscript"), r.get("file"), r.get("sha256"), r.get("licence") });
         return 0;
     }
     if (is(cmd, "pnscheck")) {

@@ -12,6 +12,7 @@ const msg = @import("msg.zig");
 const graph = @import("graph.zig");
 const table = @import("table.zig");
 const modern = @import("modern.zig");
+const fonts = @import("fonts.zig");
 
 const Alloc = std.mem.Allocator;
 const Refused = msg.Refused;
@@ -32,6 +33,33 @@ extern fn swzb_rgba(p: ?*anyopaque, dst: [*]u8) void;
 extern fn swzb_said_template() [*:0]const u8;
 extern fn swzb_said_count() c_int;
 extern fn swzb_said_value(i: c_int) [*:0]const u8;
+extern fn swzb_strings(text: [*:0]const u8, font: [*:0]const u8, axes: [*:0]const u8) void;
+extern fn swzb_text_notes() [*:0]const u8;
+extern fn swzb_text_notes_clear() void;
+
+// What the last drawing has to say beside its picture: one sentence per line. The font that drew each text
+// (and the font that stood in for one of werkkzeug3's names), the form each glyph was drawn in, every character
+// a font had no glyph for, another version of a font than the document was made with, and, for a picture of 16
+// bits, that a text's edges have 256 levels of coverage. Empty when there is nothing to say.
+var notes_buf: [4096]u8 = undefined;
+var notes_len: usize = 0;
+
+pub fn notes() []const u8 {
+    return notes_buf[0..notes_len];
+}
+
+fn noteLine(comptime fmt: []const u8, args: anytype) void {
+    var line: [700]u8 = undefined;
+    const t = std.fmt.bufPrint(&line, fmt, args) catch return;
+    // every sentence once
+    var it = std.mem.splitScalar(u8, notes_buf[0..notes_len], '\n');
+    while (it.next()) |have| if (std.mem.eql(u8, have, t)) return;
+    if (notes_len + t.len + 1 > notes_buf.len) return;
+    @memcpy(notes_buf[notes_len .. notes_len + t.len], t);
+    notes_buf[notes_len + t.len] = '\n';
+    notes_len += t.len + 1;
+}
+
 
 const timespec = extern struct { sec: i64, nsec: i64 };
 extern "c" fn clock_gettime(clock: c_int, ts: *timespec) c_int;
@@ -43,16 +71,17 @@ fn now() f64 {
 }
 
 pub const TextRule = enum(u8) {
-    /// A graph with a Text operator is refused, by name. The default.
-    refuse = 0,
-    /// A Text operator hands its input on unchanged; the picture's note says how many did.
+    /// A Text operator is drawn with its font; a font that is not on this machine is refused by name. The default.
+    draw = 0,
+    /// A Text operator hands its input on unchanged; the picture's note says how many did. The person's choice
+    /// for a document whose font is missing, and how the textures were compared before Text was drawn.
     hand_on = 1,
 };
 
 pub const Limits = struct {
     memory_mb: u32 = 256,
     seconds: f64 = 30,
-    text: TextRule = .refuse,
+    text: TextRule = .draw,
     /// The side, in pixels, of the picture that operators without a size of their own are drawn at (the
     /// modern operators); 0 is 512.
     canvas: u32 = 0,
@@ -96,7 +125,60 @@ const Ctx = struct {
     lim: Limits,
     t0: f64,
     text_handed_on: u32 = 0,
+    texts_drawn: u32 = 0,
 };
+
+/// Before a Text operator is drawn: its strings go to the bridge, and for version 2 (a font of the font index)
+/// the font the document names is found on this machine, or refused by name. The strings are the caller's to
+/// free after the operator ran.
+const TextStrings = struct {
+    text: [:0]u8,
+    font: [:0]u8,
+    axes: [:0]u8,
+    fn free(t: *const TextStrings, a: Alloc) void {
+        a.free(t.text);
+        a.free(t.font);
+        a.free(t.axes);
+    }
+};
+
+/// A refusal the fonts said (msg holds it) as the operator's: the font's own sentence travels inside
+/// "operator 3 of 7 (Text): ...", with its template and its values, so that a front end knows the case.
+fn fontRefusal(i: usize, total: usize) Refused {
+    var said: [1024]u8 = undefined;
+    const t = msg.text();
+    const n = @min(t.len, said.len);
+    @memcpy(said[0..n], t[0..n]);
+    const tpl = std.mem.sliceTo(msg.templateAsWritten(), 0);
+    const r = msg.record().*;
+    var vals: [msg.max_values][]const u8 = undefined;
+    for (0..r.count) |k| vals[k] = r.value(k);
+    return msg.refuseAround("operator {d} of {d} ({s}): {s}", .{ i + 1, total, "Text", said[0..n] }, tpl, vals[0..r.count]);
+}
+
+fn textStrings(c: *Ctx, node: graph.Node, i: usize, total: usize) Refused!TextStrings {
+    const a = c.a;
+    var font: []const u8 = node.strings[1];
+    fonts.needIndex() catch return fontRefusal(i, total);
+    if (fonts.isText2(node.class, node.words)) {
+        var rec: ?*const @import("kfile.zig").FontRec = null;
+        for (c.f.fonts) |*r| {
+            if (std.mem.eql(u8, r.get("key"), font)) rec = r;
+        }
+        const got = fonts.resolve(font, rec) catch return fontRefusal(i, total);
+        font = got.key;
+        if (got.how == .other_version) {
+            const made = if (rec) |r| r.get("version") else "";
+            noteLine("{s} {s}: this machine's font is another version ({s}) than the one the document was made with ({s}); it is drawn, and the text may differ. \"Take This Font\" makes it the document's", .{ got.row.family, got.row.style, got.row.version, made });
+        }
+    }
+    const text = a.dupeZ(u8, node.strings[0]) catch return msg.oom("the drawing");
+    errdefer a.free(text);
+    const fz = a.dupeZ(u8, font) catch return msg.oom("the drawing");
+    errdefer a.free(fz);
+    const axes = a.dupeZ(u8, node.strings[2]) catch return msg.oom("the drawing");
+    return .{ .text = text, .font = fz, .axes = axes };
+}
 
 /// The window of the picture a canvas shows, in parts of the picture: the whole picture is 0, 0, 1.
 const Win = struct { x: f32 = 0, y: f32 = 0, s: f32 = 1 };
@@ -170,7 +252,15 @@ fn runPlain(c: *Ctx, top: usize, mark: []const bool) Refused!?*anyopaque {
             maps[i] = o;
         } else {
             err[0] = 0;
+            var ts: ?TextStrings = null;
+            defer if (ts) |t| t.free(a);
+            if (node.class == table.class_text) {
+                ts = try textStrings(c, node, i, total);
+                swzb_strings(ts.?.text.ptr, ts.?.font.ptr, ts.?.axes.ptr);
+                c.texts_drawn += 1;
+            }
             const rc = swzb_apply(@intCast(node.class), node.words.ptr, @intCast(@min(node.words.len, 32)), @intCast(inputs.len), &ins, &maps[i], &err, err.len);
+            if (ts != null) swzb_strings("", "", "");
             if (rc != 0) {
                 maps[i] = null;
                 // the bridge's sentence travels with its own template and values, for a front end to translate
@@ -378,6 +468,9 @@ pub fn drawDeep(a: Alloc, f: *const graph.Flat, lim: Limits) Refused!Deep {
     if (n == 0) return msg.refuse("the graph has no operator", .{});
     swzb_set_limit(@as(usize, lim.memory_mb) << 20);
     swzb_reset_peak();
+    notes_len = 0;
+    swzb_text_notes_clear();
+    fonts.fromEnv();
     var c: Ctx = .{ .a = a, .f = f, .lim = lim, .t0 = now() };
     if (f.top >= n) return msg.refuse("the graph's result is operator {d}; it has {d}", .{ f.top, n });
     for (f.nodes.items, 0..) |_, i| {
@@ -430,6 +523,13 @@ pub fn drawDeep(a: Alloc, f: *const graph.Flat, lim: Limits) Refused!Deep {
     pic.text_handed_on = c.text_handed_on;
     pic.seconds = now() - c.t0;
     pic.peak_bytes = swzb_peak();
+    // what the font renderer said, after what this file said itself
+    var said = std.mem.splitScalar(u8, std.mem.sliceTo(swzb_text_notes(), 0), '\n');
+    while (said.next()) |line| {
+        if (line.len != 0) noteLine("{s}", .{line});
+    }
+    if (c.texts_drawn != 0 and lim.bits == 16)
+        noteLine("a text's edges are drawn with 256 levels of coverage and a colour glyph with 8 bits a channel, as the font renderer gives them; the picture under the text keeps its 16 bits", .{});
     return pic;
 }
 
@@ -548,7 +648,9 @@ pub fn drawApart(a: Alloc, f: *const graph.Flat, lim: Limits) Refused!Picture {
             std.mem.writeInt(u32, head[8..12], pic.h, .little);
             std.mem.writeInt(u32, head[12..16], pic.text_handed_on, .little);
             std.mem.writeInt(u64, head[16..24], pic.peak_bytes, .little);
-            _ = writeAll(fds[1], &head) and writeAll(fds[1], pic.rgba);
+            var nl: [4]u8 = undefined;
+            std.mem.writeInt(u32, &nl, @intCast(notes_len), .little);
+            _ = writeAll(fds[1], &head) and writeAll(fds[1], pic.rgba) and writeAll(fds[1], &nl) and writeAll(fds[1], notes_buf[0..notes_len]);
         } else |_| {
             // the refusal whole: its sentence, its number and its values (msg.pack)
             var packed_buf: [msg.packed_max]u8 = undefined;
@@ -585,6 +687,16 @@ pub fn drawApart(a: Alloc, f: *const graph.Flat, lim: Limits) Refused!Picture {
                 return msg.oom("the picture");
             };
             how = readAll(fds[0], pic.rgba, deadline);
+            notes_len = 0;
+            if (how == 0) {
+                var nl: [4]u8 = undefined;
+                how = readAll(fds[0], &nl, deadline);
+                const n = @min(std.mem.readInt(u32, &nl, .little), notes_buf.len);
+                if (how == 0 and n != 0) {
+                    how = readAll(fds[0], notes_buf[0..n], deadline);
+                    if (how == 0) notes_len = n;
+                }
+            }
         }
     } else if (how == 0) {
         refused_len = @min(std.mem.readInt(u32, head[4..8], .little), refused_text.len);

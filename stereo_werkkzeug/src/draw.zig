@@ -16,6 +16,9 @@
 //!             (32-bit floats). The picture is 2 * eye width wide, the left eye first. Exit status 0.
 //!   16 bits   with --bits 16 the marks are "SWP6" and "SWS6" and every sample is two bytes, the low byte first
 //!             (width * height * 8 bytes).
+//!   notes     after a picture's bytes, when the drawing has something to say beside it (the fonts that drew its
+//!             texts, a font that stood in for a name): "SWZN", a length (32-bit), that many bytes, one sentence
+//!             per line.
 //!   refused   "SWZR", the sentence's number, how many values, each value (length, bytes), the inner sentence's
 //!             number (0 for none), how many values, each value, then the sentence in English (length, bytes).
 //!             Exit status 1. All numbers are 32-bit, least significant byte first.
@@ -131,5 +134,13 @@ pub fn main(init: std.process.Init.Minimal) u8 {
         writeAll(std.mem.asBytes(&pair.front_px));
     }
     writeAll(pic.rgba[0 .. @as(usize, pic.width) * pic.height * (if (deep) @as(usize, 8) else 4)]);
+    // what the drawing said beside its picture (the fonts that drew its texts): "SWZN", a length, the lines
+    var nl: u32 = 0;
+    const notes = c.swz_draw_notes(&nl);
+    if (nl != 0) {
+        writeAll("SWZN");
+        writeAll(&u32le(nl));
+        writeAll(notes[0..nl]);
+    }
     return 0;
 }
