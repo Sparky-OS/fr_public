@@ -26,6 +26,7 @@ FR=$(cd "${2:-$HERE/..}" && pwd)
 ZIG=${ZIG:-zig}
 OPS=$FR/altona_wz4/wz4/wz4frlib
 [ -f "$OPS/wz3_bitmap_code.cpp" ] || { echo "build.sh: $FR is not a checkout of fr_public (no altona_wz4/wz4/wz4frlib/wz3_bitmap_code.cpp)" >&2; exit 1; }
+[ -f "$FR/ktg/gentexture.cpp" ] || { echo "build.sh: $FR has no ktg/gentexture.cpp (OpenKTG)" >&2; exit 1; }
 [ -f "$FR/werkkzeug3/werkops.cpp" ] || { echo "build.sh: $FR has no werkkzeug3/werkops.cpp" >&2; exit 1; }
 TARGET=${SWZ_TARGET:-x86_64-linux-gnu}
 MODE=${SWZ_MODE:-ReleaseSafe}
@@ -50,7 +51,9 @@ ${SWZ_RUN:-} "$OUT/gen_optable" "$FR" "$OUT/gen/optable.zig"
 #    gives the lowest integer, and so does the conversion the compiler writes for the first WebAssembly
 #    processor, while the saturating one gives the highest and draws another picture.
 MATHS="-O2 -ffp-contract=off -fno-math-errno -w -I $HERE/maths -I $HERE/maths/musl -include $HERE/maths/swzm_prefix.h"
-CXX="-fno-exceptions -fno-rtti -w -fno-strict-aliasing -fno-sanitize=undefined -O2 -ffp-contract=off -fno-math-errno -I $HERE/shim -I $HERE/maths -I $OPS -I $FR/altona_wz4/wz4"
+CXX="-fno-exceptions -fno-rtti -w -fno-strict-aliasing -fno-sanitize=undefined -O2 -ffp-contract=off -fno-math-errno -I $HERE/shim -I $HERE/maths -I $OPS -I $FR/altona_wz4/wz4 -I $HERE/extra/pr108"
+# OpenKTG (fr_public's ktg/, public domain), compiled as published, for the ColorMatrix operator
+KTG="-fno-exceptions -fno-rtti -w -fno-sanitize=undefined -O2 -ffp-contract=off -fno-math-errno -I $FR/ktg"
 case "$TARGET" in
   wasm32-*) CXX="$CXX -I $HERE/shim/portable"; CPU="-mcpu=${SWZ_WASM_CPU:-mvp+simd128}" ;;
   x86_64-*) CXX="$CXX -msse2"; CPU="" ;;
@@ -61,7 +64,7 @@ esac
 #    and a -target after -Mroot is not seen (the build then looks for the host's own C headers).
 case "$TARGET" in wasm32-*) WZ=$OUT/wz.wasm ;; *) WZ=$OUT/wz ;; esac
 # shellcheck disable=SC2086
-"$ZIG" build-exe -target "$TARGET" $CPU -O "$MODE" -lc -lc++ -cflags $CXX -- "$HERE/src/bridge.cpp" -cflags $MATHS -- "$HERE"/maths/musl/*.c \
+"$ZIG" build-exe -target "$TARGET" $CPU -O "$MODE" -lc -lc++ -cflags $CXX -- "$HERE/src/bridge.cpp" "$HERE/extra/pr108/wz4frlib/wz4_extra_bitmap.cpp" -cflags $KTG -- "$HERE/src/ktg_bridge.cpp" "$FR/ktg/gentexture.cpp" -cflags $MATHS -- "$HERE"/maths/musl/*.c \
   --dep optable --dep modernops -Mroot="$HERE/src/wz.zig" -Moptable="$OUT/gen/optable.zig" -Mmodernops="$HERE/fitter/pixels/modern.zig" -femit-bin="$WZ"
 case "$TARGET" in wasm32-*)
   echo "build.sh: built $WZ; the library, the C test and the partners' server are not built for WebAssembly"
@@ -71,7 +74,7 @@ esac
 # 4. the library and its C interface. Zig's own helper functions (compiler-rt) go into the archive, so that a
 #    program linked by another compiler (the KDE editor, by g++) finds them.
 # shellcheck disable=SC2086
-"$ZIG" build-lib -target "$TARGET" -O "$MODE" -lc -lc++ -fPIC -fcompiler-rt -cflags $CXX -- "$HERE/src/bridge.cpp" -cflags $MATHS -- "$HERE"/maths/musl/*.c \
+"$ZIG" build-lib -target "$TARGET" -O "$MODE" -lc -lc++ -fPIC -fcompiler-rt -cflags $CXX -- "$HERE/src/bridge.cpp" "$HERE/extra/pr108/wz4frlib/wz4_extra_bitmap.cpp" -cflags $KTG -- "$HERE/src/ktg_bridge.cpp" "$FR/ktg/gentexture.cpp" -cflags $MATHS -- "$HERE"/maths/musl/*.c \
   --dep optable --dep modernops -Mroot="$HERE/src/capi.zig" -Moptable="$OUT/gen/optable.zig" -Mmodernops="$HERE/fitter/pixels/modern.zig" -femit-bin="$OUT/libstereo_werkkzeug.a"
 cp "$HERE/include/stereo_werkkzeug.h" "$OUT/"
 

@@ -1,0 +1,3 @@
+a Noise - 1 0 8 8 4 0.5 0 2 7 1
+c Ramp a 1 2 0 #ff203040 1 #ffe0c080 1 #ffffffff 1 #ffffffff 1 #ffffffff 1 #ffffffff 1 #ffffffff 1 #ffffffff
+v Levels c 1 0.1 0.8 2.2 0 1 0

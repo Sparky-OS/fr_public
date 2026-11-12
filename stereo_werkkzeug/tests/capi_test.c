@@ -51,7 +51,7 @@ int main(int argc, char **argv)
   size_t klen = 0;
   uint8_t *k = slurp(argv[1], &klen);
   if (!k) { fprintf(stderr, "cannot read %s\n", argv[1]); return 2; }
-  const swz_limits_t lim = { 256, 30.0, 0, 0, 0 };
+  const swz_limits_t lim = { 256, 30.0, 0, 0, 0, 0 };
 
   /* ---- read and write ---- */
   swz_doc *d = swz_open_k(k, klen);
@@ -117,7 +117,7 @@ int main(int argc, char **argv)
   }
 
   /* ---- the operator table ---- */
-  CHECK(swz_class_count() == 227);   /* werkkzeug3's 218 classes, then the nine modern operators */
+  CHECK(swz_class_count() == 265);   /* werkkzeug3's 218 classes, then the 17 modern operators and the 30 of pull request #108 */
   {
     swz_class_info_t ci;
     int perlin = -1, text = -1;
@@ -457,14 +457,14 @@ int main(int argc, char **argv)
     prev = big;
     for (int i = 1; i <= 8; i++) CHECK(swz_add_op(n, 0x29, 0, 20, i, 3, i == 8 ? "heavy" : "", i == 8 ? 5 : 0, &prev) == 0);
     CHECK(swz_commit(n, &res2) == 0);
-    swz_limits_t clock = { 2048, 0.4, 0, 1, 0 };
+    swz_limits_t clock = { 2048, 0.4, 0, 1, 0, 0 };
     double t0 = now();
     CHECK(swz_draw(n, prev, &clock, &pic) == 1 && SAYS("stopped after") && SAYS("0.4 seconds"));
     double took = now() - t0;
     CHECK(took < 1.5);
     printf("the heavy drawing was stopped after %.2f s (limit 0.4 s): %s\n", took, swz_message());
     /* the same drawing does not fit a small memory limit, and says so before allocating */
-    swz_limits_t small = { 64, 30.0, 0, 0, 0 };
+    swz_limits_t small = { 64, 30.0, 0, 0, 0, 0 };
     CHECK(swz_draw(n, prev, &small, &pic) == 1 && SAYS("limit is 64 MB"));
     swz_close(n);
   }
@@ -687,12 +687,12 @@ int main(int argc, char **argv)
       "v3 Ramp v2 1 8 0 ff7c726b 3ebd597b ff34231b 3ef2c5e5 ff5c3e36 3f082910 ff63463d 3f14c72a ff684b43 3f21af43 ff6d5048 3f302d60 ff73574e 3f493b93 ff806f66\n"
       "out v3\n"
 ;
-    CHECK(swz_class_count() == 227);   /* werkkzeug3's 218 and the nine modern operators */
+    CHECK(swz_class_count() == 265);   /* werkkzeug3's 218, the 17 modern operators and the 30 of pull request #108 */
     int seen = 0;
     for (uint32_t i = 0; i < swz_class_count(); i++) {
       swz_class_info_t ci;
       CHECK(swz_class_at(i, &ci) == 0);
-      if (!strcmp(ci.name, "Tiles")) { seen++; CHECK(ci.id == 0x5302 && ci.output == 1 && ci.min_inputs == 0 && ci.max_inputs == 0 && ci.draws == 1 && (ci.conv & 0xff) == 24); }
+      if (!strcmp(ci.name, "Tiles")) { seen++; CHECK(ci.id == 0x5302 && ci.output == 1 && ci.min_inputs == 0 && ci.max_inputs == 0 && ci.draws == 1 && (ci.conv & 0xff) == 28); }
       if (!strcmp(ci.name, "Scatter")) { seen++; CHECK(ci.id == 0x5306 && ci.min_inputs == 1 && ci.max_inputs == 2 && ci.draws == 1); }
       if (!strcmp(ci.name, "Layer")) { seen++; CHECK(ci.min_inputs == 3 && ci.max_inputs == 3); }
     }
@@ -730,6 +730,51 @@ int main(int argc, char **argv)
     swz_free(again.rgba); swz_free(at256.rgba);
     small_canvas.canvas = 8;
     CHECK(swz_draw(m, root, &small_canvas, &again) == 1 && SAYS("canvas") && SAYS("16 to 8192"));
+    /* sixteen bits a channel. A picture of 16 bits is the same picture, not narrowed: each sample's high byte is
+       the sample of the 8-bit picture, and the low bytes hold what 8 bits drop. */
+    {
+      swz_limits_t deep = lim;
+      deep.bits = 16;
+      swz_picture_t d16;
+      CHECK(swz_draw(m, root, &deep, &d16) == 0 && d16.width == 512 && d16.height == 512 && d16.bits == 16 && at512.bits == 8);
+      size_t same_high = 0, more = 0;
+      for (size_t i = 0; i < 512 * 512 * 4; i++) {
+        if (d16.rgba[2 * i + 1] == at512.rgba[i]) same_high++;
+        if (d16.rgba[2 * i] != d16.rgba[2 * i + 1]) more++;
+      }
+      CHECK(same_high == 512 * 512 * 4);
+      CHECK(more > 512 * 512);   /* most samples hold more than eight bits */
+      swz_limits_t apart16 = deep;
+      apart16.apart = 1;
+      swz_picture_t d16b;
+      CHECK(swz_draw(m, root, &apart16, &d16b) == 0 && d16b.bits == 16 && memcmp(d16b.rgba, d16.rgba, 512 * 512 * 8) == 0);
+      swz_free(d16b.rgba);
+      deep.bits = 12;
+      CHECK(swz_draw(m, root, &deep, &d16b) == 1 && SAYS("8 or 16 bits"));
+      /* as a PNG of 16 bits: read back, 16 bits a sample, 15 said to be significant, more than 256 values of red */
+      uint8_t *pair16 = malloc(512 * 2 * 512 * 8);
+      for (size_t y = 0; y < 512; y++) { memcpy(pair16 + y * 1024 * 8, d16.rgba + y * 512 * 8, 512 * 8); memcpy(pair16 + (y * 1024 + 512) * 8, d16.rgba + y * 512 * 8, 512 * 8); }
+      uint8_t *png16 = NULL; size_t png16_len = 0;
+      swz_pns_info_t pi;
+      CHECK(swz_pns_bits(pair16, 512, 512, 16, &png16, &png16_len) == 0 && swz_pns_info(png16, png16_len, &pi) == 0 &&
+            pi.bits == 16 && pi.significant == 15 && pi.eye_width == 512 && pi.mode == 1 && pi.red_levels > 256 && pi.beyond_eight > 512 * 512);
+      swz_free(png16);
+      CHECK(swz_pns_bits(pair16, 512, 512, 10, &png16, &png16_len) == 1 && SAYS("8 or 16 bits"));
+      free(pair16);
+      swz_free(d16.rgba);
+      /* the document's own value: 8 unless said, journalled, in a part of the file of its own */
+      uint8_t *k8 = NULL, *k16 = NULL; size_t k8_len = 0, k16_len = 0;
+      CHECK(swz_bits(m) == 8 && swz_write_k(m, &k8, &k8_len) == 0);
+      CHECK(swz_set_bits(m, 16) == 1 && SAYS("open step"));
+      CHECK(swz_begin(m, SWZ_PERSON, "the test", "16 bits") == 0 && swz_set_bits(m, 12) == 1 && SAYS("8 or 16 bits") && swz_set_bits(m, 16) == 0 && swz_commit(m, &r) == 0);
+      CHECK(swz_bits(m) == 16 && swz_write_k(m, &k16, &k16_len) == 0 && k16_len == k8_len + 20 && memcmp(k16, k8, k8_len) == 0 && memcmp(k16 + k16_len - 4, "DZWS", 4) == 0);
+      swz_doc *deepdoc = swz_open_k(k16, k16_len);
+      CHECK(deepdoc != NULL && swz_bits(deepdoc) == 16);
+      swz_close(deepdoc);
+      CHECK(swz_undo(m) == 0 && swz_bits(m) == 8 && same_file(m, k8, k8_len));
+      CHECK(swz_redo(m) == 0 && swz_bits(m) == 16 && swz_undo(m) == 0);
+      swz_free(k8); swz_free(k16);
+    }
     /* written, read again, and through the text form: the same operators and the same picture */
     uint8_t *mk = NULL; size_t mk_len = 0;
     CHECK(swz_write_k(m, &mk, &mk_len) == 0);

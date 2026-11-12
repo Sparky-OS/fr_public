@@ -20,7 +20,7 @@ const Alloc = std.mem.Allocator;
 const Refused = msg.Refused;
 
 pub const max_nodes = 250;
-const max_in = 8;
+const max_in = 16; // a Grid of four by four tiles
 const op_width = 4; // columns of an operator with no or one input, as wide as a name of a few letters
 const columns = 192; // a page's grid, as werkkzeug3's editor has it
 const rows = 96;
@@ -34,6 +34,7 @@ const Node = struct {
     nin: usize = 0,
     used: u16 = 0, // how many inputs of reachable operators name it
     reach: bool = false,
+    apart: bool = false, // a whole procedure under a Quad, a Grid or a Stack
     width: i32 = 0,
     depth: i32 = 0,
     id: u32 = 0,
@@ -110,12 +111,16 @@ pub fn parse(text: []const u8, s: *Script) Refused!void {
         for (nd.in[0..nd.nin]) |x| {
             s.nodes[x].reach = true;
             s.nodes[x].used += 1;
+            if (table.modern.laysProcedures(nd.class)) s.nodes[x].apart = true;
         }
     }
 }
 
+/// An operator that stands as a stack of its own, named, and is taken through Load operators: one that feeds
+/// several others, and a whole procedure under a Quad, a Grid or a Stack (sixteen procedures side by side above one
+/// Grid would be wider than a page; each as its own stack is also how a person reads them).
 fn shared(s: *const Script, i: usize) bool {
-    return s.nodes[i].used > 1;
+    return s.nodes[i].used > 1 or s.nodes[i].apart;
 }
 
 /// The width and depth of the stack that ends in operator i: its inputs side by side above it, a shared input as

@@ -3,13 +3,15 @@ const std = @import("std");
 pub const gen = @import("optable");
 
 pub const modern = @import("modern.zig");
+pub const extra = @import("extra.zig");
 
 pub const Class = gen.Class;
 pub const Param = gen.Param;
 
-/// Every class and every parameter line: Farbrausch's, from their own sources, then the modern operators'.
-pub const params = gen.params ++ modern.params;
-pub const classes = gen.classes ++ modern.classes(gen.params.len);
+/// Every class and every parameter line: Farbrausch's, from their own sources, then the modern operators', then
+/// the ones of fr_public pull request #108.
+pub const params = gen.params ++ modern.params ++ extra.params;
+pub const classes = gen.classes ++ modern.classes(gen.params.len) ++ extra.classes(gen.params.len + modern.params.len);
 
 pub const kc_bitmap = 1;
 pub const kc_any = 255;
@@ -24,7 +26,10 @@ pub fn byId(id: u32) ?*const Class {
     return null;
 }
 
+/// The class of that name. werkkzeug3 gives several classes one name when they make different kinds of thing
+/// (Merge, Blur, Color, Grid ...): the one that makes a picture is taken first, then the first in the table.
 pub fn byName(name: []const u8) ?*const Class {
+    for (&classes) |*c| if (c.output == kc_bitmap and std.mem.eql(u8, c.name, name)) return c;
     for (&classes) |*c| if (std.mem.eql(u8, c.name, name)) return c;
     return null;
 }

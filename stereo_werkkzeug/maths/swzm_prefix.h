@@ -20,6 +20,7 @@
 #define cosf swzm_cosf
 #define powf swzm_powf
 #define atan2f swzm_atan2f
+#define logf swzm_logf
 #define atanf swzm_atanf
 #define scalbn swzm_scalbn
 #define floor swzm_floor
@@ -56,6 +57,7 @@
 #define __tanl swzm__tanl
 #define __powf_log2_data swzm__powf_log2_data
 #define __exp2f_data swzm__exp2f_data
+#define __logf_data swzm__logf_data
 float swzm_atanf(float);
 double swzm_scalbn(double, int);
 double swzm_floor(double);

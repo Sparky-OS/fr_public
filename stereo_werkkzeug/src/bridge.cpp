@@ -199,9 +199,52 @@ enum {
   C_PASTE = 0x43, C_VECTORPATH = 0x44, C_GELOETTEX = 0x190
 };
 
+// ---- the bitmap operators of fr_public pull request #108 (extra/pr108, by wangxin), carried unchanged -----------
+// Their classes follow 0x5400 in the order of the pull request's operator file; src/extra_gen.inc (made by
+// tools/gen_extra.py from that file) fills each one's parameters from its words and runs the pull request's own code.
+#include "extra_gen.inc"
+enum { C_EXTRA = 0x5400, EXTRA_COUNT = (int) (sizeof extra_ops / sizeof extra_ops[0]) };
+
+static int extra_apply(int k, const uint32_t *w, int nwords, int nin, void **inp, void **out, char *err, int errlen)
+{
+  const char *name = extra_ops[k].name;
+  if (nwords < extra_ops[k].count) SETERR("%s has %d parameter words; this operator reads %d", name, nwords, extra_ops[k].count);
+  if (nin < extra_ops[k].min_in || nin > extra_ops[k].max_in) SETERR("%s takes %d to %d input(s) and has %d", name, extra_ops[k].min_in, extra_ops[k].max_in, nin);
+  for (int i = 0; i < extra_ops[k].count; i++) {
+    const ExtraWord &x = extra_words[extra_ops[k].first + i];
+    double v;
+    if (x.kind == 'c') continue;
+    if (x.kind == 'f') { float f; memcpy(&f, &w[i], 4); v = f; } else v = (double) (int32_t) w[i];
+    if (!(v >= x.lo && v <= x.hi)) {
+      // the sentence's places are words: the numbers are written first
+      char nv[32], nlo[32], nhi[32];
+      snprintf(nv, sizeof nv, "%g", v);
+      snprintf(nlo, sizeof nlo, "%g", x.lo);
+      snprintf(nhi, sizeof nhi, "%g", x.hi);
+      SETERR("%s: %s %s is outside %s..%s", name, x.label, nv, nlo, nhi);
+    }
+  }
+  GenBitmap **I = (GenBitmap **) inp;
+  for (int i = 1; i < nin; i++)
+    if (I[i]->XSize != I[0]->XSize || I[i]->YSize != I[0]->YSize)
+      SETERR("%s: input %d is %d by %d pixels and input 1 is %d by %d; its inputs are pictures of one size", name, i + 1, I[i]->XSize, I[i]->YSize, I[0]->XSize, I[0]->YSize);
+  // how big the answer will be: checked before anything is allocated (a maker has its width and height in its
+  // first two words, anything else answers at the size of its first input)
+  long long px = nin > 0 ? (long long) I[0]->XSize * I[0]->YSize : (1LL << (w[0] & 31)) * (1LL << (w[1] & 31));
+  if (px > (1LL << 27) || (size_t) px * sizeof(sU64) + g_live > g_limit)
+    SETERR("%s: a picture of %d megapixels does not fit the memory limit", name, (int) (px >> 20));
+  GenBitmap *o = extra_ops[k].run(w, I, nin);
+  if (!o) SETERR("%s gave nothing for these values", name);
+  g_live += (size_t) o->Size * sizeof(sU64);
+  if (g_live > g_peak) g_peak = g_live;
+  *out = o;
+  return 0;
+}
+
 // 1 when this build draws the class, 0 when it refuses it by name.
 extern "C" int swzb_draws(int cls)
 {
+  if (cls >= C_EXTRA && cls < C_EXTRA + EXTRA_COUNT) return 1;
   switch (cls) {
     case C_FLAT: case C_PERLIN: case C_COLOR: case C_MERGE: case C_FORMAT: case C_GLOWRECTOLD: case C_DOTS: case C_BLUR:
     case C_MASK: case C_HSCB: case C_TRANSFORM: case C_DISTORT: case C_NORMALS: case C_LIGHT: case C_BUMP: case C_CELL:
@@ -219,6 +262,7 @@ static int apply_inner(int cls, const uint32_t *w32, int nwords, int nin, void *
   memset(w, 0, sizeof w);
   if (nwords < 0 || nwords > 32) SETERR("%d parameter words; a texture operator has at most 32", nwords);
   memcpy(w, w32, (size_t) nwords * 4);
+  if (cls >= C_EXTRA && cls < C_EXTRA + EXTRA_COUNT) return extra_apply(cls - C_EXTRA, w, nwords, nin, inp, out, err, errlen);
   #define U(i) (w[i])
   #define N(i) ((sInt) w[i])
   #define F(i) (*(sF32 *) &w[i])

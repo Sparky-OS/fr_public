@@ -1,0 +1,4 @@
+a Noise - 1 0 8 8 4 0.5 0 2 7 1
+b Cells - 1 0 6 6 0.8 0.5 0 3 0 0.5 0.5 0
+c Ramp a 1 2 0 #ff203040 1 #ffe0c080 1 #ffffffff 1 #ffffffff 1 #ffffffff 1 #ffffffff 1 #ffffffff 1 #ffffffff
+v Blend c,b 1 9 1

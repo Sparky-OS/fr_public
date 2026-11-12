@@ -1,5 +1,6 @@
-//! modern: the operators beyond werkkzeug3's that the fitter builds with (Noise, Cells, Tiles, Ramp, Layer,
-//! Shade, Scatter, Wear, Tint), as classes of their own beside Farbrausch's.
+//! modern: the operators beyond werkkzeug3's, as classes of their own beside Farbrausch's: the ones the fitter
+//! builds with (Noise, Cells, Tiles, Ramp, Layer, Shade, Scatter, Wear, Tint, and Quad, Grid and Stack, which lay
+//! whole procedures), then this tree's own (src/ops/: Blend, Levels, Warp, SlopeBlur, and ColorMatrix, which is OpenKTG's).
 //!
 //! They are the edition's own operators (the "procedures from pixels" work, fitter/pixels/ops/, BSD 2-clause),
 //! carried unchanged: this file only gives them a place in the core. Each has a class id above every id of
@@ -14,28 +15,83 @@
 const std = @import("std");
 pub const ops = @import("modernops");
 const gen = @import("optable");
+const own = @import("ops/own.zig");
 
-/// The first class id; the operators follow in the order of fitter/pixels/modern.zig's list.
+/// Every modern operator: the fitter's list in its own order, then this tree's own. An operator keeps its place
+/// for good (its class id is its place), so new ones are added at the end.
+pub const all = ops.list ++ own.list;
+
+/// The first class id; the operators follow in the order of `all`.
 pub const base: u32 = 0x5300;
-pub const count: usize = ops.count;
+pub const count: usize = all.len;
 pub const default_canvas: u32 = 512;
 pub const min_canvas: u32 = 16;
 pub const max_canvas: u32 = 8192;
+
+fn paramsAt(comptime k: usize) []const ops.c.Param {
+    return &all[k].params;
+}
+fn nameAt(comptime k: usize) [:0]const u8 {
+    return all[k].name;
+}
+fn inputsAt(comptime k: usize) u8 {
+    return all[k].inputs;
+}
+/// the words operator k stores at a version
+fn wordsFor(k: usize, ver: u32) usize {
+    inline for (all, 0..) |m, i| {
+        if (i == k) {
+            if (@hasDecl(m, "wordCount")) return m.wordCount(ver);
+            return m.params.len;
+        }
+    }
+    unreachable;
+}
 
 pub fn isModern(class: u32) bool {
     return class >= base and class < base + count;
 }
 
+/// The most inputs any modern operator takes (a Grid of four by four tiles).
+pub const most_inputs = 16;
+
 fn maxInputs(comptime k: usize) u16 {
-    const name = ops.nameOf(k);
-    // a Scatter's second input is its seed's picture, a Wear's its source
-    const extra: u16 = if (std.mem.eql(u8, name, "Scatter") or std.mem.eql(u8, name, "Wear")) 1 else 0;
-    return ops.inputsOf(k) + extra;
+    const name = nameAt(k);
+    if (std.mem.eql(u8, name, "Grid")) return ops.grid.MAXT;
+    if (std.mem.eql(u8, name, "Stack")) return ops.stack.MAXL;
+    // a Scatter's second input is its seed's picture, a Wear's its source, a Shade's (version 2) the relief
+    const extra: u16 = if (std.mem.eql(u8, name, "Scatter") or std.mem.eql(u8, name, "Wear") or std.mem.eql(u8, name, "Shade")) 1 else 0;
+    if (@hasDecl(all[k], "max_inputs")) return all[k].max_inputs;
+    return inputsAt(k) + extra;
+}
+
+/// Whether the class is the modern operator of that name.
+pub fn isA(class: u32, comptime name: []const u8) bool {
+    inline for (0..count) |k| {
+        if (comptime std.mem.eql(u8, nameAt(k), name)) return class == base + k;
+    }
+    @compileError("no modern operator " ++ name);
+}
+
+/// Quad, Grid and Stack lay whole procedures, each drawn on a canvas of its own: a procedure's last operator.
+pub fn laysProcedures(class: u32) bool {
+    return isA(class, "Quad") or isA(class, "Grid") or isA(class, "Stack");
+}
+
+/// How far, in parts of the picture, an operator's neighbourhood reaches (0 when it reads only its own place).
+pub fn reachOf(class: u32, w: []const u32) f32 {
+    if (!isModern(class) or w.len == 0) return 0;
+    const k = class - base;
+    const n = @min(w.len, wordsFor(k, w[0]));
+    inline for (all, 0..) |m, i| {
+        if (i == k) return m.margin(w[0..n]);
+    }
+    return 0;
 }
 
 fn columnOf(comptime k: usize) u32 {
     // werkkzeug3's own columns for textures: 0x81 makes a picture, 0x82 changes one, 0x83 joins several
-    return switch (ops.inputsOf(k)) {
+    return switch (inputsAt(k)) {
         0 => 0x81,
         1 => 0x82,
         else => 0x83,
@@ -45,7 +101,7 @@ fn columnOf(comptime k: usize) u32 {
 fn totalParams() usize {
     comptime {
         var n: usize = 0;
-        for (0..count) |k| n += ops.paramsOf(k).len;
+        for (0..count) |k| n += paramsAt(k).len;
         return n;
     }
 }
@@ -56,7 +112,7 @@ pub const params: [totalParams()]gen.Param = blk: {
     var out: [totalParams()]gen.Param = undefined;
     var n: usize = 0;
     for (0..count) |k| {
-        for (ops.paramsOf(k)) |p| {
+        for (paramsAt(k)) |p| {
             const def = [1]f64{p.def};
             const d = def;
             out[n] = .{
@@ -88,17 +144,17 @@ pub fn classes(comptime first: u32) [count]gen.Class {
         var out: [count]gen.Class = undefined;
         var n: u32 = first;
         for (0..count) |k| {
-            const P = ops.paramsOf(k);
+            const P = paramsAt(k);
             const kinds = ops.kindsOf(P);
             const mx = maxInputs(k);
             var in: [mx]u8 = undefined;
             for (&in) |*x| x.* = 1;
             const ins = in;
             out[k] = .{
-                .name = ops.nameOf(k),
+                .name = nameAt(k),
                 .id = base + @as(u32, @intCast(k)),
                 .output = 1,
-                .min_inputs = ops.inputsOf(k),
+                .min_inputs = inputsAt(k),
                 .max_inputs = mx,
                 .conv = @as(u32, @intCast(P.len)) | (@as(u32, mx) << 8),
                 .column = columnOf(k),
@@ -117,7 +173,7 @@ pub fn classes(comptime first: u32) [count]gen.Class {
 
 pub fn nameOf(class: u32) []const u8 {
     inline for (0..count) |k| {
-        if (class == base + k) return ops.nameOf(k);
+        if (class == base + k) return nameAt(k);
     }
     return "?";
 }
@@ -126,31 +182,18 @@ pub fn nameOf(class: u32) []const u8 {
 /// version (an earlier version reads the first words only).
 pub fn wordCount(class: u32) usize {
     inline for (0..count) |k| {
-        if (class == base + k) return ops.paramsOf(k).len;
+        if (class == base + k) return paramsAt(k).len;
     }
     return 0;
 }
 
-pub const Picture = struct { data: [*]u16, w: usize, h: usize };
-
-/// The canvas for a graph: `side` pixels, with the margin its neighbourhood operators read. Returns the margin.
-pub fn setCanvas(side: usize, classes_of: []const u32, words_of: []const []const u32) usize {
-    var reach: f32 = 0;
-    var any = false;
-    for (classes_of, words_of) |class, w| {
-        if (!isModern(class) or w.len == 0) continue;
-        const k = class - base;
-        const n = @min(w.len, ops.wordsFor(k, w[0]));
-        const r = ops.marginOf(k, w[0..n]);
-        if (r > 0) any = true;
-        reach += r; // neighbourhoods chained one after another add up
-    }
-    const pxs = 1.0 / @as(f32, @floatFromInt(side));
-    var m: usize = if (any) @as(usize, @intFromFloat(@ceil(reach / pxs))) + 2 else 0;
-    m = (m + 1) & ~@as(usize, 1);
-    ops.c.cv = .{ .w = side + 2 * m, .h = side + 2 * m, .m = m, .wx = 0, .wy = 0, .ws = 1, .maxoct = 99 };
-    return m;
+/// How many words an operator of this class holds at a version (0 for a version it does not have).
+pub fn wordsAt(class: u32, ver: u32) usize {
+    if (!isModern(class) or ver == 0) return 0;
+    return wordsFor(class - base, ver);
 }
+
+pub const Picture = struct { data: [*]u16, w: usize, h: usize };
 
 pub fn canvasSide() usize {
     return ops.c.cv.w;
@@ -167,7 +210,7 @@ pub fn draw(class: u32, w: []const u32, ins: []const Picture, out: Picture, err:
         }
     }.f;
     const cv = ops.c.cv;
-    var pins: [4]ops.c.Pix = undefined;
+    var pins: [most_inputs]ops.c.Pix = undefined;
     if (ins.len > pins.len) return say(err, "{s} takes at most {d} inputs, the graph gives {d}", .{ nameOf(class), pins.len, ins.len });
     for (ins, 0..) |p, i| {
         pins[i] = .{ .d = p.data, .w = p.w, .h = p.h };
@@ -181,15 +224,15 @@ pub fn draw(class: u32, w: []const u32, ins: []const Picture, out: Picture, err:
     var most: usize = 0;
     inline for (0..count) |i| {
         if (i == k) {
-            need = ops.inputsOf(i);
+            need = inputsAt(i);
             most = maxInputs(i);
         }
     }
     if (ins.len < need or ins.len > most) return say(err, "{s} takes {d} to {d} inputs, the graph gives {d}", .{ nameOf(class), need, most, ins.len });
-    const n = @min(w.len, ops.wordsFor(k, w[0]));
+    const n = @min(w.len, wordsFor(k, w[0]));
     const po: ops.c.Pix = .{ .d = out.data, .w = out.w, .h = out.h };
     var r: error{Refused}!void = {};
-    inline for (ops.list, 0..) |m, i| {
+    inline for (all, 0..) |m, i| {
         if (i == k) r = m.draw(po, pins[0..ins.len], w[0..n]);
     }
     r catch return say(err, "{s}", .{ops.c.err_buf[0..ops.c.err_len]});

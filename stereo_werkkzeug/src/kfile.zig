@@ -356,6 +356,43 @@ fn fnv1a(b: []const u8) u32 {
     return h;
 }
 
+/// The document's own values that werkkzeug3 does not have: "SWZD", the form's version, the bits of a channel,
+/// the length of the whole part, "DZWS": five 32-bit words, least significant byte first. It stands after
+/// everything werkkzeug3 reads and before the stereo part; a document of 8 bits has none, so its file is the old one.
+pub const depth_mark: u32 = 0x445a5753; // "SWZD"
+pub const depth_mark_end: u32 = 0x53575a44; // "DZWS"
+pub const depth_version: u32 = 1;
+
+fn takeDepth(d: *Doc, a: Alloc) Refused!void {
+    const t = d.tail;
+    if (t.len < 20 or std.mem.readInt(u32, t[t.len - 4 ..][0..4], .little) != depth_mark_end) return;
+    if (std.mem.readInt(u32, t[t.len - 8 ..][0..4], .little) != 20) return;
+    const c = t[t.len - 20 ..];
+    if (std.mem.readInt(u32, c[0..4], .little) != depth_mark) return;
+    const v = std.mem.readInt(u32, c[4..8], .little);
+    if (v != depth_version) return msg.refuse("the file's picture depth is written in form {d}; this program reads form {d}", .{ v, depth_version });
+    const bits = std.mem.readInt(u32, c[8..12], .little);
+    if (bits != 8 and bits != 16) return msg.refuse("the file says its pictures have {d} bits a channel; this program gives 8 or 16", .{bits});
+    const rest = a.dupe(u8, t[0 .. t.len - 20]) catch return msg.oom("the rest of the file");
+    a.free(d.tail);
+    d.tail = if (rest.len == 0) blk: {
+        a.free(rest);
+        break :blk &.{};
+    } else rest;
+    d.bits = @intCast(bits);
+}
+
+fn putDepth(d: *const Doc, out: *std.ArrayList(u8), a: Alloc) Refused!void {
+    if (d.bits == 8) return;
+    var c: [20]u8 = undefined;
+    std.mem.writeInt(u32, c[0..4], depth_mark, .little);
+    std.mem.writeInt(u32, c[4..8], depth_version, .little);
+    std.mem.writeInt(u32, c[8..12], d.bits, .little);
+    std.mem.writeInt(u32, c[12..16], 20, .little);
+    std.mem.writeInt(u32, c[16..20], depth_mark_end, .little);
+    out.appendSlice(a, &c) catch return msg.oom("the file");
+}
+
 /// Take the stereo part off the end of what follows the document, when there is one.
 fn takeStereo(d: *Doc, a: Alloc) Refused!void {
     const t = d.tail;
@@ -452,6 +489,9 @@ pub const Doc = struct {
     tail: []u8 = &.{},
     /// What makes the document stereo; `.none` for a document as werkkzeug3 knows it.
     stereo: Stereo = .{},
+    /// The bits of each channel of the picture the document gives: 8, as werkkzeug3's textures, or 16. In the file
+    /// it is a part of its own (see `depth_mark`); a document of 8 bits writes none.
+    bits: u8 = 8,
     /// The id the next new operator gets. Ids start at 1, so that 0 can stand for "no operator" in every front end.
     next_id: u32 = 1,
 
@@ -738,6 +778,7 @@ pub fn read(a: Alloc, bytes: []const u8) Refused!Doc {
     r.p += 4;
     if (r.p < bytes.len) d.tail = a.dupe(u8, bytes[r.p..]) catch return msg.oom("the rest of the file");
     try takeStereo(&d, a);
+    try takeDepth(&d, a);
 
     // the page's count word is written from the operators, unless the file held something else
     for (d.pages.items, 0..) |*p, i| {
@@ -880,6 +921,7 @@ pub fn write(d: *const Doc) Refused![]u8 {
     std.mem.writeInt(u32, w.out.items[size_at..][0..4], @intCast(size_words), .little);
     try w.word(magic_end);
     w.out.appendSlice(a, d.tail) catch return msg.oom("the file");
+    try putDepth(d, &w.out, a);
     try putStereo(d, &w.out, a);
     return w.out.toOwnedSlice(a) catch return msg.oom("the file");
 }

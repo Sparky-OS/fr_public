@@ -14,6 +14,7 @@ const render = @import("render.zig");
 const fit = @import("fit.zig");
 const table = @import("table.zig");
 const stereo = @import("stereo.zig");
+const material = @import("material.zig");
 
 const alloc = std.heap.c_allocator;
 extern "c" fn free(p: ?*anyopaque) void;
@@ -789,19 +790,22 @@ pub const Limits = extern struct {
     apart: u32,
     /// the side, in pixels, of the picture that operators without a size of their own are drawn at; 0 is 512
     canvas: u32 = 0,
+    /// the bits of each channel of the picture handed out: 8, or 16; 0 is 8
+    bits: u32 = 0,
 };
 
-pub const Picture = extern struct { width: u32, height: u32, rgba: ?[*]u8, ops: u32, text_handed_on: u32, seconds: f64, peak_bytes: u64 };
+/// `rgba` holds width * height * 4 samples: one byte each at 8 bits, two bytes each (the low byte first) at 16.
+pub const Picture = extern struct { width: u32, height: u32, rgba: ?[*]u8, ops: u32, text_handed_on: u32, seconds: f64, peak_bytes: u64, bits: u32 = 8 };
 
 fn limits(l: *const Limits) msg.Refused!render.Limits {
     if (l.text_rule > 1) return msg.refuse("the text rule is 0 (refuse) or 1 (hand on), not {d}", .{l.text_rule});
-    return .{ .memory_mb = l.memory_mb, .seconds = l.seconds, .text = @enumFromInt(l.text_rule), .canvas = l.canvas };
+    return .{ .memory_mb = l.memory_mb, .seconds = l.seconds, .text = @enumFromInt(l.text_rule), .canvas = l.canvas, .bits = if (l.bits == 0) 8 else if (l.bits > 255) 255 else @intCast(l.bits) };
 }
 
 fn drawFlat(f: *const graph.Flat, l: *const Limits, out: *Picture) c_int {
     const lim = limits(l) catch return 1;
     var pic = (if (l.apart != 0) render.drawApart(alloc, f, lim) else render.draw(alloc, f, lim)) catch return 1;
-    out.* = .{ .width = pic.w, .height = pic.h, .rgba = pic.rgba.ptr, .ops = pic.ops, .text_handed_on = pic.text_handed_on, .seconds = pic.seconds, .peak_bytes = pic.peak_bytes };
+    out.* = .{ .width = pic.w, .height = pic.h, .rgba = pic.rgba.ptr, .ops = pic.ops, .text_handed_on = pic.text_handed_on, .seconds = pic.seconds, .peak_bytes = pic.peak_bytes, .bits = pic.bits };
     pic.rgba = &.{};
     return 0;
 }
@@ -935,7 +939,7 @@ pub const PairOut = extern struct {
 
 fn givePair(p: *stereo.Pair, out: *PairOut) void {
     out.* = .{
-        .pair = .{ .width = 2 * p.eye_w, .height = p.h, .rgba = p.rgba.ptr, .ops = p.ops, .text_handed_on = p.text_handed_on, .seconds = p.seconds, .peak_bytes = p.peak_bytes },
+        .pair = .{ .width = 2 * p.eye_w, .height = p.h, .rgba = p.rgba.ptr, .ops = p.ops, .text_handed_on = p.text_handed_on, .seconds = p.seconds, .peak_bytes = p.peak_bytes, .bits = p.bits },
         .eye_width = p.eye_w,
         .cut = p.cut,
         .behind_px = p.sunk_px,
@@ -946,7 +950,7 @@ fn givePair(p: *stereo.Pair, out: *PairOut) void {
 
 export fn swz_draw_stereo_job(bytes: [*]const u8, len: usize, l: *const Limits, out: *PairOut) c_int {
     const lim = limits(l) catch return 1;
-    var p = stereo.drawJob(alloc, bytes[0..len], lim, l.apart != 0) catch return 1;
+    var p = (if (material.isJob(bytes[0..len])) material.drawJob(alloc, bytes[0..len], lim, l.apart != 0) else stereo.drawJob(alloc, bytes[0..len], lim, l.apart != 0)) catch return 1;
     givePair(&p, out);
     return 0;
 }
@@ -960,7 +964,49 @@ export fn swz_draw_stereo(h: *Handle, eye_width: u32, l: *const Limits, out: *Pa
 
 /// 1 when the bytes are a stereo job (what swz_stereo_job gives), 0 for anything else.
 export fn swz_is_stereo_job(bytes: [*]const u8, len: usize) c_int {
-    return @intFromBool(stereo.isJob(bytes[0..len]));
+    return @intFromBool(stereo.isJob(bytes[0..len]) or material.isJob(bytes[0..len]));
+}
+
+// ---- the material view --------------------------------------------------------------------------------------------
+
+pub const MaterialView = extern struct {
+    /// 0 a sphere, 1 a plane, 2 a cube
+    shape: u32,
+    /// 1 two cameras (the pair is the two eyes); 0 one camera in the middle (the two halves are the same picture)
+    two_cameras: u32,
+    eye_width: u32,
+    height: u32,
+    /// how the object is turned, in turns
+    yaw: f32,
+    pitch: f32,
+    /// the deepest point of the relief below the surface, in parts of the object's radius (0 to 0.5)
+    relief: f32,
+    repeats: u32,
+    /// 1 one ray a pixel, 2 four
+    quality: u32,
+};
+
+fn viewOf(v: *const MaterialView) msg.Refused!material.View {
+    if (v.shape > 2) return msg.refuse("the material view's shape is 0 (a sphere), 1 (a plane) or 2 (a cube), not {d}", .{v.shape});
+    return .{ .shape = @enumFromInt(v.shape), .two_cameras = v.two_cameras != 0, .eye_w = v.eye_width, .h = v.height, .yaw = v.yaw, .pitch = v.pitch, .relief = v.relief, .repeats = v.repeats, .quality = v.quality };
+}
+
+/// What a drawing process needs to draw the material view of operator `id` (swz_draw_stereo_job, swz-draw): the
+/// texture on a lit sphere, plane or cube with its relief, seen by two cameras. The answer is a pair, the left
+/// eye first.
+export fn swz_material_job(h: *Handle, id: u32, v: *const MaterialView, out: *?[*]u8, len: *usize) c_int {
+    const view = viewOf(v) catch return 1;
+    const net = h.connected() catch return 1;
+    const j = material.jobOfDoc(alloc, &h.s.doc, net, id, view) catch return 1;
+    give(j, out, len);
+    return 0;
+}
+
+/// The scene's own numbers, for whoever predicts where a point must fall: the cameras' distance to the window
+/// (the plane of no parallax, through the object's centre), half the window's height, how far apart the cameras
+/// are, the wall's distance, the sphere's radius, half the plane's side, half the cube's side.
+export fn swz_material_scene(out: *[7]f32) void {
+    out.* = .{ material.distance, material.half_height, material.interaxial, material.wall, material.sphere_radius, material.plane_half, material.cube_half };
 }
 
 /// A stereo picture for viewing: a PNG with the registered chunk sTER (the file name ends in .pns).
@@ -971,6 +1017,44 @@ export fn swz_pns(rgba: [*]const u8, eye_width: u32, height: u32, out: *?[*]u8, 
 }
 
 /// Read a written stereo picture back as a reader must: every chunk's checksum, sTER right after the header.
+/// The same for a pair of 8 or 16 bits a channel (at 16: two bytes a sample, the low byte first; the file says in
+/// sBIT that fifteen bits are significant).
+export fn swz_pns_bits(rgba: [*]const u8, eye_width: u32, height: u32, bits: u32, out: *?[*]u8, len: *usize) c_int {
+    if (bits != 8 and bits != 16) return ok(msg.refuse("a picture is written with 8 or 16 bits a channel, not {d}", .{bits}));
+    const b = stereo.pnsBits(alloc, eye_width, height, rgba[0 .. @as(usize, eye_width) * 2 * height * (bits / 2)], @intCast(bits)) catch return 1;
+    give(b, out, len);
+    return 0;
+}
+
+/// One picture (not a pair) as a PNG of 8 or 16 bits a channel.
+export fn swz_png_bits(rgba: [*]const u8, width: u32, height: u32, bits: u32, out: *?[*]u8, len: *usize) c_int {
+    if (bits != 8 and bits != 16) return ok(msg.refuse("a picture is written with 8 or 16 bits a channel, not {d}", .{bits}));
+    const b = stereo.pngBits(alloc, width, height, rgba[0 .. @as(usize, width) * height * (bits / 2)], @intCast(bits)) catch return 1;
+    give(b, out, len);
+    return 0;
+}
+
+pub const PnsInfo = extern struct { eye_width: u32, height: u32, mode: u32, bits: u32, significant: u32, red_levels: u32, beyond_eight: u64 };
+
+/// Read a stereo PNG back with what its samples hold: the bits of a sample, how many the file says are
+/// significant (0: not said), how many values red takes in the left eye and how many sixteen-bit samples hold
+/// more than eight bits (both 0 where the data is not stored as this program writes it).
+export fn swz_pns_info(bytes: [*]const u8, len: usize, out: *PnsInfo) c_int {
+    const i = stereo.pnsCheck(bytes[0..len]) catch return 1;
+    out.* = .{ .eye_width = i.eye_w, .height = i.h, .mode = i.mode, .bits = i.bits, .significant = i.significant, .red_levels = i.red_levels, .beyond_eight = i.beyond_eight };
+    return 0;
+}
+
+/// The bits of each channel of the pictures the document gives: 8 or 16.
+export fn swz_bits(h: *Handle) u32 {
+    return h.s.doc.bits;
+}
+
+/// Inside a step: 8 or 16 bits a channel for the document's pictures.
+export fn swz_set_bits(h: *Handle, bits: u32) c_int {
+    return ok(h.s.setBits(bits));
+}
+
 export fn swz_pns_check(bytes: [*]const u8, len: usize, eye_width: *u32, height: *u32, mode: *u32) c_int {
     const i = stereo.pnsCheck(bytes[0..len]) catch return 1;
     eye_width.* = i.eye_w;

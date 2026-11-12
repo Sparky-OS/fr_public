@@ -66,6 +66,8 @@ const Change = union(enum) {
     page_replace: struct { index: usize, before: Page, after: Page },
     /// The document's stereo values as a whole, before and after.
     stereo: struct { before: kfile.Stereo, after: kfile.Stereo },
+    /// The bits of a channel of the document's pictures, before and after.
+    bits: struct { before: u8, after: u8 },
 
     fn free(c: *Change, a: Alloc) void {
         switch (c.*) {
@@ -85,6 +87,7 @@ const Change = union(enum) {
                 x.before.free(a);
                 x.after.free(a);
             },
+            .bits => {},
         }
     }
 };
@@ -385,6 +388,15 @@ pub const Session = struct {
         }.f);
     }
 
+    /// The bits of each channel of the pictures the document gives: 8 or 16.
+    pub fn setBits(s: *Session, bits: u32) Refused!void {
+        try s.needOpen();
+        if (bits != 8 and bits != 16) return msg.refuse("a document's pictures have 8 or 16 bits a channel, not {d}", .{bits});
+        if (s.doc.bits == bits) return;
+        try s.record(.{ .bits = .{ .before = s.doc.bits, .after = @intCast(bits) } });
+        s.doc.bits = @intCast(bits);
+    }
+
     /// Say what makes the document stereo, or with kind `.none` that it is not. The values are taken as a whole;
     /// an operator they name must be in the document (0 names none yet). One recorded change.
     pub fn setStereo(s: *Session, v: kfile.Stereo) Refused!void {
@@ -608,6 +620,7 @@ fn revert(d: *Doc, changes: []Change) void {
             d.stereo = c.before;
             c.before = .{};
         },
+        .bits => |c| d.bits = c.before,
     };
 }
 
@@ -644,5 +657,6 @@ fn replay(d: *Doc, changes: []Change) void {
             d.stereo = c.after;
             c.after = .{};
         },
+        .bits => |c| d.bits = c.after,
     };
 }

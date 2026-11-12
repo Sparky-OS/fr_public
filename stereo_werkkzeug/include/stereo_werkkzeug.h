@@ -228,15 +228,25 @@ typedef struct {
                            of its own; the limit also ends a running operator, and a crash harms nobody. */
   uint32_t canvas;      /* the side, in pixels, of the picture that operators without a size of their own (the
                            modern operators) are drawn at, 16 to 8192; 0 is 512 */
+  uint32_t bits;        /* the bits of each channel of the picture handed out: 8, or 16; 0 is 8 */
 } swz_limits_t;
 
 typedef struct {
   uint32_t width, height;
-  uint8_t *rgba;        /* width * height * 4 bytes; free with swz_free */
+  uint8_t *rgba;        /* width * height * 4 samples: one byte each at 8 bits, two bytes each (the low byte
+                           first) at 16; free with swz_free */
   uint32_t ops, text_handed_on;
   double seconds;
   uint64_t peak_bytes;
+  uint32_t bits;        /* 8 or 16 */
 } swz_picture_t;
+
+/* The bits of each channel of the pictures the document gives: 8, as werkkzeug3's textures, or 16. The operators
+ * hold fifteen bits a channel while a texture is made; a document of 16 bits hands them out without narrowing
+ * (0x7fff becomes 0xffff), and its PNG files say in sBIT that fifteen bits are significant. In the file the value
+ * is a part of its own after everything werkkzeug3 reads; a document of 8 bits writes none. */
+uint32_t swz_bits(swz_doc *doc);
+int swz_set_bits(swz_doc *doc, uint32_t bits);   /* inside a step */
 
 /* Draw the texture that the operator `id` stands for. */
 int swz_draw(swz_doc *doc, uint32_t id, const swz_limits_t *limits, swz_picture_t *out);
@@ -290,9 +300,47 @@ int swz_draw_stereo(swz_doc *doc, uint32_t eye_width, const swz_limits_t *limits
 int swz_stereo_job(swz_doc *doc, uint32_t eye_width, uint8_t **bytes, size_t *len);
 int swz_draw_stereo_job(const uint8_t *job, size_t len, const swz_limits_t *limits, swz_pair_t *out);
 int swz_is_stereo_job(const uint8_t *bytes, size_t len);
+/* ---- the material view --------------------------------------------------------------------------------------------- */
+
+/* The texture on a lit sphere, plane or cube with its relief: a real 3D scene, drawn with two cameras. The cameras
+ * stand side by side with parallel axes and look through one window, which stands at the object's centre: what
+ * lies in that plane has no parallax, what is nearer comes out in front of the screen, the wall behind lies
+ * behind it. Each eye finds its own point of the relief along its own ray. The relief is the document's own
+ * where the document is a picture with its relief and `id` is that picture; anywhere else it is the picture's
+ * own brightness (black the deepest, white the surface). */
+enum { SWZ_SHAPE_SPHERE = 0, SWZ_SHAPE_PLANE = 1, SWZ_SHAPE_CUBE = 2 };
+typedef struct {
+  uint32_t shape;
+  uint32_t two_cameras;   /* 1: the pair is the two eyes. 0: one camera in the middle; the two halves are the same */
+  uint32_t eye_width, height;
+  float yaw, pitch;       /* how the object is turned, in turns (1 is a whole turn) */
+  float relief;           /* the deepest point of the relief below the surface, in parts of the object's radius, 0 to 0.5 */
+  uint32_t repeats;       /* how often the texture repeats across a face (the sphere: twice that around), 1 to 16 */
+  uint32_t quality;       /* 1: one ray a pixel. 2: four rays a pixel */
+} swz_material_t;
+/* The job a drawing process draws (swz_draw_stereo_job, swz-draw); the answer is a pair, the left eye first.
+ * out->front_px and out->behind_px are the parallax of the object's nearest point and of the wall, in pixels. */
+int swz_material_job(swz_doc *doc, uint32_t id, const swz_material_t *view, uint8_t **bytes, size_t *len);
+/* The scene's numbers, in its own units: the cameras' distance to the window (the plane of no parallax), half the
+ * window's height, how far apart the cameras are, the wall's distance, the sphere's radius, half the plane's side,
+ * half the cube's side. A point at depth z has the parallax apart * (1 - distance / z), times eye_width / window
+ * width in pixels (window width = 2 * half height * eye_width / height), positive behind the screen. */
+void swz_material_scene(float out[7]);
+
 /* A stereo picture for viewing: a PNG with the registered chunk sTER, mode 1, right after the header (Extensions
  * to the PNG 1.2 Specification 1.4.0, 3.6); the file's name ends in .pns. rgba is 2 * eye_width by height. */
 int swz_pns(const uint8_t *rgba, uint32_t eye_width, uint32_t height, uint8_t **bytes, size_t *len);
+/* The same for a pair of 8 or 16 bits a channel, and one picture (not a pair) as a PNG. */
+int swz_pns_bits(const uint8_t *rgba, uint32_t eye_width, uint32_t height, uint32_t bits, uint8_t **bytes, size_t *len);
+int swz_png_bits(const uint8_t *rgba, uint32_t width, uint32_t height, uint32_t bits, uint8_t **bytes, size_t *len);
+typedef struct {
+  uint32_t eye_width, height, mode;
+  uint32_t bits;          /* the bits of a sample */
+  uint32_t significant;   /* how many the file says are significant (sBIT); 0: not said */
+  uint32_t red_levels;    /* how many values red takes in the left eye; 0 where the data is not stored plainly */
+  uint64_t beyond_eight;  /* sixteen-bit samples that are not an eight-bit value repeated in both bytes */
+} swz_pns_info_t;
+int swz_pns_info(const uint8_t *bytes, size_t len, swz_pns_info_t *out);
 /* Read such a file back as a reader must: every chunk's checksum, the mark in its place, each eye's size. */
 int swz_pns_check(const uint8_t *bytes, size_t len, uint32_t *eye_width, uint32_t *height, uint32_t *mode);
 

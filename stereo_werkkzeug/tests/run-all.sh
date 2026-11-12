@@ -124,7 +124,7 @@ if [ $? = 2 ] && grep -q "is not an option" "$T/err"; then pass=$((pass+1)); ech
 if head -n 1 "$T/classes" | grep -q "^218 classes and 1236 parameter lines.*36 operators" && grep -q '^0x22 Perlin: makes kind 1, inputs 0..0, convention 0x0600000b, packing "bbbbebbggcc", 11 panel lines drawn$' "$T/classes" && grep -q '^0x31 Text: .* REFUSED by name when drawn$' "$T/classes"; then pass=$((pass+1)); echo "ok    the operator table: $(head -n 1 "$T/classes")"
 else fail=$((fail+1)); echo "FAIL  the operator table: $(head -n 1 "$T/classes")"; fi
 
-if grep -q '^9 modern operators of the edition, classes 0x5300 to 0x5308' "$T/classes" && grep -q '^0x5302 Tiles: makes kind 1, inputs 0..0, convention 0x00000018, .* 24 panel lines drawn$' "$T/classes"; then pass=$((pass+1)); echo "ok    the modern operators stand in the table after werkkzeug3's: $(sed -n 2p "$T/classes")"
+if grep -q '^17 modern operators of the edition, classes 0x5300 to 0x5310' "$T/classes" && grep -q '^0x5302 Tiles: makes kind 1, inputs 0..0, convention 0x0000001c, .* 28 panel lines drawn$' "$T/classes" && grep -q '^30 operators of fr_public pull request #108 by wangxin, classes 0x5400 to 0x541d' "$T/classes" && grep -q '^0x5407 DistanceField: makes kind 1, inputs 1..1, .* drawn$' "$T/classes"; then pass=$((pass+1)); echo "ok    the modern operators stand in the table after werkkzeug3's: $(sed -n 2p "$T/classes")"
 else fail=$((fail+1)); echo "FAIL  the modern operators in the table: $(sed -n 2p "$T/classes")"; fi
 
 # 7b. a procedure the fitter found, laid on a page: the core draws it to the bytes the fitter itself drew
@@ -168,6 +168,145 @@ kill -TERM $FP; wait $FP 2>/dev/null; rc=$?
 sleep 0.3
 if [ -n "$CH" ] && ! kill -0 "$CH" 2>/dev/null && [ "$rc" = 130 ] && ! grep -q '^done' "$T/fit.out"; then pass=$((pass+1)); echo "ok    swz-fit ended in the middle: the fitter (process $CH) ended with it, and nothing was called done"
 else fail=$((fail+1)); echo "FAIL  swz-fit ended in the middle: exit $rc, fitter process ${CH:-none} $(kill -0 "$CH" 2>/dev/null && echo still runs)"; fi
+
+# 7d. several procedures for one picture, and results laid over each other (the fitter's milestone 2e): its own
+#     procedures placed on a page and drawn to the bytes its own program drew (tests/reference/fit2e/NAME.sha256:
+#     the SHA-256 of the 512 by 512 RGB bytes `p2p render NAME.script OUT.ppm 9` wrote)
+R2="$HERE/reference/fit2e"; n2=0; bad2=""
+for f in "$R2"/*.script; do
+  nm=$(basename "$f" .script); n2=$((n2+1))
+  "$B/wz" place new "$T/p2.k" "p=$f" > "$T/place.out" 2>&1 && "$B/wz" draw "$T/p2.k" p "$T/p2.raw" --seconds 600 > "$T/draw.out" 2>&1
+  [ "$(tail -c +9 "$T/p2.raw" 2>/dev/null | sha256sum | cut -d' ' -f1)" = "$(cat "$R2/$nm.sha256")" ] || bad2="$bad2 $nm"
+  rm -f "$T/p2.k" "$T/p2.raw"
+done
+if [ "$n2" = 7 ] && [ -z "$bad2" ]; then pass=$((pass+1)); echo "ok    Quad, Grid and Stack: $n2 procedures of the fitter's own (four, eight and sixteen per picture, results laid over each other, a cast shadow) placed and drawn to the bytes its own program drew"
+else fail=$((fail+1)); echo "FAIL  Quad, Grid and Stack: of $n2 procedures these differ from the fitter's own drawing:$bad2"; fi
+printf 'a Noise - 1 0 8 8 4 3f000000 0 2 7 1\nq Quad a,a,a,a 1 3 3cf5c28f ff808080 ff808080 ff808080 ff808080\nv Tint q 1 0 0 3e800000 0 0\nout v\n' > "$T/under.script"
+says "a Quad that is not the procedure's last operator" "lays whole procedures" sh -c "'$B/wz' place new '$T/u.k' p='$T/under.script' >/dev/null && '$B/wz' draw '$T/u.k' p '$T/u.raw'"
+printf 'a Noise - 1 0 8 8 4 3f000000 0 2 7 1\ng Grid a,a,a 1 2 2 3 3cf5c28f ff808080 ff808080 ff808080 ff808080 ff808080 ff808080 ff808080 ff808080 ff808080 ff808080 ff808080 ff808080 ff808080 ff808080 ff808080 ff808080\nout g\n' > "$T/three.script"
+says "a Grid of two by two tiles with three procedures" "2 by 2 tiles take 4 procedures" sh -c "'$B/wz' place new '$T/u3.k' p='$T/three.script' >/dev/null && '$B/wz' draw '$T/u3.k' p '$T/u.raw'"
+
+# 7e. the adapter asks the fitter for four, eight and sixteen procedures and for layered results by the fitter's
+#     own recipe (tiles cut, a tall or wide tile beside its mirror image, each tile fitted simple with seeds of
+#     its own, joined by the fitter's quad, grid and stack commands); the answer is one procedure for the whole picture
+printf 'P6\n256 256\n255\n' > "$T/pic.ppm"; awk 'BEGIN { for (i = 0; i < 196608; i++) printf "%c", (i * 7) % 251 }' >> "$T/pic.ppm"
+fitted() { # fitted NAME WANT-OPS ASKED-FRAGMENT ARGS...: swz-fit with the stand-in; one step line with WANT-OPS operators
+  name=$1; ops=$2; asked=$3; shift 3
+  rm -rf "$T/fit8" "$T/asked.log"; mkdir -p "$T/fit8"
+  FAKE_FITTER_LOG="$T/asked.log" "$B/swz-fit" --fitter "$HERE/fake-fitter.sh" "$@" "$T/pic.ppm" "$T/fit8" > "$T/fit.out" 2>&1; rc=$?
+  script=$(sed -n 's/^procedure 0 0 0 1 //p' "$T/fit.out")
+  if [ "$rc" = 0 ] && grep -q "^step 0 [0-9]* $ops " "$T/fit.out" && grep -qF -- "$asked" "$T/asked.log" && tail -n 1 "$T/fit.out" | grep -q '^done ' &&
+     "$B/wz" place new "$T/f8.k" "p=$script" > "$T/place.out" 2>&1 && "$B/wz" draw "$T/f8.k" p "$T/f8.raw" > "$T/draw.out" 2>&1 && grep -q "512x512" "$T/draw.out"; then
+    pass=$((pass+1)); echo "ok    swz-fit, $name: $(grep '^step' "$T/fit.out" | tail -n 1 | cut -d' ' -f2-4,6- | cut -c1-110); placed and drawn ($(sed -n 's/.*: \([0-9]* operators\).*/\1/p' "$T/draw.out"))"
+  else fail=$((fail+1)); echo "FAIL  swz-fit, $name (exit $rc): $(tail -n 2 "$T/fit.out" "$T/place.out" "$T/draw.out" 2>/dev/null | tr '\n' '|' | cut -c1-400)"; fi
+}
+fitted "four procedures" 41 "mfit $T/fit8/q1-1.ppm $T/fit8/q1-1 close=0 seed=3000" --procedures 4
+grep -q "^quad $T/fit8/qjoined.script $T/fit8/q0-0.whole.script $T/fit8/q0-1.whole.script $T/fit8/q1-0.whole.script $T/fit8/q1-1.whole.script seam=smooth band=0.03$" "$T/asked.log" && { pass=$((pass+1)); echo "ok    swz-fit, four procedures: joined by the fitter's own quad command, the quarters in its order, the seam smooth and the band 0.03 when not chosen"; } || { fail=$((fail+1)); echo "FAIL  swz-fit, four procedures: the join asked for was: $(grep '^quad' "$T/asked.log")"; }
+fitted "eight procedures, four across" 81 "mfit $T/fit8/t4x2-1-3.ppm $T/fit8/t4x2-1-3 close=0 seed=7000 struct=none bands=7" --procedures 4x2 --option bands=7
+px() { tail -c +16 "$T/fit8/t4x2-0-0.ppm" | tail -c +$((1 + 3 * $1)) | head -c 3 | od -An -tx1; } # pixel $1 of the first row
+if [ "$(head -c 15 "$T/fit8/t4x2-0-0.ppm" | sed -n 2p)" = "128 128" ] && [ "$(px 0)" = "$(px 127)" ] && [ "$(px 5)" = "$(px 122)" ] && [ "$(px 63)" = "$(px 64)" ] && [ "$(px 0)" != "$(px 5)" ]; then pass=$((pass+1)); echo "ok    swz-fit, a tall tile: fitted as a square of its longer side with its mirror image beside it (pixels 0, 5 and 63 of the first row equal pixels 127, 122 and 64)"
+else fail=$((fail+1)); echo "FAIL  swz-fit, a tall tile: size $(head -c 15 "$T/fit8/t4x2-0-0.ppm" | sed -n 2p), pixels$(px 0),$(px 127);$(px 5),$(px 122)"; fi
+fitted "eight procedures, two across, seam keep" 81 "grid $T/fit8/t2x4-joined.script 2 4" --procedures 2x4 --seam keep
+grep -q "seam=keep band=0.03$" "$T/asked.log" && { pass=$((pass+1)); echo "ok    swz-fit: the seam the person chose reaches the join"; } || { fail=$((fail+1)); echo "FAIL  swz-fit: seam keep did not reach the join: $(grep '^grid' "$T/asked.log" | cut -c1-200)"; }
+fitted "sixteen procedures" 161 "seed=15000 struct=none" --procedures 16
+fitted "four laid over one by their height" 52 "stack $T/fit8/laid.script $T/fit8/fit.r01.script mask=height amount=1 lo=0.3 hi=0.9 $T/fit8/qjoined.script" --layers 1,4 --mask height --amount 1 --lo 0.3 --hi 0.9
+[ "$(grep -c '^step 0 ' "$T/fit.out")" = 3 ] && { pass=$((pass+1)); echo "ok    swz-fit, layered: each result alone is a kept step, then the two laid over each other"; } || { fail=$((fail+1)); echo "FAIL  swz-fit, layered: $(grep -c '^step' "$T/fit.out") step lines"; }
+fitted "two kept steps of one fit laid over each other" 15 "stack $T/fit8/laid.script $T/fit8/fit.r00.script mask=alpha amount=0.5 lo=0.4 hi=0.6 $T/fit8/fit.r01.script" --layers 1@0,1
+"$B/swz-fit" --fitter "$HERE/fake-fitter.sh" --procedures 5 "$T/pic.ppm" "$T/fit8" > "$T/fit.out" 2>&1; rc=$?
+if [ "$rc" = 1 ] && grep -q '^refused --procedures 5: a picture gets 1, 4, 4x2, 2x4 or 16 procedures' "$T/fit.out"; then pass=$((pass+1)); echo "ok    swz-fit: a count it does not have is refused with the counts it has"; else fail=$((fail+1)); echo "FAIL  swz-fit --procedures 5 (exit $rc): $(tail -n 1 "$T/fit.out")"; fi
+printf 'P6\n96 96\n255\n' > "$T/odd.ppm"; head -c 27648 /dev/zero >> "$T/odd.ppm"
+"$B/swz-fit" --fitter "$HERE/fake-fitter.sh" --procedures 16 "$T/odd.ppm" "$T/fit8" > "$T/fit.out" 2>&1; rc=$?
+if [ "$rc" = 1 ] && grep -q '^refused 4 by 4 procedures need a square picture whose side is a power of two' "$T/fit.out"; then pass=$((pass+1)); echo "ok    swz-fit: a picture that cannot be cut into the tiles is refused: $(tail -n 1 "$T/fit.out" | cut -c9-140)"; else fail=$((fail+1)); echo "FAIL  swz-fit, 16 procedures of a 96 pixel picture (exit $rc): $(tail -n 1 "$T/fit.out")"; fi
+FAKE_FITTER_MODE=refuse "$B/swz-fit" --fitter "$HERE/fake-fitter.sh" --procedures 4 "$T/pic.ppm" "$T/fit8" > "$T/fit.out" 2>&1; rc=$?
+if [ "$rc" = 1 ] && tail -n 1 "$T/fit.out" | grep -q '^refused tile [1-4] of 4 (row [12], column [12]): the fitter could not fit this picture' && ! grep -q '^procedure' "$T/fit.out"; then pass=$((pass+1)); echo "ok    swz-fit: a tile the fitter refuses is said with the tile, and nothing is called a procedure"; else fail=$((fail+1)); echo "FAIL  swz-fit, a refused tile (exit $rc): $(tail -n 1 "$T/fit.out")"; fi
+
+# 7f. the operators of fr_public pull request #108 (extra/pr108, carried unchanged): each drawn at its defaults to
+#     the reference (tests/reference/m8-operators.tsv); the table and calling code are what the generator makes
+#     from the pull request's own operator file
+n8=0; bad8=""
+for f in "$HERE"/reference/extra/*.txt; do
+  nm=$(basename "$f" .txt); n8=$((n8+1))
+  "$B/wz" drawgraph "$f" "$T/x8.raw" > "$T/draw.out" 2>&1
+  [ "$(tail -c +9 "$T/x8.raw" 2>/dev/null | sha256sum | cut -d' ' -f1)" = "$(grep "^extra/$nm	" "$HERE/reference/m8-operators.tsv" | cut -f2)" ] || bad8="$bad8 $nm"
+  rm -f "$T/x8.raw"
+done
+if [ "$n8" = 30 ] && [ -z "$bad8" ]; then pass=$((pass+1)); echo "ok    pull request #108's 30 bitmap operators (wangxin): each drawn at its defaults to the reference"
+else fail=$((fail+1)); echo "FAIL  pull request #108's operators: of $n8 these differ from the reference:$bad8"; fi
+(cd "$HERE/../extra/pr108" && sha256sum -c --quiet SHA256SUMS) > "$T/out" 2>&1 && { pass=$((pass+1)); echo "ok    the pull request's three files are the ones fetched at its head commit (extra/pr108/SHA256SUMS)"; } || { fail=$((fail+1)); echo "FAIL  a file of extra/pr108 changed: $(cat "$T/out")"; }
+if command -v python3 > /dev/null 2>&1; then
+  python3 "$HERE/../tools/gen_extra.py" "$HERE/../extra/pr108/wz4frlib/wz4_extra_ops.ops" "$T/gen.zig" "$T/gen.inc" > /dev/null 2>&1
+  if cmp -s "$T/gen.zig" "$HERE/../src/extra_gen.zig" && cmp -s "$T/gen.inc" "$HERE/../src/extra_gen.inc"; then pass=$((pass+1)); echo "ok    src/extra_gen.zig and src/extra_gen.inc are what tools/gen_extra.py makes from the pull request's operator file"
+  else fail=$((fail+1)); echo "FAIL  the generated table or calling code of pull request #108 is not what the generator makes"; fi
+else pass=$((pass+1)); echo "ok    (no python3 here: the generated files of pull request #108 are not made again)"; fi
+printf 's Checker - 8 8 8 8 0 #ff000000 #ffffffff\nt Checker - 7 7 8 8 0 #ff000000 #ffffffff\nv NormalCombine s,t 1\n' > "$T/sizes.txt"
+says "an operator of the pull request with inputs of two sizes" "its inputs are pictures of one size" "$B/wz" drawgraph "$T/sizes.txt" "$T/x.raw"
+printf 'v Checker - 8 8 300 8 0 #ff000000 #ffffffff\n' > "$T/range.txt"
+says "a value outside the pull request's own range" "count 1 300 is outside 1..256" "$B/wz" drawgraph "$T/range.txt" "$T/x.raw"
+
+# 7g. this tree's own operators (src/ops): what each must give
+O="$HERE/reference/own"
+rawof() { "$B/wz" drawgraph "$O/$1.txt" "$T/own-$1.raw" > "$T/draw.out" 2>&1 || echo "wz: $1: $(tail -n 1 "$T/draw.out")" >&2; }
+for g in a b c Blend-normal Blend-none Blend-softlight Levels-same Levels-flat Levels-gamma Warp-none Warp-slope Warp-direction SlopeBlur-none SlopeBlur-mean ColorMatrix-same ColorMatrix-swap ColorMatrix-swap-twice; do rawof $g; done
+is() { # is NAME A B: the two drawings are the same bytes
+  if cmp -s "$T/own-$2.raw" "$T/own-$3.raw"; then pass=$((pass+1)); echo "ok    $1"; else fail=$((fail+1)); echo "FAIL  $1: $2 and $3 differ"; fi
+}
+isnot() { if [ -s "$T/own-$2.raw" ] && ! cmp -s "$T/own-$2.raw" "$T/own-$3.raw"; then pass=$((pass+1)); echo "ok    $1"; else fail=$((fail+1)); echo "FAIL  $1: $2 and $3 are the same"; fi; }
+is "Blend, normal at full opacity, is the upper picture" Blend-normal b
+is "Blend at no opacity is the lower picture" Blend-none a
+isnot "Blend, soft light, changes the lower picture" Blend-softlight c
+is "Levels at its defaults changes nothing" Levels-same a
+if [ "$(tail -c +9 "$T/own-Levels-flat.raw" | od -An -v -tu1 | tr -s ' ' '\n' | sort -u | tr -d '\n')" = 64 ]; then pass=$((pass+1)); echo "ok    Levels with both output levels at a quarter gives one grey, 64 of 255, everywhere"; else fail=$((fail+1)); echo "FAIL  Levels, a flat output: values $(tail -c +9 "$T/own-Levels-flat.raw" | od -An -v -tu1 | tr -s ' ' '\n' | sort -u | tr '\n' ' ' | cut -c1-80)"; fi
+isnot "Levels with a black point, a white point and a gamma changes the picture" Levels-gamma c
+is "Warp by nothing changes nothing" Warp-none c
+isnot "Warp along the slopes moves the picture" Warp-slope c
+isnot "Warp one way by the height moves the picture" Warp-direction c
+is "SlopeBlur of no length changes nothing" SlopeBlur-none c
+isnot "SlopeBlur smears the picture down the slopes" SlopeBlur-mean c
+is "ColorMatrix (OpenKTG's colour matrix) with the unit matrix changes nothing" ColorMatrix-same c
+isnot "ColorMatrix exchanging red and blue changes the picture" ColorMatrix-swap c
+is "ColorMatrix exchanging red and blue twice gives the picture back" ColorMatrix-swap-twice c
+printf 'a Noise - 1 0 8 8 4 0.5 0 2 7 1\nv Levels a 1 0.6 0.4 1 0 1 0\n' > "$T/lv.txt"
+says "Levels with its white point below its black point" "is not above black" "$B/wz" drawgraph "$T/lv.txt" "$T/x.raw"
+n9=0; bad9=""
+for f in "$O"/*.txt; do
+  nm=$(basename "$f" .txt); n9=$((n9+1))
+  "$B/wz" drawgraph "$f" "$T/x9.raw" > "$T/draw.out" 2>&1
+  [ "$(tail -c +9 "$T/x9.raw" 2>/dev/null | sha256sum | cut -d' ' -f1)" = "$(grep "^own/$nm	" "$HERE/reference/m8-operators.tsv" | cut -f2)" ] || bad9="$bad9 $nm"
+done
+if [ "$n9" -ge 20 ] && [ -z "$bad9" ]; then pass=$((pass+1)); echo "ok    the own operators' $n9 graphs are drawn to the reference"; else fail=$((fail+1)); echo "FAIL  the own operators: of $n9 graphs these differ from the reference:$bad9"; fi
+
+# 7h. sixteen bits a channel: a narrow ramp drawn at 8 and at 16 bits, written as stereo PNGs and read back from
+#     the files' own samples. Eight bits hold at most 256 values; sixteen hold the operators' fifteen.
+printf 'a Noise - 1 0 2 2 1 0.5 0 2 7 1\nv Levels a 1 0 1 1 0.4 0.6 0\nlit v\nheight a\ndepth 40 0 0 255 255\n' > "$T/ramp.txt"
+"$B/wz" stereograph "$T/ramp.txt" "$T/p8.pns" --png > "$T/out8" 2>&1; "$B/wz" stereograph "$T/ramp.txt" "$T/p16.pns" --png --bits 16 > "$T/out16" 2>&1
+"$B/wz" pnscheck "$T/p8.pns" > "$T/chk8" 2>&1; "$B/wz" pnscheck "$T/p16.pns" > "$T/chk16" 2>&1
+l8=$(sed -n 's/.*red takes \([0-9]*\) different values.*/\1/p' "$T/chk8"); l16=$(sed -n 's/.*red takes \([0-9]*\) different values.*/\1/p' "$T/chk16")
+if grep -q "; 8 bits a sample; red takes" "$T/chk8" && grep -q "; 16 bits a sample, 15 of them significant (sBIT); red takes" "$T/chk16" && [ "${l8:-999}" -le 256 ] && [ "${l16:-0}" -gt 2000 ] && grep -q "each eye 512x512" "$T/chk16"; then
+  pass=$((pass+1)); echo "ok    16 bits a channel to the saved stereo picture: a narrow ramp has $l8 values of red at 8 bits and $l16 at 16; the file says 15 bits are significant: $(sed 's/.*checksum right; //' "$T/chk16")"
+else fail=$((fail+1)); echo "FAIL  16 bits to the saved stereo picture: $(cat "$T/chk8" "$T/chk16" "$T/out16" | tr '\n' '|' | cut -c1-500)"; fi
+"$B/wz" drawgraph "$T/ramp.txt" "$T/r16.raw" --bits 16 > "$T/out" 2>&1; "$B/wz" drawgraph "$T/ramp.txt" "$T/r8.raw" > "$T/out" 2>&1
+if [ "$(wc -c < "$T/r16.raw")" = $((8 + 512*512*6)) ] && [ "$(wc -c < "$T/r8.raw")" = $((8 + 512*512*3)) ] && [ "$(tail -c +9 "$T/r16.raw" | od -An -v -tu1 -w2 | awk '{print $2}' | sha256sum | cut -d' ' -f1)" = "$(tail -c +9 "$T/r8.raw" | od -An -v -tu1 -w1 | awk '{print $1}' | sha256sum | cut -d' ' -f1)" ]; then
+  pass=$((pass+1)); echo "ok    a picture of 16 bits is the picture of 8 bits with what 8 bits drop: every sample's high byte is the 8-bit sample"
+else fail=$((fail+1)); echo "FAIL  a 16-bit picture's high bytes are not the 8-bit picture ($(wc -c < "$T/r16.raw") and $(wc -c < "$T/r8.raw") bytes)"; fi
+says "a depth of 12 bits" "8 or 16 bits" "$B/wz" drawgraph "$T/ramp.txt" "$T/x.raw" --bits 12
+
+# 7i. the material view: its two cameras against a prediction made from the scene's published numbers alone
+#     (tests/material-proof.py), and two controls with cameras that would be wrong
+if command -v python3 > /dev/null 2>&1; then
+  python3 "$HERE/material-proof.py" "$B/wz" "$T/material" > "$T/mat.out" 2>&1; rc=$?
+  if [ "$rc" = 0 ] && tail -n 1 "$T/mat.out" | grep -q '^19 checks passed, 0 failed'; then pass=$((pass+1)); echo "ok    the material view (sphere, plane, cube): each eye's outline within one pixel of the prediction for two cameras with parallel axes, no vertical difference, one camera gives one picture, the wall where its depth puts it: $(tail -n 1 "$T/mat.out")"
+  else fail=$((fail+1)); echo "FAIL  the material view (exit $rc): $(grep '^FAIL' "$T/mat.out" | head -n 3 | tr '\n' '|' | cut -c1-400) $(tail -n 1 "$T/mat.out")"; fi
+  for wrong in toe-in wide; do
+    python3 "$HERE/material-proof.py" "$B/wz" "$T/material" --control $wrong > "$T/mat.out" 2>&1; rc=$?
+    if [ "$rc" = 1 ] && grep -q '^FAIL' "$T/mat.out"; then pass=$((pass+1)); echo "ok    control: a prediction for cameras that are $([ $wrong = wide ] && echo 'twice as far apart' || echo 'turned inward') does not fit the pictures ($(grep -c '^FAIL' "$T/mat.out") checks fail)"
+    else fail=$((fail+1)); echo "FAIL  control $wrong: the wrong prediction passed (exit $rc)"; fi
+  done
+else pass=$((pass+1)); echo "ok    (no python3 here: the material view's prediction is not checked)"; fi
+"$B/wz" material "$T/ramp.txt" "$T/m16.pns" --png --bits 16 --size 256 --shape cube > "$T/out" 2>&1 && "$B/wz" pnscheck "$T/m16.pns" > "$T/chk" 2>&1
+if grep -q "each eye 256x256" "$T/chk" && grep -q "16 bits a sample, 15 of them significant" "$T/chk" && grep -q "two cameras, full side by side, the left eye first" "$T/out"; then pass=$((pass+1)); echo "ok    the material view as a stereo PNG of 16 bits: $(sed 's/.*: a PNG/a PNG/' "$T/chk" | cut -c1-200)"
+else fail=$((fail+1)); echo "FAIL  the material view at 16 bits: $(cat "$T/out" "$T/chk" | tr '\n' '|' | cut -c1-400)"; fi
+"$B/wz" material "$T/ramp.txt" "$T/x.pns" --shape torus > "$T/out" 2> "$T/err"
+if [ $? = 2 ] && grep -q -- "--shape is sphere, plane or cube" "$T/err"; then pass=$((pass+1)); echo "ok    refusal, a material view of a shape it does not have: $(cat "$T/err")"; else fail=$((fail+1)); echo "FAIL  --shape torus was not refused: $(cat "$T/err")"; fi
 
 # 8. the person's choice of how partners work, kept in the settings file by the person's own command
 C=$(mktemp -d)

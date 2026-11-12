@@ -56,13 +56,17 @@ pub const Limits = struct {
     /// The side, in pixels, of the picture that operators without a size of their own are drawn at (the
     /// modern operators); 0 is 512.
     canvas: u32 = 0,
+    /// The bits of each channel of the picture handed out: 8 (as werkkzeug3 writes a texture) or 16.
+    bits: u8 = 8,
 };
 
 pub const Picture = struct {
     a: Alloc,
     w: u32 = 0,
     h: u32 = 0,
+    /// Red, green, blue, alpha for every pixel: one byte each at 8 bits, two bytes each (the low byte first) at 16.
     rgba: []u8 = &.{},
+    bits: u8 = 8,
     ops: u32 = 0,
     text_handed_on: u32 = 0,
     seconds: f64 = 0,
@@ -85,19 +89,39 @@ fn className(class: u32) []const u8 {
     return if (table.byId(class)) |c| c.name else "?";
 }
 
-pub fn draw(a: Alloc, f: *const graph.Flat, lim: Limits) Refused!Picture {
-    if (!initialised) {
-        swzb_init();
-        initialised = true;
-    }
-    if (lim.memory_mb == 0 or lim.memory_mb > 65536) return msg.refuse("the memory limit is {d} MB; it must be 1 to 65536", .{lim.memory_mb});
-    if (!(lim.seconds > 0 and lim.seconds <= 86400)) return msg.refuse("the time limit is {d} seconds; it must be above 0 and at most a day", .{lim.seconds});
-    const n = f.nodes.items.len;
-    if (n == 0) return msg.refuse("the graph has no operator", .{});
-    swzb_set_limit(@as(usize, lim.memory_mb) << 20);
-    swzb_reset_peak();
-    const t0 = now();
+/// What one drawing holds while it runs.
+const Ctx = struct {
+    a: Alloc,
+    f: *const graph.Flat,
+    lim: Limits,
+    t0: f64,
+    text_handed_on: u32 = 0,
+};
 
+/// The window of the picture a canvas shows, in parts of the picture: the whole picture is 0, 0, 1.
+const Win = struct { x: f32 = 0, y: f32 = 0, s: f32 = 1 };
+const Drawn = struct { bm: ?*anyopaque, m: usize };
+
+/// Marks the operators `top` is drawn from, itself among them.
+fn reachOf(c: *Ctx, top: usize, mark: []bool) void {
+    @memset(mark, false);
+    mark[top] = true;
+    var i = top + 1;
+    while (i > 0) {
+        i -= 1;
+        if (!mark[i]) continue;
+        for (c.f.inputsOf(i)) |x| mark[x] = true;
+    }
+}
+
+/// Draws the operators `top` is drawn from, one after another on the canvas that is set, and hands back the
+/// picture of `top` (the caller frees it).
+fn runPlain(c: *Ctx, top: usize, mark: []const bool) Refused!?*anyopaque {
+    const a = c.a;
+    const f = c.f;
+    const lim = c.lim;
+    const n = top + 1;
+    const total = f.nodes.items.len;
     const maps = a.alloc(?*anyopaque, n) catch return msg.oom("the drawing");
     defer a.free(maps);
     @memset(maps, null);
@@ -108,61 +132,40 @@ pub fn draw(a: Alloc, f: *const graph.Flat, lim: Limits) Refused!Picture {
     const uses = a.alloc(u32, n) catch return msg.oom("the drawing");
     defer a.free(uses);
     @memset(uses, 0);
-    if (f.top >= n) return msg.refuse("the graph's result is operator {d}; it has {d}", .{ f.top, n });
-    for (f.nodes.items, 0..) |node, i| {
+    for (f.nodes.items[0..n], 0..) |node, i| {
+        owner[i] = @intCast(i);
+        if (!mark[i]) continue;
         const inputs = f.inputsOf(i);
-        for (inputs) |x| if (x >= i) return msg.refuse("operator {d} takes operator {d}, which is not before it", .{ i, x });
         const hand_on = node.class == table.class_nop or (node.class == table.class_text and lim.text == .hand_on);
         if (hand_on and inputs.len != 1) return msg.refuse("operator {d} ({s}) hands on one input and has {d}", .{ i + 1, className(node.class), inputs.len });
-        owner[i] = if (hand_on) owner[inputs[0]] else @intCast(i);
+        if (hand_on) owner[i] = owner[inputs[0]];
         for (inputs) |x| uses[owner[x]] += 1;
     }
-    uses[owner[f.top]] += 1;
+    uses[owner[top]] += 1;
     defer for (0..n) |i| if (owner[i] == i and maps[i] != null) swzb_free(maps[i]);
 
-    // the modern operators draw at the canvas the drawing is asked for, on a margin their neighbourhoods read
-    var margin: usize = 0;
-    var has_modern = false;
-    for (f.nodes.items) |node| {
-        if (modern.isModern(node.class)) has_modern = true;
-    }
-    if (has_modern) {
-        const side: u32 = if (lim.canvas == 0) modern.default_canvas else lim.canvas;
-        if (side < modern.min_canvas or side > modern.max_canvas)
-            return msg.refuse("the canvas is {d} pixels; operators without a size of their own are drawn at {d} to {d}", .{ side, modern.min_canvas, modern.max_canvas });
-        const cls = a.alloc(u32, n) catch return msg.oom("the drawing");
-        defer a.free(cls);
-        const wds = a.alloc([]const u32, n) catch return msg.oom("the drawing");
-        defer a.free(wds);
-        for (f.nodes.items, 0..) |node, i| {
-            cls[i] = node.class;
-            wds[i] = node.words;
-        }
-        margin = modern.setCanvas(side, cls, wds);
-    }
-
-    var pic: Picture = .{ .a = a };
     var err: [320]u8 = undefined;
     var ins: [graph.max_inputs]?*anyopaque = undefined;
-    for (f.nodes.items, 0..) |node, i| {
-        const elapsed = now() - t0;
+    for (f.nodes.items[0..n], 0..) |node, i| {
+        if (!mark[i]) continue;
+        const elapsed = now() - c.t0;
         if (elapsed > lim.seconds)
-            return msg.refuse("the drawing was stopped after {d:.1} seconds, before operator {d} of {d} ({s}); the limit is {d:.1} seconds", .{ elapsed, i + 1, n, className(node.class), lim.seconds });
+            return msg.refuse("the drawing was stopped after {d:.1} seconds, before operator {d} of {d} ({s}); the limit is {d:.1} seconds", .{ elapsed, i + 1, total, className(node.class), lim.seconds });
         const inputs = f.inputsOf(i);
         if (inputs.len > ins.len) return msg.refuse("operator {d} ({s}) has {d} inputs; an operator takes at most {d}", .{ i + 1, className(node.class), inputs.len, ins.len });
         for (inputs, 0..) |x, k| ins[k] = maps[owner[x]];
         if (owner[i] != i) {
-            if (node.class == table.class_text) pic.text_handed_on += 1;
+            if (node.class == table.class_text) c.text_handed_on += 1;
         } else if (modern.isModern(node.class)) {
-            var pins: [4]modern.Picture = undefined;
+            var pins: [modern.most_inputs]modern.Picture = undefined;
             if (inputs.len > pins.len) return msg.refuse("operator {d} ({s}) has {d} inputs; an operator takes at most {d}", .{ i + 1, className(node.class), inputs.len, pins.len });
             for (inputs, 0..) |_, k| pins[k] = .{ .data = swzb_data(ins[k]), .w = @intCast(swzb_width(ins[k])), .h = @intCast(swzb_height(ins[k])) };
             const side = modern.canvasSide();
             const o = swzb_new(@intCast(side), @intCast(side)) orelse
-                return msg.refuse("operator {d} of {d} ({s}): a picture of {d} by {d} pixels does not fit the memory limit of {d} MB", .{ i + 1, n, className(node.class), side, side, lim.memory_mb });
+                return msg.refuse("operator {d} of {d} ({s}): a picture of {d} by {d} pixels does not fit the memory limit of {d} MB", .{ i + 1, total, className(node.class), side, side, lim.memory_mb });
             if (modern.draw(node.class, node.words, pins[0..inputs.len], .{ .data = swzb_data(o), .w = side, .h = side }, &err)) |len| {
                 swzb_free(o);
-                return msg.refuse("operator {d} of {d} ({s}): {s}", .{ i + 1, n, className(node.class), err[0..len] });
+                return msg.refuse("operator {d} of {d} ({s}): {s}", .{ i + 1, total, className(node.class), err[0..len] });
             }
             maps[i] = o;
         } else {
@@ -174,7 +177,7 @@ pub fn draw(a: Alloc, f: *const graph.Flat, lim: Limits) Refused!Picture {
                 var vals: [4][]const u8 = undefined;
                 const nv: usize = @intCast(@min(@max(swzb_said_count(), 0), 4));
                 for (0..nv) |k| vals[k] = std.mem.sliceTo(swzb_said_value(@intCast(k)), 0);
-                return msg.refuseAround("operator {d} of {d} ({s}): {s}", .{ i + 1, n, className(node.class), std.mem.sliceTo(&err, 0) }, std.mem.sliceTo(swzb_said_template(), 0), vals[0..nv]);
+                return msg.refuseAround("operator {d} of {d} ({s}): {s}", .{ i + 1, total, className(node.class), std.mem.sliceTo(&err, 0) }, std.mem.sliceTo(swzb_said_template(), 0), vals[0..nv]);
             }
         }
         for (inputs) |x| {
@@ -190,26 +193,242 @@ pub fn draw(a: Alloc, f: *const graph.Flat, lim: Limits) Refused!Picture {
             maps[i] = null;
         }
     }
-    const top = maps[owner[f.top]] orelse return msg.refuse("the graph's result was not drawn", .{});
-    pic.w = @intCast(swzb_width(top));
-    pic.h = @intCast(swzb_height(top));
-    pic.rgba = a.alloc(u8, @as(usize, pic.w) * pic.h * 4) catch return msg.oom("the picture");
-    swzb_rgba(top, pic.rgba.ptr);
-    if (margin != 0 and pic.w == modern.canvasSide() and pic.h == pic.w) {
-        // the margin the neighbourhood operators read is cut away
-        const side = pic.w - 2 * @as(u32, @intCast(margin));
-        const cut = a.alloc(u8, @as(usize, side) * side * 4) catch return msg.oom("the picture");
-        for (0..side) |j| {
-            const from = ((j + margin) * pic.w + margin) * 4;
-            @memcpy(cut[j * side * 4 .. (j + 1) * side * 4], pic.rgba[from .. from + @as(usize, side) * 4]);
-        }
-        a.free(pic.rgba);
-        pic.rgba = cut;
-        pic.w = side;
-        pic.h = side;
+    const o = owner[top];
+    const bm = maps[o] orelse return msg.refuse("the graph's result was not drawn", .{});
+    maps[o] = null;
+    return bm;
+}
+
+/// The margin, in pixels of a canvas whose pixel is `pxs` parts of the picture wide, that the neighbourhood
+/// operators among the marked ones read. An operator that lays whole procedures (Quad, Grid, Stack) among them
+/// is refused: `under` names the operator they stand under.
+fn marginOf(c: *Ctx, top: usize, mark: []const bool, pxs: f32, under: []const u8) Refused!usize {
+    var reach: f32 = 0;
+    var any = false;
+    for (c.f.nodes.items[0 .. top + 1], 0..) |node, i| {
+        if (!mark[i] or !modern.isModern(node.class)) continue;
+        if (modern.laysProcedures(node.class) and !(i == top and under.len == 0))
+            return msg.refuse("operator {d} ({s}) lays whole procedures, each on its own canvas, and stands {s}; it is a procedure's last operator (a Stack may lay Quads and Grids)", .{ i + 1, className(node.class), if (under.len == 0) "above another operator" else under });
+        if (i == top and modern.laysProcedures(node.class)) continue;
+        const r = modern.reachOf(node.class, node.words);
+        if (r > 0) any = true;
+        reach += r; // neighbourhoods chained one after another add up
     }
+    return if (any) @as(usize, @intFromFloat(@ceil(reach / pxs))) + 2 else 0;
+}
+
+/// Draws operator `top` on a canvas of `side` pixels that shows the window `win` of the picture, as the fitter's
+/// own program does (fitter/pixels/p2p.zig, drawCanvas): a Quad's four procedures and a Grid's tiles each on a
+/// canvas of their own, a Stack's procedures over the same window, anything else on one canvas with the margin
+/// its neighbourhood operators read.
+fn drawWindow(c: *Ctx, top: usize, side: usize, win: Win) Refused!Drawn {
+    const a = c.a;
+    const node = c.f.nodes.items[top];
+    const inputs = c.f.inputsOf(top);
+    const mark = a.alloc(bool, top + 1) catch return msg.oom("the drawing");
+    defer a.free(mark);
+    const fside: f32 = @floatFromInt(side);
+    const quad = modern.isA(node.class, "Quad");
+    const grid = modern.isA(node.class, "Grid");
+    var err: [320]u8 = undefined;
+    if (quad or grid) {
+        var cols: usize = 2;
+        var rows: usize = 2;
+        if (grid) {
+            if (node.words.len < 3) return msg.refuse("operator {d} (Grid) has no columns and rows", .{top + 1});
+            cols = node.words[1];
+            rows = node.words[2];
+        }
+        const nt = cols * rows;
+        if (cols < 1 or rows < 1 or cols > 4 or rows > 4 or inputs.len != nt)
+            return msg.refuse("operator {d} ({s}): {d} by {d} tiles take {d} procedures, the graph gives {d}", .{ top + 1, className(node.class), cols, rows, nt, inputs.len });
+        const sc: f32 = if (quad) 2.0 else modern.ops.grid.scaleOf(cols, rows);
+        const pxs = sc * win.s / fside;
+        var m: usize = 0;
+        for (inputs) |x| {
+            reachOf(c, x, mark[0 .. x + 1]);
+            m = @max(m, try marginOf(c, x, mark[0 .. x + 1], pxs, if (quad) "under a Quad" else "under a Grid"));
+        }
+        m = (m + 1) & ~@as(usize, 1);
+        const cw = side + 2 * m;
+        var parts: [modern.most_inputs]?*anyopaque = [_]?*anyopaque{null} ** modern.most_inputs;
+        defer for (parts) |p| if (p != null) swzb_free(p);
+        var pins: [modern.most_inputs]modern.Picture = undefined;
+        for (inputs, 0..) |x, q| {
+            const col: f32 = @floatFromInt(q % cols);
+            const row: f32 = @floatFromInt(q / cols);
+            if (quad) {
+                modern.ops.c.cv = .{ .w = cw, .h = cw, .m = m, .wx = 2.0 * win.x - col, .wy = 2.0 * win.y - row, .ws = 2.0 * win.s, .maxoct = 99 };
+            } else {
+                const fc: f32 = @floatFromInt(cols);
+                const fr: f32 = @floatFromInt(rows);
+                modern.ops.c.cv = .{ .w = cw, .h = cw, .m = m, .wx = sc * (win.x - col / fc), .wy = sc * (win.y - row / fr), .ws = sc * win.s, .maxoct = 99 };
+            }
+            reachOf(c, x, mark[0 .. x + 1]);
+            parts[q] = try runPlain(c, x, mark[0 .. x + 1]);
+            pins[q] = .{ .data = swzb_data(parts[q]), .w = @intCast(swzb_width(parts[q])), .h = @intCast(swzb_height(parts[q])) };
+        }
+        modern.ops.c.cv = .{ .w = cw, .h = cw, .m = m, .wx = win.x, .wy = win.y, .ws = win.s, .maxoct = 99 };
+        const o = swzb_new(@intCast(cw), @intCast(cw)) orelse
+            return msg.refuse("operator {d} ({s}): a picture of {d} by {d} pixels does not fit the memory limit of {d} MB", .{ top + 1, className(node.class), cw, cw, c.lim.memory_mb });
+        if (modern.draw(node.class, node.words, pins[0..nt], .{ .data = swzb_data(o), .w = cw, .h = cw }, &err)) |len| {
+            swzb_free(o);
+            return msg.refuse("operator {d} ({s}): {s}", .{ top + 1, className(node.class), err[0..len] });
+        }
+        return .{ .bm = o, .m = m };
+    }
+    if (modern.isA(node.class, "Stack")) {
+        if (inputs.len < 2 or inputs.len > modern.ops.stack.MAXL)
+            return msg.refuse("operator {d} (Stack) lays two to {d} procedures, the graph gives {d}", .{ top + 1, modern.ops.stack.MAXL, inputs.len });
+        var parts: [modern.most_inputs]?*anyopaque = [_]?*anyopaque{null} ** modern.most_inputs;
+        defer for (parts) |p| if (p != null) swzb_free(p);
+        var pins: [modern.most_inputs]modern.Picture = undefined;
+        for (inputs, 0..) |x, q| {
+            reachOf(c, x, mark[0 .. x + 1]);
+            for (c.f.nodes.items[0 .. x + 1], 0..) |nd, i| {
+                if (mark[i] and modern.isA(nd.class, "Stack"))
+                    return msg.refuse("operator {d} (Stack): its procedure {d} holds another Stack (operator {d}); one Stack per procedure, its last operator", .{ top + 1, q + 1, i + 1 });
+            }
+            const d = try drawWindow(c, x, side, win);
+            defer swzb_free(d.bm);
+            const dw: usize = @intCast(swzb_width(d.bm));
+            if (dw != side + 2 * d.m or swzb_height(d.bm) != swzb_width(d.bm))
+                return msg.refuse("operator {d} (Stack): its procedure {d} makes a picture of {d} by {d} pixels and the canvas is {d}; an operator of werkkzeug3 under a Stack must make a picture of the canvas's size", .{ top + 1, q + 1, dw, swzb_height(d.bm), side });
+            const cp = swzb_new(@intCast(side), @intCast(side)) orelse
+                return msg.refuse("operator {d} (Stack): a picture of {d} by {d} pixels does not fit the memory limit of {d} MB", .{ top + 1, side, side, c.lim.memory_mb });
+            const src = swzb_data(d.bm);
+            const dst = swzb_data(cp);
+            for (0..side) |j| {
+                const from = ((j + d.m) * dw + d.m) * 4;
+                @memcpy(dst[j * side * 4 .. (j + 1) * side * 4], src[from .. from + side * 4]);
+            }
+            parts[q] = cp;
+            pins[q] = .{ .data = dst, .w = side, .h = side };
+        }
+        modern.ops.c.cv = .{ .w = side, .h = side, .m = 0, .wx = win.x, .wy = win.y, .ws = win.s, .maxoct = 99 };
+        const o = swzb_new(@intCast(side), @intCast(side)) orelse
+            return msg.refuse("operator {d} (Stack): a picture of {d} by {d} pixels does not fit the memory limit of {d} MB", .{ top + 1, side, side, c.lim.memory_mb });
+        if (modern.draw(node.class, node.words, pins[0..inputs.len], .{ .data = swzb_data(o), .w = side, .h = side }, &err)) |len| {
+            swzb_free(o);
+            return msg.refuse("operator {d} (Stack): {s}", .{ top + 1, err[0..len] });
+        }
+        return .{ .bm = o, .m = 0 };
+    }
+    reachOf(c, top, mark);
+    var m = try marginOf(c, top, mark, win.s / fside, "");
+    m = (m + 1) & ~@as(usize, 1); // even, so a canvas of a power-of-two side stays a multiple of four pixels
+    modern.ops.c.cv = .{ .w = side + 2 * m, .h = side + 2 * m, .m = m, .wx = win.x, .wy = win.y, .ws = win.s, .maxoct = 99 };
+    return .{ .bm = try runPlain(c, top, mark), .m = m };
+}
+
+pub fn draw(a: Alloc, f: *const graph.Flat, lim: Limits) Refused!Picture {
+    var deep = try drawDeep(a, f, lim);
+    defer deep.deinit();
+    var pic: Picture = .{ .a = a, .w = deep.w, .h = deep.h, .bits = lim.bits, .ops = deep.ops, .text_handed_on = deep.text_handed_on, .seconds = deep.seconds, .peak_bytes = deep.peak_bytes };
+    const count = @as(usize, pic.w) * pic.h * 4;
+    if (lim.bits == 16) {
+        // the operators' fifteen bits in sixteen: nothing is narrowed on the way out
+        pic.rgba = a.alloc(u8, count * 2) catch return msg.oom("the picture");
+        for (deep.px, 0..) |v, i| std.mem.writeInt(u16, pic.rgba[2 * i ..][0..2], widen(v), .little);
+    } else {
+        pic.rgba = a.alloc(u8, count) catch return msg.oom("the picture");
+        narrow(deep.px, pic.rgba);
+    }
+    return pic;
+}
+
+/// A picture at the depth the operators hold it: red, green, blue, alpha, each a number from 0 to 0x7fff
+/// (fifteen bits, werkkzeug3's own depth for a texture while it is made).
+pub const Deep = struct {
+    a: Alloc,
+    w: u32 = 0,
+    h: u32 = 0,
+    px: []u16 = &.{},
+    ops: u32 = 0,
+    text_handed_on: u32 = 0,
+    seconds: f64 = 0,
+    peak_bytes: usize = 0,
+
+    pub fn deinit(p: *Deep) void {
+        if (p.px.len != 0) p.a.free(p.px);
+        p.* = .{ .a = p.a };
+    }
+};
+
+/// Eight bits from fifteen, as werkkzeug3 writes a texture out (the bridge's swzb_rgba does the same).
+pub fn narrow(deep: []const u16, rgba: []u8) void {
+    for (deep, 0..) |v, i| rgba[i] = @intCast(@min(@as(u32, v) >> 7, 255));
+}
+
+/// Sixteen bits from fifteen: 0 stays 0 and 0x7fff becomes 0xffff (the top bit is repeated below the others).
+pub fn widen(v: u16) u16 {
+    const x: u32 = @min(@as(u32, v), 0x7fff);
+    return @intCast((x << 1) | (x >> 14));
+}
+
+pub fn drawDeep(a: Alloc, f: *const graph.Flat, lim: Limits) Refused!Deep {
+    if (!initialised) {
+        swzb_init();
+        initialised = true;
+    }
+    if (lim.memory_mb == 0 or lim.memory_mb > 65536) return msg.refuse("the memory limit is {d} MB; it must be 1 to 65536", .{lim.memory_mb});
+    if (!(lim.seconds > 0 and lim.seconds <= 86400)) return msg.refuse("the time limit is {d} seconds; it must be above 0 and at most a day", .{lim.seconds});
+    if (lim.bits != 8 and lim.bits != 16) return msg.refuse("a picture is handed out with 8 or 16 bits a channel, not {d}", .{lim.bits});
+    const n = f.nodes.items.len;
+    if (n == 0) return msg.refuse("the graph has no operator", .{});
+    swzb_set_limit(@as(usize, lim.memory_mb) << 20);
+    swzb_reset_peak();
+    var c: Ctx = .{ .a = a, .f = f, .lim = lim, .t0 = now() };
+    if (f.top >= n) return msg.refuse("the graph's result is operator {d}; it has {d}", .{ f.top, n });
+    for (f.nodes.items, 0..) |_, i| {
+        for (f.inputsOf(i)) |x| if (x >= i) return msg.refuse("operator {d} takes operator {d}, which is not before it", .{ i, x });
+    }
+
+    // the modern operators draw at the canvas the drawing is asked for, on a margin their neighbourhoods read
+    var has_modern = false;
+    for (f.nodes.items) |node| {
+        if (modern.isModern(node.class)) has_modern = true;
+    }
+    var d: Drawn = undefined;
+    if (has_modern) {
+        const side: u32 = if (lim.canvas == 0) modern.default_canvas else lim.canvas;
+        if (side < modern.min_canvas or side > modern.max_canvas)
+            return msg.refuse("the canvas is {d} pixels; operators without a size of their own are drawn at {d} to {d}", .{ side, modern.min_canvas, modern.max_canvas });
+        d = try drawWindow(&c, f.top, side, .{});
+    } else {
+        const mark = a.alloc(bool, f.top + 1) catch return msg.oom("the drawing");
+        defer a.free(mark);
+        reachOf(&c, f.top, mark);
+        d = .{ .bm = try runPlain(&c, f.top, mark), .m = 0 };
+    }
+    defer swzb_free(d.bm);
+
+    var pic: Deep = .{ .a = a };
+    const bw: usize = @intCast(swzb_width(d.bm));
+    const bh: usize = @intCast(swzb_height(d.bm));
+    const src = swzb_data(d.bm);
+    var m = d.m;
+    if (!(m != 0 and bw > 2 * m and bh == bw)) m = 0;
+    const w = bw - 2 * m;
+    const h = bh - 2 * m;
+    pic.px = a.alloc(u16, w * h * 4) catch return msg.oom("the picture");
+    // the margin the neighbourhood operators read is cut away
+    // (the operators hold blue, green, red, alpha; a picture is handed out as red, green, blue, alpha)
+    for (0..h) |j| {
+        const from = ((j + m) * bw + m) * 4;
+        const to = j * w * 4;
+        for (0..w) |i| {
+            pic.px[to + 4 * i + 0] = src[from + 4 * i + 2];
+            pic.px[to + 4 * i + 1] = src[from + 4 * i + 1];
+            pic.px[to + 4 * i + 2] = src[from + 4 * i + 0];
+            pic.px[to + 4 * i + 3] = src[from + 4 * i + 3];
+        }
+    }
+    pic.w = @intCast(w);
+    pic.h = @intCast(h);
     pic.ops = @intCast(n);
-    pic.seconds = now() - t0;
+    pic.text_handed_on = c.text_handed_on;
+    pic.seconds = now() - c.t0;
     pic.peak_bytes = swzb_peak();
     return pic;
 }
@@ -354,8 +573,9 @@ pub fn drawApart(a: Alloc, f: *const graph.Flat, lim: Limits) Refused!Picture {
         pic.h = std.mem.readInt(u32, head[8..12], .little);
         pic.text_handed_on = std.mem.readInt(u32, head[12..16], .little);
         pic.peak_bytes = @intCast(std.mem.readInt(u64, head[16..24], .little));
-        const bytes = @as(u64, pic.w) * pic.h * 4;
-        if (bytes == 0 or bytes > (@as(u64, lim.memory_mb) << 20)) {
+        pic.bits = lim.bits;
+        const bytes = @as(u64, pic.w) * pic.h * 4 * (if (lim.bits == 16) @as(u64, 2) else 1);
+        if (bytes == 0 or bytes > (@as(u64, lim.memory_mb) << 20) * 2) {
             how = 1;
         } else {
             pic.rgba = a.alloc(u8, @intCast(bytes)) catch {

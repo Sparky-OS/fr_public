@@ -55,6 +55,8 @@ inline sF32 sFSin(sF32 a) { return swzm_sinf(a); }
 inline sF32 sFCos(sF32 a) { return swzm_cosf(a); }
 inline sF32 sFAbs(sF32 a) { return __builtin_fabsf(a); }
 inline sF32 sFCeil(sF32 a) { return __builtin_ceilf(a); }
+inline sF32 sRoundDown(sF32 a) { return __builtin_floorf(a); }   // towards minus infinity (IEEE 754 defines it exactly)
+inline sF32 sFLog(sF32 a) { return swzm_logf(a); }
 inline sF32 sFATan2(sF32 a,sF32 b) { return swzm_atan2f(a,b); }
 inline sF32 sFRSqrt(sF32 f) { return 1.0f/__builtin_sqrtf(f); }
 inline sF32 sFInvSqrt(sF32 f) { return 1.0f/__builtin_sqrtf(f); }

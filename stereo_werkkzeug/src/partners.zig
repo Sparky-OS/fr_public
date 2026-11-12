@@ -62,6 +62,12 @@ pub const Split = struct {
     name_len: usize = 0,
     scripts: [2][]const u8 = .{ "", "" },
     script_count: usize = 0,
+    /// fit_picture: what the partner asked of the fit, as arguments for the fitter's adapter (swz-fit), each ended
+    /// by a zero byte: "--procedures", "4x2", "--option", "bands=7" ...
+    fit_args: [320]u8 = undefined,
+    fit_args_len: usize = 0,
+    /// draw_material: the view asked for (prepare; `id` is the texture)
+    view: c.swz_material_t = undefined,
 };
 pub const fit_chosen: u32 = 0;
 pub const fit_photograph: u32 = 1;
@@ -259,15 +265,20 @@ fn classIndex(class_id: u32) ?u32 {
     return null;
 }
 
+/// The class of that name; where several classes share a name (werkkzeug3's Merge, Blur, Grid ...), the one that
+/// makes a picture, as the core's own table does.
 fn classByName(name: []const u8) ?u32 {
-    var i: u32 = 0;
     const n = c.swz_class_count();
+    var first: ?u32 = null;
+    var i: u32 = 0;
     while (i < n) : (i += 1) {
         var ci: c.swz_class_info_t = undefined;
         if (c.swz_class_at(i, &ci) != 0) return null;
-        if (std.mem.eql(u8, std.mem.sliceTo(ci.name, 0), name)) return i;
+        if (!std.mem.eql(u8, std.mem.sliceTo(ci.name, 0), name)) continue;
+        if (ci.output == 1) return i;
+        if (first == null) first = i;
     }
-    return null;
+    return first;
 }
 
 pub const WordKind = enum { int, float, colour };
@@ -465,7 +476,7 @@ fn toolProjectInfo(cx: *Ctx, g: Args) Refusal!void {
     const o = &cx.out;
     o.raw("{\"file\":");
     o.str(st.project_name);
-    o.print(",\"format_version\":{d},\"outer_form\":\"{s}\",\"pages\":{d},\"operators\":{d},\"events\":{d},\"named_textures\":{d},\"sha256_as_it_would_be_written\":\"{s}\",", .{ di.version, if (di.outer_nova != 0) "nova" else "plain", di.pages, di.ops, di.events, count, &sum });
+    o.print(",\"format_version\":{d},\"outer_form\":\"{s}\",\"pages\":{d},\"operators\":{d},\"events\":{d},\"named_textures\":{d},\"bits_per_channel\":{d},\"sha256_as_it_would_be_written\":\"{s}\",", .{ di.version, if (di.outer_nova != 0) "nova" else "plain", di.pages, di.ops, di.events, count, c.swz_bits(st.doc), &sum });
     writeJournalState(o);
     o.raw(",\"partner_mode\":");
     switch (st.read_mode(cx.a)) {
@@ -949,6 +960,7 @@ fn toolDrawStereo(cx: *Ctx, g: Args) Refusal!void {
     if (!as_png and !std.mem.eql(u8, want, "none")) return cx.fail("\"picture\" is \"png\" (the picture is sent) or \"none\" (only its size and checksum)", .{});
     var lim = st.limits;
     lim.text_rule = if (try g.flagOr("text_hands_on", false)) 1 else 0;
+    lim.bits = c.swz_bits(st.doc);
     var pr: c.swz_pair_t = undefined;
     var own = true;
     const eye_width: u32 = @intCast(try g.intOr("eye_width", 0, 16384, 0));
@@ -965,14 +977,15 @@ fn toolDrawStereo(cx: *Ctx, g: Args) Refusal!void {
         },
     } else if (c.swz_draw_stereo(st.doc, eye_width, &lim, &pr) != 0) return cx.core();
     defer if (own) c.swz_free(pr.pair.rgba);
-    const n = @as(usize, pr.pair.width) * pr.pair.height * 4;
+    const n = @as(usize, pr.pair.width) * pr.pair.height * (if (pr.pair.bits == 16) @as(usize, 8) else 4);
     const hex = sha256Hex(pr.pair.rgba[0..n]);
     const o = &cx.out;
-    o.print("{{\"eye_width\":{d},\"eye_height\":{d},\"layout\":\"full side by side, the left eye first: the left eye is columns 0 to {d}, the right eye the columns after it\",\"cut_columns_each_side\":{d},\"parallax_behind_px\":{d},\"parallax_front_px\":{d},\"operators\":{d},\"sha256\":\"{s}\",\"sha256_covers\":\"red, green, blue and alpha of every pixel of the two eyes side by side\"", .{ pr.eye_width, pr.pair.height, pr.eye_width - 1, pr.cut, pr.behind_px, pr.front_px, pr.pair.ops, hex });
+    o.print("{{\"bits_per_channel\":{d},", .{pr.pair.bits});
+    o.print("\"eye_width\":{d},\"eye_height\":{d},\"layout\":\"full side by side, the left eye first: the left eye is columns 0 to {d}, the right eye the columns after it\",\"cut_columns_each_side\":{d},\"parallax_behind_px\":{d},\"parallax_front_px\":{d},\"operators\":{d},\"sha256\":\"{s}\",\"sha256_covers\":\"red, green, blue and alpha of every pixel of the two eyes side by side\"", .{ pr.eye_width, pr.pair.height, pr.eye_width - 1, pr.cut, pr.behind_px, pr.front_px, pr.pair.ops, hex });
     if (as_png) {
         var b: [*c]u8 = null;
         var len: usize = 0;
-        if (c.swz_pns(pr.pair.rgba, pr.eye_width, pr.pair.height, &b, &len) != 0) return cx.core();
+        if (c.swz_pns_bits(pr.pair.rgba, pr.eye_width, pr.pair.height, pr.pair.bits, &b, &len) != 0) return cx.core();
         defer c.swz_free(b);
         cx.image = cx.a.dupe(u8, b[0..len]) catch return cx.fail("out of memory for the picture", .{});
         o.raw(",\"picture\":\"a PNG with the stereo mark sTER (mode 1, the left eye on the left); clear columns stand between the eyes where the mark's padding rule asks for them\"");
@@ -980,14 +993,178 @@ fn toolDrawStereo(cx: *Ctx, g: Args) Refusal!void {
     o.raw("}");
 }
 
+/// A picture of 16 bits a channel as a PNG (eye_width 0), or a pair as a PNG with sTER.
+fn deepPng(cx: *Ctx, rgba: [*c]const u8, width: u32, height: u32, eye_width: u32) Refusal![]u8 {
+    var b: [*c]u8 = null;
+    var len: usize = 0;
+    const rc = if (eye_width != 0) c.swz_pns_bits(rgba, eye_width, height, 16, &b, &len) else c.swz_png_bits(rgba, width, height, 16, &b, &len);
+    if (rc != 0) return cx.core();
+    defer c.swz_free(b);
+    return cx.a.dupe(u8, b[0..len]) catch return cx.fail("out of memory for the picture", .{});
+}
+
+const shape_names = [_][]const u8{ "sphere", "plane", "cube" };
+
+/// The material view: the texture on a lit sphere, plane or cube with its relief, drawn with two cameras.
+fn toolDrawMaterial(cx: *Ctx, g: Args) Refusal!void {
+    try g.only(&.{ "texture", "shape", "eye_width", "eye_height", "yaw", "pitch", "relief", "repeats", "one_camera", "quality", "picture", "text_hands_on" });
+    const id = try textureId(cx, g);
+    const want = try g.textOr("picture", "png");
+    const as_png = std.mem.eql(u8, want, "png");
+    if (!as_png and !std.mem.eql(u8, want, "none")) return cx.fail("\"picture\" is \"png\" (the picture is sent) or \"none\" (only its size and checksum)", .{});
+    const shape_text = try g.textOr("shape", "sphere");
+    var shape: u32 = 99;
+    for (shape_names, 0..) |nm, i| {
+        if (std.mem.eql(u8, nm, shape_text)) shape = @intCast(i);
+    }
+    if (shape == 99) return cx.fail("\"shape\" is \"sphere\", \"plane\" or \"cube\", not \"{s}\"", .{shape_text});
+    const ew: u32 = @intCast(try g.intOr("eye_width", 16, 4096, 512));
+    var view: c.swz_material_t = .{
+        .shape = shape,
+        .two_cameras = if (try g.flagOr("one_camera", false)) 0 else 1,
+        .eye_width = ew,
+        .height = @intCast(try g.intOr("eye_height", 16, 4096, ew)),
+        .yaw = try numberOr(g, "yaw", 0.08),
+        .pitch = try numberOr(g, "pitch", 0.06),
+        .relief = try numberOr(g, "relief", 0.06),
+        .repeats = @intCast(try g.intOr("repeats", 1, 16, 1)),
+        .quality = @intCast(try g.intOr("quality", 1, 2, 1)),
+    };
+    var lim = st.limits;
+    lim.text_rule = if (try g.flagOr("text_hands_on", false)) 1 else 0;
+    lim.bits = c.swz_bits(st.doc);
+    var pr: c.swz_pair_t = undefined;
+    var own = true;
+    if (st.split) |sp| switch (sp.phase) {
+        .prepare => {
+            // a holder with a window draws the view outside its own thread, from the job of this moment
+            sp.id = id;
+            sp.view = view;
+            sp.text_rule = lim.text_rule;
+            return;
+        },
+        .finish => {
+            pr = sp.pair.?.*;
+            own = false;
+        },
+    } else {
+        var job: [*c]u8 = null;
+        var job_len: usize = 0;
+        if (c.swz_material_job(st.doc, id, &view, &job, &job_len) != 0) return cx.core();
+        defer c.swz_free(job);
+        if (c.swz_draw_stereo_job(job, job_len, &lim, &pr) != 0) return cx.core();
+    }
+    defer if (own) c.swz_free(pr.pair.rgba);
+    const n = @as(usize, pr.pair.width) * pr.pair.height * (if (pr.pair.bits == 16) @as(usize, 8) else 4);
+    const hex = sha256Hex(pr.pair.rgba[0..n]);
+    var scene: [7]f32 = undefined;
+    c.swz_material_scene(&scene);
+    const o = &cx.out;
+    o.print("{{\"shape\":\"{s}\",\"cameras\":{d},\"bits_per_channel\":{d},\"eye_width\":{d},\"eye_height\":{d},\"layout\":\"{s}\"", .{ shape_names[shape], if (view.two_cameras != 0) @as(u32, 2) else 1, pr.pair.bits, pr.eye_width, pr.pair.height, if (view.two_cameras != 0) "full side by side, the left eye first" else "one camera: the two halves are the same picture" });
+    o.print(",\"parallax_front_px\":{d:.3},\"parallax_behind_px\":{d:.3},\"parallax_note\":\"the object's nearest point lies this many pixels in front of the screen, the wall behind it this many behind; the plane through the object's centre has none\"", .{ pr.front_px, pr.behind_px });
+    o.print(",\"scene\":{{\"camera_distance\":{d},\"window_half_height\":{d},\"cameras_apart\":{d:.6},\"wall_distance\":{d},\"sphere_radius\":{d},\"plane_half_side\":{d},\"cube_half_side\":{d},\"axes\":\"parallel; both cameras look through the one window at the object's centre\"}}", .{ scene[0], scene[1], scene[2], scene[3], scene[4], scene[5], scene[6] });
+    o.print(",\"operators\":{d},\"sha256\":\"{s}\",\"sha256_covers\":\"red, green, blue and alpha of every pixel of the two eyes side by side\"", .{ pr.pair.ops, hex });
+    if (as_png) {
+        var b: [*c]u8 = null;
+        var len: usize = 0;
+        if (c.swz_pns_bits(pr.pair.rgba, pr.eye_width, pr.pair.height, pr.pair.bits, &b, &len) != 0) return cx.core();
+        defer c.swz_free(b);
+        cx.image = cx.a.dupe(u8, b[0..len]) catch return cx.fail("out of memory for the picture", .{});
+        o.raw(",\"picture\":\"a PNG with the stereo mark sTER (mode 1, the left eye on the left)\"");
+    }
+    o.raw("}");
+}
+
+/// The bits of each channel of the project's pictures.
+fn toolSetPictureDepth(cx: *Ctx, g: Args) Refusal!void {
+    try g.only(&.{ "bits", "why" });
+    const bits = try g.int("bits", 8, 16);
+    if (bits != 8 and bits != 16) return cx.fail("\"bits\" is 8 or 16", .{});
+    const mode = try begin(cx, g, "pictures of {d} bits a channel", .{bits});
+    try simpleChange(cx, g, mode, c.swz_set_bits(st.doc, @intCast(bits)));
+}
+
 /// The fitter as a partner's tool: it reads a picture the person chose and lays the procedure it found on a page.
 /// A partner names no file and types no procedure: the picture is the person's, the procedure comes from the
 /// picture's pixels. The fit runs in the person's editor (the holder with a window), outside its thread.
 fn toolFitPicture(cx: *Ctx, g: Args) Refusal!void {
-    try g.only(&.{ "picture", "name", "why" });
+    try g.only(&.{ "picture", "name", "procedures", "under", "laid_by", "amount", "seam", "bands", "thin_joints", "ask_for", "why" });
     var v: c.swz_stereo_t = undefined;
     c.swz_stereo(st.doc, &v);
     const has_photo = v.kind == c.SWZ_STEREO_PHOTOGRAPH;
+    // what is asked of the fit, as the adapter's arguments; every value is one of the adapter's own words
+    var fa: [320]u8 = undefined;
+    var fl: usize = 0;
+    const Add = struct {
+        fn word(buf: []u8, at: *usize, w: []const u8) void {
+            @memcpy(buf[at.*..][0..w.len], w);
+            buf[at.* + w.len] = 0;
+            at.* += w.len + 1;
+        }
+    };
+    const counts = [_][]const u8{ "1", "4", "4x2", "2x4", "16" };
+    const procedures = try g.textOr("procedures", "1");
+    var known = false;
+    for (counts) |k| known = known or std.mem.eql(u8, k, procedures);
+    if (!known) return cx.fail("\"procedures\" is how many procedures the picture gets: \"1\", \"4\", \"4x2\" (eight, four across), \"2x4\" (eight, two across) or \"16\"", .{});
+    const under = try g.textOr("under", "none");
+    if (std.mem.eql(u8, under, "none")) {
+        if (!std.mem.eql(u8, procedures, "1")) {
+            Add.word(&fa, &fl, "--procedures");
+            Add.word(&fa, &fl, procedures);
+        }
+        if (g.get("laid_by") != null or g.get("amount") != null) return cx.fail("\"laid_by\" and \"amount\" say how a result is laid over another: they need \"under\"", .{});
+    } else {
+        known = false;
+        for (counts) |k| known = known or std.mem.eql(u8, k, under);
+        if (!known or std.mem.eql(u8, under, procedures)) return cx.fail("\"under\" is the result laid underneath: \"none\", or another count than \"procedures\" (\"1\", \"4\", \"4x2\", \"2x4\", \"16\")", .{});
+        var lb: [16]u8 = undefined;
+        Add.word(&fa, &fl, "--layers");
+        Add.word(&fa, &fl, std.fmt.bufPrint(&lb, "{s},{s}", .{ under, procedures }) catch unreachable);
+        const laid = try g.textOr("laid_by", "alpha");
+        if (!(std.mem.eql(u8, laid, "alpha") or std.mem.eql(u8, laid, "height") or std.mem.eql(u8, laid, "dark") or std.mem.eql(u8, laid, "light")))
+            return cx.fail("\"laid_by\" is \"alpha\" (everywhere), \"height\" (where the upper result stands high), \"dark\" (its dark marks) or \"light\" (its light ink)", .{});
+        Add.word(&fa, &fl, "--mask");
+        Add.word(&fa, &fl, laid);
+        const amount = try numberOr(g, "amount", 0.5);
+        if (!(amount >= 0 and amount <= 1)) return cx.fail("\"amount\" is 0 to 1", .{});
+        var ab: [16]u8 = undefined;
+        Add.word(&fa, &fl, "--amount");
+        Add.word(&fa, &fl, std.fmt.bufPrint(&ab, "{d:.3}", .{amount}) catch unreachable);
+    }
+    const seam = try g.textOr("seam", "smooth");
+    if (!(std.mem.eql(u8, seam, "cut") or std.mem.eql(u8, seam, "mix") or std.mem.eql(u8, seam, "keep") or std.mem.eql(u8, seam, "smooth")))
+        return cx.fail("\"seam\" is how the tiles meet: \"cut\", \"mix\", \"keep\" or \"smooth\"", .{});
+    if (!std.mem.eql(u8, seam, "smooth")) {
+        Add.word(&fa, &fl, "--seam");
+        Add.word(&fa, &fl, seam);
+    }
+    const bands = try g.textOr("bands", "all");
+    if (std.mem.eql(u8, bands, "7")) {
+        Add.word(&fa, &fl, "--option");
+        Add.word(&fa, &fl, "bands=7");
+    } else if (!std.mem.eql(u8, bands, "all")) return cx.fail("\"bands\" is \"all\" (the noise's sizes read on every band) or \"7\" (on the seven finest)", .{});
+    const joints = try g.textOr("thin_joints", "bounded");
+    if (std.mem.eql(u8, joints, "as_read")) {
+        Add.word(&fa, &fl, "--option");
+        Add.word(&fa, &fl, "jointwarp=keep");
+    } else if (!std.mem.eql(u8, joints, "bounded")) return cx.fail("\"thin_joints\" is \"bounded\" (a thin joint's wobble no wider than a quarter of it) or \"as_read\"", .{});
+    if (g.get("ask_for")) |val| {
+        const asks = [_][]const u8{ "bevel", "shadow", "hue", "darkjoint", "finegrain", "second", "hollow", "framed" };
+        if (val != .array or val.array.items.len == 0 or val.array.items.len > asks.len) return cx.fail("\"ask_for\" is a list of what the eye asks of the fit: \"bevel\", \"shadow\", \"hue\", \"darkjoint\", \"finegrain\", \"second\", \"hollow\", \"framed\"", .{});
+        var ob: [80]u8 = undefined;
+        var ol: usize = 0;
+        for (val.array.items) |it| {
+            known = false;
+            if (it == .string) {
+                for (asks) |k| known = known or std.mem.eql(u8, k, it.string);
+            }
+            if (!known) return cx.fail("\"ask_for\" is a list of what the eye asks of the fit: \"bevel\", \"shadow\", \"hue\", \"darkjoint\", \"finegrain\", \"second\", \"hollow\", \"framed\"", .{});
+            ol += (std.fmt.bufPrint(ob[ol..], "{s}{s}", .{ if (ol == 0) "on=" else ",", it.string }) catch unreachable).len;
+        }
+        Add.word(&fa, &fl, "--option");
+        Add.word(&fa, &fl, ob[0..ol]);
+    }
     const what = try g.textOr("picture", if (has_photo) "photograph" else "chosen");
     var which: u32 = fit_chosen;
     if (std.mem.eql(u8, what, "photograph")) {
@@ -1007,6 +1184,8 @@ fn toolFitPicture(cx: *Ctx, g: Args) Refusal!void {
             sp.which = which;
             sp.name_len = name.len;
             @memcpy(sp.name[0..name.len], name);
+            sp.fit_args_len = fl;
+            @memcpy(sp.fit_args[0..fl], fa[0..fl]);
             return;
         },
         .finish => {},
@@ -1076,6 +1255,7 @@ fn toolDrawTexture(cx: *Ctx, g: Args) Refusal!void {
     if (!as_png and !std.mem.eql(u8, want, "none")) return cx.fail("\"picture\" is \"png\" (the picture is sent) or \"none\" (only its size and checksum)", .{});
     var lim = st.limits;
     lim.text_rule = if (try g.flagOr("text_hands_on", false)) 1 else 0;
+    lim.bits = c.swz_bits(st.doc); // the picture at the document's own depth
     var pic: c.swz_picture_t = undefined;
     var own = true;
     if (st.split) |sp| switch (sp.phase) {
@@ -1092,7 +1272,7 @@ fn toolDrawTexture(cx: *Ctx, g: Args) Refusal!void {
         },
     } else if (c.swz_draw(st.doc, id, &lim, &pic) != 0) return cx.core();
     defer if (own) c.swz_free(pic.rgba);
-    const n = @as(usize, pic.width) * pic.height * 4;
+    const n = @as(usize, pic.width) * pic.height * (if (pic.bits == 16) @as(usize, 8) else 4);
     var h = std.crypto.hash.sha2.Sha256.init(.{});
     var hd: [8]u8 = undefined;
     std.mem.writeInt(i32, hd[0..4], @intCast(pic.width), .little);
@@ -1105,8 +1285,12 @@ fn toolDrawTexture(cx: *Ctx, g: Args) Refusal!void {
     const o = &cx.out;
     o.print("{{\"id\":{d},\"name\":", .{id});
     o.latin1(op.name[0..op.name_len]);
-    o.print(",\"width\":{d},\"height\":{d},\"operators\":{d},\"text_operators_handed_on\":{d},\"sha256\":\"{s}\",\"sha256_covers\":\"width and height as two 32-bit little-endian numbers, then red, green, blue and alpha of every pixel (what `wz manifest` prints)\",\"seconds\":{d:.3},\"peak_megabytes\":{d}}}", .{ pic.width, pic.height, pic.ops, pic.text_handed_on, &std.fmt.bytesToHex(dig, .lower), pic.seconds, pic.peak_bytes >> 20 });
-    if (as_png) cx.image = png(cx.a, pic.width, pic.height, pic.rgba[0..n]) orelse return cx.fail("out of memory for the picture", .{});
+    o.print(",\"width\":{d},\"height\":{d},\"bits_per_channel\":{d},\"operators\":{d},\"text_operators_handed_on\":{d},\"sha256\":\"{s}\",\"sha256_covers\":\"{s}\",\"seconds\":{d:.3},\"peak_megabytes\":{d}}}", .{ pic.width, pic.height, pic.bits, pic.ops, pic.text_handed_on, &std.fmt.bytesToHex(dig, .lower), if (pic.bits == 16) "width and height as two 32-bit little-endian numbers, then red, green, blue and alpha of every pixel, two bytes each, the low byte first" else "width and height as two 32-bit little-endian numbers, then red, green, blue and alpha of every pixel (what `wz manifest` prints)", pic.seconds, pic.peak_bytes >> 20 });
+    if (as_png) {
+        if (pic.bits == 16) {
+            cx.image = try deepPng(cx, pic.rgba, pic.width, pic.height, 0);
+        } else cx.image = png(cx.a, pic.width, pic.height, pic.rgba[0..n]) orelse return cx.fail("out of memory for the picture", .{});
+    }
 }
 
 fn toolExportTexture(cx: *Ctx, g: Args) Refusal!void {
@@ -1477,7 +1661,9 @@ pub const tools = [_]Tool{
     .{ .name = "remove_page", .title = "Remove a page", .description = "Take a page out of the project. One journalled step; undo brings it back.", .properties = "\"page\":{\"type\":\"integer\",\"minimum\":0}" ++ why_prop, .required = "\"page\"", .changes = true, .call = toolRemovePage },
     .{ .name = "read_stereo", .title = "What makes the project stereo", .description = "The project's stereo values: not stereo, one picture with its relief, two procedures (one for each eye), or a stereo photograph as the source of two procedures.", .properties = "", .call = toolReadStereo },
     .{ .name = "draw_stereo", .title = "Draw the two eyes", .description = "Draw the project's stereo picture: both eyes side by side, the left eye first, each at the picture's own size. Returns a PNG with the stereo mark sTER and the checksum of the two eyes, or with picture \"none\" only the checksum.", .properties = "\"eye_width\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":16384,\"description\":\"The width, in the picture's own pixels, of the eye the picture is shown in; a relief's pixels are for an eye 1920 wide and scale with it. 0, the default: the picture's own width.\"},\"picture\":{\"type\":\"string\",\"enum\":[\"png\",\"none\"]},\"text_hands_on\":{\"type\":\"boolean\"}", .call = toolDrawStereo },
-    .{ .name = "fit_picture", .title = "Fit a procedure to a picture", .description = "Start the fitter on a picture the person chose: it reads the picture's pixels and lays the procedure it found on a new page, as operators the person and you can then change. You name no file and write no procedure. \"chosen\" is the picture the person chose in the editor's Fit panel; \"photograph\" is the project's stereo photograph, fitted once for each eye, the two results named as the project's left and right procedures. It runs in the person's editor and takes a minute or more; the person sees it and can stop it. One journalled step, taken the way the person chose.", .properties = "\"picture\":{\"type\":\"string\",\"enum\":[\"chosen\",\"photograph\"]},\"name\":{\"type\":\"string\",\"maxLength\":16,\"description\":\"The procedure's name on its page; left out, the editor names it after the picture.\"}" ++ why_prop, .changes = true, .call = toolFitPicture },
+    .{ .name = "fit_picture", .title = "Fit a procedure to a picture", .description = "Start the fitter on a picture the person chose: it reads the picture's pixels and lays the procedure it found on a new page, as operators the person and you can then change. You name no file and write no procedure. \"chosen\" is the picture the person chose in the editor's Fit panel; \"photograph\" is the project's stereo photograph, fitted once for each eye, the two results named as the project's left and right procedures. \"procedures\" gives the picture four, eight or sixteen procedures, each fitted to its own tile and laid together; \"under\" lays the result over another one of the same picture. It runs in the person's editor and takes a minute or more; the person sees it and can stop it. One journalled step, taken the way the person chose.", .properties = "\"picture\":{\"type\":\"string\",\"enum\":[\"chosen\",\"photograph\"]},\"name\":{\"type\":\"string\",\"maxLength\":16,\"description\":\"The procedure's name on its page; left out, the editor names it after the picture.\"},\"procedures\":{\"type\":\"string\",\"enum\":[\"1\",\"4\",\"4x2\",\"2x4\",\"16\"],\"description\":\"How many procedures the picture gets: one for the whole picture (the default), or one for each of 4, 8 (four across and two down, or two across and four down) or 16 tiles.\"},\"under\":{\"type\":\"string\",\"enum\":[\"none\",\"1\",\"4\",\"4x2\",\"2x4\",\"16\"],\"description\":\"Another result of the same picture laid underneath (a Stack); none by default.\"},\"laid_by\":{\"type\":\"string\",\"enum\":[\"alpha\",\"height\",\"dark\",\"light\"]},\"amount\":{\"type\":\"number\",\"minimum\":0,\"maximum\":1},\"seam\":{\"type\":\"string\",\"enum\":[\"cut\",\"mix\",\"keep\",\"smooth\"],\"description\":\"How the tiles meet; smooth by default.\"},\"bands\":{\"type\":\"string\",\"enum\":[\"all\",\"7\"]},\"thin_joints\":{\"type\":\"string\",\"enum\":[\"bounded\",\"as_read\"]},\"ask_for\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"enum\":[\"bevel\",\"shadow\",\"hue\",\"darkjoint\",\"finegrain\",\"second\",\"hollow\",\"framed\"]},\"description\":\"Layers the eye asks the fitter for where its readings alone would leave them out.\"}" ++ why_prop, .changes = true, .call = toolFitPicture },
+    .{ .name = "draw_material", .title = "Draw the texture on an object", .description = "The material view: one named texture on a lit sphere, plane or cube with its relief, a real 3D scene drawn with two cameras side by side with parallel axes, both looking through one window that stands at the object's centre. Returns the two eyes side by side, the left eye first, as a PNG with the stereo mark sTER, with the parallax of the object's nearest point and of the wall behind it and the scene's own numbers; with one_camera the two halves are the same picture.", .properties = "\"texture\":{\"description\":\"A texture's name, or its id.\"},\"shape\":{\"type\":\"string\",\"enum\":[\"sphere\",\"plane\",\"cube\"]},\"eye_width\":{\"type\":\"integer\",\"minimum\":16,\"maximum\":4096},\"eye_height\":{\"type\":\"integer\",\"minimum\":16,\"maximum\":4096},\"yaw\":{\"type\":\"number\",\"description\":\"How the object is turned about its upright axis, in turns.\"},\"pitch\":{\"type\":\"number\"},\"relief\":{\"type\":\"number\",\"minimum\":0,\"maximum\":0.5,\"description\":\"The deepest point of the relief below the surface, in parts of the object's radius.\"},\"repeats\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":16},\"one_camera\":{\"type\":\"boolean\"},\"quality\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":2},\"picture\":{\"type\":\"string\",\"enum\":[\"png\",\"none\"]},\"text_hands_on\":{\"type\":\"boolean\"}", .required = "\"texture\"", .call = toolDrawMaterial },
+    .{ .name = "set_picture_depth", .title = "Bits of the project's pictures", .description = "Set how many bits each channel of the project's pictures has: 8, as werkkzeug3's textures, or 16. The operators hold fifteen bits a channel while a texture is made; at 16 the drawings and stereo pictures you get keep them (PNG files of 16 bits whose sBIT chunk says 15 are significant). One journalled step.", .properties = "\"bits\":{\"type\":\"integer\",\"enum\":[8,16]}" ++ why_prop, .required = "\"bits\"", .changes = true, .call = toolSetPictureDepth },
     .{ .name = "set_stereo", .title = "Say what makes the project stereo", .description = "Set the project's stereo values; values you leave out stay as they are. kind \"relief\": picture and relief are operator ids, or relief_is_brightness for the picture's own brightness; behind and front are pixels of parallax for an eye 1920 wide; deepest, surface and highest are heights 0 to 255. kinds \"pair\" and \"photograph\": left and right are the operator ids of the two eyes' procedures. kind \"none\": not stereo. One journalled step.", .properties = "\"kind\":{\"type\":\"string\",\"enum\":[\"none\",\"relief\",\"pair\",\"photograph\"]},\"picture\":{\"type\":\"integer\",\"minimum\":1},\"relief\":{\"type\":\"integer\",\"minimum\":1},\"relief_is_brightness\":{\"type\":\"boolean\"},\"left\":{\"type\":\"integer\",\"minimum\":1},\"right\":{\"type\":\"integer\",\"minimum\":1},\"edge\":{\"type\":\"string\",\"enum\":[\"wrap\",\"cut\"]},\"behind\":{\"type\":\"number\",\"minimum\":0},\"front\":{\"type\":\"number\",\"minimum\":0},\"deepest\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":255},\"surface\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":255},\"highest\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":255}" ++ why_prop, .required = "\"kind\"", .changes = true, .call = toolSetStereo },
     .{ .name = "undo", .title = "Take back your last step", .description = "Take back the journal's last step when it is a partner's and the person chose \"apply and show\". In the other ways of working, and for a person's step, only the person undoes.", .properties = "", .changes = true, .call = toolUndo },
 };

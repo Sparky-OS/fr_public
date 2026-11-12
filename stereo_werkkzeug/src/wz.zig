@@ -13,12 +13,17 @@
 //!   wz stereograph GRAPH OUT [options] the same for a graph with the stereo texture module's lines (lit, height, depth, edge)
 //!                                      (--eye-width N: the width of the eye the picture is shown in; --png: OUT is a
 //!                                      stereo PNG with sTER; otherwise the eye's width and the height, then RGBA)
+//!   wz material GRAPH OUT [options]    the texture on a lit sphere, plane or cube with its relief, drawn with two
+//!                                      cameras: --shape sphere|plane|cube, --size N (one eye's picture, 512),
+//!                                      --yaw T --pitch T (turns), --relief R (parts of the radius, 0.06), --repeats N,
+//!                                      --quality 1|2, --flat (one camera), --png (a stereo PNG with sTER)
 //!   wz place FILE.k|new OUT.k NAME=SCRIPT... [--pair LEFT,RIGHT] [--photograph FILE]
 //!                                      lay procedures the fitter found on pages of their own (one step each, the page
 //!                                      named like the procedure); --pair names two of them as the left and the right
 //!                                      eye's procedures, --photograph the stereo photograph they were fitted from
 //!   wz pnscheck FILE.pns               read a stereo PNG's chunks back: checksums, the mark in its place, each eye's size
 //!   wz convert GRAPH OUT               typed text to a packed graph, or a packed graph to typed text
+//!   wz script GRAPH OUT.script         typed text or a packed graph as the fitter's script (hexadecimal words)
 //!   wz portable FILE.k                 every named texture through both portable forms and back
 //!   wz manifest FILE.k [options]       every named texture's checksum as this build draws it (standard output)
 //!   wz verify FILE.k MANIFEST [opts]   draw every texture the manifest names and compare the pictures' SHA-256
@@ -34,6 +39,7 @@
 //!                                      (--control: one change is made behind the journal's back, so the check must fail)
 //! options: --mb N (memory limit, 256), --seconds S (time limit, 30), --apart (draw in a process of its own),
 //!          --canvas N (the side operators without a size of their own are drawn at, 512),
+//!          --bits N (8 or 16 bits a channel in the picture written, 8),
 //!          --text-hands-on (a Text operator hands its input on; said in the output), --png (OUT is a PNG;
 //!          otherwise width and height as two 32-bit numbers, then RGB bytes)
 const std = @import("std");
@@ -45,6 +51,7 @@ const graph = @import("graph.zig");
 const stg = @import("stg.zig");
 const render = @import("render.zig");
 const stereo = @import("stereo.zig");
+const material = @import("material.zig");
 const table = @import("table.zig");
 const fit = @import("fit.zig");
 const capi = @import("capi.zig");
@@ -177,6 +184,7 @@ const Opts = struct {
     labels: bool = false,
     control: bool = false,
     eye_width: u32 = 0,
+    view: material.View = .{},
     pair: []const u8 = "",
     photograph: []const u8 = "",
     rest: [8][]const u8 = undefined,
@@ -234,6 +242,47 @@ fn options(args: []const []const u8) ?Opts {
             o.apart = true;
         } else if (std.mem.eql(u8, a, "--text-hands-on")) {
             o.lim.text = .hand_on;
+        } else if (std.mem.eql(u8, a, "--flat")) {
+            o.view.two_cameras = false;
+        } else if (std.mem.eql(u8, a, "--shape") or std.mem.eql(u8, a, "--size") or std.mem.eql(u8, a, "--yaw") or std.mem.eql(u8, a, "--pitch") or
+            std.mem.eql(u8, a, "--relief") or std.mem.eql(u8, a, "--repeats") or std.mem.eql(u8, a, "--quality"))
+        {
+            if (i + 1 >= args.len) {
+                err("{s} needs a value", .{a});
+                return null;
+            }
+            i += 1;
+            const v = args[i];
+            var good = true;
+            if (std.mem.eql(u8, a, "--shape")) {
+                if (std.mem.eql(u8, v, "sphere")) o.view.shape = .sphere else if (std.mem.eql(u8, v, "plane")) o.view.shape = .plane else if (std.mem.eql(u8, v, "cube")) o.view.shape = .cube else good = false;
+            } else if (std.mem.eql(u8, a, "--size")) {
+                // WIDTH or WIDTHxHEIGHT of one eye's picture
+                const x = std.mem.indexOfScalar(u8, v, 'x');
+                o.view.eye_w = std.fmt.parseInt(u32, if (x) |k| v[0..k] else v, 10) catch 0;
+                o.view.h = if (x) |k| (std.fmt.parseInt(u32, v[k + 1 ..], 10) catch 0) else o.view.eye_w;
+                good = o.view.eye_w != 0 and o.view.h != 0;
+            } else if (std.mem.eql(u8, a, "--yaw")) {
+                o.view.yaw = std.fmt.parseFloat(f32, v) catch std.math.nan(f32);
+            } else if (std.mem.eql(u8, a, "--pitch")) {
+                o.view.pitch = std.fmt.parseFloat(f32, v) catch std.math.nan(f32);
+            } else if (std.mem.eql(u8, a, "--relief")) {
+                o.view.relief = std.fmt.parseFloat(f32, v) catch std.math.nan(f32);
+            } else if (std.mem.eql(u8, a, "--repeats")) {
+                o.view.repeats = std.fmt.parseInt(u32, v, 10) catch 0;
+            } else o.view.quality = std.fmt.parseInt(u32, v, 10) catch 0;
+            if (!good) {
+                err("{s} {s}: --shape is sphere, plane or cube; --size is WIDTH or WIDTHxHEIGHT of one eye's picture", .{ a, v });
+                return null;
+            }
+        } else if (std.mem.eql(u8, a, "--bits")) {
+            i += 1;
+            if (i >= args.len) {
+                err("--bits needs 8 or 16", .{});
+                return null;
+            }
+            // a number the core does not give comes back as the core's own sentence
+            o.lim.bits = std.fmt.parseInt(u8, args[i], 10) catch 255;
         } else if (std.mem.eql(u8, a, "--png")) {
             o.as_png = true;
         } else if (std.mem.eql(u8, a, "--all")) {
@@ -258,6 +307,32 @@ fn options(args: []const []const u8) ?Opts {
 }
 
 fn savePicture(path: []const u8, pic: *const render.Picture, as_png: bool) bool {
+    if (pic.bits == 16) {
+        // sixteen bits: a PNG of sixteen bits a channel (sBIT says fifteen are significant), or width and height
+        // and then red, green and blue as two bytes each, the low byte first
+        const n = @as(usize, pic.w) * pic.h;
+        var b: []u8 = undefined;
+        if (as_png) {
+            b = stereo.pngBits(alloc, pic.w, pic.h, pic.rgba, 16) catch {
+                err("out of memory for {s}", .{path});
+                return false;
+            };
+        } else {
+            b = alloc.alloc(u8, 8 + n * 6) catch {
+                err("out of memory for {s}", .{path});
+                return false;
+            };
+            std.mem.writeInt(i32, b[0..4], @intCast(pic.w), .little);
+            std.mem.writeInt(i32, b[4..8], @intCast(pic.h), .little);
+            for (0..n) |i| @memcpy(b[8 + i * 6 ..][0..6], pic.rgba[i * 8 ..][0..6]);
+        }
+        defer alloc.free(b);
+        if (!writeFile(path, b)) {
+            err("cannot write {s}", .{path});
+            return false;
+        }
+        return true;
+    }
     if (as_png) {
         const b = png(alloc, pic.w, pic.h, pic.rgba) orelse {
             err("out of memory for {s}", .{path});
@@ -628,7 +703,7 @@ fn partnersCommand(args: []const []const u8) u8 {
 }
 
 fn usage() u8 {
-    err("usage: wz info|roundtrip|text|pack|textures|graph|draw|drawall|drawgraph|stereo|stereograph|place|pnscheck|convert|portable|manifest|verify|classes|messages|edits|partners ... (see the head of src/wz.zig)", .{});
+    err("usage: wz info|roundtrip|text|pack|textures|graph|draw|drawall|drawgraph|stereo|stereograph|material|place|pnscheck|convert|script|portable|manifest|verify|classes|messages|edits|partners ... (see the head of src/wz.zig)", .{});
     return 2;
 }
 
@@ -719,7 +794,8 @@ fn run(args: []const []const u8) u8 {
 
     if (is(cmd, "classes")) {
         out("{d} classes and {d} parameter lines from werkkzeug3's WerkClasses[]; {d} operators from Werkkzeug4's wz3_bitmap_ops.ops", .{ table.gen.counts.classes, table.gen.counts.params, table.gen.counts.wz4_ops });
-        out("{d} modern operators of the edition, classes 0x{x} to 0x{x} (fitter/pixels/ops)", .{ table.modern.count, table.modern.base, table.modern.base + table.modern.count - 1 });
+        out("{d} modern operators of the edition, classes 0x{x} to 0x{x} (fitter/pixels/ops, then src/ops)", .{ table.modern.count, table.modern.base, table.modern.base + table.modern.count - 1 });
+        out("{d} operators of fr_public pull request #108 by wangxin, classes 0x{x} to 0x{x} (extra/pr108)", .{ table.extra.count, table.extra.base, table.extra.base + table.extra.count - 1 });
         for (table.classes) |c| {
             const drawn: []const u8 = if (c.output != table.kc_bitmap) "" else if (render.draws(c.id)) " drawn" else " REFUSED by name when drawn";
             out("0x{x:0>2} {s}: makes kind {d}, inputs {d}..{d}, convention 0x{x:0>8}, packing \"{s}\", {d} panel lines{s}", .{ c.id, c.name, c.output, c.min_inputs, c.max_inputs, c.conv, c.packing, c.param_count, drawn });
@@ -1022,7 +1098,7 @@ fn run(args: []const []const u8) u8 {
         out("{d} textures in the manifest: {d} drawn to the same picture (SHA-256), {d} different, {d} refused because Text is not built yet, {d} refused otherwise, {d} not in the file", .{ n, same, differ, text_refused, refused_n, missing });
         return if (differ == 0 and refused_n == 0 and missing == 0 and (text_refused == 0 or o.lim.text == .refuse)) 0 else 1;
     }
-    if (is(cmd, "drawgraph") or is(cmd, "convert")) {
+    if (is(cmd, "drawgraph") or is(cmd, "convert") or is(cmd, "script")) {
         if (a.len != 2) return usage();
         const b = readFile(a[0]) orelse {
             err("cannot read {s}", .{a[0]});
@@ -1040,10 +1116,74 @@ fn run(args: []const []const u8) u8 {
             out("wrote {s}: {d} operators, {d} bytes {s}", .{ a[1], f.nodes.items.len, t.len, if (packed_in) "of typed text" else "packed" });
             return 0;
         }
+        if (is(cmd, "script")) {
+            // the fitter's own form: NAME OPERATOR INPUTS WORDS in hexadecimal, then out NAME
+            var t: std.ArrayList(u8) = .empty;
+            for (f.nodes.items, 0..) |node, i| {
+                const cls = table.byId(node.class) orelse return 1;
+                t.print(alloc, "v{d} {s} ", .{ i, cls.name }) catch return 1;
+                const ins = f.inputsOf(i);
+                if (ins.len == 0) t.append(alloc, '-') catch return 1;
+                for (ins, 0..) |x, k| t.print(alloc, "{s}v{d}", .{ if (k == 0) "" else ",", x }) catch return 1;
+                for (node.words) |w| t.print(alloc, " {x}", .{w}) catch return 1;
+                t.append(alloc, '\n') catch return 1;
+            }
+            t.print(alloc, "out v{d}\n", .{f.top}) catch return 1;
+            if (!writeFile(a[1], t.items)) {
+                err("cannot write {s}", .{a[1]});
+                return 1;
+            }
+            out("wrote {s}: {d} operators as the fitter's script", .{ a[1], f.nodes.items.len });
+            return 0;
+        }
         var pic = drawOne(&f, &o) catch return refused();
         defer pic.deinit();
         if (!savePicture(a[1], &pic, o.as_png)) return 1;
         said(&pic, a[0]);
+        return 0;
+    }
+    if (is(cmd, "material")) {
+        if (a.len != 2) return usage();
+        const b = readFile(a[0]) orelse {
+            err("cannot read {s}", .{a[0]});
+            return 1;
+        };
+        var f = stg.parse(alloc, b) catch return refused();
+        defer f.deinit();
+        // the picture, and the relief the graph names (a `height` line); without one, the picture's own brightness
+        const one = stg.pack(&f) catch return refused();
+        defer alloc.free(one);
+        var two: []u8 = &.{};
+        defer if (two.len != 0) alloc.free(two);
+        var view = o.view;
+        if (f.height != stg.height_none and f.height != stg.height_luma) {
+            var g = f;
+            g.top = f.height;
+            two = stg.pack(&g) catch return refused();
+        }
+        if (f.depth_set) {
+            view.black = f.depth[2];
+            view.surface = f.depth[3];
+        }
+        const job = material.packJob(alloc, view, two.len == 0, one, two) catch return refused();
+        defer alloc.free(job);
+        var pr = material.drawJob(alloc, job, o.lim, o.apart) catch return refused();
+        defer pr.deinit();
+        var data: []u8 = undefined;
+        if (o.as_png) {
+            data = stereo.pnsBits(alloc, pr.eye_w, pr.h, pr.rgba, pr.bits) catch return refused();
+        } else {
+            data = alloc.alloc(u8, 8 + pr.rgba.len) catch return 1;
+            std.mem.writeInt(u32, data[0..4], pr.eye_w, .little);
+            std.mem.writeInt(u32, data[4..8], pr.h, .little);
+            @memcpy(data[8..], pr.rgba);
+        }
+        defer alloc.free(data);
+        if (!writeFile(a[1], data)) {
+            err("cannot write {s}", .{a[1]});
+            return 1;
+        }
+        out("drew the material view of {s} on a {s}: {s}, each eye {d}x{d}; the object's nearest point {d:.2} px in front of the screen, the wall {d:.2} px behind", .{ a[0], @tagName(view.shape), if (view.two_cameras) "two cameras, full side by side, the left eye first" else "one camera, the two halves the same picture", pr.eye_w, pr.h, pr.pop_px, pr.sunk_px });
         return 0;
     }
     if (is(cmd, "stereo") or is(cmd, "stereograph")) {
@@ -1071,7 +1211,7 @@ fn run(args: []const []const u8) u8 {
         // eye's width and the height as two 32-bit numbers, then RGBA.
         var data: []u8 = undefined;
         if (o.as_png) {
-            data = stereo.pns(alloc, pr.eye_w, pr.h, pr.rgba) catch return refused();
+            data = stereo.pnsBits(alloc, pr.eye_w, pr.h, pr.rgba, pr.bits) catch return refused();
         } else {
             data = alloc.alloc(u8, 8 + pr.rgba.len) catch return 1;
             std.mem.writeInt(u32, data[0..4], pr.eye_w, .little);
@@ -1156,7 +1296,18 @@ fn run(args: []const []const u8) u8 {
             return 1;
         };
         const i = stereo.pnsCheck(b) catch return refused();
-        out("{s}: a PNG with the stereo mark sTER, mode {d} ({s}), each eye {d}x{d}, every chunk's checksum right", .{ a[0], i.mode, if (i.mode == 1) "the left eye's picture on the left" else "the right eye's picture on the left", i.eye_w, i.h });
+        var more: [200]u8 = undefined;
+        var ml: usize = 0;
+        const add = struct {
+            fn f(buf: []u8, at: *usize, comptime fmt: []const u8, vals: anytype) void {
+                const t = std.fmt.bufPrint(buf[at.*..], fmt, vals) catch return;
+                at.* += t.len;
+            }
+        }.f;
+        if (i.significant != 0) add(&more, &ml, ", {d} of them significant (sBIT)", .{i.significant});
+        if (i.red_levels != 0) add(&more, &ml, "; red takes {d} different values in the left eye", .{i.red_levels});
+        if (i.bits == 16 and i.red_levels != 0) add(&more, &ml, ", {d} samples hold more than eight bits", .{i.beyond_eight});
+        out("{s}: a PNG with the stereo mark sTER, mode {d} ({s}), each eye {d}x{d}, every chunk's checksum right; {d} bits a sample{s}", .{ a[0], i.mode, if (i.mode == 1) "the left eye's picture on the left" else "the right eye's picture on the left", i.eye_w, i.h, i.bits, more[0..ml] });
         return 0;
     }
     if (is(cmd, "edits")) {

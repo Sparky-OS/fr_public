@@ -1,9 +1,22 @@
 //! swz-fit: the fitter as one component with a narrow interface.
 //!
-//!   swz-fit [--fitter PROGRAM] [--full FULL.ppm] [--option NAME=VALUE]... PICTURE.ppm OUTDIR
+//!   swz-fit [--fitter PROGRAM] [--full FULL.ppm] [--procedures COUNT] [--layers COUNT,COUNT...]
+//!           [--seam cut|mix|keep|smooth] [--band PARTS] [--mask alpha|height|dark|light] [--amount A] [--lo L] [--hi H]
+//!           [--jobs N] [--option NAME=VALUE]... PICTURE.ppm OUTDIR
 //!
 //! PICTURE.ppm is the picture the fitter reads whole: a square binary PPM (P6) whose side is a power of two.
 //! FULL.ppm is the same picture at its full size, when that is larger: the fitter reads its close-up marks there.
+//!
+//! COUNT is how many procedures the picture gets: 1 (one procedure for the whole picture, the default), 4 (one for
+//! each quarter, laid together by a Quad), 4x2 and 2x4 (eight: four across and two down, or two across and four
+//! down), 16 or 4x4 (laid together by a Grid). A tile that is not square is fitted with its own mirror image
+//! beside or below it, as the fitter's own recipe does (fitter/pixels/m2e_tiles.py's rule), so the procedure sees
+//! only the tile's pixels. --seam and --band are the Quad's and the Grid's (smooth and 0.03 when not given).
+//! --layers lays whole results over each other, the bottom one first, by a Stack: each is a COUNT, and 1@K takes
+//! kept step K of the one-procedure fit (--layers 1,4 lays the four procedures over the one). --mask, --amount,
+//! --lo and --hi say how every upper layer is laid (alpha, 0.5, 0.4 and 0.6 when not given).
+//! --option hands NAME=VALUE to the fitter itself (bands=7, jointwarp=keep, on=bevel,shadow ...).
+//! The answer is always one procedure for the whole picture; a Quad, a Grid or a Stack is its last operator.
 //! The fitter is the edition's "procedures from pixels" program (fitter/, built by fitter/pixels/build.sh):
 //! --fitter, else the environment's SWZ_FITTER, else the program swz-p2p beside this one.
 //!
@@ -42,9 +55,17 @@ extern "c" fn _exit(code: c_int) noreturn;
 extern "c" fn setrlimit(resource: c_int, lim: *const extern struct { cur: u64, max: u64 }) c_int;
 const timespec = extern struct { sec: i64, nsec: i64 };
 extern "c" fn clock_gettime(clock: c_int, ts: *timespec) c_int;
+const pollfd = extern struct { fd: c_int, events: c_short, revents: c_short };
+extern "c" fn poll(fds: [*]pollfd, n: c_ulong, timeout_ms: c_int) c_int;
+const FILE = opaque {};
+extern "c" fn fopen(path: [*:0]const u8, mode: [*:0]const u8) ?*FILE;
+extern "c" fn fclose(f: *FILE) c_int;
+extern "c" fn fread(p: [*]u8, size: usize, n: usize, f: *FILE) usize;
+extern "c" fn fwrite(p: [*]const u8, size: usize, n: usize, f: *FILE) usize;
 
 const gpa = std.heap.c_allocator;
-var child: c_int = 0;
+var children: [max_jobs]c_int = [_]c_int{0} ** max_jobs;
+const max_jobs = 16;
 
 fn now() f64 {
     var ts: timespec = .{ .sec = 0, .nsec = 0 };
@@ -69,7 +90,9 @@ fn refused(comptime fmt: []const u8, args: anytype) u8 {
 }
 
 fn onSignal(_: c_int) callconv(.c) void {
-    if (child > 0) _ = kill(child, 9);
+    for (children) |ch| {
+        if (ch > 0) _ = kill(ch, 9);
+    }
     _exit(130);
 }
 
@@ -89,6 +112,428 @@ fn rungOf(line: []const u8) ?struct { k: u32, r: Rung } {
     return .{ .k = k, .r = .{ .ops = n, .bytes = b, .label = std.mem.trim(u8, line[colon + 1 .. last], " ") } };
 }
 
+const usage = "swz-fit is started as: swz-fit [--fitter PROGRAM] [--full FULL.ppm] [--procedures 1|4|4x2|2x4|16] [--layers COUNT,COUNT...] [--seam cut|mix|keep|smooth] [--band PARTS] [--mask alpha|height|dark|light] [--amount A] [--lo L] [--hi H] [--jobs N] [--option NAME=VALUE]... PICTURE.ppm OUTDIR";
+
+/// How many procedures a result holds: cols by rows tiles, and for one procedure the kept step taken (null: the last).
+const Count = struct {
+    cols: u8 = 1,
+    rows: u8 = 1,
+    rung: ?u32 = null,
+
+    fn parse(t: []const u8) ?Count {
+        if (std.mem.eql(u8, t, "1")) return .{};
+        if (std.mem.startsWith(u8, t, "1@")) return .{ .rung = std.fmt.parseInt(u32, t[2..], 10) catch return null };
+        if (std.mem.eql(u8, t, "4") or std.mem.eql(u8, t, "2x2")) return .{ .cols = 2, .rows = 2 };
+        if (std.mem.eql(u8, t, "8") or std.mem.eql(u8, t, "4x2")) return .{ .cols = 4, .rows = 2 };
+        if (std.mem.eql(u8, t, "2x4")) return .{ .cols = 2, .rows = 4 };
+        if (std.mem.eql(u8, t, "16") or std.mem.eql(u8, t, "4x4")) return .{ .cols = 4, .rows = 4 };
+        return null;
+    }
+    fn one(c: Count) bool {
+        return c.cols == 1 and c.rows == 1;
+    }
+    fn same(a: Count, b: Count) bool {
+        return a.cols == b.cols and a.rows == b.rows and a.rung == b.rung;
+    }
+};
+
+const Ppm = struct { w: usize, h: usize, px: []u8 };
+
+fn readPpm(path: []const u8) ?Ppm {
+    const pz = gpa.dupeZ(u8, path) catch return null;
+    const f = fopen(pz, "rb") orelse return null;
+    defer _ = fclose(f);
+    var hdr: [64]u8 = undefined;
+    var n: usize = 0;
+    var fields: [3]usize = .{ 0, 0, 0 };
+    var nf: usize = 0;
+    var tok: usize = 0;
+    var in_tok = false;
+    var magic = false;
+    // "P6" then width, height and the highest value, each ended by one white-space character
+    while (nf < 3 and n < hdr.len) {
+        if (fread(hdr[n..].ptr, 1, 1, f) != 1) return null;
+        const ch = hdr[n];
+        n += 1;
+        if (!magic) {
+            if (n == 2) {
+                if (hdr[0] != 'P' or hdr[1] != '6') return null;
+                magic = true;
+            }
+            continue;
+        }
+        if (ch >= '0' and ch <= '9') {
+            tok = tok * 10 + (ch - '0');
+            in_tok = true;
+        } else if (in_tok) {
+            fields[nf] = tok;
+            nf += 1;
+            tok = 0;
+            in_tok = false;
+        }
+    }
+    if (nf != 3 or fields[2] != 255 or fields[0] == 0 or fields[1] == 0 or fields[0] > 16384 or fields[1] > 16384) return null;
+    const px = gpa.alloc(u8, fields[0] * fields[1] * 3) catch return null;
+    if (fread(px.ptr, 1, px.len, f) != px.len) return null;
+    return .{ .w = fields[0], .h = fields[1], .px = px };
+}
+
+fn writePpm(path: []const u8, w: usize, h: usize, px: []const u8) bool {
+    const pz = gpa.dupeZ(u8, path) catch return false;
+    const f = fopen(pz, "wb") orelse return false;
+    var hdr: [48]u8 = undefined;
+    const hs = std.fmt.bufPrint(&hdr, "P6\n{d} {d}\n255\n", .{ w, h }) catch return false;
+    const ok = fwrite(hs.ptr, 1, hs.len, f) == hs.len and fwrite(px.ptr, 1, px.len, f) == px.len;
+    return fclose(f) == 0 and ok;
+}
+
+/// One tile of the picture as the square the fitter reads: the tile, with its mirror image beside it (a tall
+/// tile) or below it (a wide one) until the square of its longer side is full.
+fn tileSquare(src: Ppm, cols: usize, rows: usize, col: usize, row: usize) ?Ppm {
+    const tw = src.w / cols;
+    const th = src.h / rows;
+    const side = @max(tw, th);
+    const px = gpa.alloc(u8, side * side * 3) catch return null;
+    for (0..side) |y| {
+        const ky = y / th;
+        const ty = if (ky % 2 == 1) th - 1 - (y % th) else y % th;
+        for (0..side) |x| {
+            const kx = x / tw;
+            const tx = if (kx % 2 == 1) tw - 1 - (x % tw) else x % tw;
+            const from = ((row * th + ty) * src.w + col * tw + tx) * 3;
+            @memcpy(px[(y * side + x) * 3 ..][0..3], src.px[from..][0..3]);
+        }
+    }
+    return .{ .w = side, .h = side, .px = px };
+}
+
+/// The picture at a smaller side: each new pixel the mean of its box of old ones.
+fn boxReduce(src: Ppm, side: usize) ?Ppm {
+    const k = src.w / side;
+    const px = gpa.alloc(u8, side * side * 3) catch return null;
+    for (0..side) |y| {
+        for (0..side) |x| {
+            var sum = [3]u32{ 0, 0, 0 };
+            for (0..k) |j| {
+                for (0..k) |i| {
+                    const from = ((y * k + j) * src.w + x * k + i) * 3;
+                    inline for (0..3) |c| sum[c] += src.px[from + c];
+                }
+            }
+            inline for (0..3) |c| px[(y * side + x) * 3 + c] = @intCast((sum[c] + (k * k) / 2) / (k * k));
+        }
+    }
+    return .{ .w = side, .h = side, .px = px };
+}
+
+fn powerOfTwo(n: usize) bool {
+    return n != 0 and (n & (n - 1)) == 0;
+}
+
+/// One run of the fitter program: its command, its output read line by line.
+const Job = struct {
+    args: [40]?[*:0]const u8 = [_]?[*:0]const u8{null} ** 40,
+    na: usize = 0,
+    tag: []const u8 = "", // put in front of its notes
+    pid: c_int = 0,
+    fd: c_int = -1,
+    line: std.ArrayList(u8) = .empty,
+    last_line: [400]u8 = undefined,
+    last_len: usize = 0,
+    rungs: [64]?Rung = [_]?Rung{null} ** 64,
+    status: c_int = 0,
+    ended: bool = false,
+    slot: usize = 0,
+
+    fn add(j: *Job, text: []const u8) bool {
+        if (j.na + 1 >= j.args.len) return false;
+        j.args[j.na] = gpa.dupeZ(u8, text) catch return false;
+        j.na += 1;
+        return true;
+    }
+
+    fn start(j: *Job, slot: usize) bool {
+        var fds: [2]c_int = undefined;
+        if (pipe(&fds) != 0) return false;
+        const pid = fork();
+        if (pid < 0) return false;
+        if (pid == 0) {
+            _ = prctl(1, 9, 0, 0, 0); // PR_SET_PDEATHSIG, SIGKILL: the fitter never outlives this program
+            _ = setrlimit(4, &.{ .cur = 0, .max = 0 }); // no core file
+            _ = close(fds[0]);
+            _ = dup2(fds[1], 1);
+            _ = dup2(fds[1], 2);
+            _ = close(fds[1]);
+            _ = execv(j.args[0].?, @ptrCast(&j.args));
+            _exit(127);
+        }
+        _ = close(fds[1]);
+        j.pid = pid;
+        j.fd = fds[0];
+        j.slot = slot;
+        children[slot] = pid;
+        return true;
+    }
+
+    /// Reads what the program wrote; false when it has closed its output.
+    fn pump(j: *Job) bool {
+        var chunk: [4096]u8 = undefined;
+        const r = read(j.fd, &chunk, chunk.len);
+        if (r <= 0) return false;
+        for (chunk[0..@intCast(r)]) |ch| {
+            if (ch != '\n') {
+                j.line.append(gpa, ch) catch {};
+                continue;
+            }
+            const text = std.mem.trimEnd(u8, j.line.items, " \r");
+            if (text.len != 0) {
+                if (j.tag.len != 0) out("note {s}: {s}", .{ j.tag, text }) else out("note {s}", .{text});
+                j.last_len = @min(text.len, j.last_line.len);
+                @memcpy(j.last_line[0..j.last_len], text[0..j.last_len]);
+                if (rungOf(text)) |x| {
+                    if (x.k < j.rungs.len) j.rungs[x.k] = .{ .ops = x.r.ops, .bytes = x.r.bytes, .label = gpa.dupe(u8, x.r.label) catch "" };
+                }
+            }
+            j.line.clearRetainingCapacity();
+        }
+        return true;
+    }
+
+    fn finish(j: *Job) void {
+        _ = close(j.fd);
+        _ = waitpid(j.pid, &j.status, 0);
+        children[j.slot] = 0;
+        j.ended = true;
+    }
+
+    /// null when it ended well; else the sentence of the refusal, written into `buf`.
+    fn fault(j: *const Job, program: []const u8, buf: []u8) ?[]const u8 {
+        const sig = j.status & 0x7f;
+        const code = (j.status >> 8) & 0xff;
+        const what: []const u8 = if (j.tag.len != 0) j.tag else "";
+        const sep: []const u8 = if (j.tag.len != 0) ": " else "";
+        if (sig != 0) return std.fmt.bufPrint(buf, "{s}{s}the fitter ended on its own fault (signal {d}); nothing was placed", .{ what, sep, sig }) catch "the fitter ended on its own fault";
+        if (code == 127) return std.fmt.bufPrint(buf, "the fitter program {s} could not be started", .{program}) catch "the fitter program could not be started";
+        if (code != 0) return std.fmt.bufPrint(buf, "{s}{s}the fitter could not fit this picture: {s}", .{ what, sep, j.last_line[0..j.last_len] }) catch "the fitter could not fit this picture";
+        return null;
+    }
+};
+
+/// Runs the jobs, at most `par` at a time. The first fault's sentence, or null.
+fn runAll(jobs: []Job, par: usize, program: []const u8, buf: []u8) ?[]const u8 {
+    var next: usize = 0;
+    var running: [max_jobs]?*Job = [_]?*Job{null} ** max_jobs;
+    var live: usize = 0;
+    var bad: ?[]const u8 = null;
+    while (true) {
+        while (bad == null and next < jobs.len and live < par) {
+            var slot: usize = 0;
+            while (running[slot] != null) slot += 1;
+            if (!jobs[next].start(slot)) return "the fitter could not be started (no pipe or no process)";
+            running[slot] = &jobs[next];
+            next += 1;
+            live += 1;
+        }
+        if (live == 0) break;
+        var fds: [max_jobs]pollfd = undefined;
+        var who: [max_jobs]usize = undefined;
+        var nf: usize = 0;
+        for (running, 0..) |r, slot| {
+            if (r) |j| {
+                fds[nf] = .{ .fd = j.fd, .events = 1, .revents = 0 };
+                who[nf] = slot;
+                nf += 1;
+            }
+        }
+        if (poll(&fds, nf, -1) < 0) continue;
+        for (fds[0..nf], 0..) |p, i| {
+            if (p.revents == 0) continue;
+            const j = running[who[i]].?;
+            if (j.pump()) continue;
+            j.finish();
+            running[who[i]] = null;
+            live -= 1;
+            if (bad == null) {
+                if (j.fault(program, buf)) |sentence| {
+                    bad = sentence;
+                    // the others are of no use now
+                    for (running) |r| {
+                        if (r) |o| _ = kill(o.pid, 9);
+                    }
+                }
+            }
+        }
+    }
+    return bad;
+}
+
+const Setup = struct {
+    program: []const u8,
+    program_z: [*:0]const u8,
+    picture: []const u8,
+    full: ?[]const u8,
+    dir: []const u8,
+    options: []const []const u8,
+    seam: []const u8 = "smooth",
+    band: []const u8 = "0.03",
+    par: usize = 4,
+};
+
+fn exists(path: []const u8) bool {
+    const z = gpa.dupeZ(u8, path) catch return false;
+    return access(z, 4) == 0;
+}
+
+/// The one-procedure fit of the whole picture, as milestone 7 ran it. Its job is returned for its kept steps.
+fn fitWhole(su: *const Setup, job: *Job, err: []u8) ?[]const u8 {
+    job.* = .{};
+    const prefix = std.fmt.allocPrint(gpa, "{s}/fit", .{su.dir}) catch return "out of memory";
+    var ok = job.add(su.program) and job.add("mfit") and job.add(su.picture) and job.add(prefix);
+    if (su.full) |f| ok = ok and job.add(std.fmt.allocPrint(gpa, "full={s}", .{f}) catch return "out of memory");
+    for (su.options) |o| ok = ok and job.add(o);
+    if (!ok) return "too many options for the fitter's command";
+    var one = [1]Job{job.*};
+    const bad = runAll(&one, 1, su.program, err);
+    job.* = one[0];
+    return bad;
+}
+
+/// Fits the picture as cols by rows procedures and joins them: the script's path, or null with the sentence in `why`.
+fn fitTiles(su: *const Setup, c: Count, err: []u8, why: *[]const u8) ?[]const u8 {
+    const cols: usize = c.cols;
+    const rows: usize = c.rows;
+    const src_path = su.full orelse su.picture;
+    const src = readPpm(src_path) orelse {
+        why.* = std.fmt.bufPrint(err, "the picture {s} could not be read as a binary PPM (P6, 255)", .{src_path}) catch "the picture could not be read";
+        return null;
+    };
+    if (src.w != src.h or !powerOfTwo(src.w) or src.w / @max(cols, rows) < 16) {
+        why.* = std.fmt.bufPrint(err, "{d} by {d} procedures need a square picture whose side is a power of two and at least {d} pixels; this one is {d} by {d}", .{ cols, rows, 16 * @max(cols, rows), src.w, src.h }) catch "the picture cannot be cut into tiles";
+        return null;
+    }
+    const quad = cols == 2 and rows == 2;
+    const nt = cols * rows;
+    const jobs = gpa.alloc(Job, nt) catch {
+        why.* = "out of memory";
+        return null;
+    };
+    const tag: []const u8 = if (quad) "q" else std.fmt.allocPrint(gpa, "t{d}x{d}-", .{ cols, rows }) catch "t";
+    for (0..rows) |r| {
+        for (0..cols) |col| {
+            const q = r * cols + col;
+            const sq = tileSquare(src, cols, rows, col, r) orelse {
+                why.* = "out of memory";
+                return null;
+            };
+            const base = std.fmt.allocPrint(gpa, "{s}/{s}{d}-{d}", .{ su.dir, tag, r, col }) catch "";
+            const full_path = std.fmt.allocPrint(gpa, "{s}.full.ppm", .{base}) catch "";
+            const fit_path = std.fmt.allocPrint(gpa, "{s}.ppm", .{base}) catch "";
+            const small = if (sq.w > 512) (boxReduce(sq, 512) orelse {
+                why.* = "out of memory";
+                return null;
+            }) else sq;
+            if (!writePpm(full_path, sq.w, sq.h, sq.px) or !writePpm(fit_path, small.w, small.h, small.px)) {
+                why.* = std.fmt.bufPrint(err, "the tiles could not be written into {s}", .{su.dir}) catch "the tiles could not be written";
+                return null;
+            }
+            var j: Job = .{};
+            j.tag = std.fmt.allocPrint(gpa, "tile {d} of {d} (row {d}, column {d})", .{ q + 1, nt, r + 1, col + 1 }) catch "tile";
+            var ok = j.add(su.program) and j.add("mfit") and j.add(fit_path) and j.add(base);
+            if (sq.w > 512) ok = ok and j.add(std.fmt.allocPrint(gpa, "full={s}", .{full_path}) catch "");
+            // the fitter's own recipe for tiles: simple procedures, each with seeds of its own; a tile laid beside its
+            // mirror image would read the mirror as a repeat, so no structure is read there
+            ok = ok and j.add("close=0") and j.add(std.fmt.allocPrint(gpa, "seed={d}", .{1000 * q}) catch "");
+            if (!quad) ok = ok and j.add("struct=none");
+            for (su.options) |o| ok = ok and j.add(o);
+            if (!ok) {
+                why.* = "too many options for the fitter's command";
+                return null;
+            }
+            jobs[q] = j;
+        }
+    }
+    out("note {d} procedures for this picture ({d} across, {d} down), each fitted to its own tile, {d} at a time", .{ nt, cols, rows, @min(su.par, nt) });
+    if (runAll(jobs, su.par, su.program, err)) |bad| {
+        why.* = bad;
+        return null;
+    }
+    // join them: p2p quad OUT TL TR BL BR, or p2p grid OUT COLS ROWS TILE...
+    const joined = std.fmt.allocPrint(gpa, "{s}/{s}joined.script", .{ su.dir, tag }) catch "";
+    var jj: Job = .{};
+    jj.tag = if (quad) "Quad" else "Grid";
+    var ok = jj.add(su.program) and jj.add(if (quad) "quad" else "grid") and jj.add(joined);
+    if (!quad) ok = ok and jj.add(std.fmt.allocPrint(gpa, "{d}", .{cols}) catch "") and jj.add(std.fmt.allocPrint(gpa, "{d}", .{rows}) catch "");
+    for (0..rows) |r| {
+        for (0..cols) |col| {
+            const part = std.fmt.allocPrint(gpa, "{s}/{s}{d}-{d}.{s}script", .{ su.dir, tag, r, col, if (quad) "whole." else "" }) catch "";
+            if (!exists(part)) {
+                why.* = std.fmt.bufPrint(err, "the fitter ended without a procedure for tile {d} of {d}", .{ r * cols + col + 1, nt }) catch "the fitter ended without a procedure for a tile";
+                return null;
+            }
+            ok = ok and jj.add(part);
+        }
+    }
+    ok = ok and jj.add(std.fmt.allocPrint(gpa, "seam={s}", .{su.seam}) catch "") and jj.add(std.fmt.allocPrint(gpa, "band={s}", .{su.band}) catch "");
+    if (!ok) {
+        why.* = "too many tiles for the fitter's command";
+        return null;
+    }
+    var one = [1]Job{jj};
+    if (runAll(&one, 1, su.program, err)) |bad| {
+        why.* = bad;
+        return null;
+    }
+    if (!exists(joined)) {
+        why.* = "the fitter joined the tiles' procedures and wrote no procedure";
+        return null;
+    }
+    const t = tally(&one[0]);
+    last_join = .{ .ops = t.ops, .bytes = t.bytes };
+    return joined;
+}
+
+var last_join: struct { ops: u32 = 0, bytes: u32 = 0 } = .{};
+
+/// "... N operators, B bytes" at the end of the last line a joining run wrote
+fn tally(j: *const Job) struct { ops: u32, bytes: u32 } {
+    const t = j.last_line[0..j.last_len];
+    var ops: u32 = 0;
+    var bytes: u32 = 0;
+    var it = std.mem.tokenizeAny(u8, t, " ,:()");
+    var prev: []const u8 = "";
+    while (it.next()) |w| {
+        if (std.mem.eql(u8, w, "operators")) ops = std.fmt.parseInt(u32, prev, 10) catch ops;
+        if (std.mem.eql(u8, w, "bytes")) bytes = std.fmt.parseInt(u32, prev, 10) catch bytes;
+        prev = w;
+    }
+    return .{ .ops = ops, .bytes = bytes };
+}
+
+/// Counts a script's operators (its lines that are not `out` or empty) and takes its bytes as the fitter said them
+/// when it can; a front end shows both beside a step.
+fn scriptOps(path: []const u8) u32 {
+    const z = gpa.dupeZ(u8, path) catch return 0;
+    const f = fopen(z, "rb") orelse return 0;
+    defer _ = fclose(f);
+    var n: u32 = 0;
+    var buf: [4096]u8 = undefined;
+    var at_start = true;
+    var skip = false;
+    while (true) {
+        const r = fread(&buf, 1, buf.len, f);
+        if (r == 0) break;
+        for (buf[0..r]) |ch| {
+            if (at_start) {
+                skip = (ch == '#' or ch == '\n' or ch == 'o'); // "out NAME" (operator names start with v)
+                if (!skip) n += 1;
+                at_start = false;
+            }
+            if (ch == '\n') at_start = true;
+        }
+    }
+    return n;
+}
+
 pub fn main(init: std.process.Init.Minimal) u8 {
     const argv = init.args.vector;
     var fitter: ?[]const u8 = null;
@@ -97,24 +542,77 @@ pub fn main(init: std.process.Init.Minimal) u8 {
     var nopt: usize = 0;
     var rest: [2][]const u8 = undefined;
     var nrest: usize = 0;
+    var layers: [4]Count = undefined;
+    var nlayers: usize = 0;
+    var count: Count = .{};
+    var seam: []const u8 = "smooth";
+    var band: []const u8 = "0.03";
+    var mask: []const u8 = "alpha";
+    var amount: []const u8 = "0.5";
+    var lo: []const u8 = "0.4";
+    var hi: []const u8 = "0.6";
+    var par: usize = 4;
     var i: usize = 1;
+    const valued = [_][]const u8{ "--fitter", "--full", "--option", "--procedures", "--layers", "--seam", "--band", "--mask", "--amount", "--lo", "--hi", "--jobs" };
     while (i < argv.len) : (i += 1) {
         const a = std.mem.sliceTo(argv[i], 0);
-        if ((std.mem.eql(u8, a, "--fitter") or std.mem.eql(u8, a, "--full") or std.mem.eql(u8, a, "--option")) and i + 1 < argv.len) {
+        var which: ?usize = null;
+        for (valued, 0..) |v, k| {
+            if (std.mem.eql(u8, a, v)) which = k;
+        }
+        if (which != null and i + 1 < argv.len) {
             i += 1;
             const v = std.mem.sliceTo(argv[i], 0);
-            if (a[3] == 'i') fitter = v else if (a[3] == 'u') full = v else if (nopt < options.len) {
-                options[nopt] = v;
-                nopt += 1;
-            } else return refused("more than {d} options", .{options.len});
+            switch (which.?) {
+                0 => fitter = v,
+                1 => full = v,
+                2 => if (nopt < options.len) {
+                    options[nopt] = v;
+                    nopt += 1;
+                } else return refused("more than {d} options", .{options.len}),
+                3 => count = Count.parse(v) orelse return refused("--procedures {s}: a picture gets 1, 4, 4x2, 2x4 or 16 procedures", .{v}),
+                4 => {
+                    var it = std.mem.splitScalar(u8, v, ',');
+                    while (it.next()) |t| {
+                        if (nlayers == layers.len) return refused("--layers {s}: a Stack lays two to four results", .{v});
+                        layers[nlayers] = Count.parse(t) orelse return refused("--layers {s}: each layer is 1, 1@STEP, 4, 4x2, 2x4 or 16", .{v});
+                        nlayers += 1;
+                    }
+                    if (nlayers < 2) return refused("--layers {s}: a Stack lays two to four results", .{v});
+                },
+                5 => {
+                    if (!(std.mem.eql(u8, v, "cut") or std.mem.eql(u8, v, "mix") or std.mem.eql(u8, v, "keep") or std.mem.eql(u8, v, "smooth")))
+                        return refused("--seam {s}: the tiles meet by cut, mix, keep or smooth", .{v});
+                    seam = v;
+                },
+                6 => {
+                    const b = std.fmt.parseFloat(f32, v) catch return refused("--band {s}: a part of the picture, 0 to 0.25", .{v});
+                    if (!(b >= 0 and b <= 0.25)) return refused("--band {s}: a part of the picture, 0 to 0.25", .{v});
+                    band = v;
+                },
+                7 => {
+                    if (!(std.mem.eql(u8, v, "alpha") or std.mem.eql(u8, v, "height") or std.mem.eql(u8, v, "dark") or std.mem.eql(u8, v, "light")))
+                        return refused("--mask {s}: a layer is laid by alpha, height, dark or light", .{v});
+                    mask = v;
+                },
+                8, 9, 10 => {
+                    _ = std.fmt.parseFloat(f32, v) catch return refused("{s} {s}: a number", .{ a, v });
+                    if (which.? == 8) amount = v else if (which.? == 9) lo = v else hi = v;
+                },
+                else => {
+                    par = std.fmt.parseInt(usize, v, 10) catch 0;
+                    if (par < 1 or par > max_jobs) return refused("--jobs {s}: 1 to {d} tiles are fitted at a time", .{ v, max_jobs });
+                },
+            }
         } else if (std.mem.startsWith(u8, a, "--") or nrest == 2) {
-            return refused("swz-fit is started as: swz-fit [--fitter PROGRAM] [--full FULL.ppm] [--option NAME=VALUE]... PICTURE.ppm OUTDIR", .{});
+            return refused(usage, .{});
         } else {
             rest[nrest] = a;
             nrest += 1;
         }
     }
-    if (nrest != 2) return refused("swz-fit is started as: swz-fit [--fitter PROGRAM] [--full FULL.ppm] [--option NAME=VALUE]... PICTURE.ppm OUTDIR", .{});
+    if (nrest != 2) return refused(usage, .{});
+    if (nlayers != 0 and !count.one()) return refused("--procedures and --layers are two ways to say the same thing; name the counts in --layers", .{});
 
     // the fitter: named, or beside this program
     var self_buf: [4096]u8 = undefined;
@@ -135,95 +633,97 @@ pub fn main(init: std.process.Init.Minimal) u8 {
     if (access(program_z, 1) != 0)
         return refused("the fitter program {s} is not there or cannot be run. It is built by fitter/pixels/build.sh and installed as swz-p2p beside swz-fit; SWZ_FITTER names another place.", .{program});
 
-    // its command: mfit WHOLE.ppm OUT-PREFIX [full=FULL.ppm] [name=value ...]
-    var args: [24]?[*:0]const u8 = [_]?[*:0]const u8{null} ** 24;
-    var na: usize = 0;
-    const prefix = std.fmt.allocPrint(gpa, "{s}/fit", .{rest[1]}) catch return refused("out of memory", .{});
-    args[na] = program_z;
-    na += 1;
-    args[na] = "mfit";
-    na += 1;
-    args[na] = gpa.dupeZ(u8, rest[0]) catch return refused("out of memory", .{});
-    na += 1;
-    args[na] = gpa.dupeZ(u8, prefix) catch return refused("out of memory", .{});
-    na += 1;
-    if (full) |f| {
-        args[na] = (std.fmt.allocPrintSentinel(gpa, "full={s}", .{f}, 0) catch return refused("out of memory", .{})).ptr;
-        na += 1;
-    }
-    for (options[0..nopt]) |o| {
-        args[na] = gpa.dupeZ(u8, o) catch return refused("out of memory", .{});
-        na += 1;
-    }
     // the fitter's environment is this program's, without a font map or a glyph index (a fit without seeds needs
     // neither, and the fitter looks for them when they are named)
     _ = setenv("WZ_FONTMAP", "", 1);
     _ = setenv("WZ_FONTINDEX", "", 1);
     _ = setenv("WZ_GLYPHINDEX", "", 1);
-
-    var fds: [2]c_int = undefined;
-    if (pipe(&fds) != 0) return refused("the fitter could not be started (no pipe)", .{});
     _ = signal(15, onSignal);
     _ = signal(2, onSignal);
     const t0 = now();
-    child = fork();
-    if (child < 0) return refused("the fitter could not be started (fork failed)", .{});
-    if (child == 0) {
-        _ = prctl(1, 9, 0, 0, 0); // PR_SET_PDEATHSIG, SIGKILL: the fitter never outlives this program
-        _ = setrlimit(4, &.{ .cur = 0, .max = 0 }); // no core file
-        _ = close(fds[0]);
-        _ = dup2(fds[1], 1);
-        _ = dup2(fds[1], 2);
-        _ = close(fds[1]);
-        _ = execv(program_z, @ptrCast(&args));
-        _exit(127);
-    }
-    _ = close(fds[1]);
+    const su: Setup = .{ .program = program, .program_z = program_z, .picture = rest[0], .full = full, .dir = rest[1], .options = options[0..nopt], .seam = seam, .band = band, .par = par };
+    var err: [600]u8 = undefined;
+    const prefix = std.fmt.allocPrint(gpa, "{s}/fit", .{rest[1]}) catch return refused("out of memory", .{});
 
-    var rungs: [64]?Rung = [_]?Rung{null} ** 64;
-    var last_line: [400]u8 = undefined;
-    var last_len: usize = 0;
-    var line: std.ArrayList(u8) = .empty;
-    var chunk: [4096]u8 = undefined;
-    while (true) {
-        const r = read(fds[0], &chunk, chunk.len);
-        if (r <= 0) break;
-        for (chunk[0..@intCast(r)]) |ch| {
-            if (ch != '\n') {
-                line.append(gpa, ch) catch {};
-                continue;
+    // one procedure for the whole picture: every kept step is said, the last one is the procedure
+    if (nlayers == 0 and count.one()) {
+        var job: Job = .{};
+        if (fitWhole(&su, &job, &err)) |bad| return refused("{s}", .{bad});
+        var last: ?usize = null;
+        for (job.rungs, 0..) |r, k| {
+            const rung = r orelse break;
+            const file = std.fmt.allocPrintSentinel(gpa, "{s}.r{d:0>2}.script", .{ prefix, k }, 0) catch return refused("out of memory", .{});
+            if (access(file, 4) != 0) return refused("the fitter named its step {d} and did not write {s}", .{ k, file });
+            out("step 0 {d} {d} {d} {s} {s}", .{ k, rung.ops, rung.bytes, file, rung.label });
+            last = k;
+        }
+        const k = last orelse return refused("the fitter ended without a procedure", .{});
+        out("procedure 0 0 0 1 {s}.r{d:0>2}.script", .{ prefix, k });
+        out("done {d:.1}", .{now() - t0});
+        return 0;
+    }
+
+    // several procedures, or results laid over each other: each layer's script, then the Stack
+    if (nlayers == 0) {
+        layers[0] = count;
+        nlayers = 1;
+    }
+    var scripts: [4][]const u8 = undefined;
+    var whole_job: ?Job = null;
+    for (layers[0..nlayers], 0..) |c, l| {
+        var found: ?usize = null;
+        for (layers[0..l], 0..) |b, k| {
+            if (b.same(c)) found = k;
+        }
+        if (found) |k| {
+            scripts[l] = scripts[k];
+            continue;
+        }
+        if (c.one()) {
+            if (whole_job == null) {
+                var job: Job = .{};
+                if (fitWhole(&su, &job, &err)) |bad| return refused("{s}", .{bad});
+                whole_job = job;
             }
-            const text = std.mem.trimEnd(u8, line.items, " \r");
-            if (text.len != 0) {
-                out("note {s}", .{text});
-                last_len = @min(text.len, last_line.len);
-                @memcpy(last_line[0..last_len], text[0..last_len]);
-                if (rungOf(text)) |x| {
-                    if (x.k < rungs.len) rungs[x.k] = .{ .ops = x.r.ops, .bytes = x.r.bytes, .label = gpa.dupe(u8, x.r.label) catch "" };
-                }
+            var last: ?usize = null;
+            for (whole_job.?.rungs, 0..) |r, k| {
+                if (r == null) break;
+                last = k;
             }
-            line.clearRetainingCapacity();
+            const have = last orelse return refused("the fitter ended without a procedure", .{});
+            const k: usize = c.rung orelse have;
+            if (k > have) return refused("--layers names kept step {d} of the one-procedure fit, which kept steps 0 to {d}", .{ k, have });
+            scripts[l] = std.fmt.allocPrint(gpa, "{s}.r{d:0>2}.script", .{ prefix, k }) catch return refused("out of memory", .{});
+            if (!exists(scripts[l])) return refused("the fitter named its step {d} and did not write {s}", .{ k, scripts[l] });
+        } else {
+            var why: []const u8 = "";
+            scripts[l] = fitTiles(&su, c, &err, &why) orelse return refused("{s}", .{why});
         }
     }
-    var status: c_int = 0;
-    _ = waitpid(child, &status, 0);
-    child = 0;
-    const sig = status & 0x7f;
-    const code = (status >> 8) & 0xff;
-    if (sig != 0) return refused("the fitter ended on its own fault (signal {d}); nothing was placed", .{sig});
-    if (code == 127) return refused("the fitter program {s} could not be started", .{program});
-    if (code != 0) return refused("the fitter could not fit this picture: {s}", .{last_line[0..last_len]});
-
-    var last: ?usize = null;
-    for (rungs, 0..) |r, k| {
-        const rung = r orelse break;
-        const file = std.fmt.allocPrintSentinel(gpa, "{s}.r{d:0>2}.script", .{ prefix, k }, 0) catch return refused("out of memory", .{});
-        if (access(file, 4) != 0) return refused("the fitter named its step {d} and did not write {s}", .{ k, file });
-        out("step 0 {d} {d} {d} {s} {s}", .{ k, rung.ops, rung.bytes, file, rung.label });
-        last = k;
+    var result = scripts[0];
+    const names = [_][]const u8{ "the bottom result", "the second result", "the third result", "the fourth result" };
+    if (nlayers > 1) {
+        result = std.fmt.allocPrint(gpa, "{s}/laid.script", .{rest[1]}) catch return refused("out of memory", .{});
+        var sj: Job = .{};
+        sj.tag = "Stack";
+        var ok = sj.add(program) and sj.add("stack") and sj.add(result) and sj.add(scripts[0]);
+        for (scripts[1..nlayers]) |sc| {
+            ok = ok and sj.add(std.fmt.allocPrint(gpa, "mask={s}", .{mask}) catch "") and sj.add(std.fmt.allocPrint(gpa, "amount={s}", .{amount}) catch "") and
+                sj.add(std.fmt.allocPrint(gpa, "lo={s}", .{lo}) catch "") and sj.add(std.fmt.allocPrint(gpa, "hi={s}", .{hi}) catch "") and sj.add(sc);
+        }
+        if (!ok) return refused("too many layers for the fitter's command", .{});
+        var one = [1]Job{sj};
+        if (runAll(&one, 1, program, &err)) |bad| return refused("{s}", .{bad});
+        if (!exists(result)) return refused("the fitter laid the results over each other and wrote no procedure", .{});
+        // each layer alone is a kept step, then the whole
+        for (scripts[0..nlayers], 0..) |sc, l| out("step 0 {d} {d} 0 {s} {s} alone", .{ l, scriptOps(sc), sc, names[l] });
+        const t = tally(&one[0]);
+        out("step 0 {d} {d} {d} {s} {d} results laid over each other by {s}", .{ nlayers, if (t.ops != 0) t.ops else scriptOps(result), t.bytes, result, nlayers, mask });
+    } else {
+        const c = layers[0];
+        out("step 0 0 {d} {d} {s} {d} procedures, {d} across and {d} down", .{ if (last_join.ops != 0) last_join.ops else scriptOps(result), last_join.bytes, result, @as(u32, c.cols) * c.rows, c.cols, c.rows });
     }
-    const k = last orelse return refused("the fitter ended without a procedure", .{});
-    out("procedure 0 0 0 1 {s}.r{d:0>2}.script", .{ prefix, k });
+    out("procedure 0 0 0 1 {s}", .{result});
     out("done {d:.1}", .{now() - t0});
     return 0;
 }

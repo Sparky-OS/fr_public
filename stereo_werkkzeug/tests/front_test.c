@@ -96,7 +96,7 @@ int main(int argc, char **argv)
   swz_doc *d = swz_open_k(bytes, (size_t) size);
   CHECK(d != NULL);
   asked_doc = d;
-  swz_partner_host_t host = { SWZ_MODE_NOT_CHOSEN, "kkrieger.k", "HOW-TO-CHOOSE.", { 256, 30.0, 0, 0, 0 }, NULL, ask_take, NULL };
+  swz_partner_host_t host = { SWZ_MODE_NOT_CHOSEN, "kkrieger.k", "HOW-TO-CHOOSE.", { 256, 30.0, 0, 0, 0, 0 }, NULL, ask_take, NULL };
   swz_partner_answer_t a;
   CHECK(swz_partner_call(d, &host, "front-test", "project_info", "", 0, &a) == 0 && a.refused == 0 && strstr(a.text, "\"operators\":29347") && strstr(a.text, "\"file\":\"kkrieger.k\""));
   swz_free(a.text);
@@ -147,7 +147,7 @@ int main(int argc, char **argv)
     swz_partner_draw_t begun;
     CHECK(swz_partner_draw_begin(d, &host, "front-test", dargs, strlen(dargs), &begun) == 0 && begun.refused == 0 && begun.graph != NULL && begun.graph_len > 8 && memcmp(begun.graph, "STG2", 4) == 0 && begun.id != 0);
     swz_picture_t pic = { 0 };
-    const swz_limits_t lim = { 256, 30.0, 0, 0, 0 };
+    const swz_limits_t lim = { 256, 30.0, 0, 0, 0, 0 };
     CHECK(swz_draw_graph(begun.graph, begun.graph_len, &lim, &pic) == 0);
     CHECK(swz_partner_draw_end(d, &host, "front-test", dargs, strlen(dargs), begun.id, &pic, &halves) == 0 && halves.refused == 0);
     CHECK(halves.png_base64 != NULL && halves.png_base64_len == whole.png_base64_len && memcmp(halves.png_base64, whole.png_base64, whole.png_base64_len) == 0);
@@ -173,7 +173,7 @@ int main(int argc, char **argv)
       CHECK(g >= 0 && g < SWZ_GROUP_COUNT);
       if (g >= 0 && g < SWZ_GROUP_COUNT) { groups[g]++; total++; }
     }
-    CHECK(total == 227 && swz_class_group(227) == -1);   /* werkkzeug3's 218 classes and the nine modern operators */
+    CHECK(total == 265 && swz_class_group(265) == -1);   /* werkkzeug3's 218 classes, the 17 modern operators and the 30 of pull request #108 */
     CHECK(swz_class_group((uint32_t) class_named("Flat", 1)) == SWZ_GROUP_TEXTURE);
     for (int g = 0; g < SWZ_GROUP_COUNT; g++) CHECK(groups[g] > 0);
     printf("classes by werkkzeug3's menus: misc %d, texture %d, mesh %d, scene %d, ipp %d, minmesh %d\n", groups[0], groups[1], groups[2], groups[3], groups[4], groups[5]);

@@ -3,9 +3,50 @@
 # fitter does (its notes on standard error, "rung K: LABEL: N operators, B bytes", "done: ...") and writes the
 # reference answers of tests/reference/fit as the rungs. It fits nothing: the real fitter's own proof is its own.
 #   fake-fitter.sh mfit WHOLE.ppm PREFIX [full=FULL.ppm] [name=value ...]
+# FAKE_FITTER_LOG: a file every command line is added to (what the adapter asked for).
 # FAKE_FITTER_SECONDS: how long it takes (0); FAKE_FITTER_MODE: ok (default), refuse, crash, silent.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
+[ -n "${FAKE_FITTER_LOG:-}" ] && echo "$*" >> "$FAKE_FITTER_LOG"
+# The fitter's joining commands, as stand-ins too: the parts' operators under one Quad, Grid or Stack (the words
+# of the join are the fitter's own shape; the means are not measured: every one is middle grey).
+#   fake-fitter.sh quad OUT TL TR BL BR [seam=..] [band=..]
+#   fake-fitter.sh grid OUT COLS ROWS TILE... [seam=..] [band=..]
+#   fake-fitter.sh stack OUT BOTTOM [mask=.. amount=.. lo=.. hi=..] LAYER...
+case "${1:-}" in quad|grid|stack)
+  KIND=$1; OUT=$2; shift 2
+  COLS=2; ROWS=2
+  if [ "$KIND" = grid ]; then COLS=$1; ROWS=$2; shift 2; fi
+  SEAM=3; MASKS=""; k=0; ROOTS=""
+  : > "$OUT.tmp"
+  for a in "$@"; do
+    case "$a" in
+      seam=cut) SEAM=0 ;; seam=mix) SEAM=1 ;; seam=keep) SEAM=2 ;; seam=smooth) SEAM=3 ;;
+      mask=alpha) MASKS="$MASKS 0" ;; mask=height) MASKS="$MASKS 1" ;; mask=dark) MASKS="$MASKS 2" ;; mask=light) MASKS="$MASKS 3" ;;
+      *=*) ;;
+      *)
+        [ -r "$a" ] || { echo "$KIND: $a is not there" >&2; exit 1; }
+        awk -v p="p$k" '$1 == "out" { next } NF >= 3 { $1 = p "_" $1; if ($3 != "-") { n = split($3, a, ","); s = ""; for (i = 1; i <= n; i++) s = s (i > 1 ? "," : "") p "_" a[i]; $3 = s } print }' "$a" >> "$OUT.tmp"
+        ROOTS="$ROOTS${ROOTS:+,}p${k}_$(awk '$1 == "out" { print $2 }' "$a")"
+        k=$((k+1)) ;;
+    esac
+  done
+  GREY="ff808080"
+  case "$KIND" in
+    quad) [ "$k" = 4 ] || { echo "quad: four procedures, $k given" >&2; exit 1; }
+          echo "j Quad $ROOTS 1 $SEAM 3cf5c28f $GREY $GREY $GREY $GREY" >> "$OUT.tmp" ;;
+    grid) [ "$k" = $((COLS*ROWS)) ] || { echo "grid: $COLS by $ROWS tiles take $((COLS*ROWS)) procedures, $k given" >&2; exit 1; }
+          echo "j Grid $ROOTS 1 $COLS $ROWS $SEAM 3cf5c28f $GREY $GREY $GREY $GREY $GREY $GREY $GREY $GREY $GREY $GREY $GREY $GREY $GREY $GREY $GREY $GREY" >> "$OUT.tmp" ;;
+    stack) [ "$k" -ge 2 ] && [ "$k" -le 4 ] || { echo "stack: two to four procedures, $k given" >&2; exit 1; }
+          set -- $MASKS
+          echo "j Stack $ROOTS 1 ${1:-0} 3f000000 3ecccccd 3f19999a ${2:-0} 3f000000 3ecccccd 3f19999a ${3:-0} 3f000000 3ecccccd 3f19999a" >> "$OUT.tmp" ;;
+  esac
+  echo "out j" >> "$OUT.tmp"
+  mv "$OUT.tmp" "$OUT"
+  N=$(grep -vc '^out' "$OUT")
+  echo "$KIND: $N operators, $((N*54)) bytes (a stand-in's join)" >&2
+  exit 0 ;;
+esac
 [ "${1:-}" = mfit ] && [ $# -ge 3 ] || { echo "usage: p2p mfit WHOLE.ppm OUT-PREFIX" >&2; exit 2; }
 WHOLE=$2; PREFIX=$3
 head -c 2 "$WHOLE" | grep -q P6 || { echo "$WHOLE is not a binary PPM" >&2; exit 1; }

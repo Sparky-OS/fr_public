@@ -119,6 +119,12 @@ int swz_partner_stereo_begin(swz_doc *doc, const swz_partner_host_t *host, const
 int swz_partner_stereo_end(swz_doc *doc, const swz_partner_host_t *host, const char *partner, const char *args_json,
                            size_t args_len, const swz_pair_t *pair, swz_partner_answer_t *out);
 
+/* draw_material in two halves, the same way: `graph` is the material view's job (`id` is the texture). */
+int swz_partner_material_begin(swz_doc *doc, const swz_partner_host_t *host, const char *partner, const char *args_json,
+                               size_t args_len, swz_partner_draw_t *out);
+int swz_partner_material_end(swz_doc *doc, const swz_partner_host_t *host, const char *partner, const char *args_json,
+                             size_t args_len, const swz_pair_t *pair, swz_partner_answer_t *out);
+
 /* fit_picture in two halves. The first checks the call and says which picture is to be fitted; the front end runs
  * the fitter outside its own thread, where the person sees it and can stop it; the second lays what the fitter
  * found on its page as one step of the partner's, taken the way the person chose. */
@@ -130,6 +136,9 @@ typedef struct {
   uint32_t which;             /* SWZ_FIT_CHOSEN: the picture the person chose in the front end. SWZ_FIT_PHOTOGRAPH:
                                  the project's stereo photograph, one fit for each eye */
   char name[24];              /* the name the partner asked for; empty: the front end names the procedure */
+  char args[320];             /* what the partner asked of the fit: arguments for the fitter's adapter (swz-fit),
+                                 each ended by a zero byte (--procedures, 4x2, --option, bands=7 ...) */
+  uint32_t args_len;          /* how many bytes of `args` are used; 0: a fit as the adapter starts it */
 } swz_partner_fit_t;
 int swz_partner_fit_begin(swz_doc *doc, const swz_partner_host_t *host, const char *partner, const char *args_json,
                           size_t args_len, swz_partner_fit_t *out);

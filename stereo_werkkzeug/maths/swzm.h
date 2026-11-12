@@ -19,6 +19,7 @@ float swzm_sinf(float x);
 float swzm_cosf(float x);
 float swzm_powf(float x, float y);
 float swzm_atan2f(float y, float x);
+float swzm_logf(float x);
 #ifdef __cplusplus
 }
 #endif

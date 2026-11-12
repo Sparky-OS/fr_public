@@ -461,6 +461,42 @@ export fn swz_partner_stereo_begin(doc: *c.swz_doc, host: *const Host, partner: 
     return 0;
 }
 
+/// draw_material in two halves, the same way: the first gives the material view's job of this moment in `graph`
+/// (`id` is the texture), the front end draws it outside its own thread (swz-draw, at the document's bits), and
+/// the second answers as the tool does from the two eyes that were drawn.
+export fn swz_partner_material_begin(doc: *c.swz_doc, host: *const Host, partner: [*:0]const u8, args: [*]const u8, args_len: usize, out: *DrawBegun) c_int {
+    out.* = std.mem.zeroes(DrawBegun);
+    var split: partners.Split = .{ .phase = .prepare };
+    var answer: AnswerC = undefined;
+    const rc = runTool(doc, host, partner, "draw_material", args, args_len, &split, &answer);
+    if (rc != 0) return rc;
+    if (answer.png_base64) |p| c.swz_free(p);
+    if (answer.refused != 0) {
+        out.refused = 1;
+        out.text = answer.text;
+        out.text_len = answer.text_len;
+        return 0;
+    }
+    if (answer.text) |p| c.swz_free(p);
+    var bytes: [*c]u8 = null;
+    var len: usize = 0;
+    if (c.swz_material_job(doc, split.id, &split.view, &bytes, &len) != 0) {
+        out.refused = 1;
+        if (!dupeOut(std.mem.sliceTo(c.swz_message(), 0), &out.text, &out.text_len)) return 3;
+        return 0;
+    }
+    out.id = split.id;
+    out.text_rule = split.text_rule;
+    out.graph = bytes;
+    out.graph_len = len;
+    return 0;
+}
+
+export fn swz_partner_material_end(doc: *c.swz_doc, host: *const Host, partner: [*:0]const u8, args: [*]const u8, args_len: usize, pair: *const c.swz_pair_t, out: *AnswerC) c_int {
+    var split: partners.Split = .{ .phase = .finish, .pair = pair };
+    return runTool(doc, host, partner, "draw_material", args, args_len, &split, out);
+}
+
 export fn swz_partner_stereo_end(doc: *c.swz_doc, host: *const Host, partner: [*:0]const u8, args: [*]const u8, args_len: usize, pair: *const c.swz_pair_t, out: *AnswerC) c_int {
     var split: partners.Split = .{ .phase = .finish, .pair = pair };
     return runTool(doc, host, partner, "draw_stereo", args, args_len, &split, out);
@@ -476,6 +512,10 @@ pub const FitBegun = extern struct {
     which: u32,
     /// the name the partner asked for, zero-terminated; empty when the front end is to name the procedure
     name: [24]u8,
+    /// what the partner asked of the fit: arguments for the fitter's adapter (swz-fit), each ended by a zero byte
+    /// (--procedures, 4x2, --option, bands=7 ...); `args_len` bytes in all, 0 for a fit as the adapter starts it
+    args: [320]u8,
+    args_len: u32,
 };
 
 /// fit_picture in two halves: the first checks the call and says which picture is to be fitted; the front end
@@ -497,6 +537,8 @@ export fn swz_partner_fit_begin(doc: *c.swz_doc, host: *const Host, partner: [*:
     if (answer.text) |p| c.swz_free(p);
     out.which = split.which;
     @memcpy(out.name[0..split.name_len], split.name[0..split.name_len]);
+    @memcpy(out.args[0..split.fit_args_len], split.fit_args[0..split.fit_args_len]);
+    out.args_len = @intCast(split.fit_args_len);
     return 0;
 }
 

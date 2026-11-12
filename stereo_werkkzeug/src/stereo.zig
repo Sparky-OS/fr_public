@@ -35,6 +35,8 @@ pub const Pair = struct {
     rgba: []u8 = &.{},
     eye_w: u32 = 0,
     h: u32 = 0,
+    /// 8 or 16 bits a channel; at 16 every sample is two bytes, the low byte first
+    bits: u8 = 8,
     /// relief: the parallax of the deepest and of the highest point in the picture's pixels, and the columns cut
     /// from each side of each eye.
     sunk_px: f32 = 0,
@@ -138,6 +140,87 @@ pub fn eye(colour: []const u8, par: []const f32, w: usize, h: usize, sunk: f32, 
     }
 }
 
+// ---- the same step at sixteen bits a channel --------------------------------------------------------------------
+// The same rays and the same edge rule on samples of sixteen bits: the height is the brightness of sixteen-bit
+// samples on the same scale of 0 to 255 (so the three levels mean what they mean at eight bits), not rounded to
+// whole steps, and the colour read between two pixels is written with sixteen bits. The eight-bit step above stays
+// as lane 503 wrote it.
+
+inline fn s16(a: []const u8, i: usize) f32 {
+    return @floatFromInt(std.mem.readInt(u16, a[2 * i ..][0..2], .little));
+}
+
+fn eye16(colour: []const u8, par: []const f32, w: usize, h: usize, sunk: f32, pop: f32, sign: f32, crop: usize, out: []u8, out_stride: usize, out_x0: usize) void {
+    const span = sunk + pop;
+    const steps: usize = @max(96, @as(usize, @intFromFloat(@ceil(span * 8))));
+    const stepsf: f32 = @floatFromInt(steps);
+    for (0..h) |y| {
+        for (crop..w - crop) |xi| {
+            const xs: f32 = @floatFromInt(xi);
+            var at: f32 = if (span > 0) sunk else 0;
+            if (span > 0) {
+                var prev: f32 = 0;
+                var have = false;
+                var j: usize = 0;
+                while (j <= steps) : (j += 1) {
+                    const p = -pop + span * @as(f32, @floatFromInt(j)) / stepsf;
+                    const gap = sampleF(par, y, w, xs - sign * p / 2) - p;
+                    if (gap <= 0) {
+                        at = if (have) p - span / stepsf * gap / @min(gap - prev, -1e-6) else p;
+                        break;
+                    }
+                    prev = gap;
+                    have = true;
+                }
+            }
+            const xw = wrapX(xs - sign * at / 2, @floatFromInt(w));
+            const x0f = @floor(xw);
+            const f = xw - x0f;
+            const x0: usize = @intFromFloat(x0f);
+            const x1 = if (x0 + 1 == w) 0 else x0 + 1;
+            const o = (y * out_stride + out_x0 + xi - crop) * 4;
+            for (0..3) |c| {
+                const v = s16(colour, (y * w + x0) * 4 + c) * (1 - f) + s16(colour, (y * w + x1) * 4 + c) * f;
+                std.mem.writeInt(u16, out[2 * (o + c) ..][0..2], @intFromFloat(std.math.clamp(@round(v), 0, 65535)), .little);
+            }
+            std.mem.writeInt(u16, out[2 * (o + 3) ..][0..2], 65535, .little);
+        }
+    }
+}
+
+fn fromRelief16(a: Alloc, w: u32, h: u32, lit: []const u8, relief: ?[]const u8, d: Depth, edge_cut: bool, eye_width: u32) Refused!Pair {
+    const ew: f32 = if (eye_width == 0) @floatFromInt(w) else @floatFromInt(eye_width);
+    if (!(ew >= 8 and ew <= 16384)) return msg.refuse("the eye width {d} is outside 8..16384", .{ew});
+    const f = ew / 1920.0;
+    const sunk = d.sunk * f;
+    const pop = d.pop * f;
+    const wu: usize = w;
+    const hu: usize = h;
+    const cut: usize = if (edge_cut) @intFromFloat(@ceil(@max(sunk, pop) / 2)) else 0;
+    if (wu <= 2 * cut + 1) return msg.refuse("the edge cut of {d} columns on each side leaves nothing of a {d} pixel wide texture", .{ cut, w });
+    const par = a.alloc(f32, wu * hu) catch return msg.oom("the picture");
+    defer a.free(par);
+    const src = relief orelse lit;
+    for (0..wu * hu) |i| {
+        // the brightness with the weights of the eight-bit step, on its scale of 0 to 255
+        const hv = (s16(src, 4 * i) * 77 + s16(src, 4 * i + 1) * 150 + s16(src, 4 * i + 2) * 29) / 256.0 / 257.0;
+        const below = sunk * (d.surface - hv) / @max(d.surface - d.black, 1e-6);
+        const above = -pop * (hv - d.surface) / @max(d.white - d.surface, 1e-6);
+        par[i] = std.math.clamp(if (hv <= d.surface) below else above, -pop, sunk);
+    }
+    const e = wu - 2 * cut;
+    var p: Pair = .{ .a = a, .bits = 16 };
+    p.rgba = a.alloc(u8, e * 2 * hu * 8) catch return msg.oom("the picture");
+    p.eye_w = @intCast(e);
+    p.h = h;
+    p.sunk_px = sunk;
+    p.pop_px = pop;
+    p.cut = @intCast(cut);
+    eye16(lit, par, wu, hu, sunk, pop, -1, cut, p.rgba, 2 * e, 0);
+    eye16(lit, par, wu, hu, sunk, pop, 1, cut, p.rgba, 2 * e, e);
+    return p;
+}
+
 // ---- the three ways -------------------------------------------------------------------------------------------------
 
 /// The pair of a picture and its relief. `relief` is a picture of the same size (its brightness is the height),
@@ -175,13 +258,19 @@ pub fn fromRelief(a: Alloc, w: u32, h: u32, lit: []const u8, relief: ?[]const u8
 
 /// Two pictures of one size side by side, the left eye first. Nothing is resized: eyes of two sizes are refused.
 pub fn sideBySide(a: Alloc, lw: u32, lh: u32, left: []const u8, rw: u32, rh: u32, right: []const u8) Refused!Pair {
+    return sideBySideBits(a, lw, lh, left, rw, rh, right, 8);
+}
+
+/// The same for pictures of 8 or 16 bits a channel.
+pub fn sideBySideBits(a: Alloc, lw: u32, lh: u32, left: []const u8, rw: u32, rh: u32, right: []const u8, bits: u8) Refused!Pair {
     if (lw != rw or lh != rh) return msg.refuse("the two pictures are {d}x{d} and {d}x{d}; they must match, nothing is resized", .{ lw, lh, rw, rh });
     const w: usize = lw;
-    var p: Pair = .{ .a = a, .eye_w = lw, .h = lh };
-    p.rgba = a.alloc(u8, w * 2 * lh * 4) catch return msg.oom("the picture");
+    const px: usize = if (bits == 16) 8 else 4; // bytes of a pixel
+    var p: Pair = .{ .a = a, .eye_w = lw, .h = lh, .bits = bits };
+    p.rgba = a.alloc(u8, w * 2 * lh * px) catch return msg.oom("the picture");
     for (0..lh) |y| {
-        @memcpy(p.rgba[y * 2 * w * 4 ..][0 .. w * 4], left[y * w * 4 ..][0 .. w * 4]);
-        @memcpy(p.rgba[(y * 2 * w + w) * 4 ..][0 .. w * 4], right[y * w * 4 ..][0 .. w * 4]);
+        @memcpy(p.rgba[y * 2 * w * px ..][0 .. w * px], left[y * w * px ..][0 .. w * px]);
+        @memcpy(p.rgba[(y * 2 * w + w) * px ..][0 .. w * px], right[y * w * px ..][0 .. w * px]);
     }
     return p;
 }
@@ -224,7 +313,7 @@ pub fn packJob(a: Alloc, j: Job, first: []const u8, second: []const u8) Refused!
     return out;
 }
 
-fn packOf(d: *const kfile.Doc, net: *const graph.Net, id: u32, comptime missing: []const u8) Refused![]u8 {
+pub fn packOf(d: *const kfile.Doc, net: *const graph.Net, id: u32, comptime missing: []const u8) Refused![]u8 {
     const i = (if (id == 0) null else d.indexOfId(id)) orelse return msg.refuse(missing, .{});
     var f = try graph.collect(d, net, @intCast(i));
     defer f.deinit();
@@ -275,7 +364,7 @@ pub fn isJob(b: []const u8) bool {
     return b.len >= 4 and std.mem.eql(u8, b[0..4], job_magic);
 }
 
-fn drawOne(a: Alloc, bytes: []const u8, lim: render.Limits, apart: bool) Refused!render.Picture {
+pub fn drawOne(a: Alloc, bytes: []const u8, lim: render.Limits, apart: bool) Refused!render.Picture {
     var f = try stg.parse(a, bytes);
     defer f.deinit();
     return if (apart) render.drawApart(a, &f, lim) else render.draw(a, &f, lim);
@@ -303,13 +392,14 @@ pub fn drawJob(a: Alloc, b: []const u8, lim: render.Limits, apart: bool) Refused
     if (l2 != 0 and !(way == 1 and is_luma)) two = try drawOne(a, b[job_head + l1 ..], lim, apart);
     var p: Pair = undefined;
     if (way == 2) {
-        p = try sideBySide(a, one.w, one.h, one.rgba, two.w, two.h, two.rgba);
+        p = try sideBySideBits(a, one.w, one.h, one.rgba, two.w, two.h, two.rgba, lim.bits);
     } else {
         const d: Depth = .{ .sunk = @bitCast(get(b, 3)), .pop = @bitCast(get(b, 4)), .black = @floatFromInt(get(b, 5) & 0xff), .surface = @floatFromInt(get(b, 6) & 0xff), .white = @floatFromInt(get(b, 7) & 0xff) };
         try @import("journal.zig").checkDepth(.{ d.sunk, d.pop, d.black, d.surface, d.white });
         if (two.rgba.len != 0 and (two.w != one.w or two.h != one.h))
             return msg.refuse("the two pictures are {d}x{d} and {d}x{d}; they must match, nothing is resized", .{ one.w, one.h, two.w, two.h });
-        p = try fromRelief(a, one.w, one.h, one.rgba, if (two.rgba.len != 0) two.rgba else null, d, get(b, 2) & 2 != 0, get(b, 8));
+        const rel: ?[]const u8 = if (two.rgba.len != 0) two.rgba else null;
+        p = if (lim.bits == 16) try fromRelief16(a, one.w, one.h, one.rgba, rel, d, get(b, 2) & 2 != 0, get(b, 8)) else try fromRelief(a, one.w, one.h, one.rgba, rel, d, get(b, 2) & 2 != 0, get(b, 8));
     }
     p.ops = one.ops + two.ops;
     p.text_handed_on = one.text_handed_on + two.text_handed_on;
@@ -345,17 +435,52 @@ pub fn pnsPadding(eye_w: u32) u32 {
 /// eye's picture on the left). `sbs` is 2 * eye_w by h, RGBA. The data is stored, not compressed: every byte of
 /// the picture, readable everywhere.
 pub fn pns(a: Alloc, eye_w: u32, h: u32, sbs: []const u8) Refused![]u8 {
-    if (eye_w == 0 or h == 0 or sbs.len != @as(usize, eye_w) * 2 * h * 4) return msg.refuse("the stereo drawing was asked for with values that do not fit", .{});
+    return pnsBits(a, eye_w, h, sbs, 8);
+}
+
+/// The same at 8 or 16 bits a channel (at 16: two bytes a sample, the low byte first, as the pictures are handed
+/// out). A picture of 16 bits says in sBIT that fifteen of them are significant: werkkzeug's operators hold
+/// fifteen bits a channel while a texture is made (PNG, third edition, 11.3.2.4).
+pub fn pnsBits(a: Alloc, eye_w: u32, h: u32, sbs: []const u8, bits: u8) Refused![]u8 {
+    const px: usize = if (bits == 16) 8 else 4;
+    if (eye_w == 0 or h == 0 or (bits != 8 and bits != 16) or sbs.len != @as(usize, eye_w) * 2 * h * px) return msg.refuse("the stereo drawing was asked for with values that do not fit", .{});
     const pad: usize = pnsPadding(eye_w);
     const e: usize = eye_w;
     const w = 2 * e + pad;
-    const row = w * 4 + 1;
+    const row = w * px + 1;
     const raw = a.alloc(u8, row * h) catch return msg.oom("the picture");
     defer a.free(raw);
     @memset(raw, 0);
     for (0..h) |y| {
-        @memcpy(raw[y * row + 1 ..][0 .. e * 4], sbs[y * 2 * e * 4 ..][0 .. e * 4]);
-        @memcpy(raw[y * row + 1 + (e + pad) * 4 ..][0 .. e * 4], sbs[(y * 2 * e + e) * 4 ..][0 .. e * 4]);
+        @memcpy(raw[y * row + 1 ..][0 .. e * px], sbs[y * 2 * e * px ..][0 .. e * px]);
+        @memcpy(raw[y * row + 1 + (e + pad) * px ..][0 .. e * px], sbs[(y * 2 * e + e) * px ..][0 .. e * px]);
+    }
+    return pngOf(a, w, h, raw, bits, true);
+}
+
+/// One picture (not a pair) as a PNG of 8 or 16 bits a channel.
+pub fn pngBits(a: Alloc, w: u32, h: u32, rgba: []const u8, bits: u8) Refused![]u8 {
+    const px: usize = if (bits == 16) 8 else 4;
+    if (w == 0 or h == 0 or (bits != 8 and bits != 16) or rgba.len != @as(usize, w) * h * px) return msg.refuse("the picture was asked for with values that do not fit", .{});
+    const row = @as(usize, w) * px + 1;
+    const raw = a.alloc(u8, row * h) catch return msg.oom("the picture");
+    defer a.free(raw);
+    for (0..h) |y| {
+        raw[y * row] = 0;
+        @memcpy(raw[y * row + 1 ..][0 .. row - 1], rgba[y * (row - 1) ..][0 .. row - 1]);
+    }
+    return pngOf(a, w, h, raw, bits, false);
+}
+
+/// `raw` holds the rows, each after its filter byte; sixteen-bit samples in it are low byte first and are turned
+/// to PNG's order (the high byte first) here.
+fn pngOf(a: Alloc, w: usize, h: u32, raw: []u8, bits: u8, ster: bool) Refused![]u8 {
+    if (bits == 16) {
+        const row = w * 8 + 1;
+        for (0..h) |y| {
+            var i: usize = y * row + 1;
+            while (i < (y + 1) * row) : (i += 2) std.mem.swap(u8, &raw[i], &raw[i + 1]);
+        }
     }
     var o: std.ArrayList(u8) = .empty;
     errdefer o.deinit(a);
@@ -363,13 +488,15 @@ pub fn pns(a: Alloc, eye_w: u32, h: u32, sbs: []const u8) Refused![]u8 {
     var ihdr: [13]u8 = undefined;
     std.mem.writeInt(u32, ihdr[0..4], @intCast(w), .big);
     std.mem.writeInt(u32, ihdr[4..8], h, .big);
-    ihdr[8] = 8;
+    ihdr[8] = bits;
     ihdr[9] = 6;
     ihdr[10] = 0;
     ihdr[11] = 0;
     ihdr[12] = 0;
     try chunk(&o, a, "IHDR", &ihdr);
-    try chunk(&o, a, "sTER", &[_]u8{1});
+    // sTER right after the header, as the 8-bit pictures have it; then the significant bits
+    if (ster) try chunk(&o, a, "sTER", &[_]u8{1});
+    if (bits == 16) try chunk(&o, a, "sBIT", &[_]u8{ 15, 15, 15, 15 });
     var z: std.ArrayList(u8) = .empty;
     defer z.deinit(a);
     z.ensureTotalCapacity(a, raw.len + raw.len / 65535 * 5 + 16) catch return msg.oom("the picture");
@@ -393,7 +520,19 @@ pub fn pns(a: Alloc, eye_w: u32, h: u32, sbs: []const u8) Refused![]u8 {
     return o.toOwnedSlice(a) catch return msg.oom("the picture");
 }
 
-pub const PnsInfo = struct { eye_w: u32, h: u32, mode: u8 };
+pub const PnsInfo = struct {
+    eye_w: u32,
+    h: u32,
+    mode: u8,
+    /// the bits of a sample (8 or 16), and how many of them the file says are significant (sBIT; 0: not said)
+    bits: u8 = 8,
+    significant: u8 = 0,
+    /// Read from the samples themselves, where the data is stored as this program writes it (0 otherwise): how
+    /// many different values the red channel takes in the left eye, and how many sixteen-bit samples of the whole
+    /// picture are not an eight-bit value repeated in both bytes.
+    red_levels: u32 = 0,
+    beyond_eight: u64 = 0,
+};
 
 /// Read a PNG's chunks as a file's reader must: the signature, every chunk's checksum, IHDR first, sTER right
 /// after it and before the picture's data, IEND last. Says what the mark says: the mode and each eye's size.
@@ -406,6 +545,11 @@ pub fn pnsCheck(b: []const u8) Refused!PnsInfo {
     var mode: ?u8 = null;
     var seen_data = false;
     var ended = false;
+    var bits: u8 = 8;
+    var colour: u8 = 6;
+    var significant: u8 = 0;
+    var idat: []const u8 = &.{};
+    var idats: u32 = 0;
     while (p < b.len) : (n += 1) {
         if (ended or b.len - p < 12) return msg.refuse("the file is not a whole PNG: a part of it is missing, damaged or out of place", .{});
         const len: usize = std.mem.readInt(u32, b[p..][0..4], .big);
@@ -420,11 +564,18 @@ pub fn pnsCheck(b: []const u8) Refused!PnsInfo {
             if (!std.mem.eql(u8, kind, "IHDR") or len != 13) return msg.refuse("the file is not a whole PNG: a part of it is missing, damaged or out of place", .{});
             w = std.mem.readInt(u32, data[0..4], .big);
             h = std.mem.readInt(u32, data[4..8], .big);
+            bits = data[8];
+            colour = data[9];
+        } else if (std.mem.eql(u8, kind, "sBIT")) {
+            if (seen_data or len == 0 or data[0] == 0 or data[0] > bits) return msg.refuse("the PNG's significant bits (sBIT) are not as the specification asks", .{});
+            significant = data[0];
         } else if (std.mem.eql(u8, kind, "sTER")) {
             if (seen_data or len != 1 or data[0] > 1 or mode != null) return msg.refuse("the PNG's stereo mark (sTER) or its width is not as the specification asks", .{});
             mode = data[0];
         } else if (std.mem.eql(u8, kind, "IDAT")) {
             seen_data = true;
+            idat = data;
+            idats += 1;
         } else if (std.mem.eql(u8, kind, "IEND")) ended = true;
         p += 12 + len;
     }
@@ -434,5 +585,48 @@ pub fn pnsCheck(b: []const u8) Refused!PnsInfo {
     var e: u32 = (w + 1) / 2;
     while (e > 0 and 2 * e + pnsPadding(e) > w) e -= 1;
     if (e == 0 or 2 * e + pnsPadding(e) != w) return msg.refuse("the PNG's stereo mark (sTER) or its width is not as the specification asks", .{});
-    return .{ .eye_w = e, .h = h, .mode = m };
+    var info: PnsInfo = .{ .eye_w = e, .h = h, .mode = m, .bits = bits, .significant = significant };
+    // the samples, where the data is one IDAT of stored blocks (what this program writes) of an RGBA picture
+    const px: usize = if (bits == 16) 8 else 4;
+    const row = @as(usize, w) * px + 1;
+    if (idats == 1 and colour == 6 and (bits == 8 or bits == 16) and idat.len >= 6) {
+        var q: usize = 2;
+        var at: usize = 0; // how many bytes of the rows were passed
+        var seen = [_]u8{0} ** 8192; // one bit for each value of the red channel
+        var stored = true;
+        while (q + 5 <= idat.len - 4) {
+            if (idat[q] & 6 != 0) {
+                stored = false;
+                break;
+            }
+            const last = idat[q] & 1 != 0;
+            const len: usize = std.mem.readInt(u16, idat[q + 1 ..][0..2], .little);
+            q += 5;
+            if (len > idat.len - 4 - q) return msg.refuse("the file is not a whole PNG: a part of it is missing, damaged or out of place", .{});
+            for (idat[q .. q + len]) |byte| {
+                const col = at % row;
+                if (col != 0) {
+                    const k = col - 1; // the byte's place in its row
+                    const sample = k / (px / 4); // which sample of the row
+                    if (bits == 16) {
+                        if (k % 2 == 0) hold = byte else {
+                            if (hold != byte) info.beyond_eight += 1;
+                            if (sample % 4 == 0 and sample / 4 < e) {
+                                const v = (@as(u16, hold) << 8) | byte;
+                                seen[v >> 3] |= @as(u8, 1) << @intCast(v & 7);
+                            }
+                        }
+                    } else if (sample % 4 == 0 and sample / 4 < e) seen[byte >> 3] |= @as(u8, 1) << @intCast(byte & 7);
+                }
+                at += 1;
+            }
+            q += len;
+            if (last) break;
+        }
+        if (stored) {
+            for (seen) |x| info.red_levels += @popCount(x);
+        } else info.beyond_eight = 0;
+    }
+    return info;
 }
+var hold: u8 = 0;

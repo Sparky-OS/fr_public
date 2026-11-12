@@ -230,15 +230,15 @@ check("2025-11-25: a notification gets no answer (the next line is the ping's)",
 r = s.rpc("tools/list")
 tools = r.get("result", {}).get("tools", [])
 names = [t["name"] for t in tools]
-check("tools/list: 28 tools, every name within the specification's characters, every input schema an object",
-      len(tools) == 28 and len(set(names)) == 28 and all(re.fullmatch(r"[A-Za-z0-9_.-]{1,128}", n) for n in names) and all(t["inputSchema"].get("type") == "object" and isinstance(t.get("description"), str) for t in tools), " ".join(names))
+check("tools/list: 30 tools, every name within the specification's characters, every input schema an object",
+      len(tools) == 30 and len(set(names)) == 30 and all(re.fullmatch(r"[A-Za-z0-9_.-]{1,128}", n) for n in names) and all(t["inputSchema"].get("type") == "object" and isinstance(t.get("description"), str) for t in tools), " ".join(names))
 check("tools/list: no tool saves, chooses the partner mode, or answers a suggestion",
       not any(re.search(r"save|mode|take|drop|accept|redo", n) for n in names))
 classes_wz = [l.split(" ", 1)[1].split(":")[0] for l in wz("classes").stdout.decode("latin-1").splitlines()[1:] if re.match(r"0x[0-9a-f]+ ", l)]
 enum = [t for t in tools if t["name"] == "add_operator"][0]["inputSchema"]["properties"]["class"]["enum"]
-check("tools/list: add_operator's class list is the operator table (227 names, the ones `wz classes` prints: werkkzeug3's 218 and the nine modern operators)", len(enum) == 227 and enum == classes_wz, "%d and %d" % (len(enum), len(classes_wz)))
+check("tools/list: add_operator's class list is the operator table (265 names, the ones `wz classes` prints: werkkzeug3's 218, the 17 modern operators and the 30 of pull request #108)", len(enum) == 265 and enum == classes_wz, "%d and %d" % (len(enum), len(classes_wz)))
 check("tools/list: reading tools are marked read-only, changing tools are not",
-      all(t["annotations"]["readOnlyHint"] == (t["name"] in ("project_info", "list_pages", "list_operators", "read_operator", "list_textures", "list_classes", "describe_class", "draw_texture", "export_texture", "export_project_text", "journal", "read_stereo", "draw_stereo")) for t in tools))
+      all(t["annotations"]["readOnlyHint"] == (t["name"] in ("project_info", "list_pages", "list_operators", "read_operator", "list_textures", "list_classes", "describe_class", "draw_texture", "export_texture", "export_project_text", "journal", "read_stereo", "draw_stereo", "draw_material")) for t in tools))
 r = s.rpc("tools/list", {"cursor": "abc"})
 check("tools/list: a cursor that was never given is refused, -32602", r.get("error", {}).get("code") == -32602)
 s2 = Server(settings())
@@ -294,7 +294,7 @@ check("2026-07-28: server/discover without any initialize: versions, capabilitie
       res.get("resultType") == "complete" and res.get("supportedVersions") == [MODERN] and res.get("capabilities") == {"tools": {"listChanged": False}} and res.get("_meta", {}).get(SI, {}).get("name") == "stereo-werkkzeug" and isinstance(res.get("ttlMs"), int) and res.get("cacheScope") in ("public", "private"), res.get("supportedVersions"))
 r = m.rpc("tools/list", modern=meta)
 res = r.get("result", {})
-check("2026-07-28: tools/list is the same 28 tools, a complete result with cache hints",
+check("2026-07-28: tools/list is the same 30 tools, a complete result with cache hints",
       res.get("resultType") == "complete" and [t["name"] for t in res.get("tools", [])] == names and isinstance(res.get("ttlMs"), int) and res.get("cacheScope") == "private")
 r = m.rpc("tools/list", modern={PV: "1900-01-01", CC: {}})
 e = r.get("error", {})
@@ -374,7 +374,7 @@ for cl in all_classes:
     ns = [q["name"] for q in dc.get("parameters", [])]
     if len(set(ns)) != len(ns) or sorted(ns) != sorted(dc.get("values_schema", {}).get("properties", {})) or "" in ns:
         wrong.append(cl["class"])
-check("describe_class: all 227 classes: every parameter name is one line of the panel, and the schema names the same", len(all_classes) == 227 and not wrong and not t.bad_lines, wrong or t.bad_lines)
+check("describe_class: all 265 classes: every parameter name is one line of the panel, and the schema names the same", len(all_classes) == 265 and not wrong and not t.bad_lines, wrong or t.bad_lines)
 blur = t.data("describe_class", {"class": "Blur"})
 passes = [q for q in blur["parameters"] if q["name"] == "Passes"]
 check("describe_class: a label the panel has twice for one word (Blur's Passes) is one parameter, and the second line is said", len(passes) == 1 and passes[0].get("further_panel_lines_for_the_same_words") == 1, passes)
@@ -526,6 +526,60 @@ d3 = s.data("draw_stereo", {"picture": "none"})
 check("stereo: a pair is each operator's own picture side by side, no parallax worked out", d3.get("parallax_behind_px") == 0 and d3.get("eye_width") == d.get("eye_width"), d3)
 undone = [s.data("undo").get("outcome") for _ in range(2)]
 check("stereo: both steps undone, the project's bytes are the original's and it is not stereo", undone == ["undone"] * 2 and project_sha(s) == ORIGINAL and s.data("read_stereo").get("kind") == "none", undone)
+
+# the material view: the texture on an object, a real 3D scene drawn with two cameras
+time.sleep(10.5)  # the server takes 120 calls in ten seconds; this part starts with a fresh count
+r = s.call("draw_material", {"texture": tex, "shape": "sphere", "eye_width": 256})
+d = r.get("structuredContent", {})
+image = [c for c in r.get("content", []) if c.get("type") == "image"]
+png = base64.b64decode(image[0]["data"]) if image else b""
+sc = d.get("scene", {})
+want_front = sc.get("cameras_apart", 0) * (sc.get("camera_distance", 0) / (sc.get("camera_distance", 1) - sc.get("sphere_radius", 0)) - 1) * 256 / (2 * sc.get("window_half_height", 1))
+check("material: the texture on a sphere comes back as the two eyes side by side in a PNG with sTER, with the scene's numbers; the sphere's nearest point lies where those numbers put it (%.3f px in front)" % want_front,
+      d.get("cameras") == 2 and d.get("eye_width") == 256 and d.get("eye_height") == 256 and png[:8] == b"\x89PNG\r\n\x1a\n" and png[37:41] == b"sTER" and "parallel" in sc.get("axes", "")
+      and abs(d.get("parallax_front_px", 0) - want_front) < 0.01 and d.get("parallax_behind_px", 0) > 0, (d, png[33:42]))
+d1 = s.data("draw_material", {"texture": tex, "shape": "sphere", "eye_width": 256, "one_camera": True, "picture": "none"})
+check("material: with one camera the two halves are one picture and nothing lies in front or behind", d1.get("cameras") == 1 and d1.get("parallax_front_px") == 0 and d1.get("parallax_behind_px") == 0 and d1.get("sha256") != d.get("sha256"), d1)
+dc = s.data("draw_material", {"texture": tex, "shape": "cube", "eye_width": 256, "picture": "none"})
+check("material: a cube is another picture, nearer than the sphere at its nearest corner", dc.get("shape") == "cube" and dc.get("sha256") != d.get("sha256") and dc.get("parallax_front_px", 0) > d.get("parallax_front_px", 0), dc)
+say = s.refusal("draw_material", {"texture": tex, "shape": "torus"})
+check("material: a shape it does not have is said with the shapes it has", "\"sphere\", \"plane\" or \"cube\"" in say, say)
+say = s.refusal("draw_material", {"texture": tex, "relief": 0.9})
+check("material: a relief deeper than half the radius is refused with the core's sentence", "outside 0..0.5" in say, say)
+check("material: drawing changed nothing", project_sha(s) == ORIGINAL)
+
+# the pictures' depth: 8 bits unless set, a journalled step, and the drawings then keep 16 bits
+info = s.data("project_info")
+r8 = s.data("draw_texture", {"texture": tex, "picture": "none"})
+r = s.data("set_picture_depth", {"bits": 16, "why": "a height picture needs the fine steps"})
+info16 = s.data("project_info")
+r16 = s.call("draw_texture", {"texture": tex})
+d16 = r16.get("structuredContent", {})
+image = [c for c in r16.get("content", []) if c.get("type") == "image"]
+png = base64.b64decode(image[0]["data"]) if image else b""
+check("depth: the project starts at 8 bits a channel; set to 16 in one applied step, the drawing is a PNG of 16 bits whose sBIT says 15 are significant, and its checksum is another",
+      info.get("bits_per_channel") == 8 and r8.get("bits_per_channel") == 8 and r.get("outcome") == "applied" and info16.get("bits_per_channel") == 16 and d16.get("bits_per_channel") == 16
+      and png[24:25] == b"\x10" and png[37:41] == b"sBIT" and png[41:45] == b"\x0f\x0f\x0f\x0f" and d16.get("sha256") != r8.get("sha256"), (info.get("bits_per_channel"), r, d16, png[16:45]))
+dm = s.call("draw_material", {"texture": tex, "eye_width": 64})
+image = [c for c in dm.get("content", []) if c.get("type") == "image"]
+png = base64.b64decode(image[0]["data"]) if image else b""
+check("depth: the material view of a 16-bit project is a stereo PNG of 16 bits: sTER right after the header, then sBIT", dm.get("structuredContent", {}).get("bits_per_channel") == 16 and png[24:25] == b"\x10" and png[37:41] == b"sTER" and png[50:54] == b"sBIT", png[16:60])
+say = s.refusal("set_picture_depth", {"bits": 12})
+check("depth: a depth it does not have is said", "8 or 16" in say, say)
+check("depth: the step undone, the project's bytes are the original's", s.data("undo").get("outcome") == "undone" and project_sha(s) == ORIGINAL and s.data("project_info").get("bits_per_channel") == 8)
+
+# what a partner may ask of a fit is checked before anything runs
+time.sleep(10.5)
+say = s.refusal("fit_picture", {"picture": "chosen", "procedures": "5"})
+check("fit_picture: a count of procedures it does not have is said with the counts it has", "\"4x2\"" in say and "\"16\"" in say, say)
+say = s.refusal("fit_picture", {"picture": "chosen", "procedures": "4", "under": "4"})
+check("fit_picture: a result is not laid over itself", "another count" in say, say)
+say = s.refusal("fit_picture", {"picture": "chosen", "laid_by": "height"})
+check("fit_picture: how a result is laid needs a result underneath", "need \"under\"" in say, say)
+say = s.refusal("fit_picture", {"picture": "chosen", "ask_for": ["bevel", "rm -rf"]})
+check("fit_picture: what is asked of the fitter is one of its own words, nothing else", "\"bevel\"" in say and "rm" not in say, say)
+say = s.refusal("fit_picture", {"picture": "chosen", "procedures": "16", "under": "1", "laid_by": "height", "seam": "keep", "bands": "7", "ask_for": ["bevel"]})
+check("fit_picture: a whole and valid request still needs the person's window", "works in the person's editor" in say, say)
 s.close()
 
 # ---- 6. suggest only ------------------------------------------------------------------------------------------------

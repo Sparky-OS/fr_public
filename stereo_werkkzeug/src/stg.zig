@@ -27,9 +27,21 @@ const any_inputs = 0xff;
 
 /// i a whole number, f a decimal, c a colour; `class` is werkkzeug3's class id (0x03, Nop, for Pass).
 const Entry = struct { name: []const u8, pack: []const u8, inputs: u8, class: u32 };
-/// The stereo texture module's table, then the modern operators (src/modern.zig) with numbers after it: a graph
-/// without a modern operator packs to the bytes that module packs.
-pub const entries = module_entries ++ modernEntries();
+/// The stereo texture module's table, then the modern operators (src/modern.zig) and the ones of pull request
+/// #108 (src/extra.zig) with numbers after it: a graph without them packs to the bytes that module packs.
+pub const entries = module_entries ++ modernEntries() ++ extraEntries();
+
+fn extraEntries() [table.extra.count]Entry {
+    comptime {
+        @setEvalBranchQuota(400000);
+        var out: [table.extra.count]Entry = undefined;
+        for (0..table.extra.count) |k| {
+            const cls = table.byId(table.extra.base + k).?;
+            out[k] = .{ .name = cls.name, .pack = cls.packing, .inputs = if (cls.min_inputs == cls.max_inputs) @intCast(cls.min_inputs) else any_inputs, .class = cls.id };
+        }
+        return out;
+    }
+}
 
 fn modernEntries() [modern.count]Entry {
     comptime {
@@ -310,7 +322,10 @@ pub fn parseText(a: Alloc, text: []const u8) Refused!Flat {
         const e = byName(tok[1]) orelse return msg.refuse("line {d}: {s}: there is no operator {s}", .{ line_no, tok[0], tok[1] });
         const info = entries[e];
         const vals = tok[3..nt];
-        if (vals.len != info.pack.len) return msg.refuse("line {d}: {s} {s}: {d} values, the operator takes {d}", .{ line_no, tok[0], tok[1], vals.len, info.pack.len });
+        // an earlier version of a modern operator holds fewer words than its table has today
+        const earlier = modern.isModern(info.class) and vals.len >= 1 and vals.len < info.pack.len and
+            vals.len == modern.wordsAt(info.class, std.fmt.parseInt(u32, vals[0], 10) catch 0);
+        if (vals.len != info.pack.len and !earlier) return msg.refuse("line {d}: {s} {s}: {d} values, the operator takes {d}", .{ line_no, tok[0], tok[1], vals.len, info.pack.len });
         if (tok[0].len >= name_len) return msg.refuse("line {d}: the name {s} is longer than {d} letters", .{ line_no, tok[0], name_len - 1 });
         if (find(names[0..n], tok[0]) != null) return msg.refuse("line {d}: the name {s} is used twice", .{ line_no, tok[0] });
         var ins: [max_inputs]u32 = undefined;

@@ -91,5 +91,38 @@ head -c 8 "$T/gnu.raw" > "$T/flipped.raw"; tail -c +9 "$T/gnu.raw" | tr '\000-\3
 got=$(tail -c +9 "$T/flipped.raw" | sha256sum | cut -d' ' -f1)
 [ -s "$T/flipped.raw" ] && [ "$got" != "$want" ] && ok "control: a changed picture does not have the reference's checksum" || bad "control: a changed picture passed"
 
+# 7. the operators added since: the fitter's Quad, Grid and Stack on its own procedures (tests/reference/fit2e, the
+#    checksums of the fitter's own drawings), the 30 operators of fr_public pull request #108 (tests/reference/extra)
+#    and this tree's own (tests/reference/own): every build draws each to the bytes of tests/reference/m8-operators.tsv
+table8() { # table8 OUT COMMAND...: NAME, tab, SHA-256 of the picture's bytes, for every graph, as COMMAND draws it
+  o=$1; shift; : > "$o"
+  for f in "$REF"/fit2e/*.script; do
+    "$@" place new "$T/t8.k" "p=$f" > /dev/null 2>&1 && "$@" draw "$T/t8.k" p "$T/t8.raw" --seconds 3000 > /dev/null 2>&1
+    printf 'fit2e/%s\t%s\n' "$(basename "$f" .script)" "$(tail -c +9 "$T/t8.raw" 2>/dev/null | sha256sum | cut -d' ' -f1)" >> "$o"; rm -f "$T/t8.k" "$T/t8.raw"
+  done
+  for f in "$REF"/extra/*.txt "$REF"/own/*.txt; do
+    "$@" drawgraph "$f" "$T/t8.raw" --seconds 3000 > /dev/null 2>&1
+    printf '%s/%s\t%s\n' "$(basename "$(dirname "$f")")" "$(basename "$f" .txt)" "$(tail -c +9 "$T/t8.raw" 2>/dev/null | sha256sum | cut -d' ' -f1)" >> "$o"; rm -f "$T/t8.raw"
+  done
+}
+same8() { # same8 NAME TABLE
+  rows=$(grep -c . "$REF/m8-operators.tsv")
+  if cmp -s "$2" "$REF/m8-operators.tsv"; then ok "$1: $rows of $rows graphs of the added operators the same bytes as the reference"
+  else bad "$1: $(diff "$2" "$REF/m8-operators.tsv" | grep -c '^<') of $rows graphs differ from the reference, first: $(diff "$2" "$REF/m8-operators.tsv" | grep '^<' | head -n 1 | cut -f1)"; fi
+}
+if [ -n "${SWZ_WRITE_REFERENCE:-}" ]; then table8 "$REF/m8-operators.tsv" "$GNU/wz"; echo "wrote $REF/m8-operators.tsv from the glibc build"; fi
+table8 "$T/gnu8.tsv" "$GNU/wz"; same8 "glibc build" "$T/gnu8.tsv"
+table8 "$T/musl8.tsv" "$MUSL/wz"; same8 "musl build" "$T/musl8.tsv"
+n=0
+for d in $WASMS; do
+  n=$((n+1))
+  table8 "$T/wasm8-$n.tsv" "$WT" run --dir="$REF" --dir="$T" "$d/wz.wasm"; same8 "WebAssembly build $n ($(basename "$d"))" "$T/wasm8-$n.tsv"
+done
+miss=0
+for f in "$REF"/fit2e/*.sha256; do grep -q "^fit2e/$(basename "$f" .sha256)	$(cat "$f")\$" "$REF/m8-operators.tsv" || miss=$((miss+1)); done
+[ "$miss" = 0 ] && ok "the reference's rows for the fitter's procedures are the checksums of the fitter's own drawings (tests/reference/fit2e/*.sha256)" || bad "$miss rows of the reference are not the fitter's own checksums"
+sed 's/0/1/' "$T/gnu8.tsv" > "$T/changed8.tsv"
+cmp -s "$T/changed8.tsv" "$REF/m8-operators.tsv" && bad "control: a changed table passed" || ok "control: a table with one changed checksum is not the reference"
+
 echo "$pass steps passed, $fail failed"
 [ "$fail" = 0 ]
