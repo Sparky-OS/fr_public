@@ -305,6 +305,13 @@ else pass=$((pass+1)); echo "ok    (no python3 here: the material view's predict
 "$B/wz" material "$T/ramp.txt" "$T/m16.pns" --png --bits 16 --size 256 --shape cube > "$T/out" 2>&1 && "$B/wz" pnscheck "$T/m16.pns" > "$T/chk" 2>&1
 if grep -q "each eye 256x256" "$T/chk" && grep -q "16 bits a sample, 15 of them significant" "$T/chk" && grep -q "two cameras, full side by side, the left eye first" "$T/out"; then pass=$((pass+1)); echo "ok    the material view as a stereo PNG of 16 bits: $(sed 's/.*: a PNG/a PNG/' "$T/chk" | cut -c1-200)"
 else fail=$((fail+1)); echo "FAIL  the material view at 16 bits: $(cat "$T/out" "$T/chk" | tr '\n' '|' | cut -c1-400)"; fi
+# the relief of a modern procedure is its own height, which it holds in its alpha; brightness when asked for
+"$B/wz" material "$HERE/reference/own/Levels-gamma.txt" "$T/ma.raw" --size 128 > "$T/outa" 2>&1; "$B/wz" material "$HERE/reference/own/Levels-gamma.txt" "$T/mb.raw" --size 128 --relief-from brightness > "$T/outb" 2>&1
+if grep -q "the relief from the picture's alpha" "$T/outa" && grep -q "the relief from the picture's brightness" "$T/outb" && [ -s "$T/ma.raw" ] && ! cmp -s "$T/ma.raw" "$T/mb.raw"; then pass=$((pass+1)); echo "ok    the material view reads a modern procedure's relief from its own height (its alpha), and from its brightness when asked: two different pictures"
+else fail=$((fail+1)); echo "FAIL  the material view's relief: $(cat "$T/outa" "$T/outb" | tr '\n' '|' | cut -c1-400)"; fi
+printf 'v Flat - 8 8 #ffb08040\n' > "$T/flat.txt"
+"$B/wz" material "$T/flat.txt" "$T/mf.raw" --size 64 > "$T/outf" 2>&1
+if grep -q "the relief from the picture's brightness" "$T/outf"; then pass=$((pass+1)); echo "ok    a werkkzeug3 texture has no height of its own: the material view reads its brightness, and says so"; else fail=$((fail+1)); echo "FAIL  the material view of a werkkzeug3 texture: $(cat "$T/outf")"; fi
 "$B/wz" material "$T/ramp.txt" "$T/x.pns" --shape torus > "$T/out" 2> "$T/err"
 if [ $? = 2 ] && grep -q -- "--shape is sphere, plane or cube" "$T/err"; then pass=$((pass+1)); echo "ok    refusal, a material view of a shape it does not have: $(cat "$T/err")"; else fail=$((fail+1)); echo "FAIL  --shape torus was not refused: $(cat "$T/err")"; fi
 

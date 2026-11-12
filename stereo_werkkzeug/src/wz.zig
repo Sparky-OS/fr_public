@@ -16,6 +16,7 @@
 //!   wz material GRAPH OUT [options]    the texture on a lit sphere, plane or cube with its relief, drawn with two
 //!                                      cameras: --shape sphere|plane|cube, --size N (one eye's picture, 512),
 //!                                      --yaw T --pitch T (turns), --relief R (parts of the radius, 0.06), --repeats N,
+//!                                      --relief-from alpha|brightness (without a height line; a modern operator's is its alpha),
 //!                                      --quality 1|2, --flat (one camera), --png (a stereo PNG with sTER)
 //!   wz place FILE.k|new OUT.k NAME=SCRIPT... [--pair LEFT,RIGHT] [--photograph FILE]
 //!                                      lay procedures the fitter found on pages of their own (one step each, the page
@@ -185,6 +186,7 @@ const Opts = struct {
     control: bool = false,
     eye_width: u32 = 0,
     view: material.View = .{},
+    relief_from: u32 = 0,
     pair: []const u8 = "",
     photograph: []const u8 = "",
     rest: [8][]const u8 = undefined,
@@ -245,7 +247,7 @@ fn options(args: []const []const u8) ?Opts {
         } else if (std.mem.eql(u8, a, "--flat")) {
             o.view.two_cameras = false;
         } else if (std.mem.eql(u8, a, "--shape") or std.mem.eql(u8, a, "--size") or std.mem.eql(u8, a, "--yaw") or std.mem.eql(u8, a, "--pitch") or
-            std.mem.eql(u8, a, "--relief") or std.mem.eql(u8, a, "--repeats") or std.mem.eql(u8, a, "--quality"))
+            std.mem.eql(u8, a, "--relief") or std.mem.eql(u8, a, "--relief-from") or std.mem.eql(u8, a, "--repeats") or std.mem.eql(u8, a, "--quality"))
         {
             if (i + 1 >= args.len) {
                 err("{s} needs a value", .{a});
@@ -268,11 +270,13 @@ fn options(args: []const []const u8) ?Opts {
                 o.view.pitch = std.fmt.parseFloat(f32, v) catch std.math.nan(f32);
             } else if (std.mem.eql(u8, a, "--relief")) {
                 o.view.relief = std.fmt.parseFloat(f32, v) catch std.math.nan(f32);
+            } else if (std.mem.eql(u8, a, "--relief-from")) {
+                if (std.mem.eql(u8, v, "alpha")) o.relief_from = 2 else if (std.mem.eql(u8, v, "brightness")) o.relief_from = 1 else good = false;
             } else if (std.mem.eql(u8, a, "--repeats")) {
                 o.view.repeats = std.fmt.parseInt(u32, v, 10) catch 0;
             } else o.view.quality = std.fmt.parseInt(u32, v, 10) catch 0;
             if (!good) {
-                err("{s} {s}: --shape is sphere, plane or cube; --size is WIDTH or WIDTHxHEIGHT of one eye's picture", .{ a, v });
+                err("{s} {s}: --shape is sphere, plane or cube; --size is WIDTH or WIDTHxHEIGHT of one eye's picture; --relief-from is alpha or brightness", .{ a, v });
                 return null;
             }
         } else if (std.mem.eql(u8, a, "--bits")) {
@@ -1165,6 +1169,8 @@ fn run(args: []const []const u8) u8 {
             view.black = f.depth[2];
             view.surface = f.depth[3];
         }
+        // without a height line: the picture's own height. A modern operator holds it in its alpha; --relief-from says otherwise
+        view.relief_alpha = two.len == 0 and f.height == stg.height_none and (o.relief_from == 2 or (o.relief_from == 0 and table.modern.isModern(f.nodes.items[f.top].class)));
         const job = material.packJob(alloc, view, two.len == 0, one, two) catch return refused();
         defer alloc.free(job);
         var pr = material.drawJob(alloc, job, o.lim, o.apart) catch return refused();
@@ -1183,7 +1189,7 @@ fn run(args: []const []const u8) u8 {
             err("cannot write {s}", .{a[1]});
             return 1;
         }
-        out("drew the material view of {s} on a {s}: {s}, each eye {d}x{d}; the object's nearest point {d:.2} px in front of the screen, the wall {d:.2} px behind", .{ a[0], @tagName(view.shape), if (view.two_cameras) "two cameras, full side by side, the left eye first" else "one camera, the two halves the same picture", pr.eye_w, pr.h, pr.pop_px, pr.sunk_px });
+        out("drew the material view of {s} on a {s}: {s}, each eye {d}x{d}; the relief from {s}; the object's nearest point {d:.2} px in front of the screen, the wall {d:.2} px behind", .{ a[0], @tagName(view.shape), if (view.two_cameras) "two cameras, full side by side, the left eye first" else "one camera, the two halves the same picture", pr.eye_w, pr.h, if (two.len != 0) "the graph's height picture" else if (view.relief_alpha) "the picture's alpha" else "the picture's brightness", pr.pop_px, pr.sunk_px });
         return 0;
     }
     if (is(cmd, "stereo") or is(cmd, "stereograph")) {

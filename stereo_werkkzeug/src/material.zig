@@ -58,6 +58,9 @@ pub const View = struct {
     /// the heights (0 to 255) that are the deepest point and the surface
     black: f32 = 0,
     surface: f32 = 255,
+    /// Where no relief picture is named: true reads the height from the picture's own alpha (the modern operators
+    /// hold their height there), false from its brightness.
+    relief_alpha: bool = false,
     /// how often the texture repeats across a face (the sphere: twice that around)
     repeats: u32 = 1,
     /// 1: one ray a pixel; 2: four rays a pixel, their mean
@@ -342,9 +345,10 @@ pub fn draw(a: Alloc, lit: *const render.Picture, relief: ?*const render.Picture
     const depth = a.alloc(f32, n) catch return msg.oom("the picture");
     defer a.free(depth);
     const st: Tex = .{ .w = src.w, .h = src.h, .px = src.rgba, .bits = src.bits, .depth = depth };
+    const from_alpha = relief == null and v.relief_alpha;
     for (0..n) |i| {
-        // the brightness on the scale of 0 to 255, with the weights of the stereo step
-        const hv = (st.at(i, 0) * 77 + st.at(i, 1) * 150 + st.at(i, 2) * 29) / 256.0 * 255.0;
+        // the height on the scale of 0 to 255: the picture's alpha, or its brightness with the weights of the stereo step
+        const hv = if (from_alpha) st.at(i, 3) * 255.0 else (st.at(i, 0) * 77 + st.at(i, 1) * 150 + st.at(i, 2) * 29) / 256.0 * 255.0;
         depth[i] = std.math.clamp((v.surface - hv) / (v.surface - v.black), 0, 1);
     }
     const yaw = modern.ops.c.sincosTurns(v.yaw);
@@ -400,7 +404,8 @@ pub fn draw(a: Alloc, lit: *const render.Picture, relief: ?*const render.Picture
 }
 
 // ---- a job: what a drawing process needs to draw the material view ------------------------------------------------
-// "SWM1", the shape, flags (bit 0 the relief is the picture's brightness, bit 1 two cameras), the eye's width and
+// "SWM1", the shape, flags (bit 0 no relief picture: the height is the picture's own, bit 1 two cameras, bit 2 the
+// picture's own height is its alpha, else its brightness), the eye's width and
 // height, yaw, pitch and the relief's depth (single precision), the deepest and the surface level, the repeats, the
 // quality, the lengths of the two packed graphs (fourteen 32-bit words, least significant byte first), then the two
 // packed graphs: the picture, and the relief (absent with flag bit 0).
@@ -421,7 +426,7 @@ pub fn packJob(a: Alloc, v: View, luma: bool, first: []const u8, second: []const
         }
     }.f;
     put(out, 1, @intFromEnum(v.shape));
-    put(out, 2, @as(u32, @intFromBool(luma)) | (@as(u32, @intFromBool(v.two_cameras)) << 1));
+    put(out, 2, @as(u32, @intFromBool(luma)) | (@as(u32, @intFromBool(v.two_cameras)) << 1) | (@as(u32, @intFromBool(v.relief_alpha)) << 2));
     put(out, 3, v.eye_w);
     put(out, 4, v.h);
     put(out, 5, @bitCast(v.yaw));
@@ -439,10 +444,14 @@ pub fn packJob(a: Alloc, v: View, luma: bool, first: []const u8, second: []const
 }
 
 /// The job of the material view of one operator of a document. The relief is the document's own where the
-/// document is a picture with its relief and the operator is that picture; anywhere else it is the picture's own
-/// brightness.
-pub fn jobOfDoc(a: Alloc, d: *const @import("kfile.zig").Doc, net: *const @import("graph.zig").Net, id: u32, view: View) Refused![]u8 {
+/// document is a picture with its relief and the operator is that picture. Anywhere else it is the picture's own
+/// height: `view.relief_alpha` as the caller set it, or with `by_rule` the rule: a modern operator holds its
+/// height in its alpha, an operator of werkkzeug3 or of pull request #108 has none there, so its brightness is read.
+pub fn jobOfDoc(a: Alloc, d: *const @import("kfile.zig").Doc, net: *const @import("graph.zig").Net, id: u32, view: View, by_rule: bool) Refused![]u8 {
     var v = view;
+    if (by_rule) {
+        v.relief_alpha = if (d.indexOfId(id)) |i| modern.isModern(d.ops.items[i].class) else false;
+    }
     const one = try stereo.packOf(d, net, id, "the material view needs an operator of the document that is a picture");
     defer a.free(one);
     const st = d.stereo;
@@ -452,6 +461,7 @@ pub fn jobOfDoc(a: Alloc, d: *const @import("kfile.zig").Doc, net: *const @impor
     if (st.kind == .relief and st.first == id) {
         v.black = st.depth[2];
         v.surface = st.depth[3];
+        v.relief_alpha = false; // the document says what its relief is: its own brightness, or the operator named
         if (!st.luma and st.second != 0) {
             two = try stereo.packOf(d, net, st.second, "the stereo picture is not complete: no operator of the document is named as the relief");
             luma = false;
@@ -490,6 +500,7 @@ pub fn drawJob(a: Alloc, b: []const u8, lim: render.Limits, apart: bool) Refused
         .surface = @floatFromInt(get(b, 9) & 0xff),
         .repeats = get(b, 10),
         .quality = get(b, 11),
+        .relief_alpha = get(b, 2) & 4 != 0,
         .bits = lim.bits,
     };
     var p = try draw(a, &one, if (luma) null else &two, v);

@@ -984,11 +984,15 @@ pub const MaterialView = extern struct {
     repeats: u32,
     /// 1 one ray a pixel, 2 four
     quality: u32,
+    /// where the document names no relief for the picture: 0 by the rule (a modern operator's height is its alpha,
+    /// any other picture's is its brightness), 1 the picture's brightness, 2 its alpha
+    relief_from: u32 = 0,
 };
 
 fn viewOf(v: *const MaterialView) msg.Refused!material.View {
     if (v.shape > 2) return msg.refuse("the material view's shape is 0 (a sphere), 1 (a plane) or 2 (a cube), not {d}", .{v.shape});
-    return .{ .shape = @enumFromInt(v.shape), .two_cameras = v.two_cameras != 0, .eye_w = v.eye_width, .h = v.height, .yaw = v.yaw, .pitch = v.pitch, .relief = v.relief, .repeats = v.repeats, .quality = v.quality };
+    if (v.relief_from > 2) return msg.refuse("the material view's relief is read 0 (by the rule), 1 (from the picture's brightness) or 2 (from its alpha), not {d}", .{v.relief_from});
+    return .{ .shape = @enumFromInt(v.shape), .two_cameras = v.two_cameras != 0, .eye_w = v.eye_width, .h = v.height, .yaw = v.yaw, .pitch = v.pitch, .relief = v.relief, .repeats = v.repeats, .quality = v.quality, .relief_alpha = v.relief_from == 2 };
 }
 
 /// What a drawing process needs to draw the material view of operator `id` (swz_draw_stereo_job, swz-draw): the
@@ -997,7 +1001,7 @@ fn viewOf(v: *const MaterialView) msg.Refused!material.View {
 export fn swz_material_job(h: *Handle, id: u32, v: *const MaterialView, out: *?[*]u8, len: *usize) c_int {
     const view = viewOf(v) catch return 1;
     const net = h.connected() catch return 1;
-    const j = material.jobOfDoc(alloc, &h.s.doc, net, id, view) catch return 1;
+    const j = material.jobOfDoc(alloc, &h.s.doc, net, id, view, v.relief_from == 0) catch return 1;
     give(j, out, len);
     return 0;
 }

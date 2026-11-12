@@ -307,7 +307,7 @@ int swz_is_stereo_job(const uint8_t *bytes, size_t len);
  * lies in that plane has no parallax, what is nearer comes out in front of the screen, the wall behind lies
  * behind it. Each eye finds its own point of the relief along its own ray. The relief is the document's own
  * where the document is a picture with its relief and `id` is that picture; anywhere else it is the picture's
- * own brightness (black the deepest, white the surface). */
+ * own height (see relief_from): the deepest level is the deepest point, the highest the surface. */
 enum { SWZ_SHAPE_SPHERE = 0, SWZ_SHAPE_PLANE = 1, SWZ_SHAPE_CUBE = 2 };
 typedef struct {
   uint32_t shape;
@@ -317,6 +317,9 @@ typedef struct {
   float relief;           /* the deepest point of the relief below the surface, in parts of the object's radius, 0 to 0.5 */
   uint32_t repeats;       /* how often the texture repeats across a face (the sphere: twice that around), 1 to 16 */
   uint32_t quality;       /* 1: one ray a pixel. 2: four rays a pixel */
+  uint32_t relief_from;   /* where the document names no relief for the picture: 0 by the rule (a modern operator
+                             holds its height in its alpha; any other picture's height is its brightness), 1 the
+                             picture's brightness, 2 its alpha */
 } swz_material_t;
 /* The job a drawing process draws (swz_draw_stereo_job, swz-draw); the answer is a pair, the left eye first.
  * out->front_px and out->behind_px are the parallax of the object's nearest point and of the wall, in pixels. */

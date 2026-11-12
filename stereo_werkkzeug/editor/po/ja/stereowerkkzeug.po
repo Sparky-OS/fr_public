@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: stereowerkkzeug\n"
 "Report-Msgid-Bugs-To: https://github.com/Sparky-OS/sparky-stereo-os/issues\n"
-"POT-Creation-Date: 2026-11-12 00:04+0000\n"
+"POT-Creation-Date: 2026-11-12 00:41+0000\n"
 "PO-Revision-Date: 2026-11-11 12:00+0000\n"
 "Last-Translator: Daniel Campos Ramos\n"
 "Language-Team: Sparky Stereo OS\n"
@@ -279,7 +279,9 @@ msgstr "%1: %2 メガピクセルの画像はメモリ制限に収まりませ�
 msgid ""
 "%1: input %2 is %3 by %4 pixels and input 1 is %5 by %6; its inputs are "
 "pictures of one size"
-msgstr "%1: 入力 %2 は %3 × %4 ピクセル、入力 1 は %5 × %6 ピクセルです。入力は同じ大きさの画像でなければなりません"
+msgstr ""
+"%1: 入力 %2 は %3 × %4 ピクセル、入力 1 は %5 × %6 ピクセルです。入力は同じ大"
+"きさの画像でなければなりません"
 
 #, kde-format
 msgctxt "@info %1 an operator"
@@ -334,7 +336,9 @@ msgctxt "@info"
 msgid ""
 "16 bits a channel (the operators hold 15). This window shows 8; saved and "
 "exported pictures keep 16."
-msgstr "チャンネルあたり 16 ビット (オペレーターは 15 ビットを保持します)。このウィンドウは 8 ビットで表示します。保存や書き出しをした画像は 16 ビットを保ちます。"
+msgstr ""
+"チャンネルあたり 16 ビット (オペレーターは 15 ビットを保持します)。このウィン"
+"ドウは 8 ビットで表示します。保存や書き出しをした画像は 16 ビットを保ちます。"
 
 #, kde-format
 msgctxt "@option:radio show the two pictures pixel for pixel"
@@ -352,7 +356,10 @@ msgid ""
 "8 bits, as werkkzeug3's textures have, or 16. At 16 the drawings, the "
 "exported stereo pictures and what partners get keep the fifteen bits the "
 "operators hold; nothing is narrowed on the way."
-msgstr "werkkzeug3 のテクスチャと同じ 8 ビット、または 16 ビット。16 ビットでは、描画、書き出したステレオ画像、パートナーが受け取るものが、オペレーターの保持する 15 ビットを保ちます。途中で何も切り詰めません。"
+msgstr ""
+"werkkzeug3 のテクスチャと同じ 8 ビット、または 16 ビット。16 ビットでは、描"
+"画、書き出したステレオ画像、パートナーが受け取るものが、オペレーターの保持す"
+"る 15 ビットを保ちます。途中で何も切り詰めません。"
 
 #, kde-format
 msgctxt ""
@@ -612,7 +619,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "Another result of the same picture laid underneath: the result above lies "
 "over it, in the picture and in the relief."
-msgstr "同じ画像の別の結果を下に敷きます。上の結果が、画像でもレリーフでもその上に重なります。"
+msgstr ""
+"同じ画像の別の結果を下に敷きます。上の結果が、画像でもレリーフでもその上に重"
+"なります。"
 
 #, kde-format
 msgctxt "@item a step's state"
@@ -899,7 +908,11 @@ msgid ""
 "Exported “%1”: a stereo PNG of 16 bits a channel, the left eye first, each "
 "eye %2 × %3 pixels. It was read back: its stereo mark is in place and it "
 "says that 15 bits are significant, which is what the operators hold."
-msgstr "“%1” を書き出しました: チャンネルあたり 16 ビットのステレオ PNG、左目が先、各目 %2 × %3 ピクセル。読み戻して確認しました: ステレオのマークは正しい位置にあり、有効ビットは 15 と記されています。これはオペレーターが保持するビット数です。"
+msgstr ""
+"“%1” を書き出しました: チャンネルあたり 16 ビットのステレオ PNG、左目が先、各"
+"目 %2 × %3 ピクセル。読み戻して確認しました: ステレオのマークは正しい位置にあ"
+"り、有効ビットは 15 と記されています。これはオペレーターが保持するビット数で"
+"す。"
 
 #, kde-format
 msgctxt "@info %1 is a file, %2 and %3 a size"
@@ -1045,7 +1058,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "How many procedures the picture gets (one, four, eight or sixteen), a result "
 "laid underneath, and what the fitter is asked for."
-msgstr "画像に与えるプロシージャの数 (一つ、四つ、八つ、十六)、下に敷く結果、フィッターに求めるもの。"
+msgstr ""
+"画像に与えるプロシージャの数 (一つ、四つ、八つ、十六)、下に敷く結果、フィッ"
+"ターに求めるもの。"
 
 #, kde-format
 msgctxt "@info:tooltip"
@@ -1053,7 +1068,9 @@ msgid ""
 "How many procedures the picture gets. With more than one, the picture is cut "
 "into tiles and each tile is fitted as a picture of its own; the tiles' "
 "procedures are then laid together."
-msgstr "画像に与えるプロシージャの数。二つ以上の場合、画像をタイルに切り分け、各タイルを一枚の画像としてフィットし、タイルのプロシージャを一つに合わせます。"
+msgstr ""
+"画像に与えるプロシージャの数。二つ以上の場合、画像をタイルに切り分け、各タイ"
+"ルを一枚の画像としてフィットし、タイルのプロシージャを一つに合わせます。"
 
 #, kde-format
 msgctxt "@info %1 is the way of working"
@@ -1166,7 +1183,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "Layers the fitter leaves out when its own readings are too weak. Ask for one "
 "when your eye sees it in the picture."
-msgstr "フィッター自身の測定が弱いときに省かれる層です。画像の中に見えるときは求めてください。"
+msgstr ""
+"フィッター自身の測定が弱いときに省かれる層です。画像の中に見えるときは求めて"
+"ください。"
 
 #, kde-format
 msgctxt "@item:inlistbox which eye's picture and procedure are compared"
@@ -2045,7 +2064,9 @@ msgctxt "@info"
 msgid ""
 "The desktop takes no 16-bit picture here, so the 3D picture is handed over "
 "with 8 bits a channel."
-msgstr "このデスクトップは 16 ビットの画像を受け取らないため、3D 画像はチャンネルあたり 8 ビットで渡します。"
+msgstr ""
+"このデスクトップは 16 ビットの画像を受け取らないため、3D 画像はチャンネルあた"
+"り 8 ビットで渡します。"
 
 #, kde-format
 msgctxt "@info"
@@ -2504,7 +2525,10 @@ msgid ""
 "The texture itself, or the texture on a lit sphere, plane or cube with its "
 "relief. On an object the preview is a 3D scene: on a 3D screen each eye gets "
 "its own camera, and the object stands at the screen."
-msgstr "テクスチャそのもの、または光を当てた球、平面、立方体に貼ったテクスチャ (レリーフ付き)。物体の上では、プレビューは 3D シーンです。3D 画面ではそれぞれの目に専用のカメラがあり、物体は画面の位置に立ちます。"
+msgstr ""
+"テクスチャそのもの、または光を当てた球、平面、立方体に貼ったテクスチャ (レ"
+"リーフ付き)。物体の上では、プレビューは 3D シーンです。3D 画面ではそれぞれの"
+"目に専用のカメラがあり、物体は画面の位置に立ちます。"
 
 #, kde-format
 msgctxt "@info"
@@ -2735,7 +2759,11 @@ msgid ""
 "quarter gets a simple procedure of its own. Where four are not enough, "
 "eight, then sixteen. Results can also be laid over each other. Every choice "
 "starts as the fitter itself starts."
-msgstr "画像の細部が一つのプロシージャには細かすぎるときは、四つ与えます。四分の一ごとに簡単なプロシージャが一つずつ付きます。四つで足りなければ八つ、次に十六。結果を重ねることもできます。どの選択も、フィッター自身の初期状態から始まります。"
+msgstr ""
+"画像の細部が一つのプロシージャには細かすぎるときは、四つ与えます。四分の一ご"
+"とに簡単なプロシージャが一つずつ付きます。四つで足りなければ八つ、次に十六。"
+"結果を重ねることもできます。どの選択も、フィッター自身の初期状態から始まりま"
+"す。"
 
 #, kde-format
 msgctxt "@item:inlistbox"
@@ -2837,7 +2865,9 @@ msgstr "ドキュメントには少なくとも 1 ページ必要です"
 
 #, kde-format
 msgid "a document's pictures have 8 or 16 bits a channel, not %1"
-msgstr "ドキュメントの画像はチャンネルあたり 8 または 16 ビットです。%1 ではありません"
+msgstr ""
+"ドキュメントの画像はチャンネルあたり 8 または 16 ビットです。%1 ではありませ"
+"ん"
 
 #, kde-format
 msgid "a link has at most %1 bytes in werkkzeug3; \"%2\" has %3"
@@ -2878,11 +2908,13 @@ msgstr ""
 
 #, kde-format
 msgid "a picture is handed out with 8 or 16 bits a channel, not %1"
-msgstr "画像はチャンネルあたり 8 または 16 ビットで渡されます。%1 ではありません"
+msgstr ""
+"画像はチャンネルあたり 8 または 16 ビットで渡されます。%1 ではありません"
 
 #, kde-format
 msgid "a picture is written with 8 or 16 bits a channel, not %1"
-msgstr "画像はチャンネルあたり 8 または 16 ビットで書き込まれます。%1 ではありません"
+msgstr ""
+"画像はチャンネルあたり 8 または 16 ビットで書き込まれます。%1 ではありません"
 
 msgid "a placed procedure needs a name"
 msgstr "配置するプロシージャには名前が必要です"
@@ -3560,7 +3592,10 @@ msgstr ""
 msgid ""
 "operator %1 (%2) lays whole procedures, each on its own canvas, and stands "
 "%3; it is a procedure's last operator (a Stack may lay Quads and Grids)"
-msgstr "オペレーター %1 (%2) はプロシージャ全体をそれぞれのキャンバスに置くもので、%3 にあります。これはプロシージャの最後のオペレーターです (Stack は Quad と Grid を重ねられます)"
+msgstr ""
+"オペレーター %1 (%2) はプロシージャ全体をそれぞれのキャンバスに置くもので、"
+"%3 にあります。これはプロシージャの最後のオペレーターです (Stack は Quad と "
+"Grid を重ねられます)"
 
 #, kde-format
 msgid "operator %1 (%2): %3"
@@ -3568,13 +3603,17 @@ msgstr "オペレーター %1 (%2): %3"
 
 #, kde-format
 msgid "operator %1 (%2): %3 by %4 tiles take %5 procedures, the graph gives %6"
-msgstr "オペレーター %1 (%2): %3 × %4 のタイルには %5 個のプロシージャが必要ですが、グラフには %6 個あります"
+msgstr ""
+"オペレーター %1 (%2): %3 × %4 のタイルには %5 個のプロシージャが必要ですが、"
+"グラフには %6 個あります"
 
 #, kde-format
 msgid ""
 "operator %1 (%2): a picture of %3 by %4 pixels does not fit the memory limit "
 "of %5 MB"
-msgstr "オペレーター %1 (%2): %3 × %4 ピクセルの画像は %5 MB のメモリ制限に収まりません"
+msgstr ""
+"オペレーター %1 (%2): %3 × %4 ピクセルの画像は %5 MB のメモリ制限に収まりませ"
+"ん"
 
 #, kde-format
 msgid "operator %1 (%2): value %3 does not read back as the same number"
@@ -3597,7 +3636,9 @@ msgstr "オペレーター %1 (Grid) に列と行がありません"
 
 #, kde-format
 msgid "operator %1 (Stack) lays two to %2 procedures, the graph gives %3"
-msgstr "オペレーター %1 (Stack) は二つから %2 個のプロシージャを重ねますが、グラフには %3 個あります"
+msgstr ""
+"オペレーター %1 (Stack) は二つから %2 個のプロシージャを重ねますが、グラフに"
+"は %3 個あります"
 
 #, kde-format
 msgid "operator %1 (Stack): %2"
@@ -3607,20 +3648,27 @@ msgstr "オペレーター %1 (Stack): %2"
 msgid ""
 "operator %1 (Stack): a picture of %2 by %3 pixels does not fit the memory "
 "limit of %4 MB"
-msgstr "オペレーター %1 (Stack): %2 × %3 ピクセルの画像は %4 MB のメモリ制限に収まりません"
+msgstr ""
+"オペレーター %1 (Stack): %2 × %3 ピクセルの画像は %4 MB のメモリ制限に収まり"
+"ません"
 
 #, kde-format
 msgid ""
 "operator %1 (Stack): its procedure %2 holds another Stack (operator %3); one "
 "Stack per procedure, its last operator"
-msgstr "オペレーター %1 (Stack): そのプロシージャ %2 の中に別の Stack (オペレーター %3) があります。Stack はプロシージャごとに一つ、最後のオペレーターです"
+msgstr ""
+"オペレーター %1 (Stack): そのプロシージャ %2 の中に別の Stack (オペレーター "
+"%3) があります。Stack はプロシージャごとに一つ、最後のオペレーターです"
 
 #, kde-format
 msgid ""
 "operator %1 (Stack): its procedure %2 makes a picture of %3 by %4 pixels and "
 "the canvas is %5; an operator of werkkzeug3 under a Stack must make a "
 "picture of the canvas's size"
-msgstr "オペレーター %1 (Stack): そのプロシージャ %2 は %3 × %4 ピクセルの画像を作りますが、キャンバスは %5 です。Stack の下の werkkzeug3 のオペレーターはキャンバスと同じ大きさの画像を作る必要があります"
+msgstr ""
+"オペレーター %1 (Stack): そのプロシージャ %2 は %3 × %4 ピクセルの画像を作り"
+"ますが、キャンバスは %5 です。Stack の下の werkkzeug3 のオペレーターはキャン"
+"バスと同じ大きさの画像を作る必要があります"
 
 #, kde-format
 msgid "operator %1 counts %2 animation operators, more than the file can hold"
@@ -3946,7 +3994,9 @@ msgstr ""
 #, kde-format
 msgid ""
 "the deepest level %1 must lie below the surface level %2, both within 0..255"
-msgstr "最も深いレベル %1 は表面のレベル %2 より下でなければなりません。どちらも 0..255 の範囲です"
+msgstr ""
+"最も深いレベル %1 は表面のレベル %2 より下でなければなりません。どちらも "
+"0..255 の範囲です"
 
 #, kde-format
 msgid ""
@@ -4205,12 +4255,16 @@ msgstr ""
 #, kde-format
 msgid ""
 "the file says its pictures have %1 bits a channel; this program gives 8 or 16"
-msgstr "ファイルには画像がチャンネルあたり %1 ビットとあります。このプログラムは 8 または 16 ビットを扱います"
+msgstr ""
+"ファイルには画像がチャンネルあたり %1 ビットとあります。このプログラムは 8 ま"
+"たは 16 ビットを扱います"
 
 #, kde-format
 msgid ""
 "the file's picture depth is written in form %1; this program reads form %2"
-msgstr "ファイルの画像の深さは形式 %1 で書かれています。このプログラムは形式 %2 を読みます"
+msgstr ""
+"ファイルの画像の深さは形式 %1 で書かれています。このプログラムは形式 %2 を読"
+"みます"
 
 msgid "the file's stereo values are damaged"
 msgstr "ファイルのステレオの値が壊れています"
@@ -4383,6 +4437,12 @@ msgstr "素材ビューには、画像であるドキュメントのオペレー
 
 msgid "the material view was asked for with values that do not fit"
 msgstr "素材ビューが合わない値で求められました"
+
+#, kde-format
+msgid ""
+"the material view's relief is read 0 (by the rule), 1 (from the picture's "
+"brightness) or 2 (from its alpha), not %1"
+msgstr "素材ビューのレリーフの読み取り元は 0 (規則による)、1 (画像の明るさ)、2 (画像のアルファ) です。%1 ではありません"
 
 #, kde-format
 msgid ""
@@ -4575,7 +4635,9 @@ msgstr ""
 msgid ""
 "the stereo picture is not complete: no operator of the document is named as "
 "the relief"
-msgstr "ステレオ画像が完成していません: ドキュメントのどのオペレーターもレリーフとして指定されていません"
+msgstr ""
+"ステレオ画像が完成していません: ドキュメントのどのオペレーターもレリーフとし"
+"て指定されていません"
 
 msgid ""
 "the stereo picture is not complete: no operator of the document is named as "

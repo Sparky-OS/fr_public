@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: stereowerkkzeug\n"
 "Report-Msgid-Bugs-To: https://github.com/Sparky-OS/sparky-stereo-os/issues\n"
-"POT-Creation-Date: 2026-11-12 00:04+0000\n"
+"POT-Creation-Date: 2026-11-12 00:41+0000\n"
 "PO-Revision-Date: 2026-11-11 12:00+0000\n"
 "Last-Translator: Daniel Campos Ramos\n"
 "Language-Team: Sparky Stereo OS\n"
@@ -275,7 +275,9 @@ msgstr "%1：%2 百万像素的图像超出内存限制"
 msgid ""
 "%1: input %2 is %3 by %4 pixels and input 1 is %5 by %6; its inputs are "
 "pictures of one size"
-msgstr "%1：输入 %2 为 %3 × %4 像素，输入 1 为 %5 × %6 像素；它的输入必须是同样大小的图像"
+msgstr ""
+"%1：输入 %2 为 %3 × %4 像素，输入 1 为 %5 × %6 像素；它的输入必须是同样大小的"
+"图像"
 
 #, kde-format
 msgctxt "@info %1 an operator"
@@ -327,7 +329,9 @@ msgctxt "@info"
 msgid ""
 "16 bits a channel (the operators hold 15). This window shows 8; saved and "
 "exported pictures keep 16."
-msgstr "每通道 16 位（操作符保存 15 位）。此窗口显示 8 位；保存和导出的图像保留 16 位。"
+msgstr ""
+"每通道 16 位（操作符保存 15 位）。此窗口显示 8 位；保存和导出的图像保留 16 "
+"位。"
 
 #, kde-format
 msgctxt "@option:radio show the two pictures pixel for pixel"
@@ -345,7 +349,9 @@ msgid ""
 "8 bits, as werkkzeug3's textures have, or 16. At 16 the drawings, the "
 "exported stereo pictures and what partners get keep the fifteen bits the "
 "operators hold; nothing is narrowed on the way."
-msgstr "8 位，与 werkkzeug3 的纹理相同，或 16 位。选择 16 位时，绘制的图像、导出的立体图像以及伙伴得到的内容都保留操作符保存的十五位；途中不做任何缩减。"
+msgstr ""
+"8 位，与 werkkzeug3 的纹理相同，或 16 位。选择 16 位时，绘制的图像、导出的立"
+"体图像以及伙伴得到的内容都保留操作符保存的十五位；途中不做任何缩减。"
 
 #, kde-format
 msgctxt ""
@@ -597,7 +603,8 @@ msgctxt "@info:tooltip"
 msgid ""
 "Another result of the same picture laid underneath: the result above lies "
 "over it, in the picture and in the relief."
-msgstr "同一图像的另一个结果铺在下面：上面的结果覆盖在它之上，图像和浮雕都是如此。"
+msgstr ""
+"同一图像的另一个结果铺在下面：上面的结果覆盖在它之上，图像和浮雕都是如此。"
 
 #, kde-format
 msgctxt "@item a step's state"
@@ -881,7 +888,9 @@ msgid ""
 "Exported “%1”: a stereo PNG of 16 bits a channel, the left eye first, each "
 "eye %2 × %3 pixels. It was read back: its stereo mark is in place and it "
 "says that 15 bits are significant, which is what the operators hold."
-msgstr "已导出“%1”：每通道 16 位的立体 PNG，左眼在前，每只眼 %2 × %3 像素。已回读检查：立体标记位置正确，并注明 15 位有效，这正是操作符保存的位数。"
+msgstr ""
+"已导出“%1”：每通道 16 位的立体 PNG，左眼在前，每只眼 %2 × %3 像素。已回读检"
+"查：立体标记位置正确，并注明 15 位有效，这正是操作符保存的位数。"
 
 #, kde-format
 msgctxt "@info %1 is a file, %2 and %3 a size"
@@ -1023,7 +1032,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "How many procedures the picture gets (one, four, eight or sixteen), a result "
 "laid underneath, and what the fitter is asked for."
-msgstr "图像得到多少个过程（一个、四个、八个或十六个）、铺在下面的结果，以及向拟合器要求的内容。"
+msgstr ""
+"图像得到多少个过程（一个、四个、八个或十六个）、铺在下面的结果，以及向拟合器"
+"要求的内容。"
 
 #, kde-format
 msgctxt "@info:tooltip"
@@ -1031,7 +1042,9 @@ msgid ""
 "How many procedures the picture gets. With more than one, the picture is cut "
 "into tiles and each tile is fitted as a picture of its own; the tiles' "
 "procedures are then laid together."
-msgstr "图像得到多少个过程。多于一个时，图像被切成瓷砖，每块瓷砖作为一幅独立的图像来拟合；随后把各瓷砖的过程拼在一起。"
+msgstr ""
+"图像得到多少个过程。多于一个时，图像被切成瓷砖，每块瓷砖作为一幅独立的图像来"
+"拟合；随后把各瓷砖的过程拼在一起。"
 
 #, kde-format
 msgctxt "@info %1 is the way of working"
@@ -1143,7 +1156,8 @@ msgctxt "@info:tooltip"
 msgid ""
 "Layers the fitter leaves out when its own readings are too weak. Ask for one "
 "when your eye sees it in the picture."
-msgstr "拟合器在自身读数太弱时会省略的图层。当您的眼睛在图像中看到它时，请要求它。"
+msgstr ""
+"拟合器在自身读数太弱时会省略的图层。当您的眼睛在图像中看到它时，请要求它。"
 
 #, kde-format
 msgctxt "@item:inlistbox which eye's picture and procedure are compared"
@@ -2403,7 +2417,9 @@ msgid ""
 "The texture itself, or the texture on a lit sphere, plane or cube with its "
 "relief. On an object the preview is a 3D scene: on a 3D screen each eye gets "
 "its own camera, and the object stands at the screen."
-msgstr "纹理本身，或贴在受光的球体、平面或立方体上的纹理（带浮雕）。贴在物体上时，预览是一个 3D 场景：在 3D 屏幕上每只眼都有自己的相机，物体位于屏幕处。"
+msgstr ""
+"纹理本身，或贴在受光的球体、平面或立方体上的纹理（带浮雕）。贴在物体上时，预"
+"览是一个 3D 场景：在 3D 屏幕上每只眼都有自己的相机，物体位于屏幕处。"
 
 #, kde-format
 msgctxt "@info"
@@ -2618,7 +2634,10 @@ msgid ""
 "quarter gets a simple procedure of its own. Where four are not enough, "
 "eight, then sixteen. Results can also be laid over each other. Every choice "
 "starts as the fitter itself starts."
-msgstr "当图像的细节对一个过程来说太细时，给它四个：每个四分之一得到一个自己的简单过程。四个不够时用八个，然后十六个。结果也可以相互叠放。每个选项都从拟合器自身的初始状态开始。"
+msgstr ""
+"当图像的细节对一个过程来说太细时，给它四个：每个四分之一得到一个自己的简单过"
+"程。四个不够时用八个，然后十六个。结果也可以相互叠放。每个选项都从拟合器自身"
+"的初始状态开始。"
 
 #, kde-format
 msgctxt "@item:inlistbox"
@@ -3404,7 +3423,9 @@ msgstr "操作符 %1 (%2) 有 %3 个输入；可移植形式可容纳 %4 个"
 msgid ""
 "operator %1 (%2) lays whole procedures, each on its own canvas, and stands "
 "%3; it is a procedure's last operator (a Stack may lay Quads and Grids)"
-msgstr "操作符 %1 (%2) 放置完整的过程，每个过程在自己的画布上，而它位于%3；它应是过程的最后一个操作符（Stack 可以叠放 Quad 和 Grid）"
+msgstr ""
+"操作符 %1 (%2) 放置完整的过程，每个过程在自己的画布上，而它位于%3；它应是过程"
+"的最后一个操作符（Stack 可以叠放 Quad 和 Grid）"
 
 #, kde-format
 msgid "operator %1 (%2): %3"
@@ -3456,14 +3477,18 @@ msgstr "操作符 %1 (Stack)：%2 × %3 像素的图像超出 %4 MB 的内存限
 msgid ""
 "operator %1 (Stack): its procedure %2 holds another Stack (operator %3); one "
 "Stack per procedure, its last operator"
-msgstr "操作符 %1 (Stack)：它的过程 %2 中包含另一个 Stack（操作符 %3）；每个过程只有一个 Stack，且是最后一个操作符"
+msgstr ""
+"操作符 %1 (Stack)：它的过程 %2 中包含另一个 Stack（操作符 %3）；每个过程只有"
+"一个 Stack，且是最后一个操作符"
 
 #, kde-format
 msgid ""
 "operator %1 (Stack): its procedure %2 makes a picture of %3 by %4 pixels and "
 "the canvas is %5; an operator of werkkzeug3 under a Stack must make a "
 "picture of the canvas's size"
-msgstr "操作符 %1 (Stack)：它的过程 %2 生成 %3 × %4 像素的图像，而画布为 %5；Stack 之下的 werkkzeug3 操作符必须生成与画布同样大小的图像"
+msgstr ""
+"操作符 %1 (Stack)：它的过程 %2 生成 %3 × %4 像素的图像，而画布为 %5；Stack 之"
+"下的 werkkzeug3 操作符必须生成与画布同样大小的图像"
 
 #, kde-format
 msgid "operator %1 counts %2 animation operators, more than the file can hold"
@@ -4133,6 +4158,12 @@ msgstr "材质视图需要文档中一个作为图像的操作符"
 
 msgid "the material view was asked for with values that do not fit"
 msgstr "请求材质视图时给出的值不合适"
+
+#, kde-format
+msgid ""
+"the material view's relief is read 0 (by the rule), 1 (from the picture's "
+"brightness) or 2 (from its alpha), not %1"
+msgstr "材质视图的浮雕读取方式为 0（按规则）、1（取图像的亮度）或 2（取图像的 alpha），不是 %1"
 
 #, kde-format
 msgid ""

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: stereowerkkzeug\n"
 "Report-Msgid-Bugs-To: https://github.com/Sparky-OS/sparky-stereo-os/issues\n"
-"POT-Creation-Date: 2026-11-12 00:04+0000\n"
+"POT-Creation-Date: 2026-11-12 00:41+0000\n"
 "PO-Revision-Date: 2026-11-11 12:00+0000\n"
 "Last-Translator: Daniel Campos Ramos\n"
 "Language-Team: Sparky Stereo OS\n"
@@ -276,7 +276,9 @@ msgstr "%1：%2 百萬像素的影像超出記憶體限制"
 msgid ""
 "%1: input %2 is %3 by %4 pixels and input 1 is %5 by %6; its inputs are "
 "pictures of one size"
-msgstr "%1：輸入 %2 為 %3 × %4 像素，輸入 1 為 %5 × %6 像素；它的輸入必須是同樣大小的影像"
+msgstr ""
+"%1：輸入 %2 為 %3 × %4 像素，輸入 1 為 %5 × %6 像素；它的輸入必須是同樣大小的"
+"影像"
 
 #, kde-format
 msgctxt "@info %1 an operator"
@@ -328,7 +330,9 @@ msgctxt "@info"
 msgid ""
 "16 bits a channel (the operators hold 15). This window shows 8; saved and "
 "exported pictures keep 16."
-msgstr "每通道 16 位元（運算子保存 15 位元）。此視窗顯示 8 位元；儲存和匯出的影像保留 16 位元。"
+msgstr ""
+"每通道 16 位元（運算子保存 15 位元）。此視窗顯示 8 位元；儲存和匯出的影像保"
+"留 16 位元。"
 
 #, kde-format
 msgctxt "@option:radio show the two pictures pixel for pixel"
@@ -346,7 +350,9 @@ msgid ""
 "8 bits, as werkkzeug3's textures have, or 16. At 16 the drawings, the "
 "exported stereo pictures and what partners get keep the fifteen bits the "
 "operators hold; nothing is narrowed on the way."
-msgstr "8 位元，與 werkkzeug3 的紋理相同，或 16 位元。選擇 16 位元時，繪製的影像、匯出的立體影像以及夥伴得到的內容都保留運算子保存的十五位元；途中不做任何縮減。"
+msgstr ""
+"8 位元，與 werkkzeug3 的紋理相同，或 16 位元。選擇 16 位元時，繪製的影像、匯"
+"出的立體影像以及夥伴得到的內容都保留運算子保存的十五位元；途中不做任何縮減。"
 
 #, kde-format
 msgctxt ""
@@ -598,7 +604,8 @@ msgctxt "@info:tooltip"
 msgid ""
 "Another result of the same picture laid underneath: the result above lies "
 "over it, in the picture and in the relief."
-msgstr "同一影像的另一個結果鋪在下面：上面的結果覆蓋在它之上，影像和浮雕都是如此。"
+msgstr ""
+"同一影像的另一個結果鋪在下面：上面的結果覆蓋在它之上，影像和浮雕都是如此。"
 
 #, kde-format
 msgctxt "@item a step's state"
@@ -882,7 +889,9 @@ msgid ""
 "Exported “%1”: a stereo PNG of 16 bits a channel, the left eye first, each "
 "eye %2 × %3 pixels. It was read back: its stereo mark is in place and it "
 "says that 15 bits are significant, which is what the operators hold."
-msgstr "已匯出「%1」：每通道 16 位元的立體 PNG，左眼在前，每隻眼 %2 × %3 像素。已回讀檢查：立體標記位置正確，並註明 15 位元有效，這正是運算子保存的位元數。"
+msgstr ""
+"已匯出「%1」：每通道 16 位元的立體 PNG，左眼在前，每隻眼 %2 × %3 像素。已回讀"
+"檢查：立體標記位置正確，並註明 15 位元有效，這正是運算子保存的位元數。"
 
 #, kde-format
 msgctxt "@info %1 is a file, %2 and %3 a size"
@@ -1024,7 +1033,9 @@ msgctxt "@info:tooltip"
 msgid ""
 "How many procedures the picture gets (one, four, eight or sixteen), a result "
 "laid underneath, and what the fitter is asked for."
-msgstr "影像得到多少個程序（一個、四個、八個或十六個）、鋪在下面的結果，以及向擬合器要求的內容。"
+msgstr ""
+"影像得到多少個程序（一個、四個、八個或十六個）、鋪在下面的結果，以及向擬合器"
+"要求的內容。"
 
 #, kde-format
 msgctxt "@info:tooltip"
@@ -1032,7 +1043,9 @@ msgid ""
 "How many procedures the picture gets. With more than one, the picture is cut "
 "into tiles and each tile is fitted as a picture of its own; the tiles' "
 "procedures are then laid together."
-msgstr "影像得到多少個程序。多於一個時，影像被切成磁磚，每塊磁磚作為一幅獨立的影像來擬合；隨後把各磁磚的程序拼在一起。"
+msgstr ""
+"影像得到多少個程序。多於一個時，影像被切成磁磚，每塊磁磚作為一幅獨立的影像來"
+"擬合；隨後把各磁磚的程序拼在一起。"
 
 #, kde-format
 msgctxt "@info %1 is the way of working"
@@ -1144,7 +1157,8 @@ msgctxt "@info:tooltip"
 msgid ""
 "Layers the fitter leaves out when its own readings are too weak. Ask for one "
 "when your eye sees it in the picture."
-msgstr "擬合器在自身讀數太弱時會省略的圖層。當您的眼睛在影像中看到它時，請要求它。"
+msgstr ""
+"擬合器在自身讀數太弱時會省略的圖層。當您的眼睛在影像中看到它時，請要求它。"
 
 #, kde-format
 msgctxt "@item:inlistbox which eye's picture and procedure are compared"
@@ -2405,7 +2419,9 @@ msgid ""
 "The texture itself, or the texture on a lit sphere, plane or cube with its "
 "relief. On an object the preview is a 3D scene: on a 3D screen each eye gets "
 "its own camera, and the object stands at the screen."
-msgstr "紋理本身，或貼在受光的球體、平面或立方體上的紋理（帶浮雕）。貼在物體上時，預覽是一個 3D 場景：在 3D 螢幕上每隻眼都有自己的相機，物體位於螢幕處。"
+msgstr ""
+"紋理本身，或貼在受光的球體、平面或立方體上的紋理（帶浮雕）。貼在物體上時，預"
+"覽是一個 3D 場景：在 3D 螢幕上每隻眼都有自己的相機，物體位於螢幕處。"
 
 #, kde-format
 msgctxt "@info"
@@ -2620,7 +2636,10 @@ msgid ""
 "quarter gets a simple procedure of its own. Where four are not enough, "
 "eight, then sixteen. Results can also be laid over each other. Every choice "
 "starts as the fitter itself starts."
-msgstr "當影像的細節對一個程序來說太細時，給它四個：每個四分之一得到一個自己的簡單程序。四個不夠時用八個，然後十六個。結果也可以相互疊放。每個選項都從擬合器自身的初始狀態開始。"
+msgstr ""
+"當影像的細節對一個程序來說太細時，給它四個：每個四分之一得到一個自己的簡單程"
+"序。四個不夠時用八個，然後十六個。結果也可以相互疊放。每個選項都從擬合器自身"
+"的初始狀態開始。"
 
 #, kde-format
 msgctxt "@item:inlistbox"
@@ -3406,7 +3425,9 @@ msgstr "運算子 %1 (%2) 有 %3 個輸入；可攜形式可容納 %4 個"
 msgid ""
 "operator %1 (%2) lays whole procedures, each on its own canvas, and stands "
 "%3; it is a procedure's last operator (a Stack may lay Quads and Grids)"
-msgstr "運算子 %1 (%2) 放置完整的程序，每個程序在自己的畫布上，而它位於%3；它應是程序的最後一個運算子（Stack 可以疊放 Quad 和 Grid）"
+msgstr ""
+"運算子 %1 (%2) 放置完整的程序，每個程序在自己的畫布上，而它位於%3；它應是程序"
+"的最後一個運算子（Stack 可以疊放 Quad 和 Grid）"
 
 #, kde-format
 msgid "operator %1 (%2): %3"
@@ -3458,14 +3479,18 @@ msgstr "運算子 %1 (Stack)：%2 × %3 像素的影像超出 %4 MB 的記憶體
 msgid ""
 "operator %1 (Stack): its procedure %2 holds another Stack (operator %3); one "
 "Stack per procedure, its last operator"
-msgstr "運算子 %1 (Stack)：它的程序 %2 中包含另一個 Stack（運算子 %3）；每個程序只有一個 Stack，且是最後一個運算子"
+msgstr ""
+"運算子 %1 (Stack)：它的程序 %2 中包含另一個 Stack（運算子 %3）；每個程序只有"
+"一個 Stack，且是最後一個運算子"
 
 #, kde-format
 msgid ""
 "operator %1 (Stack): its procedure %2 makes a picture of %3 by %4 pixels and "
 "the canvas is %5; an operator of werkkzeug3 under a Stack must make a "
 "picture of the canvas's size"
-msgstr "運算子 %1 (Stack)：它的程序 %2 產生 %3 × %4 像素的影像，而畫布為 %5；Stack 之下的 werkkzeug3 運算子必須產生與畫布同樣大小的影像"
+msgstr ""
+"運算子 %1 (Stack)：它的程序 %2 產生 %3 × %4 像素的影像，而畫布為 %5；Stack 之"
+"下的 werkkzeug3 運算子必須產生與畫布同樣大小的影像"
 
 #, kde-format
 msgid "operator %1 counts %2 animation operators, more than the file can hold"
@@ -4135,6 +4160,12 @@ msgstr "材質檢視需要文件中一個作為影像的運算子"
 
 msgid "the material view was asked for with values that do not fit"
 msgstr "請求材質檢視時給出的值不合適"
+
+#, kde-format
+msgid ""
+"the material view's relief is read 0 (by the rule), 1 (from the picture's "
+"brightness) or 2 (from its alpha), not %1"
+msgstr "材質檢視的浮雕讀取方式為 0（依規則）、1（取影像的亮度）或 2（取影像的 alpha），不是 %1"
 
 #, kde-format
 msgid ""

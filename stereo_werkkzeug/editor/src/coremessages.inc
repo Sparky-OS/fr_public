@@ -41,6 +41,7 @@
     {514915846u, kli18n("Altona's image class is not built into this version")},
     {519320692u, kli18n("out of memory for the document")},
     {529785042u, kli18n("line %1: more than %2 words in \"%3\"")},
+    {530936943u, kli18n("the material view's relief is read 0 (by the rule), 1 (from the picture's brightness) or 2 (from its alpha), not %1")},
     {539325619u, kli18n("the file ends inside the document header (at byte %1)")},
     {556871622u, kli18n("the packed graph's lit operator %1 does not exist")},
     {568394259u, kli18n("line %1: %2 line without head=")},
