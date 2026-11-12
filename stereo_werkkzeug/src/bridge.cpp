@@ -177,6 +177,26 @@ extern "C" size_t swzb_live(void) { return g_live; }
 extern "C" size_t swzb_peak(void) { return g_peak; }
 extern "C" void swzb_reset_peak(void) { g_peak = g_live; }
 
+// HSCB looks every colour sample up in a table of 1025 entries that covers 0 to 0x7fff, the range an operator's
+// samples have (GetGamma in wz3_bitmap_code.cpp; in Werkkzeug4's port the table lies on the stack). One operator
+// can leave samples above that range: Bump's specular add (AddScalePix) takes the factor 32768 as a signed word,
+// so the strongest highlight is subtracted and wraps. For such a sample HSCB would read up to a thousand entries
+// behind its table, whatever the memory holds there: a picture that differs from run to run (.kkrieger's
+// "filigran_messing_font", 34 samples, once its Text is drawn and makes the highlight). Here such a sample reads
+// the table's top, which is what a highlight too bright for the range means, and the drawing says how many.
+static unsigned long g_hscb_over = 0;
+static unsigned long hscb_in_range(GenBitmap *bm)
+{
+  unsigned long over = 0;
+  sU16 *d = (sU16 *) bm->Data;
+  for (sInt i = 0; i < bm->Size; i++, d += 4)
+    for (int c = 0; c < 3; c++)
+      if (d[c] > 0x7fff) { d[c] = 0x7fff; over++; }
+  return over;
+}
+extern "C" unsigned long swzb_hscb_over(void) { return g_hscb_over; }
+extern "C" void swzb_hscb_over_clear(void) { g_hscb_over = 0; }
+
 static GenBitmap *clone(GenBitmap *in)
 {
   GenBitmap *o = new GenBitmap;
@@ -506,7 +526,7 @@ static int apply_inner(int cls, const uint32_t *w32, int nwords, int nin, void *
   else if (IS(C_DOTS)) { NEED(1); WORDS(4); o = clone(I[0]); o->Dots(U(0), U(1), N(2), N(3)); }
   else if (IS(C_BLUR)) { NEED(1); WORDS(4); o = clone(I[0]); o->Blur(N(0), F(1), F(2), F(3)); }
   else if (IS(C_SHARPEN)) { NEED(1); WORDS(4); o = new GenBitmap; o->InitSize(I[0]); o->Sharpen(I[0], N(0), F(1), F(2), F(3)); }
-  else if (IS(C_HSCB)) { NEED(1); WORDS(4); o = clone(I[0]); o->HSCB(F(0), F(1), F(2), F(3)); }
+  else if (IS(C_HSCB)) { NEED(1); WORDS(4); o = clone(I[0]); g_hscb_over += hscb_in_range(o); o->HSCB(F(0), F(1), F(2), F(3)); }
   else if (IS(C_COLORBALANCE)) { NEED(1); WORDS(9); o = clone(I[0]); o->ColorBalance(sVector30(F(0), F(1), F(2)), sVector30(F(3), F(4), F(5)), sVector30(F(6), F(7), F(8))); }
   else if (IS(C_TRANSFORM)) { NEED(1); o = new GenBitmap; o->Init((sInt) xs, (sInt) ys); o->Rotate(I[0], 0.5f, 0.5f, F(0), F(1), F(2), F(3), F(4), N(5)); }
   else if (IS(C_TRANSFORMMUL)) { NEED(1); WORDS(10); o = clone(I[0]); o->RotateMul(0.5f, 0.5f, F(0), F(1), F(2), F(3), F(4), N(5), U(6), N(7), N(8), U(9)); }

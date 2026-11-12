@@ -36,6 +36,8 @@ extern fn swzb_said_value(i: c_int) [*:0]const u8;
 extern fn swzb_strings(text: [*:0]const u8, font: [*:0]const u8, axes: [*:0]const u8) void;
 extern fn swzb_text_notes() [*:0]const u8;
 extern fn swzb_text_notes_clear() void;
+extern fn swzb_hscb_over() c_ulong;
+extern fn swzb_hscb_over_clear() void;
 
 // What the last drawing has to say beside its picture: one sentence per line. The font that drew each text
 // (and the font that stood in for one of werkkzeug3's names), the form each glyph was drawn in, every character
@@ -470,6 +472,7 @@ pub fn drawDeep(a: Alloc, f: *const graph.Flat, lim: Limits) Refused!Deep {
     swzb_reset_peak();
     notes_len = 0;
     swzb_text_notes_clear();
+    swzb_hscb_over_clear();
     fonts.fromEnv();
     var c: Ctx = .{ .a = a, .f = f, .lim = lim, .t0 = now() };
     if (f.top >= n) return msg.refuse("the graph's result is operator {d}; it has {d}", .{ f.top, n });
@@ -528,6 +531,8 @@ pub fn drawDeep(a: Alloc, f: *const graph.Flat, lim: Limits) Refused!Deep {
     while (said.next()) |line| {
         if (line.len != 0) noteLine("{s}", .{line});
     }
+    if (swzb_hscb_over() != 0)
+        noteLine("{d} samples reached an HSCB above the range its table covers (a Bump's strongest highlight wraps); they read the table's top", .{swzb_hscb_over()});
     if (c.texts_drawn != 0 and lim.bits == 16)
         noteLine("a text's edges are drawn with 256 levels of coverage and a colour glyph with 8 bits a channel, as the font renderer gives them; the picture under the text keeps its 16 bits", .{});
     return pic;

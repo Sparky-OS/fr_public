@@ -82,6 +82,10 @@ liberation=$("$B/wz" font "Liberation Sans/Regular" 2>/dev/null | sed -n 's/^sha
 if grep -q "^$liberation	Liberation Sans/Regular\$" "$HERE/reference/text-fonts.tsv" && [ -n "$liberation" ]; then
   step "854 textures with Text drawn, against the reference made with the same font files" 0 "$B/wz" verify "$K" "$HERE/reference/kkrieger-854-text.tsv"
 else fail=$((fail+1)); echo "FAIL  854 textures with Text drawn: this machine's Liberation Sans is not the file the reference was drawn with (tests/reference/text-fonts.tsv); the comparison is left out"; fi
+# a texture whose drawn Text makes a highlight that leaves an operator's range: the same bytes twice, and said
+"$B/wz" draw "$K" filigran_messing_font.tex "$T/fil1.raw" > "$T/fil1.out" 2>&1; "$B/wz" draw "$K" filigran_messing_font.tex "$T/fil2.raw" > /dev/null 2>&1
+if cmp -s "$T/fil1.raw" "$T/fil2.raw" && [ -s "$T/fil1.raw" ] && grep -q "samples reached an HSCB above the range" "$T/fil1.out"; then pass=$((pass+1)); echo "ok    samples above an operator's range reach an HSCB: the same picture twice, and said ($(grep 'samples reached' "$T/fil1.out" | cut -c7-80))"
+else fail=$((fail+1)); echo "FAIL  filigran_messing_font.tex: not the same picture twice, or nothing said: $(tail -n 2 "$T/fil1.out" | cut -c1-200)"; fi
 step "a texture of kkrieger.k with a Text says which font drew it" 0 sh -c "'$B/wz' draw '$K' 0.wood.crate01 '$T/crate.raw' | grep -q 'note: .*stands in for arial\|note: Arial'"
 step "control: one flipped bit in one picture is found" 1 "$B/wz" verify "$K" "$HERE/reference/kkrieger-854.tsv" --text-hands-on --control
 step "854 textures drawn in a process of their own" 0 "$B/wz" verify "$K" "$HERE/reference/kkrieger-854.tsv" --text-hands-on --apart

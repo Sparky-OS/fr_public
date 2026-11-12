@@ -182,6 +182,32 @@ else
 fi
 sed 's/0/1/' "$T/gnut.tsv" > "$T/changedt.tsv"
 cmp -s "$T/changedt.tsv" "$REF/text.tsv" && bad "control: a changed Text table passed" || ok "control: a Text table with one changed checksum is not the reference"
+# .kkrieger's 854 textures with every Text drawn (the default), by every build with the same font index. Its texts
+# make pictures that no table with Text handed on reaches: "filigran_messing_font" draws a text, makes normals of
+# it and lights them, and the highlight leaves samples above an operator's range, which HSCB then looked up
+# behind its table (see hscb_in_range in src/bridge.cpp): the picture differed from run to run until that read
+# was made a defined one. So: each build's table, the glibc build's table a second time, each against the others,
+# and against the reference where this machine's font files are the reference's.
+if [ -n "${SWZ_WRITE_REFERENCE:-}" ]; then "$GNU/wz" manifest "$K" --fonts "$T/ix-gnu.tsv" > "$REF/kkrieger-854-text.tsv" 2> /dev/null; echo "wrote $REF/kkrieger-854-text.tsv from the glibc build"; fi
+"$GNU/wz" manifest "$K" --fonts "$T/ix-gnu.tsv" > "$T/gnu-text.tsv" 2> "$T/gnu-text.err" && [ "$(grep -vc '^#' "$T/gnu-text.tsv")" = 854 ] && ok "glibc build, every Text drawn: $(tail -n 1 "$T/gnu-text.err")" || bad "glibc build, every Text drawn: $(tail -n 2 "$T/gnu-text.err" | cut -c1-300)"
+"$GNU/wz" manifest "$K" --fonts "$T/ix-gnu.tsv" > "$T/gnu-text2.tsv" 2> /dev/null
+samek() { # samek NAME A B
+  if cmp -s "$2" "$3" && [ -s "$2" ]; then ok "$1: 854 of 854 the same bytes with every Text drawn"
+  else bad "$1: $(diff "$2" "$3" | grep -c '^<') of 854 textures differ with every Text drawn, first: $(diff "$2" "$3" | grep '^<' | head -n 1 | cut -f4)"; fi
+}
+samek "the glibc build twice" "$T/gnu-text.tsv" "$T/gnu-text2.tsv"
+"$MUSL/wz" manifest "$K" --fonts "$T/ix-gnu.tsv" > "$T/musl-text.tsv" 2> /dev/null
+samek "glibc and musl" "$T/gnu-text.tsv" "$T/musl-text.tsv"
+n=0
+for d in $WASMS; do
+  n=$((n+1))
+  # shellcheck disable=SC2086
+  "$WT" run $FD --dir="$FR" --dir="$T" "$d/wz.wasm" manifest "$K" --fonts "$T/ix-gnu.tsv" > "$T/wasm$n-text.tsv" 2> /dev/null
+  samek "glibc and WebAssembly $n ($(basename "$d"))" "$T/gnu-text.tsv" "$T/wasm$n-text.tsv"
+done
+if cmp -s "$T/fonts-now.tsv" "$REF/text-fonts.tsv"; then samek "glibc and the reference table (tests/reference/kkrieger-854-text.tsv)" "$T/gnu-text.tsv" "$REF/kkrieger-854-text.tsv"; fi
+"$GNU/wz" draw "$K" filigran_messing_font.tex "$T/fil.raw" --fonts "$T/ix-gnu.tsv" > "$T/fil.out" 2>&1
+grep -q "samples reached an HSCB above the range" "$T/fil.out" && ok "the texture whose highlight leaves an operator's range says so: $(grep 'samples reached' "$T/fil.out" | cut -c1-160)" || bad "filigran_messing_font.tex does not say that samples left the range: $(tail -n 2 "$T/fil.out" | cut -c1-200)"
 # a font taken away: the same graph is refused by the font's name, by every build, and nothing else is drawn in its place
 grep -v "^Font Awesome 7 Free Solid/Solid	" "$T/ix-gnu.tsv" > "$T/ix-less.tsv"
 "$GNU/wz" drawgraph "$TX/seed-glyf-snowflake.txt" "$T/gone.raw" --fonts "$T/ix-less.tsv" > "$T/gone.out" 2>&1; rc=$?
