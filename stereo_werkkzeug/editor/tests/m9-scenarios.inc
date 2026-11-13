@@ -180,7 +180,7 @@ int glyphs(MainWindow *w, const QString &)
     check(QStringLiteral("the compositor drew two eyes that differ inside the 3D area and nowhere else"), e.taken && e.two && differing(e, area) > 50 && differing(e, e.left.rect(), area) == 0, QString::number(differing(e, area)));
     w->shownOnAction()->setCurrentItem(0);
     Q_EMIT w->shownOnAction()->indexTriggered(0);
-    check(QStringLiteral("in the dock as it opens, what places a glyph is in view without scrolling: the grid, the chosen glyph's line and Place as a Seed"),
+    check(QStringLiteral("in the dock as it opens, what places a glyph is in view without scrolling, and the panel is never wider than its dock: the grid, the chosen glyph's line and Place as a Seed"),
           [&] {
               auto *area = w->glyphDock()->findChild<QScrollArea *>(QStringLiteral("glyphScroll"));
               if (!area) {
@@ -189,9 +189,10 @@ int glyphs(MainWindow *w, const QString &)
               area->verticalScrollBar()->setValue(0);
               QTest::qWait(100);
               const QRect view = area->viewport()->rect();
-              return view.contains(gb->placeButton()->mapTo(area->viewport(), gb->placeButton()->rect().center())) && view.contains(gb->grid()->mapTo(area->viewport(), QPoint(4, 4)));
+              return view.contains(gb->placeButton()->mapTo(area->viewport(), gb->placeButton()->rect().center())) && view.contains(gb->grid()->mapTo(area->viewport(), QPoint(4, 4)))
+                  && gb->width() <= area->viewport()->width() && !area->horizontalScrollBar()->isVisible();
           }(),
-          QStringLiteral("the panel is %1 px tall in a view of %2 px").arg(gb->height()).arg(w->glyphDock()->height()));
+          QStringLiteral("the panel is %1 by %2 px in a dock of %3 by %4 px").arg(gb->width()).arg(gb->height()).arg(w->glyphDock()->width()).arg(w->glyphDock()->height()));
     check(QStringLiteral("the glyph panel shows its two sentences whole (each has the height its words need at the panel's width), in a scroll area of its dock"),
           gb->about()->height() >= gb->about()->heightForWidth(gb->about()->width()) && gb->glyphFacts()->height() >= gb->glyphFacts()->heightForWidth(gb->glyphFacts()->width()) && !gb->about()->text().isEmpty()
               && w->glyphDock()->findChild<QScrollArea *>(QStringLiteral("glyphScroll")),

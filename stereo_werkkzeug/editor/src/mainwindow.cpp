@@ -178,6 +178,10 @@ MainWindow::MainWindow(QWidget *parent)
     glyphScroll->setWidgetResizable(true);
     glyphScroll->setFrameShape(QFrame::NoFrame);
     glyphScroll->setWidget(m_glyphs);
+    // never sideways: the dock is as wide as the panel's widest part needs in the person's language (a button's
+    // words are longer in German or Polish), with room for the upright scroll bar
+    glyphScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    glyphScroll->setMinimumWidth(m_glyphs->minimumSizeHint().width() + glyphScroll->verticalScrollBar()->sizeHint().width() + 2 * glyphScroll->frameWidth());
     m_glyphDock = dock(QStringLiteral("glyphs"), i18nc("@title:window the glyphs of this machine's fonts", "Glyphs"), glyphScroll, Qt::LeftDockWidgetArea);
     tabifyDockWidget(operatorsDock, m_glyphDock);
     operatorsDock->raise();
