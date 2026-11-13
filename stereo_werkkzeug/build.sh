@@ -85,7 +85,7 @@ case "$TARGET" in
             WLINK="--stack 16777216 -lwasi-emulated-mman -lwasi-emulated-process-clocks -lwasi-emulated-signal"; WSRC="$HERE/text/swzt_wasm.c" ;;
   *) WINC=""; WLINK=""; WSRC="" ;;
 esac
-FINC="$WINC -I $GENF -I $FT/include -I $ZL -I $PNG -I $BR/c/include -I $HB/src -I $SB/Headers -I $PVG/include -I $PSVG/source"
+FINC="$WINC -I $GENF -I $FT/include -I $ZL -I $PNG -I $BR/c/include -I $HB/src -I $SB/Headers -I $PVG/include -I $PVG/source -I $PSVG/source"
 FDET="-O2 -w -ffp-contract=off -fno-math-errno -fno-sanitize=undefined"
 FTD="-DFT_CONFIG_MODULES_H=<ftmodule-p2p.h> -DFT_CONFIG_OPTIONS_H=<ftoption-p2p.h>"
 # _GNU_SOURCE: glibc declares nftw (the font index walks folders with it) only when asked
@@ -101,7 +101,9 @@ FTSRC="$FT/src/base/ftsystem.c $FT/src/base/ftinit.c $FT/src/base/ftdebug.c $FT/
 ZLSRC=$(for f in adler32 compress crc32 deflate infback inffast inflate inftrees trees uncompr zutil; do printf '%s ' "$ZL/$f.c"; done)
 PNGSRC=$(for f in png pngerror pngget pngmem pngpread pngread pngrio pngrtran pngrutil pngset pngtrans pngwio pngwrite pngwtran pngwutil; do printf '%s ' "$PNG/$f.c"; done)
 BRSRC=$(ls "$BR"/c/common/*.c "$BR"/c/dec/*.c | tr '\n' ' ')
-PVGSRC=$(ls "$PVG"/source/*.c | tr '\n' ' ')
+# plutovg's rasteriser is compiled from the copy text/gen_headers.py makes of it: the same code without a long
+# jump, which the WebAssembly builds do not have (an SVG glyph stopped the module there)
+PVGSRC="$(ls "$PVG"/source/*.c | grep -v '/plutovg-ft-raster\.c$' | tr '\n' ' ') $GENF/plutovg-ft-raster.c"
 FONTS=$OUT/libswz_fonts.a
 # each library's own licence text beside what was built from it, for whoever ships the programs (the editor's
 # CMake file installs the folder)

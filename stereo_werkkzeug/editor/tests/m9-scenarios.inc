@@ -307,8 +307,16 @@ int fontMissing(MainWindow *w, const QString &)
               && !messageButton(fm, w->drawWithoutTextAction()),
           fm->text());
     out << "said: " << fm->text() << "\n";
-    check(QStringLiteral("the preview draws with this machine's font and says that it is another version"), waitFor([&] { return previewSettled(w) && (facts->text().contains(QStringLiteral("another version")) || facts->text().contains(QStringLiteral("is not the one the document was made with"))); }, 15000) && pv->refusal().isEmpty() && !pv->image().isNull(),
+    // since milestone 10 the drawing's notes are said in the window's language: the note names the font; in English
+    // it is the core's own sentence, in another language none of that sentence's English is left
+    const auto saysOtherFile = [&] {
+        const QString notes = facts->text().section(QLatin1Char('\n'), 1);
+        const bool inEnglish = notes.contains(QStringLiteral("another version")) || notes.contains(QStringLiteral("is not the one the document was made with"));
+        return notes.contains(QStringLiteral("Font Awesome 7 Free Solid")) && inEnglish == (QLocale().language() == QLocale::English);
+    };
+    check(QStringLiteral("the preview draws with this machine's font and says, in the window's language, that it is another file or version than the project's"), waitFor([&] { return previewSettled(w) && saysOtherFile(); }, 15000) && pv->refusal().isEmpty() && !pv->image().isNull(),
           facts->text());
+    out << "said: " << facts->text().section(QLatin1Char('\n'), 1).replace(QLatin1Char('\n'), QStringLiteral(" / ")) << "\n";
     check(QStringLiteral("picture: another version of the font"), capture(QStringLiteral("n03-another-version")));
     check(QStringLiteral("Take This Machine's Font, by a real click: the project's record is this machine's file from now on; the message goes; the project counts as changed"),
           clickWidget(messageButton(fm, w->takeFontAction())) && waitFor([&] { return !fm->isVisible(); }, 3000) && doc->fonts().constFirst().state == 0 && doc->fonts().constFirst().sha256 != rec.sha256 && w->modified(), fm->text());

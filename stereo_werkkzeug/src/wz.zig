@@ -453,6 +453,14 @@ fn sayNotes() void {
     while (it.next()) |line| {
         if (line.len != 0) out("note: {s}", .{line});
     }
+    // with SWZ_NOTE_RECORDS in the environment, each note once more without a language: its number in the
+    // catalogue (wz messages) and its values, as a front end receives them
+    if (getenv("SWZ_NOTE_RECORDS") != null) {
+        var recs = std.mem.splitScalar(u8, render.noteRecords(), '\n');
+        while (recs.next()) |line| {
+            if (line.len != 0) out("record: {s}", .{line});
+        }
+    }
 }
 
 fn findTexture(d: *const kfile.Doc, net: *const graph.Net, name: []const u8) ?u32 {

@@ -824,8 +824,18 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
                 const m = @min(cw, ch);
                 const hw = sd.box.hw * cw;
                 const hh = sd.box.hh * ch;
-                const phx = sd.box.cx - 0.5 + sd.ox * sd.nx;
-                const phy = sd.box.cy - 0.5 + sd.oy * sd.ny;
+                var phx = sd.box.cx - 0.5 + sd.ox * sd.nx;
+                var phy = sd.box.cy - 0.5 + sd.oy * sd.ny;
+                if (auto) {
+                    // The glyph's place in its cell: its place in the cell as the reading turned it round (so that
+                    // the motif is not cut) plus that turn, both in cells, less the half cell a phase counts from;
+                    // a phase is a place inside one cell, so whole cells are taken off. (The line above, the eye's
+                    // path, multiplies the turn by the repeats: right only where the cell was not turned.)
+                    phx = sd.box.cx + sd.ox - 0.5;
+                    phy = sd.box.cy + sd.oy - 0.5;
+                    phx -= @round(phx);
+                    phy -= @round(phy);
+                }
                 const seed_ink = if (auto) rgbOfWord(sd.ink) else ink_c;
                 if (sd.turn == 0) {
                     var tx = P.seedText(sd, 0.5, 0.5, 0.5, 0.5, 128);

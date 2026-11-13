@@ -127,7 +127,9 @@ cmp -s "$T/changed8.tsv" "$REF/m8-operators.tsv" && bad "control: a changed tabl
 # 8. Text: FreeType, HarfBuzz and the edition's renderer are compiled into every build. The font index each build
 #    writes for this machine's fonts is the same file, and every graph of tests/text (werkkzeug3's own Text, and
 #    version 2: outlines of every kind, a colour bitmap, variable axes, shaped scripts, right-to-left runs, seeds,
-#    a procedure that calls a seed) is drawn to the same bytes by every build. The reference table
+#    a procedure that calls a seed; since milestone 10 a colour glyph in each form, COLR layers, COLR version 1
+#    paint graphs, SVG glyph documents and sbix, and three procedures the fitter wrote with glyph seeds it placed
+#    by itself) is drawn to the same bytes by every build. The reference table
 #    (tests/reference/text.tsv) holds for the fonts of tests/reference/text-fonts.tsv; on a machine with other
 #    font files the builds are still compared with each other, and the comparison with the reference is said
 #    to be left out.
@@ -151,7 +153,7 @@ tablet() { # tablet OUT COMMAND...: NAME, tab, SHA-256 of the picture's bytes, f
   done
 }
 fontsnow() { # the font files the test's graphs draw with: SHA-256, tab, the font's name in the index
-  for k in "Liberation Sans/Regular" "Liberation Serif/Regular" "DejaVu Sans/Book" "Noto Color Emoji/Regular" "Noto Sans Arabic/Regular" "Noto Sans Devanagari/Regular" "Noto Sans Thai/Regular" "Noto Sans Hebrew/Regular" "Noto Sans CJK JP/Regular" "Inter Variable/Regular" "Cantarell/Regular" "Nimbus Sans/Regular" "Font Awesome 7 Free Solid/Solid" "Font Awesome 7 Free Solid/Solid #2" "FontAwesome/Regular" "FontAwesome/Regular #3" "Noto Sans Symbols2/Regular" "D050000L/Regular" "Material Icons/Regular"; do
+  for k in "Liberation Sans/Regular" "Liberation Serif/Regular" "DejaVu Sans/Book" "Noto Color Emoji/Regular" "Noto Sans Arabic/Regular" "Noto Sans Devanagari/Regular" "Noto Sans Thai/Regular" "Noto Sans Hebrew/Regular" "Noto Sans CJK JP/Regular" "Inter Variable/Regular" "Cantarell/Regular" "Nimbus Sans/Regular" "Font Awesome 7 Free Solid/Solid" "Font Awesome 7 Free Solid/Solid #2" "FontAwesome/Regular" "FontAwesome/Regular #3" "Noto Sans Symbols2/Regular" "D050000L/Regular" "Material Icons/Regular" "OpenMoji/Color" "OpenMoji/Color #2" "OpenMoji/Color #3" "OpenMoji/Color #4"; do
     printf '%s\t%s\n' "$("$GNU/wz" font "$k" --fonts "$T/ix-gnu.tsv" 2>/dev/null | sed -n 's/^sha256\t//p')" "$k"
   done
 }
@@ -182,6 +184,64 @@ else
 fi
 sed 's/0/1/' "$T/gnut.tsv" > "$T/changedt.tsv"
 cmp -s "$T/changedt.tsv" "$REF/text.tsv" && bad "control: a changed Text table passed" || ok "control: a Text table with one changed checksum is not the reference"
+# The colour glyphs in a picture of 16 bits a channel: the picture keeps its depth (twice the bytes), and every
+# build draws the same bytes. A colour glyph's own colours are 8 bits a channel by its format (CPAL, PNG, SVG
+# colours), which the drawing says.
+tablet16() { # tablet16 OUT COMMAND...: NAME, tab, SHA-256 and size of the 16-bit picture, for every colour graph
+  o=$1; shift; : > "$o"
+  for f in "$TX"/colour-*.txt; do
+    "$@" drawgraph "$f" "$T/tt16.raw" --bits 16 --fonts "$T/ix-gnu.tsv" > "$T/tt16.out" 2>&1
+    printf '%s\t%s\t%s\t%s\n' "$(basename "$f" .txt)" "$(tail -c +9 "$T/tt16.raw" 2>/dev/null | sha256sum | cut -d' ' -f1)" "$(wc -c < "$T/tt16.raw" 2>/dev/null)" "$(grep -c '8 bits a channel' "$T/tt16.out")" >> "$o"; rm -f "$T/tt16.raw"
+  done
+}
+tablet16 "$T/gnu16.tsv" "$GNU/wz"
+colour_rows=$(grep -c . "$T/gnu16.tsv")
+if [ "$colour_rows" -ge 5 ] && ! grep -q "	e3b0c442" "$T/gnu16.tsv" && [ "$(cut -f3 "$T/gnu16.tsv" | sort -u)" = "$((8 + 512 * 512 * 6))" ] && [ "$(cut -f4 "$T/gnu16.tsv" | sort -u)" = 1 ]; then
+  ok "16 bits: the $colour_rows colour glyph graphs are drawn as pictures of 16 bits a channel (512 by 512, six bytes a pixel), and each drawing says that a colour glyph has 8 bits a channel"
+else bad "16 bits: a colour glyph graph was not drawn at 16 bits, or did not say its glyph's depth: $(head -n 2 "$T/gnu16.tsv" | tr '\n' ' ')"; fi
+tablet16 "$T/musl16.tsv" "$MUSL/wz"
+cmp -s "$T/gnu16.tsv" "$T/musl16.tsv" && ok "16 bits, glibc and musl: $colour_rows of $colour_rows colour glyph graphs the same bytes" || bad "16 bits, glibc and musl: colour glyph graphs differ, first: $(diff "$T/gnu16.tsv" "$T/musl16.tsv" | grep '^<' | head -n 1 | cut -f1)"
+n=0
+for d in $WASMS; do
+  n=$((n+1))
+  # shellcheck disable=SC2086
+  tablet16 "$T/wasm16-$n.tsv" "$WT" run $FD --dir="$TX" --dir="$T" "$d/wz.wasm"
+  cmp -s "$T/gnu16.tsv" "$T/wasm16-$n.tsv" && ok "16 bits, glibc and WebAssembly $n ($(basename "$d")): $colour_rows of $colour_rows colour glyph graphs the same bytes" || bad "16 bits, glibc and WebAssembly $n: colour glyph graphs differ, first: $(diff "$T/gnu16.tsv" "$T/wasm16-$n.tsv" | grep '^<' | head -n 1 | cut -f1)"
+done
+# What the drawings say beside their pictures, without a language: every note of every Text graph as a record
+# (its number in the catalogue and its values). Every build says the same records; every number is a sentence of
+# the catalogue (wz messages, read out of the glibc build), and none is a plain line (the template "{s}": a
+# sentence of the font renderer that the core does not list would be one).
+records() { # records OUT COMMAND...
+  o=$1; shift; : > "$o"
+  for f in "$TX"/*.txt; do
+    printf '== %s\n' "$(basename "$f" .txt)" >> "$o"
+    "$@" drawgraph "$f" "$T/ttr.raw" --fonts "$T/ix-gnu.tsv" 2>/dev/null | grep '^record: ' >> "$o"; rm -f "$T/ttr.raw"
+  done
+}
+SWZ_NOTE_RECORDS=1 records "$T/gnur.txt" "$GNU/wz"
+SWZ_NOTE_RECORDS=1 records "$T/muslr.txt" "$MUSL/wz"
+nrec=$(grep -c '^record: ' "$T/gnur.txt")
+cmp -s "$T/gnur.txt" "$T/muslr.txt" && [ "$nrec" -gt "$rows" ] && ok "notes without a language: the $nrec records of the $rows Text graphs are the same from the glibc and the musl build" || bad "notes without a language: the records differ between the glibc and the musl build, or there are none ($nrec)"
+n=0
+for d in $WASMS; do
+  n=$((n+1))
+  # shellcheck disable=SC2086
+  records "$T/wasmr$n.txt" "$WT" run --env SWZ_NOTE_RECORDS=1 $FD --dir="$TX" --dir="$T" "$d/wz.wasm"
+  cmp -s "$T/gnur.txt" "$T/wasmr$n.txt" && ok "notes without a language: the same $nrec records from WebAssembly build $n ($(basename "$d"))" || bad "notes without a language: the records from WebAssembly build $n differ, first: $(diff "$T/gnur.txt" "$T/wasmr$n.txt" | grep '^[<>]' | head -n 1 | cut -c1-160)"
+done
+"$GNU/wz" messages | cut -f1 | sort -u > "$T/catalogue-numbers.txt"
+grep '^record: ' "$T/gnur.txt" | sed 's/^record: //' | cut -f1 | sort -u > "$T/record-numbers.txt"
+plain=$(printf '{s}' | python3 -c "
+import sys
+h = 2166136261
+for b in sys.stdin.buffer.read():
+    h = ((h ^ b) * 16777619) & 0xffffffff
+print(h)")
+unknown=$(comm -23 "$T/record-numbers.txt" "$T/catalogue-numbers.txt" | tr '\n' ' ')
+if [ -z "$unknown" ] && ! grep -q -x "$plain" "$T/record-numbers.txt" && [ "$(grep -c . "$T/record-numbers.txt")" -ge 8 ]; then
+  ok "notes without a language: the records name $(grep -c . "$T/record-numbers.txt") different sentences, each one in the catalogue ($(grep -c . "$T/catalogue-numbers.txt") sentences in wz messages), none a plain line"
+else bad "notes without a language: a note is not a sentence of the catalogue (numbers not in wz messages: ${unknown:-none}; plain lines: $(grep -c -x "$plain" "$T/record-numbers.txt"))"; fi
 # .kkrieger's 854 textures with every Text drawn (the default), by every build with the same font index. Its texts
 # make pictures that no table with Text handed on reaches: "filigran_messing_font" draws a text, makes normals of
 # it and lights them, and the highlight leaves samples above an operator's range, which HSCB then looked up

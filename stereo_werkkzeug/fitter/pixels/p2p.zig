@@ -5640,7 +5640,10 @@ fn seedPiece(mask: []const bool, w: usize, x0: usize, y0: usize, x1: usize, y1: 
                     bk = k;
                 }
             }
-            if (bk == 0 or bv < coarse[0] + 0.02) break;
+            // a turn that shows no gain at the coarse size is left out only when the piece as it lies already has
+            // its glyph (0.90): a tilted look-alike found upright at 0.83 must not keep the turned glyph itself
+            // (0.94) from being tried
+            if (bk == 0 or (bv < coarse[0] + 0.02 and f.like0 >= 0.90)) break;
             tried[bk] = true;
             const ang = 2.0 * std.math.pi * @as(f32, @floatFromInt(bk)) / NT;
             const ts = turnedSil(mask, w, x0, y0, x1, y1, ang, &tb, &td) orelse continue;
@@ -5697,9 +5700,24 @@ fn seedPiece(mask: []const bool, w: usize, x0: usize, y0: usize, x1: usize, y1: 
 /// The seeds of a picture, chosen from its pixels: written into `seeds` (as loadSeed leaves them) and, for the
 /// record, into OUT. Returns how many. `rgb` is the picture, n by n, three values a pixel.
 pub fn seedAuto(rd: *const Reading, rgb: []const f32, opt: AutoOpt, out_path: []const u8) usize {
+    // The ink is the smaller of the picture's two shades. Where the two are near half each (glyphs that cover as
+    // much as their ground, medallions laid close), the smaller one may be the ground: when the ink as read gives
+    // no seed, the other shade is read as the ink.
+    var ns = seedAutoShade(rd, rgb, opt, out_path, false);
+    if (ns == 0 and auto_share >= 0.35) {
+        say("glyph seeds: the two shades cover {d:.2} and {d:.2} of the picture; the larger one is read as the ink too\n", .{ auto_share, 1.0 - auto_share });
+        ns = seedAutoShade(rd, rgb, opt, out_path, true);
+    }
+    return ns;
+}
+
+/// the smaller shade's share of the pixels the last reading looked at
+var auto_share: f32 = 0;
+
+fn seedAutoShade(rd: *const Reading, rgb: []const f32, opt: AutoOpt, out_path: []const u8, flip: bool) usize {
     var rec: std.ArrayList(u8) = .empty;
     var repeated = false;
-    var ns = seedAutoRead(rd, rgb, opt, false, &rec, &repeated);
+    var ns = seedAutoRead(rd, rgb, opt, false, flip, &rec, &repeated);
     if (repeated) {
         // A repeat's mean cell is the average of its cells. Several different glyphs laid in a grid average to
         // no glyph, or to a shape that some glyph resembles; so the picture's own pixels are read piece by piece
@@ -5708,7 +5726,7 @@ pub fn seedAuto(rd: *const Reading, rgb: []const f32, opt: AutoOpt, out_path: []
         const cell_n = ns;
         const cell_worth = auto_worth;
         var rec2: std.ArrayList(u8) = .empty;
-        const n2 = seedAutoRead(rd, rgb, opt, true, &rec2, &repeated);
+        const n2 = seedAutoRead(rd, rgb, opt, true, flip, &rec2, &repeated);
         if (n2 > 0 and (cell_n == 0 or auto_worth > cell_worth + 0.05)) {
             say("glyph seeds: read piece by piece, the picture's ink lies over its glyphs by {d:.3}; as the mean cell of a repeat by {d:.3}: the pieces are kept\n", .{ auto_worth, cell_worth });
             rec = rec2;
@@ -5727,7 +5745,7 @@ pub fn seedAuto(rd: *const Reading, rgb: []const f32, opt: AutoOpt, out_path: []
 /// how well the ink lies over the glyphs the last reading kept (one glyph's likeness, or the pieces' weighted by their ink)
 var auto_worth: f32 = 0;
 
-fn seedAutoRead(rd: *const Reading, rgb: []const f32, opt: AutoOpt, force_whole: bool, rec: *std.ArrayList(u8), repeated: *bool) usize {
+fn seedAutoRead(rd: *const Reading, rgb: []const f32, opt: AutoOpt, force_whole: bool, flip: bool, rec: *std.ArrayList(u8), repeated: *bool) usize {
     nseeds = 0;
     auto_worth = 0;
     var line: [900]u8 = undefined;
@@ -5793,7 +5811,7 @@ fn seedAutoRead(rd: *const Reading, rgb: []const f32, opt: AutoOpt, force_whole:
     for (cell) |c| {
         if (c > th) nhigh += 1;
     }
-    const ink_high = 2 * nhigh < cw * ch;
+    const ink_high = (2 * nhigh < cw * ch) != flip;
     const ink = alloc.alloc(bool, cw * ch) catch die("out of memory", .{});
     var nink: usize = 0;
     for (cell, 0..) |c, i| {
@@ -5801,6 +5819,7 @@ fn seedAutoRead(rd: *const Reading, rgb: []const f32, opt: AutoOpt, force_whole:
         if (ink[i]) nink += 1;
     }
     const share = @as(f32, @floatFromInt(nink)) / @as(f32, @floatFromInt(cw * ch));
+    if (!flip) auto_share = share;
     if (rep_cell) {
         say("glyph seeds: the picture repeats {d} by {d}{s}; its mean cell is {d} by {d} pixels; two shades by Otsu: separation {d:.2}; the ink is the {s} shade, {d:.3} of the cell\n", .{ rd.nx, rd.ny, if (rd.bonded) " in a bond" else "", cw, ch, eta, if (ink_high) "lighter" else "darker", share });
     } else {

@@ -316,6 +316,33 @@ int main(int argc, char **argv)
       uint32_t nl2 = 0;
       const char *notes2 = swz_draw_notes(&nl2);
       CHECK(nl2 == nl && notes2 != NULL && nl2 > 10);   /* the notes come back from the other process */
+      {
+        /* each note once more without a language: as many records as sentences, each a number of the
+           catalogue with its values, none a plain line (the template "{s}", FNV-1a 0x... of three bytes) */
+        uint32_t rl = 0;
+        const char *recs = swz_draw_note_records(&rl);
+        char *cat2 = NULL;
+        size_t cat2_len = 0;
+        unsigned lines = 0, records = 0, known = 0, plain = 0;
+        uint32_t plain_number = 2166136261u;
+        for (const char *t = "{s}"; *t; t++) plain_number = (plain_number ^ (unsigned char) *t) * 16777619u;
+        for (uint32_t i = 0; i < nl2; i++) lines += notes2[i] == '\n';
+        CHECK(swz_catalogue(&cat2, &cat2_len) == 0 && cat2 != NULL);
+        for (uint32_t i = 0; i < rl;) {
+          char needle[32];
+          unsigned long number = strtoul(recs + i, NULL, 10);
+          int n = snprintf(needle, sizeof needle, "\n%lu\t", number);
+          records++;
+          if (cat2 && (strstr(cat2, needle) != NULL || strncmp(cat2, needle + 1, (size_t) n - 1) == 0)) known++;
+          if (number == plain_number) plain++;
+          while (i < rl && recs[i] != '\n') i++;
+          i++;
+        }
+        CHECK(records == lines && records > 0 && known == records && plain == 0);
+        printf("its notes as records: %u, all %u in the catalogue, %u plain lines\n", records, known, plain);
+        CHECK(swz_draw_note_template()[0] != 0);
+        swz_free(cat2);
+      }
       swz_free(tb.rgba);
       /* and through the packed graph, which carries the Text's strings */
       uint8_t *pk = NULL; size_t pkl = 0;

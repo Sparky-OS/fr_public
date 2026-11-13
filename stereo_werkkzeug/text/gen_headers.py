@@ -12,6 +12,8 @@ and one more for the core's own question "is this a font of drawings":
   ftmodule-p2p.h    FreeType with every font driver and the SVG module
   ftoption-p2p.h    FreeType's options with zlib, PNG and Brotli switched on
   pnglibconf.h      libpng's prebuilt configuration
+and one source file, made from plutovg's own:
+  plutovg-ft-raster.c   plutovg's rasteriser without a long jump (see raster_without_long_jump below)
 Licence: BSD 2-clause, see ../LICENSE.txt.
 """
 import glob, os, re, shutil, sys, unicodedata
@@ -110,6 +112,43 @@ def main():
     with open(os.path.join(out, "ftoption-p2p.h"), "w", encoding="utf-8") as f:
         f.write(opt)
     shutil.copyfile(os.path.join(png, "scripts/pnglibconf.h.prebuilt"), os.path.join(out, "pnglibconf.h"))
+    raster_without_long_jump(one(os.path.join(libs, "*plutovg-*")), out)
+
+
+def raster_without_long_jump(pvg, out):
+    """plutovg's rasteriser (FreeType's grey rasteriser as plutovg carries it) leaves a band whose cells do not
+    fit its pool by a long jump out of the middle of the outline, back to where the band is then halved. The
+    WebAssembly builds have no long jump (WASI's C library refuses setjmp without the exception proposal), so an
+    SVG glyph with enough detail stopped the module there, while glibc and musl drew it. This copy keeps the
+    overflow as a flag instead: the cell that does not fit is the pool's first one (its values no longer matter),
+    the rest of the outline is walked, and the band is halved as before. The cells of a band that fits are
+    recorded exactly as before, so the picture is the same; every target is built from this copy.
+    It is FreeType's own way: its rasteriser (src/smooth/ftgrays.c, 2.14.3) has no long jump any more and sends
+    cells that do not fit to a last cell "used as dumpster and limit" (cell_null).
+    plutovg's main branch still jumps here (checked 13 November 2026; its issue 27, "Use of longjmp()/setjmp()",
+    was closed without a rasteriser that does not)."""
+    path = os.path.join(pvg, "source/plutovg-ft-raster.c")
+    src = open(path, encoding="utf-8").read()
+    edits = (
+        ("    pvg_ft_jmp_buf  jump_buffer;\n",
+         "    pvg_ft_jmp_buf  jump_buffer;\n    int             overflow;   /* a band's cells did not fit the pool (Stereo Werkkzeug: no long jump) */\n"),
+        ("    if ( ras.num_cells >= ras.max_cells )\n      pvg_ft_longjmp( ras.jump_buffer, 1 );\n",
+         "    if ( ras.num_cells >= ras.max_cells )\n    {\n      /* Stereo Werkkzeug: no long jump; the band is halved once the outline has been walked */\n"
+         "      ras.overflow = 1;\n      return ras.cells;\n    }\n"),
+        ("    if ( pvg_ft_setjmp( ras.jump_buffer ) == 0 )\n    {\n      error = PVG_FT_Outline_Decompose( &ras.outline, &ras );\n"
+         "      if ( !ras.invalid )\n        gray_record_cell( RAS_VAR );\n    }\n    else\n    {\n      error = ErrRaster_Memory_Overflow;\n    }\n",
+         "    ras.overflow = 0;\n    error = PVG_FT_Outline_Decompose( &ras.outline, &ras );\n    if ( !ras.invalid )\n      gray_record_cell( RAS_VAR );\n"
+         "    if ( ras.overflow )\n      error = ErrRaster_Memory_Overflow;\n"),
+    )
+    for old, new in edits:
+        if src.count(old) != 1:
+            sys.exit("gen_headers.py: plutovg's rasteriser (%s) is not the one this build knows how to carry without a long jump: "
+                     "%d places match %r" % (path, src.count(old), old.splitlines()[0].strip()))
+        src = src.replace(old, new)
+    if "pvg_ft_longjmp( ras" in src:
+        sys.exit("gen_headers.py: plutovg's rasteriser still jumps somewhere after the edits")
+    with open(os.path.join(out, "plutovg-ft-raster.c"), "w", encoding="utf-8") as f:
+        f.write("/* Made by text/gen_headers.py from plutovg's source/plutovg-ft-raster.c: the same rasteriser without a long jump. */\n" + src)
 
 
 main()
