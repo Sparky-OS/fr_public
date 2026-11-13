@@ -9,6 +9,11 @@
 //!
 //! Licence: BSD 2-clause, see LICENSE.txt. The operators are Farbrausch's.
 const std = @import("std");
+
+/// What a front end that draws a partner's picture itself heard the drawing say, in the words it shows the
+/// person (its language): set before the second half of draw_texture, said in the tool's answer as "notes".
+pub var front_notes: [4096]u8 = undefined;
+pub var front_notes_len: usize = 0;
 pub const c = @cImport({
     @cInclude("stereo_werkkzeug.h");
 });
@@ -1092,7 +1097,7 @@ fn toolSetPictureDepth(cx: *Ctx, g: Args) Refusal!void {
 /// A partner names no file and types no procedure: the picture is the person's, the procedure comes from the
 /// picture's pixels. The fit runs in the person's editor (the holder with a window), outside its thread.
 fn toolFitPicture(cx: *Ctx, g: Args) Refusal!void {
-    try g.only(&.{ "picture", "name", "procedures", "under", "laid_by", "amount", "seam", "bands", "thin_joints", "ask_for", "why" });
+    try g.only(&.{ "picture", "name", "procedures", "under", "laid_by", "amount", "seam", "bands", "thin_joints", "ask_for", "glyph_seeds", "why" });
     var v: c.swz_stereo_t = undefined;
     c.swz_stereo(st.doc, &v);
     const has_photo = v.kind == c.SWZ_STEREO_PHOTOGRAPH;
@@ -1153,6 +1158,11 @@ fn toolFitPicture(cx: *Ctx, g: Args) Refusal!void {
         Add.word(&fa, &fl, "--option");
         Add.word(&fa, &fl, "jointwarp=keep");
     } else if (!std.mem.eql(u8, joints, "bounded")) return cx.fail("\"thin_joints\" is \"bounded\" (a thin joint's wobble no wider than a quarter of it) or \"as_read\"", .{});
+    const glyph_seeds = try g.textOr("glyph_seeds", "none");
+    if (std.mem.eql(u8, glyph_seeds, "fitter")) {
+        Add.word(&fa, &fl, "--glyphs");
+        Add.word(&fa, &fl, "fitter");
+    } else if (!std.mem.eql(u8, glyph_seeds, "none")) return cx.fail("\"glyph_seeds\" is \"none\" (no glyph is looked for) or \"fitter\" (the fitter places glyph seeds by itself, where a glyph of the machine's fonts lies over the picture's ink)", .{});
     if (g.get("ask_for")) |val| {
         const asks = [_][]const u8{ "bevel", "shadow", "hue", "darkjoint", "finegrain", "second", "hollow", "framed" };
         if (val != .array or val.array.items.len == 0 or val.array.items.len > asks.len) return cx.fail("\"ask_for\" is a list of what the eye asks of the fit: \"bevel\", \"shadow\", \"hue\", \"darkjoint\", \"finegrain\", \"second\", \"hollow\", \"framed\"", .{});
@@ -1296,6 +1306,33 @@ fn toolDrawTexture(cx: *Ctx, g: Args) Refusal!void {
     if (notes_len != 0 and st.split == null) {
         o.raw(",\"notes\":");
         o.str(std.mem.trimEnd(u8, notes[0..notes_len], "\n"));
+        // the same notes without a language, for a client that has the catalogue (wz messages)
+        var recs_len: u32 = 0;
+        const recs = c.swz_draw_note_records(&recs_len);
+        o.raw(",\"notes_catalogue\":[");
+        var lines = std.mem.tokenizeScalar(u8, recs[0..recs_len], '\n');
+        var first = true;
+        while (lines.next()) |line| {
+            var f = std.mem.splitScalar(u8, line, '\t');
+            const num = f.next() orelse continue;
+            if (!first) o.raw(",");
+            first = false;
+            o.raw("{\"number\":");
+            o.raw(num);
+            o.raw(",\"values\":[");
+            var fv = true;
+            while (f.next()) |v| {
+                if (!fv) o.raw(",");
+                fv = false;
+                o.str(v);
+            }
+            o.raw("]}");
+        }
+        o.raw("]");
+    } else if (st.split != null and front_notes_len != 0) {
+        // a front end drew the picture itself and hands on what the drawing said, as it says it to the person
+        o.raw(",\"notes\":");
+        o.str(front_notes[0..front_notes_len]);
     }
     o.raw("}");
     if (as_png) {
@@ -1822,7 +1859,7 @@ pub const tools = [_]Tool{
     .{ .name = "remove_page", .title = "Remove a page", .description = "Take a page out of the project. One journalled step; undo brings it back.", .properties = "\"page\":{\"type\":\"integer\",\"minimum\":0}" ++ why_prop, .required = "\"page\"", .changes = true, .call = toolRemovePage },
     .{ .name = "read_stereo", .title = "What makes the project stereo", .description = "The project's stereo values: not stereo, one picture with its relief, two procedures (one for each eye), or a stereo photograph as the source of two procedures.", .properties = "", .call = toolReadStereo },
     .{ .name = "draw_stereo", .title = "Draw the two eyes", .description = "Draw the project's stereo picture: both eyes side by side, the left eye first, each at the picture's own size. Returns a PNG with the stereo mark sTER and the checksum of the two eyes, or with picture \"none\" only the checksum.", .properties = "\"eye_width\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":16384,\"description\":\"The width, in the picture's own pixels, of the eye the picture is shown in; a relief's pixels are for an eye 1920 wide and scale with it. 0, the default: the picture's own width.\"},\"picture\":{\"type\":\"string\",\"enum\":[\"png\",\"none\"]},\"text_hands_on\":{\"type\":\"boolean\"}", .call = toolDrawStereo },
-    .{ .name = "fit_picture", .title = "Fit a procedure to a picture", .description = "Start the fitter on a picture the person chose: it reads the picture's pixels and lays the procedure it found on a new page, as operators the person and you can then change. You name no file and write no procedure. \"chosen\" is the picture the person chose in the editor's Fit panel; \"photograph\" is the project's stereo photograph, fitted once for each eye, the two results named as the project's left and right procedures. \"procedures\" gives the picture four, eight or sixteen procedures, each fitted to its own tile and laid together; \"under\" lays the result over another one of the same picture. It runs in the person's editor and takes a minute or more; the person sees it and can stop it. One journalled step, taken the way the person chose.", .properties = "\"picture\":{\"type\":\"string\",\"enum\":[\"chosen\",\"photograph\"]},\"name\":{\"type\":\"string\",\"maxLength\":16,\"description\":\"The procedure's name on its page; left out, the editor names it after the picture.\"},\"procedures\":{\"type\":\"string\",\"enum\":[\"1\",\"4\",\"4x2\",\"2x4\",\"16\"],\"description\":\"How many procedures the picture gets: one for the whole picture (the default), or one for each of 4, 8 (four across and two down, or two across and four down) or 16 tiles.\"},\"under\":{\"type\":\"string\",\"enum\":[\"none\",\"1\",\"4\",\"4x2\",\"2x4\",\"16\"],\"description\":\"Another result of the same picture laid underneath (a Stack); none by default.\"},\"laid_by\":{\"type\":\"string\",\"enum\":[\"alpha\",\"height\",\"dark\",\"light\"]},\"amount\":{\"type\":\"number\",\"minimum\":0,\"maximum\":1},\"seam\":{\"type\":\"string\",\"enum\":[\"cut\",\"mix\",\"keep\",\"smooth\"],\"description\":\"How the tiles meet; smooth by default.\"},\"bands\":{\"type\":\"string\",\"enum\":[\"all\",\"7\"]},\"thin_joints\":{\"type\":\"string\",\"enum\":[\"bounded\",\"as_read\"]},\"ask_for\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"enum\":[\"bevel\",\"shadow\",\"hue\",\"darkjoint\",\"finegrain\",\"second\",\"hollow\",\"framed\"]},\"description\":\"Layers the eye asks the fitter for where its readings alone would leave them out.\"}" ++ why_prop, .changes = true, .call = toolFitPicture },
+    .{ .name = "fit_picture", .title = "Fit a procedure to a picture", .description = "Start the fitter on a picture the person chose: it reads the picture's pixels and lays the procedure it found on a new page, as operators the person and you can then change. You name no file and write no procedure. \"chosen\" is the picture the person chose in the editor's Fit panel; \"photograph\" is the project's stereo photograph, fitted once for each eye, the two results named as the project's left and right procedures. \"procedures\" gives the picture four, eight or sixteen procedures, each fitted to its own tile and laid together; \"under\" lays the result over another one of the same picture. It runs in the person's editor and takes a minute or more; the person sees it and can stop it. One journalled step, taken the way the person chose.", .properties = "\"picture\":{\"type\":\"string\",\"enum\":[\"chosen\",\"photograph\"]},\"name\":{\"type\":\"string\",\"maxLength\":16,\"description\":\"The procedure's name on its page; left out, the editor names it after the picture.\"},\"procedures\":{\"type\":\"string\",\"enum\":[\"1\",\"4\",\"4x2\",\"2x4\",\"16\"],\"description\":\"How many procedures the picture gets: one for the whole picture (the default), or one for each of 4, 8 (four across and two down, or two across and four down) or 16 tiles.\"},\"under\":{\"type\":\"string\",\"enum\":[\"none\",\"1\",\"4\",\"4x2\",\"2x4\",\"16\"],\"description\":\"Another result of the same picture laid underneath (a Stack); none by default.\"},\"laid_by\":{\"type\":\"string\",\"enum\":[\"alpha\",\"height\",\"dark\",\"light\"]},\"amount\":{\"type\":\"number\",\"minimum\":0,\"maximum\":1},\"seam\":{\"type\":\"string\",\"enum\":[\"cut\",\"mix\",\"keep\",\"smooth\"],\"description\":\"How the tiles meet; smooth by default.\"},\"bands\":{\"type\":\"string\",\"enum\":[\"all\",\"7\"]},\"thin_joints\":{\"type\":\"string\",\"enum\":[\"bounded\",\"as_read\"]},\"ask_for\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"enum\":[\"bevel\",\"shadow\",\"hue\",\"darkjoint\",\"finegrain\",\"second\",\"hollow\",\"framed\"]},\"description\":\"Layers the eye asks the fitter for where its readings alone would leave them out.\"},\"glyph_seeds\":{\"type\":\"string\",\"enum\":[\"none\",\"fitter\"],\"description\":\"none (the default): no glyph is looked for. fitter: the fitter places glyph seeds by itself; for the picture or each of its tiles it lays the ink over the glyphs of the machine's fonts and keeps a procedure with a glyph as its seed only where that draws closer to the tile's own pixels. The glyph is chosen from the pixels, never from a name or a description. The first such fit on a machine reads every font's glyphs once, which takes minutes.\"}" ++ why_prop, .changes = true, .call = toolFitPicture },
     .{ .name = "draw_material", .title = "Draw the texture on an object", .description = "The material view: one named texture on a lit sphere, plane or cube with its relief, a real 3D scene drawn with two cameras side by side with parallel axes, both looking through one window that stands at the object's centre. Returns the two eyes side by side, the left eye first, as a PNG with the stereo mark sTER, with the parallax of the object's nearest point and of the wall behind it and the scene's own numbers; with one_camera the two halves are the same picture.", .properties = "\"texture\":{\"description\":\"A texture's name, or its id.\"},\"shape\":{\"type\":\"string\",\"enum\":[\"sphere\",\"plane\",\"cube\"]},\"eye_width\":{\"type\":\"integer\",\"minimum\":16,\"maximum\":4096},\"eye_height\":{\"type\":\"integer\",\"minimum\":16,\"maximum\":4096},\"yaw\":{\"type\":\"number\",\"description\":\"How the object is turned about its upright axis, in turns.\"},\"pitch\":{\"type\":\"number\"},\"relief\":{\"type\":\"number\",\"minimum\":0,\"maximum\":0.5,\"description\":\"The deepest point of the relief below the surface, in parts of the object's radius.\"},\"relief_from\":{\"type\":\"string\",\"enum\":[\"rule\",\"brightness\",\"alpha\"],\"description\":\"Where the relief is read when the project names none for this texture: by the rule (a modern operator holds its height in its alpha, any other picture's height is its brightness), or one of the two.\"},\"repeats\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":16},\"one_camera\":{\"type\":\"boolean\"},\"quality\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":2},\"picture\":{\"type\":\"string\",\"enum\":[\"png\",\"none\"]},\"text_hands_on\":{\"type\":\"boolean\"}", .required = "\"texture\"", .call = toolDrawMaterial },
     .{ .name = "set_picture_depth", .title = "Bits of the project's pictures", .description = "Set how many bits each channel of the project's pictures has: 8, as werkkzeug3's textures, or 16. The operators hold fifteen bits a channel while a texture is made; at 16 the drawings and stereo pictures you get keep them (PNG files of 16 bits whose sBIT chunk says 15 are significant). One journalled step.", .properties = "\"bits\":{\"type\":\"integer\",\"enum\":[8,16]}" ++ why_prop, .required = "\"bits\"", .changes = true, .call = toolSetPictureDepth },
     .{ .name = "set_stereo", .title = "Say what makes the project stereo", .description = "Set the project's stereo values; values you leave out stay as they are. kind \"relief\": picture and relief are operator ids, or relief_is_brightness for the picture's own brightness; behind and front are pixels of parallax for an eye 1920 wide; deepest, surface and highest are heights 0 to 255. kinds \"pair\" and \"photograph\": left and right are the operator ids of the two eyes' procedures. kind \"none\": not stereo. One journalled step.", .properties = "\"kind\":{\"type\":\"string\",\"enum\":[\"none\",\"relief\",\"pair\",\"photograph\"]},\"picture\":{\"type\":\"integer\",\"minimum\":1},\"relief\":{\"type\":\"integer\",\"minimum\":1},\"relief_is_brightness\":{\"type\":\"boolean\"},\"left\":{\"type\":\"integer\",\"minimum\":1},\"right\":{\"type\":\"integer\",\"minimum\":1},\"edge\":{\"type\":\"string\",\"enum\":[\"wrap\",\"cut\"]},\"behind\":{\"type\":\"number\",\"minimum\":0},\"front\":{\"type\":\"number\",\"minimum\":0},\"deepest\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":255},\"surface\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":255},\"highest\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":255}" ++ why_prop, .required = "\"kind\"", .changes = true, .call = toolSetStereo },

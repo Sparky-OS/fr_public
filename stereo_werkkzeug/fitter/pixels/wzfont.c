@@ -37,12 +37,16 @@
 #define MAXMAP 64
 #define NOTES 4096
 
-struct entry { char name[64]; char file[512]; char label[300]; FT_Face face; int tried; int index; };
+struct entry { char name[64]; char file[512]; char label[300]; FT_Face face; int tried; int index; char font[300]; int note; };   /* font, note: the font that draws, and which sentence notes it (0: the label as it is) */
 static struct entry g_map[MAXMAP];
 static int g_nmap = 0, g_map_loaded = 0, g_map_given = 0;
 static char g_map_err[300];
 static FT_Library g_lib;
 static char g_notes[NOTES];
+/* Every note once more as a record: the sentence's template, then each value after a unit separator (0x1f), one
+ * record a line, in the order of g_notes. A front end says the sentence in the person's language from it. */
+#define RECS 8192
+static char g_recs[RECS];
 
 static FT_Face g_face;
 static double g_sx, g_sy;            /* pixels per font unit, across and down */
@@ -80,9 +84,48 @@ static void note(const char *fmt, ...)
   if (n + m + 2 < NOTES) { memcpy(g_notes + n, line, m); g_notes[n + m] = '\n'; g_notes[n + m + 1] = 0; }
 }
 
+/* A note as a sentence with values in its places: `tmpl` writes each place as {s}; `vals` are the n values, as
+ * text. The sentence joins the notes as before; the template and the values are kept as a record beside it. */
+void hf_note_rec(const char *tmpl, int n, const char *const *vals)
+{
+  char line[700];
+  size_t o = 0;
+  int k = 0;
+  if (g_quiet) return;
+  for (const char *p = tmpl; *p && o + 1 < sizeof line; ) {
+    if (p[0] == '{' && p[1] == 's' && p[2] == '}' && k < n) {
+      size_t l = strlen(vals[k]);
+      if (o + l >= sizeof line) l = sizeof line - 1 - o;
+      memcpy(line + o, vals[k], l);
+      o += l; k++; p += 3;
+    } else line[o++] = *p++;
+  }
+  line[o] = 0;
+  size_t before = strlen(g_notes);
+  note("%s", line);
+  if (strlen(g_notes) == before) return;   /* said already, or no room: no record either */
+  size_t r = strlen(g_recs), need = strlen(tmpl) + 2;
+  for (int i = 0; i < n; i++) need += strlen(vals[i]) + 1;
+  if (r + need >= RECS) {
+    /* the sentence is in the notes and its record has no room: said as it is (the template of a plain line) */
+    if (r + 6 + o < RECS) { memcpy(g_recs + r, "{s}\x1f", 4); memcpy(g_recs + r + 4, line, o); g_recs[r + 4 + o] = '\n'; g_recs[r + 5 + o] = 0; }
+    return;
+  }
+  size_t l = strlen(tmpl);
+  memcpy(g_recs + r, tmpl, l); r += l;
+  for (int i = 0; i < n; i++) {
+    g_recs[r++] = 0x1f;
+    for (const char *v = vals[i]; *v; v++) g_recs[r++] = (*v == '\n' || *v == 0x1f) ? ' ' : *v;
+  }
+  g_recs[r++] = '\n';
+  g_recs[r] = 0;
+}
+
 const char *hf_notes(void) { return g_notes; }
-void hf_note_line(const char *line) { note("%s", line); }
-void hf_notes_clear(void) { g_notes[0] = 0; }
+const char *hf_note_recs(void) { return g_recs; }
+/* A line that is nobody's template (a font map's own caption): its record is the plain line. */
+void hf_note_line(const char *line) { const char *v[1] = { line }; hf_note_rec("{s}", 1, v); }
+void hf_notes_clear(void) { g_notes[0] = 0; g_recs[0] = 0; }
 
 static char *trim(char *s)
 {
@@ -134,12 +177,16 @@ static void map_load(void)
  * Verdana, which has no metric-compatible free font. The caption says which was used. */
 int ix_resolve_family(const char *name, char *file, int filelen, int *face, char *label, int labellen);
 const char *ix_error(void);
-static const struct { const char *name, *standin, *how; } g_standins[] = {
-  { "arial", "Liberation Sans", "metric-compatible" },
-  { "times new roman", "Liberation Serif", "metric-compatible" },
-  { "courier new", "Liberation Mono", "metric-compatible" },
-  { "verdana", "DejaVu Sans", "not metric-compatible: its letters are a different width" },
+static const struct { const char *name, *standin, *how; int compatible; } g_standins[] = {
+  { "arial", "Liberation Sans", "metric-compatible", 1 },
+  { "times new roman", "Liberation Serif", "metric-compatible", 1 },
+  { "courier new", "Liberation Mono", "metric-compatible", 1 },
+  { "verdana", "DejaVu Sans", "not metric-compatible: its letters are a different width", 0 },
 };
+/* the sentences a text's font is noted with (their English text is the one this file always wrote) */
+#define NOTE_STANDIN_COMPATIBLE "{s} stands in for {s} (metric-compatible): {s} is not installed on this machine"
+#define NOTE_STANDIN_OTHER "{s} stands in for {s} (not metric-compatible: its letters are a different width): {s} is not installed on this machine"
+#define NOTE_DRAWN_WITH "the text is drawn with {s}"
 static struct entry *resolve_installed(const char *want, char *err, int errlen)
 {
   if (g_nmap >= MAXMAP) { snprintf(err, errlen, "more than %d font names in one drawing", MAXMAP); return 0; }
@@ -149,6 +196,8 @@ static struct entry *resolve_installed(const char *want, char *err, int errlen)
   char lb[300];
   if (ix_resolve_family(want, e->file, sizeof e->file, &e->index, lb, sizeof lb)) {
     snprintf(e->label, sizeof e->label, "%s", lb);
+    snprintf(e->font, sizeof e->font, "%s", lb);
+    e->note = 1;
     g_nmap++;
     return e;
   }
@@ -156,6 +205,8 @@ static struct entry *resolve_installed(const char *want, char *err, int errlen)
     if (strcmp(g_standins[k].name, want)) continue;
     if (ix_resolve_family(g_standins[k].standin, e->file, sizeof e->file, &e->index, lb, sizeof lb)) {
       snprintf(e->label, sizeof e->label, "%s stands in for %s (%s): %s is not installed on this machine", lb, want, g_standins[k].how, want);
+      snprintf(e->font, sizeof e->font, "%s", lb);
+      e->note = g_standins[k].compatible ? 2 : 3;
       g_nmap++;
       return e;
     }
@@ -217,7 +268,7 @@ int hf_begin(int pagex, int pagey, const char *name, int avgw, int emh, char *er
       if (ok) avg = (double) (sum / 1000);
     }
   }
-  else { asc = g_face->ascender; desc = -g_face->descender; note("%s: the font has no OS/2 table, the line height is taken from hhea", e->label); }
+  else { asc = g_face->ascender; desc = -g_face->descender; const char *v[1] = { e->label }; hf_note_rec("{s}: the font has no OS/2 table, the line height is taken from hhea", 1, v); }
   g_avg = avg;
   g_ascent = (int) floor(asc * g_sy + 0.5);
   g_height = g_ascent + (int) floor(desc * g_sy + 0.5);
@@ -229,7 +280,10 @@ int hf_begin(int pagex, int pagey, const char *name, int avgw, int emh, char *er
   g_page = (unsigned char *) calloc((size_t) pagex, (size_t) pagey);
   if (!g_page) { snprintf(err, errlen, "no memory for a text page of %d by %d", pagex, pagey); return -1; }
   g_px = pagex; g_py = pagey;
-  note("%s", e->label);
+  /* which font drew the text: a font of this machine, a free font standing in for a name, or a font map's caption */
+  if (e->note == 1) { const char *v[1] = { e->font }; hf_note_rec(NOTE_DRAWN_WITH, 1, v); }
+  else if (e->note == 2 || e->note == 3) { const char *v[3] = { e->font, e->name, e->name }; hf_note_rec(e->note == 2 ? NOTE_STANDIN_COMPATIBLE : NOTE_STANDIN_OTHER, 3, v); }
+  else hf_note_line(e->label);
   return g_height;
 }
 
@@ -237,7 +291,7 @@ static unsigned glyph_of(unsigned char c)
 {
   unsigned u = unicode_of(c);
   unsigned gi = FT_Get_Char_Index(g_face, u);
-  if (gi == 0) note("%s: no glyph for character 0x%02x, the font's missing-glyph shape (.notdef) is drawn as Windows does", g_label, c);
+  if (gi == 0) { char hx[8]; snprintf(hx, sizeof hx, "%02x", c); const char *v[2] = { g_label, hx }; hf_note_rec("{s}: no glyph for character 0x{s}, the font's missing-glyph shape (.notdef) is drawn as Windows does", 2, v); }
   return gi;
 }
 

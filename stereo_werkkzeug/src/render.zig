@@ -35,6 +35,7 @@ extern fn swzb_said_count() c_int;
 extern fn swzb_said_value(i: c_int) [*:0]const u8;
 extern fn swzb_strings(text: [*:0]const u8, font: [*:0]const u8, axes: [*:0]const u8) void;
 extern fn swzb_text_notes() [*:0]const u8;
+extern fn swzb_text_recs() [*:0]const u8;
 extern fn swzb_text_notes_clear() void;
 extern fn swzb_hscb_over() c_ulong;
 extern fn swzb_hscb_over_clear() void;
@@ -45,21 +46,131 @@ extern fn swzb_hscb_over_clear() void;
 // bits, that a text's edges have 256 levels of coverage. Empty when there is nothing to say.
 var notes_buf: [4096]u8 = undefined;
 var notes_len: usize = 0;
+// The same notes once more, language-free: line i is note i's number in the catalogue (`wz messages`) and its
+// values, each after a tab. A front end says note i in the person's language from it; the English line above is
+// what a front end without a catalogue shows.
+var recs_buf: [6144]u8 = undefined;
+var recs_len: usize = 0;
 
 pub fn notes() []const u8 {
     return notes_buf[0..notes_len];
 }
 
-fn noteLine(comptime fmt: []const u8, args: anytype) void {
-    var line: [700]u8 = undefined;
-    const t = std.fmt.bufPrint(&line, fmt, args) catch return;
+pub fn noteRecords() []const u8 {
+    return recs_buf[0..recs_len];
+}
+
+fn addNote(t: []const u8, number: u32, values: []const []const u8) void {
     // every sentence once
     var it = std.mem.splitScalar(u8, notes_buf[0..notes_len], '\n');
     while (it.next()) |have| if (std.mem.eql(u8, have, t)) return;
-    if (notes_len + t.len + 1 > notes_buf.len) return;
+    var need: usize = 12;
+    for (values) |v| need += v.len + 1;
+    if (notes_len + t.len + 1 > notes_buf.len or recs_len + need > recs_buf.len) return;
     @memcpy(notes_buf[notes_len .. notes_len + t.len], t);
     notes_buf[notes_len + t.len] = '\n';
     notes_len += t.len + 1;
+    const head = std.fmt.bufPrint(recs_buf[recs_len..], "{d}", .{number}) catch return;
+    recs_len += head.len;
+    for (values) |v| {
+        recs_buf[recs_len] = '\t';
+        recs_len += 1;
+        for (v) |ch| {
+            recs_buf[recs_len] = if (ch == '\t' or ch == '\n') ' ' else ch;
+            recs_len += 1;
+        }
+    }
+    recs_buf[recs_len] = '\n';
+    recs_len += 1;
+}
+
+fn noteLine(comptime fmt: []const u8, args: anytype) void {
+    var line: [700]u8 = undefined;
+    var rec: msg.Rec = .{};
+    const t = msg.note(fmt, args, &line, &rec);
+    if (t.len == 0) return;
+    var vals: [msg.max_values][]const u8 = undefined;
+    for (0..rec.count) |i| vals[i] = rec.value(i);
+    addNote(t, rec.number, vals[0..rec.count]);
+}
+
+// The sentences the font renderer says (text/, the fitter's wzfont.c and wztext2.c), as it writes their templates:
+// kept here so that they are in the catalogue, and so that a sentence the renderer says without being listed is
+// seen (it is then said as a plain line, and the tests look for that).
+const renderer_templates = [_][]const u8{
+    "{s}",
+    "the text is drawn with {s}",
+    "{s} stands in for {s} (metric-compatible): {s} is not installed on this machine",
+    "{s} stands in for {s} (not metric-compatible: its letters are a different width): {s} is not installed on this machine",
+    "{s}: the font has no OS/2 table, the line height is taken from hhea",
+    "{s}: no glyph for character 0x{s}, the font's missing-glyph shape (.notdef) is drawn as Windows does",
+    "{s}: no glyph drawn",
+    "{s}: {s} glyph(s) drawn from outlines",
+    "{s}: {s} glyph(s) drawn from COLR colour layers, {s} of them version 1 paint graphs",
+    "{s}: {s} glyph(s) drawn from SVG glyph documents",
+    "{s}: {s} glyph(s) drawn from colour bitmaps (CBDT or sbix)",
+    "{s}: {s} glyph(s) drawn from the font's {s} px bitmap strike laid at {s} px",
+    "{s}: variable axes set to {s}",
+    "{s}: right-to-left runs ordered by UAX #9",
+    "{s}: CPAL palette {s}",
+    "{s}: no glyph for {s}, the font's missing glyph is drawn",
+    "{s}: {s} glyph(s) not drawn; the first is U+{s}, which has no form this renderer draws",
+    "{s}: {s} glyph(s) not drawn; the first is U+{s}, whose outline could not be drawn",
+    "{s}: {s} glyph(s) not drawn; the first is U+{s}, whose COLR colour layers could not be drawn",
+    "{s}: {s} glyph(s) not drawn; the first is U+{s}, whose SVG glyph document could not be drawn",
+    "{s}: {s} glyph(s) not drawn; the first is U+{s}, whose colour bitmap (CBDT or sbix) could not be drawn",
+    "{s}: {s} glyph(s) not drawn; the first is U+{s}, whose bitmap strike could not be drawn",
+    "{s}: SVG glyphs are drawn by plutosvg through FreeType's hooks, which pass no foreground colour: currentColor is black",
+};
+
+fn rendererTemplate(i: usize) [*:0]const u8 {
+    return switch (i) {
+        inline 0...renderer_templates.len - 1 => |k| msg.keepTemplate(renderer_templates[k]),
+        else => "",
+    };
+}
+
+/// One record of the font renderer: its template, then each value after a unit separator.
+fn noteFromRenderer(record: []const u8) void {
+    var parts = std.mem.splitScalar(u8, record, 0x1f);
+    const template = parts.next() orelse return;
+    var vals: [msg.max_values][]const u8 = undefined;
+    var n: usize = 0;
+    while (parts.next()) |v| {
+        if (n < vals.len) {
+            vals[n] = v;
+            n += 1;
+        }
+    }
+    // the sentence in English: the values in the template's places
+    var line: [700]u8 = undefined;
+    var o: usize = 0;
+    var k: usize = 0;
+    var i: usize = 0;
+    while (i < template.len and o < line.len) {
+        if (k < n and std.mem.startsWith(u8, template[i..], "{s}")) {
+            const l = @min(vals[k].len, line.len - o);
+            @memcpy(line[o .. o + l], vals[k][0..l]);
+            o += l;
+            k += 1;
+            i += 3;
+        } else {
+            line[o] = template[i];
+            o += 1;
+            i += 1;
+        }
+    }
+    for (renderer_templates, 0..) |t, ti| {
+        if (std.mem.eql(u8, t, template)) {
+            msg.noteSaidFrom(rendererTemplate(ti));
+            addNote(line[0..o], msg.numberOf(template), vals[0..n]);
+            return;
+        }
+    }
+    // a sentence the renderer says and this list does not hold: said as it is, as a plain line
+    msg.noteSaidFrom(rendererTemplate(0));
+    const whole = [1][]const u8{line[0..o]};
+    addNote(line[0..o], msg.numberOf("{s}"), &whole);
 }
 
 
@@ -474,6 +585,7 @@ pub fn drawDeep(a: Alloc, f: *const graph.Flat, lim: Limits) Refused!Deep {
     swzb_set_limit(@as(usize, lim.memory_mb) << 20);
     swzb_reset_peak();
     notes_len = 0;
+    recs_len = 0;
     swzb_text_notes_clear();
     swzb_hscb_over_clear();
     fonts.fromEnv();
@@ -530,9 +642,9 @@ pub fn drawDeep(a: Alloc, f: *const graph.Flat, lim: Limits) Refused!Deep {
     pic.seconds = now() - c.t0;
     pic.peak_bytes = swzb_peak();
     // what the font renderer said, after what this file said itself
-    var said = std.mem.splitScalar(u8, std.mem.sliceTo(swzb_text_notes(), 0), '\n');
-    while (said.next()) |line| {
-        if (line.len != 0) noteLine("{s}", .{line});
+    var said = std.mem.splitScalar(u8, std.mem.sliceTo(swzb_text_recs(), 0), '\n');
+    while (said.next()) |record| {
+        if (record.len != 0) noteFromRenderer(record);
     }
     if (swzb_hscb_over() != 0)
         noteLine("{d} samples reached an HSCB above the range its table covers (a Bump's strongest highlight wraps); they read the table's top", .{swzb_hscb_over()});
@@ -658,7 +770,10 @@ pub fn drawApart(a: Alloc, f: *const graph.Flat, lim: Limits) Refused!Picture {
             std.mem.writeInt(u64, head[16..24], pic.peak_bytes, .little);
             var nl: [4]u8 = undefined;
             std.mem.writeInt(u32, &nl, @intCast(notes_len), .little);
-            _ = writeAll(fds[1], &head) and writeAll(fds[1], pic.rgba) and writeAll(fds[1], &nl) and writeAll(fds[1], notes_buf[0..notes_len]);
+            var rl: [4]u8 = undefined;
+            std.mem.writeInt(u32, &rl, @intCast(recs_len), .little);
+            _ = writeAll(fds[1], &head) and writeAll(fds[1], pic.rgba) and writeAll(fds[1], &nl) and writeAll(fds[1], notes_buf[0..notes_len]) and
+                writeAll(fds[1], &rl) and writeAll(fds[1], recs_buf[0..recs_len]);
         } else |_| {
             // the refusal whole: its sentence, its number and its values (msg.pack)
             var packed_buf: [msg.packed_max]u8 = undefined;
@@ -696,6 +811,7 @@ pub fn drawApart(a: Alloc, f: *const graph.Flat, lim: Limits) Refused!Picture {
             };
             how = readAll(fds[0], pic.rgba, deadline);
             notes_len = 0;
+            recs_len = 0;
             if (how == 0) {
                 var nl: [4]u8 = undefined;
                 how = readAll(fds[0], &nl, deadline);
@@ -703,6 +819,15 @@ pub fn drawApart(a: Alloc, f: *const graph.Flat, lim: Limits) Refused!Picture {
                 if (how == 0 and n != 0) {
                     how = readAll(fds[0], notes_buf[0..n], deadline);
                     if (how == 0) notes_len = n;
+                }
+            }
+            if (how == 0) {
+                var rl: [4]u8 = undefined;
+                how = readAll(fds[0], &rl, deadline);
+                const n = @min(std.mem.readInt(u32, &rl, .little), recs_buf.len);
+                if (how == 0 and n != 0) {
+                    how = readAll(fds[0], recs_buf[0..n], deadline);
+                    if (how == 0) recs_len = n;
                 }
             }
         }

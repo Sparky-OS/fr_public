@@ -264,6 +264,11 @@ int swz_graph_convert(const uint8_t *graph, size_t len, int to_text, uint8_t **o
  * font that stood in for one of werkkzeug3's names), the form each glyph was drawn in, every character a font
  * had no glyph for, another version of a font than the document was made with. Empty when there is nothing. */
 const char *swz_draw_notes(uint32_t *len);
+/* The same notes without a language: line i is note i's number in the catalogue (swz_catalogue) and, each after
+ * a tab, the values that stand in its places. A front end says note i in the person's language from it. */
+const char *swz_draw_note_records(uint32_t *len);
+/* The last note's sentence as the source writes its template (its places as {s} and {d}). */
+const char *swz_draw_note_template(void);
 
 /* ---- fonts ------------------------------------------------------------------------------------------------------------- */
 

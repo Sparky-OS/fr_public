@@ -38,6 +38,10 @@
 //!   procedure P X Y SIDE FILE               procedure P as found: it draws the window of the picture whose top left
 //!                                           corner is X, Y and whose side is SIDE, in parts of the picture (0 0 1
 //!                                           is the whole picture)
+//!   glyphs index FACES                      glyph seeds were asked for and the glyphs' shapes of FACES fonts are
+//!                                           being read into the glyph index first (once; it takes minutes)
+//!   glyphs placed N OF                      at the end of a fit with glyph seeds: N of the picture's OF procedures
+//!                                           carry glyph seeds the fitter placed
 //!   done SECONDS                            the fit ended; exit status 0
 //!   refused SENTENCE                        the fit could not be made; exit status 1
 //!
@@ -426,6 +430,7 @@ fn errorOf(su: *const Setup, script: []const u8, picture: []const u8, rx: f32, r
 /// Of a tile's two procedures, the one without glyph seeds and the one the fitter made with them, the one that
 /// draws closer to the tile's own pixels. Says which and by how much. `with` may not exist (no glyph was found).
 fn closerOf(su: *const Setup, what: []const u8, without: []const u8, with: []const u8, picture: []const u8, rx: f32, ry: f32) []const u8 {
+    fitted_tiles += 1;
     if (!exists(with)) {
         out("note {s}: no glyph seed (no glyph of the fonts lies over its ink); its procedure is the one fitted without seeds", .{what});
         return without;
@@ -449,6 +454,8 @@ fn closerOf(su: *const Setup, what: []const u8, without: []const u8, with: []con
 }
 
 var seeded_tiles: u32 = 0;
+/// how many procedures were fitted with the question asked (the picture as one, or each tile)
+var fitted_tiles: u32 = 0;
 
 fn exists(path: []const u8) bool {
     const z = gpa.dupeZ(u8, path) catch return false;
@@ -861,6 +868,7 @@ pub fn main(init: std.process.Init.Minimal) u8 {
         const want = std.fmt.allocPrint(gpa, "{x:0>16}\n", .{checksumOf(fi) orelse 0}) catch return refused("out of memory", .{});
         const have = exists(gi) and sameText(stamp, want);
         if (!have) {
+            out("glyphs index {d}", .{faces});
             out("note glyph seeds: the glyphs' shapes of {d} fonts are read once and kept in {s}; this takes a few minutes the first time", .{ faces, gi });
             const tmp = std.fmt.allocPrintSentinel(gpa, "{s}.making", .{gi}, 0) catch return refused("out of memory", .{});
             var mj: Job = .{};
@@ -891,7 +899,10 @@ pub fn main(init: std.process.Init.Minimal) u8 {
             last = k;
         }
         const k = last orelse return refused("the fitter ended without a procedure", .{});
-        if (glyphs) out("note glyph seeds: {d} of the picture's procedures carry glyph seeds the fitter placed", .{seeded_tiles});
+        if (glyphs) {
+            out("note glyph seeds: {d} of the picture's {d} procedures carry glyph seeds the fitter placed", .{ seeded_tiles, fitted_tiles });
+            out("glyphs placed {d} {d}", .{ seeded_tiles, fitted_tiles });
+        }
         out("procedure 0 0 0 1 {s}.r{d:0>2}.script", .{ prefix, k });
         out("done {d:.1}", .{now() - t0});
         return 0;
@@ -959,7 +970,10 @@ pub fn main(init: std.process.Init.Minimal) u8 {
         const c = layers[0];
         out("step 0 0 {d} {d} {s} {d} procedures, {d} across and {d} down", .{ if (last_join.ops != 0) last_join.ops else scriptOps(result), last_join.bytes, result, @as(u32, c.cols) * c.rows, c.cols, c.rows });
     }
-    if (glyphs) out("note glyph seeds: {d} of the picture's procedures carry glyph seeds the fitter placed", .{seeded_tiles});
+    if (glyphs) {
+        out("note glyph seeds: {d} of the picture's {d} procedures carry glyph seeds the fitter placed", .{ seeded_tiles, fitted_tiles });
+        out("glyphs placed {d} {d}", .{ seeded_tiles, fitted_tiles });
+    }
     out("procedure 0 0 0 1 {s}", .{result});
     out("done {d:.1}", .{now() - t0});
     return 0;

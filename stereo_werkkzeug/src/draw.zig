@@ -18,6 +18,8 @@
 //!             (width * height * 8 bytes).
 //!   notes     after a picture's bytes, when the drawing has something to say beside it (the fonts that drew its
 //!             texts, a font that stood in for a name): "SWZN", a length (32-bit), that many bytes, one sentence
+//!             a line in English; then "SWZR", a length, that many bytes: the same notes without a language, one
+//!             record a line (the sentence's number in the catalogue, then its values, each after a tab);
 //!             per line.
 //!   refused   "SWZR", the sentence's number, how many values, each value (length, bytes), the inner sentence's
 //!             number (0 for none), how many values, each value, then the sentence in English (length, bytes).
@@ -141,6 +143,12 @@ pub fn main(init: std.process.Init.Minimal) u8 {
         writeAll("SWZN");
         writeAll(&u32le(nl));
         writeAll(notes[0..nl]);
+        // and once more without a language: "SWZR", a length, one record a line (number, tab, values)
+        var rl: u32 = 0;
+        const recs = c.swz_draw_note_records(&rl);
+        writeAll("SWZR");
+        writeAll(&u32le(rl));
+        writeAll(recs[0..rl]);
     }
     return 0;
 }

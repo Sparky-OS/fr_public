@@ -1,0 +1,4 @@
+v0 Flat - 9 9 #ff203020
+v1 Text v0 0.5 0.5 0.6 0 #ffffffff 3 0 0 1 2 0 0 "🌲" "OpenMoji/Color" ""
+v2 Transform v1 0.02 3 3 0.5 0.5 0 0 0
+v3 Blur v2 1 0.004 0.004 1

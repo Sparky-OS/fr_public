@@ -41,6 +41,7 @@
 
 const void *plutosvg_ft_svg_hooks(void);
 void hf_note_line(const char *line);   /* wzfont.c: the one list of notes the render and the fit print */
+void hf_note_rec(const char *tmpl, int n, const char *const *vals);   /* a note as a template and its values */
 
 enum { FORM_AUTO = 0, FORM_OUTLINE = 1, FORM_COLR = 2, FORM_SVG = 3, FORM_PNG = 4, FORM_STRIKE = 5 };
 static const char *form_name[] = { "auto", "outline", "COLR", "SVG", "colour bitmap (CBDT or sbix)", "bitmap strike" };
@@ -687,6 +688,7 @@ int ht2_draw(int XS, int YS, float x, float y, float emh, float avgw, unsigned f
   }
   int counts[6] = { 0 }, colr_v1n = 0, missing = 0, refused = 0, rtl_runs = 0, strike_px = 0;
   char miss[300] = "", why[300] = "";
+  unsigned why_cp = 0; int why_form = -1;   /* the first glyph not drawn, for the note: its character, the form that failed (-1: it has none) */
   const char *p = text;
   while (*p || p == text) {
     int i = 0;
@@ -709,7 +711,7 @@ int ht2_draw(int XS, int YS, float x, float y, float emh, float avgw, unsigned f
         }
         if (fm < 0) {
           refused++;
-          if (!why[0]) snprintf(why, sizeof why, "U+%04X has no %s form in %s", g[k].cp, form_name[form], f->ix->label);
+          if (!why[0]) { snprintf(why, sizeof why, "U+%04X has no %s form in %s", g[k].cp, form_name[form], f->ix->label); why_cp = g[k].cp; why_form = -1; }
           continue;
         }
         double gx = x0 + g[k].x, gyd = base_down - g[k].y;
@@ -718,7 +720,7 @@ int ht2_draw(int XS, int YS, float x, float y, float emh, float avgw, unsigned f
         else if (fm == FORM_COLR) bad = draw_paint(f, &pg, g[k].gid, &m, gx, gyd, col, palette);
         else if (fm == FORM_SVG) bad = draw_svg(f, &pg, g[k].gid, &m, gx, gyd);
         else bad = draw_strike(f, &pg, g[k].gid, &m, gx, gyd, &strike_px);   /* CBDT and sbix pictures too: FreeType decodes them (libpng) per strike */
-        if (bad) { refused++; if (!why[0]) snprintf(why, sizeof why, "U+%04X: its %s form could not be drawn", g[k].cp, form_name[fm]); continue; }
+        if (bad) { refused++; if (!why[0]) { snprintf(why, sizeof why, "U+%04X: its %s form could not be drawn", g[k].cp, form_name[fm]); why_cp = g[k].cp; why_form = fm; } continue; }
         counts[fm]++;
         if (fm == FORM_COLR && v1) colr_v1n++;
       }
@@ -733,21 +735,46 @@ int ht2_draw(int XS, int YS, float x, float y, float emh, float avgw, unsigned f
     snprintf(err, errlen, "%s", why);
     return 1;
   }
-  /* the notes: the font, the forms drawn, what was missing */
-  char forms[300] = "";
-  for (int k = 1; k <= 5; k++) if (counts[k]) {
-    size_t l = strlen(forms);
-    if (k == FORM_COLR) snprintf(forms + l, sizeof forms - l, "%s%d from COLR (%d of them version 1 paint graphs)", l ? ", " : "", counts[k], colr_v1n);
-    else if (k == FORM_STRIKE) snprintf(forms + l, sizeof forms - l, "%s%d from the font's %d px bitmap strike laid at %d px", l ? ", " : "", counts[k], strike_px, m.em / alias);
-    else snprintf(forms + l, sizeof forms - l, "%s%d from %s", l ? ", " : "", counts[k], form_name[k]);
+  /* the notes: the font, the forms drawn, what was missing. Each fact is a sentence of its own, said through
+   * hf_note_rec with its values, so a front end can say it in the person's language. */
+  {
+    const char *lb = f->ix->label;
+    char n1[24], n2[24], n3[24];
+    int drawn = 0;
+    for (int k = 1; k <= 5; k++) drawn += counts[k];
+    if (!drawn) { const char *v[1] = { lb }; hf_note_rec("{s}: no glyph drawn", 1, v); }
+    if (counts[FORM_OUTLINE]) { snprintf(n1, sizeof n1, "%d", counts[FORM_OUTLINE]); const char *v[2] = { lb, n1 }; hf_note_rec("{s}: {s} glyph(s) drawn from outlines", 2, v); }
+    if (counts[FORM_COLR]) {
+      snprintf(n1, sizeof n1, "%d", counts[FORM_COLR]); snprintf(n2, sizeof n2, "%d", colr_v1n);
+      const char *v[3] = { lb, n1, n2 };
+      hf_note_rec("{s}: {s} glyph(s) drawn from COLR colour layers, {s} of them version 1 paint graphs", 3, v);
+    }
+    if (counts[FORM_SVG]) { snprintf(n1, sizeof n1, "%d", counts[FORM_SVG]); const char *v[2] = { lb, n1 }; hf_note_rec("{s}: {s} glyph(s) drawn from SVG glyph documents", 2, v); }
+    if (counts[FORM_PNG]) { snprintf(n1, sizeof n1, "%d", counts[FORM_PNG]); const char *v[2] = { lb, n1 }; hf_note_rec("{s}: {s} glyph(s) drawn from colour bitmaps (CBDT or sbix)", 2, v); }
+    if (counts[FORM_STRIKE]) {
+      snprintf(n1, sizeof n1, "%d", counts[FORM_STRIKE]); snprintf(n2, sizeof n2, "%d", strike_px); snprintf(n3, sizeof n3, "%d", m.em / alias);
+      const char *v[4] = { lb, n1, n2, n3 };
+      hf_note_rec("{s}: {s} glyph(s) drawn from the font's {s} px bitmap strike laid at {s} px", 4, v);
+    }
+    if (axes && axes[0]) { const char *v[2] = { lb, axes }; hf_note_rec("{s}: variable axes set to {s}", 2, v); }
+    if (rtl_runs) { const char *v[1] = { lb }; hf_note_rec("{s}: right-to-left runs ordered by UAX #9", 1, v); }
+    if (palette > 0) { snprintf(n1, sizeof n1, "%d", palette); const char *v[2] = { lb, n1 }; hf_note_rec("{s}: CPAL palette {s}", 2, v); }
+    if (missing) { const char *v[2] = { lb, miss }; hf_note_rec("{s}: no glyph for {s}, the font's missing glyph is drawn", 2, v); }
+    if (refused) {
+      static const char *const not_drawn[6] = {
+        "{s}: {s} glyph(s) not drawn; the first is U+{s}, which has no form this renderer draws",
+        "{s}: {s} glyph(s) not drawn; the first is U+{s}, whose outline could not be drawn",
+        "{s}: {s} glyph(s) not drawn; the first is U+{s}, whose COLR colour layers could not be drawn",
+        "{s}: {s} glyph(s) not drawn; the first is U+{s}, whose SVG glyph document could not be drawn",
+        "{s}: {s} glyph(s) not drawn; the first is U+{s}, whose colour bitmap (CBDT or sbix) could not be drawn",
+        "{s}: {s} glyph(s) not drawn; the first is U+{s}, whose bitmap strike could not be drawn",
+      };
+      snprintf(n1, sizeof n1, "%d", refused); snprintf(n2, sizeof n2, "%04X", why_cp);
+      const char *v[3] = { lb, n1, n2 };
+      hf_note_rec(not_drawn[(why_form >= 1 && why_form <= 5) ? why_form : 0], 3, v);
+    }
+    if (counts[FORM_SVG]) { const char *v[1] = { lb }; hf_note_rec("{s}: SVG glyphs are drawn by plutosvg through FreeType's hooks, which pass no foreground colour: currentColor is black", 1, v); }
   }
-  char pal[48] = "";
-  if (palette > 0) snprintf(pal, sizeof pal, "; CPAL palette %d", palette);
-  note2("%s: %s%s%s%s%s", f->ix->label, forms[0] ? forms : "no glyph drawn",
-        axes && axes[0] ? "; axes " : "", axes && axes[0] ? axes : "", rtl_runs ? "; right-to-left runs by UAX #9" : "", pal);
-  if (missing) note2("%s: no glyph for %s, the font's missing glyph is drawn", f->ix->label, miss);
-  if (refused) note2("%s: %d glyph(s) not drawn: %s", f->ix->label, refused, why);
-  if (counts[FORM_SVG]) note2("%s: SVG glyphs are drawn by plutosvg through FreeType's hooks, which pass no foreground colour: currentColor is black", f->ix->label);
   /* 4 by 4 page pixels to one picture pixel; the operator's colour where outlines and strikes cover, the colour
    * glyphs over that */
   unsigned cb = col & 255, cg = (col >> 8) & 255, cr = (col >> 16) & 255, ca = (col >> 24) & 255;

@@ -122,6 +122,7 @@ void hf_print(int x, int y, const unsigned char *s, int len);
 const unsigned char *hf_page(void);
 void hf_end(void);
 const char *hf_notes(void);
+const char *hf_note_recs(void);
 void hf_notes_clear(void);
 int ht2_draw(int XS, int YS, float x, float y, float emh, float avgw, unsigned flags, int extspace, float lineskip,
              const char *text, const char *key, const char *axes, int palette, int form, unsigned col,
@@ -267,6 +268,7 @@ extern "C" void swzb_strings(const char *text, const char *font, const char *axe
 // What the font renderer said about the texts drawn since the last clearing: one sentence per line (the font
 // that stood in for a name, the form each glyph was drawn in, every character a font had no glyph for).
 extern "C" const char *swzb_text_notes(void) { return hf_notes(); }
+extern "C" const char *swzb_text_recs(void) { return hf_note_recs(); }
 extern "C" void swzb_text_notes_clear(void) { hf_notes_clear(); }
 
 // werkkzeug3's Bitmap_Text (fr_public/werkkzeug3/genbitmap.cpp), parameter for parameter, as the fitter's own

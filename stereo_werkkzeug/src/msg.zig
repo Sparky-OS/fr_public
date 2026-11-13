@@ -107,6 +107,40 @@ pub fn set(comptime fmt: []const u8, args: anytype) void {
     }
 }
 
+threadlocal var note_template: [*:0]const u8 = "";
+
+/// A note: a sentence said beside a result, not a refusal. Its English text is written into `out`, its number
+/// and values into `r`; the template joins the catalogue like every other. The last refusal is left as it is.
+pub fn note(comptime fmt: []const u8, args: anytype, out: []u8, r: *Rec) []const u8 {
+    const s = std.fmt.bufPrint(out, fmt, args) catch out[0..0];
+    note_template = keep(fmt);
+    r.* = .{ .number = number(fmt) };
+    const sp = comptime specs(fmt);
+    const fields = @typeInfo(@TypeOf(args)).@"struct".fields;
+    if (sp.len != fields.len) @compileError("a template whose places and values differ in number: " ++ fmt);
+    inline for (fields, 0..) |f, i| {
+        var one: [256]u8 = undefined;
+        const v = std.fmt.bufPrint(&one, "{" ++ sp[i] ++ "}", .{@field(args, f.name)}) catch one[0..one.len];
+        r.add(v);
+    }
+    return s;
+}
+
+/// The last note's template as the source writes it (asking for it keeps the notes' templates in the program).
+pub fn noteTemplateAsWritten() [*:0]const u8 {
+    return note_template;
+}
+
+/// Keeps in the catalogue a template that a part which is not Zig says (the font renderer's notes).
+pub fn keepTemplate(comptime fmt: []const u8) [*:0]const u8 {
+    return keep(fmt);
+}
+
+/// A note said from such a template: it becomes the last note's template (which is what keeps it in the program).
+pub fn noteSaidFrom(template: [*:0]const u8) void {
+    note_template = template;
+}
+
 pub fn refuse(comptime fmt: []const u8, args: anytype) Refused {
     set(fmt, args);
     return error.Refused;

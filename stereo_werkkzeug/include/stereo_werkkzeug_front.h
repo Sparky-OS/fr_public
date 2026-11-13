@@ -111,6 +111,9 @@ int swz_partner_draw_begin(swz_doc *doc, const swz_partner_host_t *host, const c
  * changed meanwhile so that the arguments name another operator, the answer is a refusal that says so. */
 int swz_partner_draw_end(swz_doc *doc, const swz_partner_host_t *host, const char *partner, const char *args_json,
                          size_t args_len, uint32_t id, const swz_picture_t *picture, swz_partner_answer_t *out);
+/* What the drawing of that picture said beside it, as this front end says it to the person (in the person's
+ * language); the tool's answer carries it as "notes". Call before swz_partner_draw_end; it holds for that call. */
+void swz_partner_draw_notes(const char *text, size_t len);
 
 /* draw_stereo in two halves, the same way: the first gives the stereo job of this moment in `graph` (`id` is the
  * eye width asked for); the front end draws it outside its own thread and hands the two eyes to the second. */

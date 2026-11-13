@@ -369,6 +369,20 @@ export fn swz_draw_notes(len: *u32) [*]const u8 {
     return n.ptr;
 }
 
+/// The same notes, language-free: line i is note i's number in the catalogue (swz_catalogue) and, each after a
+/// tab, the values that stand in its places. A front end with the catalogue says note i in the person's
+/// language from it.
+export fn swz_draw_note_records(len: *u32) [*]const u8 {
+    const n = render.noteRecords();
+    len.* = @intCast(n.len);
+    return n.ptr;
+}
+
+/// The last note's sentence as the source writes its template, with {s} and {d} for its places.
+export fn swz_draw_note_template() [*:0]const u8 {
+    return msg.noteTemplateAsWritten();
+}
+
 /// The numbers (swz_message_number, or swz_message_inner_number inside "operator 3 of 7 (Text): ...") of the two
 /// sentences that say a font is not on this machine: with the document's record of it, and without one.
 export fn swz_message_font_missing() u32 {

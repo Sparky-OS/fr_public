@@ -564,7 +564,17 @@ export fn swz_partner_fit_end(doc: *c.swz_doc, host: *const Host, partner: [*:0]
 /// arguments now name another operator, the answer is a refusal that says so.
 export fn swz_partner_draw_end(doc: *c.swz_doc, host: *const Host, partner: [*:0]const u8, args: [*]const u8, args_len: usize, id: u32, picture: *const c.swz_picture_t, out: *AnswerC) c_int {
     var split: partners.Split = .{ .phase = .finish, .id = id, .pic = picture };
+    defer partners.front_notes_len = 0;
     return runTool(doc, host, partner, "draw_texture", args, args_len, &split, out);
+}
+
+/// What the drawing of the picture about to be handed to swz_partner_draw_end said beside it, as this front end
+/// says it to the person (in the person's language): the tool's answer carries it as "notes". Call it before
+/// swz_partner_draw_end; it holds for that one call.
+export fn swz_partner_draw_notes(text: [*]const u8, len: usize) void {
+    const n = @min(len, partners.front_notes.len);
+    @memcpy(partners.front_notes[0..n], text[0..n]);
+    partners.front_notes_len = n;
 }
 
 /// Where werkkzeug3's own "add operator" menus put a class (WinPage::AddOps in winpage.cpp): by what it makes.

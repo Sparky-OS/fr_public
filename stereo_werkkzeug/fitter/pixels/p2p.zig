@@ -5697,8 +5697,39 @@ fn seedPiece(mask: []const bool, w: usize, x0: usize, y0: usize, x1: usize, y1: 
 /// The seeds of a picture, chosen from its pixels: written into `seeds` (as loadSeed leaves them) and, for the
 /// record, into OUT. Returns how many. `rgb` is the picture, n by n, three values a pixel.
 pub fn seedAuto(rd: *const Reading, rgb: []const f32, opt: AutoOpt, out_path: []const u8) usize {
-    nseeds = 0;
     var rec: std.ArrayList(u8) = .empty;
+    var repeated = false;
+    var ns = seedAutoRead(rd, rgb, opt, false, &rec, &repeated);
+    if (repeated) {
+        // A repeat's mean cell is the average of its cells. Several different glyphs laid in a grid average to
+        // no glyph, or to a shape that some glyph resembles; so the picture's own pixels are read piece by piece
+        // as well, and the reading under which more of the ink lies over its glyphs is kept (by 0.05).
+        const cell_seeds = seeds;
+        const cell_n = ns;
+        const cell_worth = auto_worth;
+        var rec2: std.ArrayList(u8) = .empty;
+        const n2 = seedAutoRead(rd, rgb, opt, true, &rec2, &repeated);
+        if (n2 > 0 and (cell_n == 0 or auto_worth > cell_worth + 0.05)) {
+            say("glyph seeds: read piece by piece, the picture's ink lies over its glyphs by {d:.3}; as the mean cell of a repeat by {d:.3}: the pieces are kept\n", .{ auto_worth, cell_worth });
+            rec = rec2;
+            ns = n2;
+        } else {
+            if (cell_n > 0) say("glyph seeds: the repeat's one glyph is kept ({d:.3}; read piece by piece: {d:.3})\n", .{ cell_worth, auto_worth });
+            seeds = cell_seeds;
+            nseeds = cell_n;
+            ns = cell_n;
+        }
+    }
+    writeFile(out_path, rec.items);
+    return ns;
+}
+
+/// how well the ink lies over the glyphs the last reading kept (one glyph's likeness, or the pieces' weighted by their ink)
+var auto_worth: f32 = 0;
+
+fn seedAutoRead(rd: *const Reading, rgb: []const f32, opt: AutoOpt, force_whole: bool, rec: *std.ArrayList(u8), repeated: *bool) usize {
+    nseeds = 0;
+    auto_worth = 0;
     var line: [900]u8 = undefined;
     const W = struct {
         fn put(r: *std.ArrayList(u8), buf: []u8, comptime fmt: []const u8, args: anytype) void {
@@ -5711,7 +5742,8 @@ pub fn seedAuto(rd: *const Reading, rgb: []const f32, opt: AutoOpt, out_path: []
     const n = rd.n;
     const rw: usize = @max(1, @min(n, @as(usize, @intFromFloat(@round(opt.rx * @as(f32, @floatFromInt(n)))))));
     const rh: usize = @max(1, @min(n, @as(usize, @intFromFloat(@round(opt.ry * @as(f32, @floatFromInt(n)))))));
-    const rep_cell = rw == n and rh == n and rd.cw != 0 and rd.nx * rd.ny >= 2;
+    const rep_cell = !force_whole and rw == n and rh == n and rd.cw != 0 and rd.nx * rd.ny >= 2;
+    repeated.* = rep_cell;
     var cw: usize = rw;
     var ch: usize = rh;
     var cell: []f32 = undefined;
@@ -5774,11 +5806,10 @@ pub fn seedAuto(rd: *const Reading, rgb: []const f32, opt: AutoOpt, out_path: []
     } else {
         say("glyph seeds: the picture does not repeat; its own {d} by {d} pixels are read; two shades by Otsu: separation {d:.2}; the ink is the {s} shade, {d:.3} of them\n", .{ cw, ch, eta, if (ink_high) "lighter" else "darker", share });
     }
-    W.put(&rec, &line, "# glyph seeds chosen from the pixels: {s}; {d} by {d}; Otsu separation {d:.3}; ink the {s} shade, {d:.3}\n", .{ if (rep_cell) "the mean cell of the repeat" else "the tile's own pixels", cw, ch, eta, if (ink_high) "lighter" else "darker", share });
+    W.put(rec, &line, "# glyph seeds chosen from the pixels: {s}; {d} by {d}; Otsu separation {d:.3}; ink the {s} shade, {d:.3}\n", .{ if (rep_cell) "the mean cell of the repeat" else "the tile's own pixels", cw, ch, eta, if (ink_high) "lighter" else "darker", share });
     if (eta < AUTO_ETA or share < 0.005) {
         say("no glyph seed: the picture is no figure on a ground (separation {d:.2}; the fitter looks for glyphs by itself from {d:.2}; or no ink)\n", .{ eta, AUTO_ETA });
-        W.put(&rec, &line, "seed 0\nwhy the picture is no figure on a ground (Otsu separation {d:.3}, ink {d:.3})\n", .{ eta, share });
-        writeFile(out_path, rec.items);
+        W.put(rec, &line, "seed 0\nwhy the picture is no figure on a ground (Otsu separation {d:.3}, ink {d:.3})\n", .{ eta, share });
         return 0;
     }
     // a repeating cell is turned round so its first row and column hold the least ink (the motif is not cut)
@@ -5979,17 +6010,44 @@ pub fn seedAuto(rd: *const Reading, rgb: []const f32, opt: AutoOpt, out_path: []
     // its glyphs (the pieces' likeness weighted by their ink, against the one glyph's)
     const pieces_worth: f32 = @floatCast(weighted / @as(f64, @floatFromInt(@max(1, nink))));
     if (whole_found.ok and !(ngot > 0 and pieces_worth > whole_found.c.like + 0.05)) {
-        Put.one(&whole_found, all, fw, fh, nxr, nyr, ox, oy, bonded, rd.bond_shift, cols[0], cols[1], &rec, &line);
+        Put.one(&whole_found, all, fw, fh, nxr, nyr, ox, oy, bonded, rd.bond_shift, cols[0], cols[1], rec, &line);
+        auto_worth = whole_found.c.like;
+        if (rep_cell and !bonded and whole_found.ang == 0) {
+            // the glyph lies over the mean cell: how well does it lie over each cell of the picture itself? (cells
+            // that hold different glyphs have a mean that is none of them)
+            const one = alloc.alloc(bool, cw * ch) catch die("out of memory", .{});
+            defer alloc.free(one);
+            var sum: f32 = 0;
+            var cnt: f32 = 0;
+            for (0..rd.ny) |j| {
+                for (0..rd.nx) |i| {
+                    const px0 = i * n / rd.nx;
+                    const py0 = j * n / rd.ny;
+                    for (0..ch) |y| {
+                        for (0..cw) |x| {
+                            const sx = @min(n - 1, px0 + (x + rx) % cw);
+                            const sy = @min(n - 1, py0 + (y + ry) % ch);
+                            one[y * cw + x] = (rd.t[sy * n + sx] > th) == ink_high;
+                        }
+                    }
+                    const sl = silOf(one, cw, all[0], all[1], all[2], all[3]);
+                    sum += seedLikeOne(&sl, whole_found.c.gi);
+                    cnt += 1;
+                }
+            }
+            auto_worth = sum / @max(cnt, 1);
+            say("glyph seeds: over the picture's {d} cells themselves the glyph lies by {d:.3} on average (over their mean cell by {d:.3})\n", .{ rd.nx * rd.ny, auto_worth, whole_found.c.like });
+        }
         if (ngot > 0) say("glyph seeds: one glyph over all the ink is kept ({d:.3}); the pieces read on their own lie over their glyphs by {d:.3} of the ink\n", .{ whole_found.c.like, pieces_worth });
     } else if (ngot > 0) {
-        for (got[0..ngot]) |*x| Put.one(&x.f, x.b, fw, fh, nxr, nyr, ox, oy, bonded, rd.bond_shift, x.col, cols[1], &rec, &line);
+        for (got[0..ngot]) |*x| Put.one(&x.f, x.b, fw, fh, nxr, nyr, ox, oy, bonded, rd.bond_shift, x.col, cols[1], rec, &line);
+        auto_worth = pieces_worth;
         say("glyph seeds: {d} piece(s) have a glyph; they hold {d:.2} of the ink{s}\n", .{ nseeds, @as(f32, @floatFromInt(explained)) / @as(f32, @floatFromInt(@max(1, nink))), if (whole_found.ok) " (one glyph over all the ink lay less well)" else "" });
     }
     if (nseeds == 0) {
         say("no glyph seed: no glyph of the index lies over the ink by {d:.2} and better than a box or a disc by 0.05\n", .{auto_t});
-        W.put(&rec, &line, "seed 0\nwhy no glyph of the index lies over the ink by {d:.2} and better than a box or a disc by 0.05 (all the ink: best {d:.3}, box or disc {d:.3})\n", .{ auto_t, whole_found.like0, whole_found.box_like });
+        W.put(rec, &line, "seed 0\nwhy no glyph of the index lies over the ink by {d:.2} and better than a box or a disc by 0.05 (all the ink: best {d:.3}, box or disc {d:.3})\n", .{ auto_t, whole_found.like0, whole_found.box_like });
     }
-    writeFile(out_path, rec.items);
     return nseeds;
 }
 
