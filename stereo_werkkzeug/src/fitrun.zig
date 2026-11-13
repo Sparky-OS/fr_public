@@ -2,7 +2,8 @@
 //!
 //!   swz-fit [--fitter PROGRAM] [--full FULL.ppm] [--procedures COUNT] [--layers COUNT,COUNT...]
 //!           [--seam cut|mix|keep|smooth] [--band PARTS] [--mask alpha|height|dark|light] [--amount A] [--lo L] [--hi H]
-//!           [--jobs N] [--option NAME=VALUE]... PICTURE.ppm OUTDIR
+//!           [--jobs N] [--glyphs none|fitter] [--font-index FILE] [--glyph-index FILE] [--option NAME=VALUE]...
+//!           PICTURE.ppm OUTDIR
 //!
 //! PICTURE.ppm is the picture the fitter reads whole: a square binary PPM (P6) whose side is a power of two.
 //! FULL.ppm is the same picture at its full size, when that is larger: the fitter reads its close-up marks there.
@@ -16,6 +17,14 @@
 //! kept step K of the one-procedure fit (--layers 1,4 lays the four procedures over the one). --mask, --amount,
 //! --lo and --hi say how every upper layer is laid (alpha, 0.5, 0.4 and 0.6 when not given).
 //! --option hands NAME=VALUE to the fitter itself (bands=7, jointwarp=keep, on=bevel,shadow ...).
+//! --glyphs says whether the fitter may place glyph seeds by itself. none (the default): no glyph is looked for,
+//! the fit is what it was before this option existed. fitter: for the picture, or for each of its tiles, the fitter
+//! also lays the tile's ink over the glyphs of the fonts in the font index (--font-index, the file `wz fontindex`
+//! writes) and, where a glyph lies over it, makes a second procedure for that tile with the glyph as its seed;
+//! the tile keeps whichever of its two procedures draws closer to its own pixels. So a glyph seed is one more kind
+//! of procedure inside the same count, never a pass of its own. The glyphs' shapes are kept in the glyph index
+//! (--glyph-index); it is made from the font index when it is not there or older than it, which takes a while once.
+//! With no font in the index the fit is refused: nothing is fitted without the seeds that were asked for.
 //! The answer is always one procedure for the whole picture; a Quad, a Grid or a Stack is its last operator.
 //! The fitter is the edition's "procedures from pixels" program (fitter/, built by fitter/pixels/build.sh):
 //! --fitter, else the environment's SWZ_FITTER, else the program swz-p2p beside this one.
@@ -53,6 +62,9 @@ extern "c" fn readlink(path: [*:0]const u8, buf: [*]u8, n: usize) isize;
 extern "c" fn access(path: [*:0]const u8, mode: c_int) c_int;
 extern "c" fn _exit(code: c_int) noreturn;
 extern "c" fn setrlimit(resource: c_int, lim: *const extern struct { cur: u64, max: u64 }) c_int;
+extern "c" fn rename(from: [*:0]const u8, to: [*:0]const u8) c_int;
+extern "c" fn unlink(path: [*:0]const u8) c_int;
+
 const timespec = extern struct { sec: i64, nsec: i64 };
 extern "c" fn clock_gettime(clock: c_int, ts: *timespec) c_int;
 const pollfd = extern struct { fd: c_int, events: c_short, revents: c_short };
@@ -112,7 +124,7 @@ fn rungOf(line: []const u8) ?struct { k: u32, r: Rung } {
     return .{ .k = k, .r = .{ .ops = n, .bytes = b, .label = std.mem.trim(u8, line[colon + 1 .. last], " ") } };
 }
 
-const usage = "swz-fit is started as: swz-fit [--fitter PROGRAM] [--full FULL.ppm] [--procedures 1|4|4x2|2x4|16] [--layers COUNT,COUNT...] [--seam cut|mix|keep|smooth] [--band PARTS] [--mask alpha|height|dark|light] [--amount A] [--lo L] [--hi H] [--jobs N] [--option NAME=VALUE]... PICTURE.ppm OUTDIR";
+const usage = "swz-fit is started as: swz-fit [--fitter PROGRAM] [--full FULL.ppm] [--procedures 1|4|4x2|2x4|16] [--layers COUNT,COUNT...] [--seam cut|mix|keep|smooth] [--band PARTS] [--mask alpha|height|dark|light] [--amount A] [--lo L] [--hi H] [--jobs N] [--glyphs none|fitter] [--font-index FILE] [--glyph-index FILE] [--option NAME=VALUE]... PICTURE.ppm OUTDIR";
 
 /// How many procedures a result holds: cols by rows tiles, and for one procedure the kept step taken (null: the last).
 const Count = struct {
@@ -235,6 +247,7 @@ const Job = struct {
     args: [40]?[*:0]const u8 = [_]?[*:0]const u8{null} ** 40,
     na: usize = 0,
     tag: []const u8 = "", // put in front of its notes
+    quiet: bool = false, // its lines are not handed on as notes
     pid: c_int = 0,
     fd: c_int = -1,
     line: std.ArrayList(u8) = .empty,
@@ -244,6 +257,8 @@ const Job = struct {
     status: c_int = 0,
     ended: bool = false,
     slot: usize = 0,
+    /// this run reads the glyph index (a fit that looks for glyph seeds, or the making of the index)
+    glyphs: bool = false,
 
     fn add(j: *Job, text: []const u8) bool {
         if (j.na + 1 >= j.args.len) return false;
@@ -264,6 +279,10 @@ const Job = struct {
             _ = dup2(fds[1], 1);
             _ = dup2(fds[1], 2);
             _ = close(fds[1]);
+            if (j.glyphs) {
+                _ = setenv("WZ_FONTINDEX", font_index_z, 1);
+                _ = setenv("WZ_GLYPHINDEX", glyph_index_z, 1);
+            }
             _ = execv(j.args[0].?, @ptrCast(&j.args));
             _exit(127);
         }
@@ -287,7 +306,9 @@ const Job = struct {
             }
             const text = std.mem.trimEnd(u8, j.line.items, " \r");
             if (text.len != 0) {
-                if (j.tag.len != 0) out("note {s}: {s}", .{ j.tag, text }) else out("note {s}", .{text});
+                if (!j.quiet) {
+                    if (j.tag.len != 0) out("note {s}: {s}", .{ j.tag, text }) else out("note {s}", .{text});
+                }
                 j.last_len = @min(text.len, j.last_line.len);
                 @memcpy(j.last_line[0..j.last_len], text[0..j.last_len]);
                 if (rungOf(text)) |x| {
@@ -367,6 +388,10 @@ fn runAll(jobs: []Job, par: usize, program: []const u8, buf: []u8) ?[]const u8 {
     return bad;
 }
 
+/// The two indexes a fit with glyph seeds reads; only a run marked `glyphs` gets them in its environment.
+var font_index_z: [*:0]const u8 = "";
+var glyph_index_z: [*:0]const u8 = "";
+
 const Setup = struct {
     program: []const u8,
     program_z: [*:0]const u8,
@@ -377,7 +402,53 @@ const Setup = struct {
     seam: []const u8 = "smooth",
     band: []const u8 = "0.03",
     par: usize = 4,
+    /// the fitter may place glyph seeds by itself
+    glyphs: bool = false,
 };
+
+/// How far a procedure's drawing lies from a picture's own part (the fitter's `err`): the mean difference of a
+/// colour value, 0 to 255. null when the fitter could not say.
+fn errorOf(su: *const Setup, script: []const u8, picture: []const u8, rx: f32, ry: f32) ?f32 {
+    var j: Job = .{};
+    const ok = j.add(su.program) and j.add("err") and j.add(script) and j.add(picture) and
+        j.add(std.fmt.allocPrint(gpa, "region={d:.6},{d:.6}", .{ rx, ry }) catch return null);
+    if (!ok) return null;
+    j.quiet = true;
+    j.glyphs = true; // a procedure with glyph seeds is drawn with the fonts of the font index
+    var one = [1]Job{j};
+    var err: [300]u8 = undefined;
+    if (runAll(&one, 1, su.program, &err) != null) return null;
+    const t = one[0].last_line[0..one[0].last_len];
+    if (!std.mem.startsWith(u8, t, "error ")) return null;
+    return std.fmt.parseFloat(f32, std.mem.trim(u8, t[6..], " ")) catch null;
+}
+
+/// Of a tile's two procedures, the one without glyph seeds and the one the fitter made with them, the one that
+/// draws closer to the tile's own pixels. Says which and by how much. `with` may not exist (no glyph was found).
+fn closerOf(su: *const Setup, what: []const u8, without: []const u8, with: []const u8, picture: []const u8, rx: f32, ry: f32) []const u8 {
+    if (!exists(with)) {
+        out("note {s}: no glyph seed (no glyph of the fonts lies over its ink); its procedure is the one fitted without seeds", .{what});
+        return without;
+    }
+    const ea = errorOf(su, without, picture, rx, ry);
+    const eb = errorOf(su, with, picture, rx, ry);
+    if (ea == null or eb == null) {
+        out("note {s}: the two procedures could not be compared with the picture; the one fitted without seeds is kept", .{what});
+        return without;
+    }
+    // closer by a quarter or more: a glyph over a texture's blobs often draws a little closer by this plain
+    // measure without being a better procedure (a brick wall's quarter: 20.13 against 21.74), while a picture made
+    // of glyphs draws closer by two thirds and more (8.18 against 29.20)
+    if (eb.? <= 0.75 * ea.?) {
+        seeded_tiles += 1;
+        out("note {s}: glyph seeds placed: the procedure with them draws closer to the pixels (a colour value differs by {d:.2} on average, against {d:.2} without them)", .{ what, eb.?, ea.? });
+        return with;
+    }
+    out("note {s}: a glyph lies over its ink, but the procedure with it does not draw closer to the pixels by a quarter ({d:.2} on average, against {d:.2} without it); the one fitted without seeds is kept", .{ what, eb.?, ea.? });
+    return without;
+}
+
+var seeded_tiles: u32 = 0;
 
 fn exists(path: []const u8) bool {
     const z = gpa.dupeZ(u8, path) catch return false;
@@ -392,11 +463,38 @@ fn fitWhole(su: *const Setup, job: *Job, err: []u8) ?[]const u8 {
     if (su.full) |f| ok = ok and job.add(std.fmt.allocPrint(gpa, "full={s}", .{f}) catch return "out of memory");
     for (su.options) |o| ok = ok and job.add(o);
     if (!ok) return "too many options for the fitter's command";
-    var one = [1]Job{job.*};
-    const bad = runAll(&one, 1, su.program, err);
-    job.* = one[0];
-    return bad;
+    if (!su.glyphs) {
+        var one = [1]Job{job.*};
+        const bad = runAll(&one, 1, su.program, err);
+        job.* = one[0];
+        return bad;
+    }
+    // beside it, the same fit where the fitter looks for glyph seeds; the picture keeps the closer of the two
+    var gj: Job = .{};
+    gj.tag = "with glyph seeds";
+    gj.glyphs = true;
+    const gprefix = std.fmt.allocPrint(gpa, "{s}/fitg", .{su.dir}) catch return "out of memory";
+    var gok = gj.add(su.program) and gj.add("mfit") and gj.add(su.picture) and gj.add(gprefix) and gj.add("seeds=auto");
+    if (su.full) |f| gok = gok and gj.add(std.fmt.allocPrint(gpa, "full={s}", .{f}) catch return "out of memory");
+    for (su.options) |o| gok = gok and gj.add(o);
+    if (!gok) return "too many options for the fitter's command";
+    var two = [2]Job{ job.*, gj };
+    const bad = runAll(&two, su.par, su.program, err);
+    job.* = two[0];
+    if (bad != null) return bad;
+    const a = std.fmt.allocPrint(gpa, "{s}.script", .{prefix}) catch return "out of memory";
+    const b = std.fmt.allocPrint(gpa, "{s}.script", .{gprefix}) catch return "out of memory";
+    const kept = closerOf(su, "the picture", a, b, su.picture, 1, 1);
+    if (kept.ptr == b.ptr) {
+        // the steps are the seeded fit's
+        job.* = two[1];
+        whole_prefix = gprefix;
+    }
+    return null;
 }
+
+/// the prefix of the one-procedure fit's files that was kept ("DIR/fit", or "DIR/fitg" with glyph seeds)
+var whole_prefix: []const u8 = "";
 
 /// Fits the picture as cols by rows procedures and joins them: the script's path, or null with the sentence in `why`.
 fn fitTiles(su: *const Setup, c: Count, err: []u8, why: *[]const u8) ?[]const u8 {
@@ -413,10 +511,16 @@ fn fitTiles(su: *const Setup, c: Count, err: []u8, why: *[]const u8) ?[]const u8
     }
     const quad = cols == 2 and rows == 2;
     const nt = cols * rows;
-    const jobs = gpa.alloc(Job, nt) catch {
+    const jobs = gpa.alloc(Job, if (su.glyphs) 2 * nt else nt) catch {
         why.* = "out of memory";
         return null;
     };
+    // the tile's own part of the square the fitter reads (the rest is its mirror image)
+    const tile_w = src.w / cols;
+    const tile_h = src.h / rows;
+    const tile_side: f32 = @floatFromInt(@max(tile_w, tile_h));
+    const rx: f32 = @as(f32, @floatFromInt(tile_w)) / tile_side;
+    const ry: f32 = @as(f32, @floatFromInt(tile_h)) / tile_side;
     const tag: []const u8 = if (quad) "q" else std.fmt.allocPrint(gpa, "t{d}x{d}-", .{ cols, rows }) catch "t";
     for (0..rows) |r| {
         for (0..cols) |col| {
@@ -450,6 +554,23 @@ fn fitTiles(su: *const Setup, c: Count, err: []u8, why: *[]const u8) ?[]const u8
                 return null;
             }
             jobs[q] = j;
+            if (su.glyphs) {
+                // the same tile once more, where the fitter looks for glyph seeds in the tile's own pixels
+                var gj: Job = .{};
+                gj.tag = std.fmt.allocPrint(gpa, "tile {d} of {d} (row {d}, column {d}), with glyph seeds", .{ q + 1, nt, r + 1, col + 1 }) catch "tile";
+                gj.glyphs = true;
+                var gok = gj.add(su.program) and gj.add("mfit") and gj.add(fit_path) and gj.add(std.fmt.allocPrint(gpa, "{s}g", .{base}) catch "") and gj.add("seeds=auto") and
+                    gj.add(std.fmt.allocPrint(gpa, "region={d:.6},{d:.6}", .{ rx, ry }) catch "");
+                if (sq.w > 512) gok = gok and gj.add(std.fmt.allocPrint(gpa, "full={s}", .{full_path}) catch "");
+                gok = gok and gj.add("close=0") and gj.add(std.fmt.allocPrint(gpa, "seed={d}", .{1000 * q}) catch "");
+                if (!quad) gok = gok and gj.add("struct=none");
+                for (su.options) |o| gok = gok and gj.add(o);
+                if (!gok) {
+                    why.* = "too many options for the fitter's command";
+                    return null;
+                }
+                jobs[nt + q] = gj;
+            }
         }
     }
     out("note {d} procedures for this picture ({d} across, {d} down), each fitted to its own tile, {d} at a time", .{ nt, cols, rows, @min(su.par, nt) });
@@ -461,14 +582,21 @@ fn fitTiles(su: *const Setup, c: Count, err: []u8, why: *[]const u8) ?[]const u8
     const joined = std.fmt.allocPrint(gpa, "{s}/{s}joined.script", .{ su.dir, tag }) catch "";
     var jj: Job = .{};
     jj.tag = if (quad) "Quad" else "Grid";
+    jj.glyphs = su.glyphs; // a tile's procedure with glyph seeds is drawn with the fonts of the font index
     var ok = jj.add(su.program) and jj.add(if (quad) "quad" else "grid") and jj.add(joined);
     if (!quad) ok = ok and jj.add(std.fmt.allocPrint(gpa, "{d}", .{cols}) catch "") and jj.add(std.fmt.allocPrint(gpa, "{d}", .{rows}) catch "");
     for (0..rows) |r| {
         for (0..cols) |col| {
-            const part = std.fmt.allocPrint(gpa, "{s}/{s}{d}-{d}.{s}script", .{ su.dir, tag, r, col, if (quad) "whole." else "" }) catch "";
+            var part: []const u8 = std.fmt.allocPrint(gpa, "{s}/{s}{d}-{d}.{s}script", .{ su.dir, tag, r, col, if (quad) "whole." else "" }) catch "";
             if (!exists(part)) {
                 why.* = std.fmt.bufPrint(err, "the fitter ended without a procedure for tile {d} of {d}", .{ r * cols + col + 1, nt }) catch "the fitter ended without a procedure for a tile";
                 return null;
+            }
+            if (su.glyphs) {
+                const with = std.fmt.allocPrint(gpa, "{s}/{s}{d}-{d}g.{s}script", .{ su.dir, tag, r, col, if (quad) "whole." else "" }) catch "";
+                const pic = std.fmt.allocPrint(gpa, "{s}/{s}{d}-{d}.ppm", .{ su.dir, tag, r, col }) catch "";
+                const what = std.fmt.allocPrint(gpa, "tile {d} of {d}", .{ r * cols + col + 1, nt }) catch "tile";
+                part = closerOf(su, what, part, with, pic, rx, ry);
             }
             ok = ok and jj.add(part);
         }
@@ -507,6 +635,72 @@ fn tally(j: *const Job) struct { ops: u32, bytes: u32 } {
         prev = w;
     }
     return .{ .ops = ops, .bytes = bytes };
+}
+
+/// A file's checksum (FNV-1a, 64 bits); null when it cannot be read.
+fn checksumOf(path: []const u8) ?u64 {
+    const z = gpa.dupeZ(u8, path) catch return null;
+    const f = fopen(z, "rb") orelse return null;
+    defer _ = fclose(f);
+    var h: u64 = 0xcbf29ce484222325;
+    var buf: [65536]u8 = undefined;
+    while (true) {
+        const r = fread(&buf, 1, buf.len, f);
+        if (r == 0) break;
+        for (buf[0..r]) |ch| {
+            h ^= ch;
+            h *%= 0x100000001b3;
+        }
+    }
+    return h;
+}
+
+fn sameText(path: []const u8, text: []const u8) bool {
+    const z = gpa.dupeZ(u8, path) catch return false;
+    const f = fopen(z, "rb") orelse return false;
+    defer _ = fclose(f);
+    var buf: [64]u8 = undefined;
+    const r = fread(&buf, 1, buf.len, f);
+    return std.mem.eql(u8, buf[0..r], text);
+}
+
+fn writeText(path: []const u8, text: []const u8) bool {
+    const z = gpa.dupeZ(u8, path) catch return false;
+    const f = fopen(z, "wb") orelse return false;
+    const ok = fwrite(text.ptr, 1, text.len, f) == text.len;
+    return fclose(f) == 0 and ok;
+}
+
+/// How many faces a font index names (its lines that are not the heading and not empty); null when it cannot be read.
+fn indexFaces(path: []const u8) ?u32 {
+    const z = gpa.dupeZ(u8, path) catch return null;
+    const f = fopen(z, "rb") orelse return null;
+    defer _ = fclose(f);
+    var n: u32 = 0;
+    var buf: [4096]u8 = undefined;
+    var at_start = true;
+    var first: [4]u8 = .{ 0, 0, 0, 0 };
+    var nfirst: usize = 0;
+    while (true) {
+        const r = fread(&buf, 1, buf.len, f);
+        if (r == 0) break;
+        for (buf[0..r]) |ch| {
+            if (at_start) {
+                nfirst = 0;
+                at_start = false;
+            }
+            if (nfirst < 4) {
+                first[nfirst] = ch;
+                nfirst += 1;
+            }
+            if (ch == '\n') {
+                // a line with text that is not the heading "key<TAB>..."
+                if (nfirst > 1 and !(nfirst == 4 and std.mem.eql(u8, &first, "key\t"))) n += 1;
+                at_start = true;
+            }
+        }
+    }
+    return n;
 }
 
 /// Counts a script's operators (its lines that are not `out` or empty) and takes its bytes as the fitter said them
@@ -553,7 +747,10 @@ pub fn main(init: std.process.Init.Minimal) u8 {
     var hi: []const u8 = "0.6";
     var par: usize = 4;
     var i: usize = 1;
-    const valued = [_][]const u8{ "--fitter", "--full", "--option", "--procedures", "--layers", "--seam", "--band", "--mask", "--amount", "--lo", "--hi", "--jobs" };
+    var glyphs = false;
+    var font_index: ?[]const u8 = null;
+    var glyph_index: ?[]const u8 = null;
+    const valued = [_][]const u8{ "--fitter", "--full", "--option", "--procedures", "--layers", "--seam", "--band", "--mask", "--amount", "--lo", "--hi", "--jobs", "--glyphs", "--font-index", "--glyph-index" };
     while (i < argv.len) : (i += 1) {
         const a = std.mem.sliceTo(argv[i], 0);
         var which: ?usize = null;
@@ -599,10 +796,15 @@ pub fn main(init: std.process.Init.Minimal) u8 {
                     _ = std.fmt.parseFloat(f32, v) catch return refused("{s} {s}: a number", .{ a, v });
                     if (which.? == 8) amount = v else if (which.? == 9) lo = v else hi = v;
                 },
-                else => {
+                11 => {
                     par = std.fmt.parseInt(usize, v, 10) catch 0;
                     if (par < 1 or par > max_jobs) return refused("--jobs {s}: 1 to {d} tiles are fitted at a time", .{ v, max_jobs });
                 },
+                12 => {
+                    if (std.mem.eql(u8, v, "fitter")) glyphs = true else if (std.mem.eql(u8, v, "none")) glyphs = false else return refused("--glyphs {s}: glyph seeds are placed by none (no glyph is looked for) or by fitter (the fitter places them by itself)", .{v});
+                },
+                13 => font_index = v,
+                else => glyph_index = v,
             }
         } else if (std.mem.startsWith(u8, a, "--") or nrest == 2) {
             return refused(usage, .{});
@@ -641,14 +843,45 @@ pub fn main(init: std.process.Init.Minimal) u8 {
     _ = signal(15, onSignal);
     _ = signal(2, onSignal);
     const t0 = now();
-    const su: Setup = .{ .program = program, .program_z = program_z, .picture = rest[0], .full = full, .dir = rest[1], .options = options[0..nopt], .seam = seam, .band = band, .par = par };
+    const su: Setup = .{ .program = program, .program_z = program_z, .picture = rest[0], .full = full, .dir = rest[1], .options = options[0..nopt], .seam = seam, .band = band, .par = par, .glyphs = glyphs };
     var err: [600]u8 = undefined;
-    const prefix = std.fmt.allocPrint(gpa, "{s}/fit", .{rest[1]}) catch return refused("out of memory", .{});
+    var prefix: []const u8 = std.fmt.allocPrint(gpa, "{s}/fit", .{rest[1]}) catch return refused("out of memory", .{});
+    whole_prefix = prefix;
+    if (glyphs) {
+        // the fonts whose glyphs may be placed, and their shapes; without them the fit that was asked for cannot
+        // be made, and it is not made without the seeds instead
+        const fi = font_index orelse return refused("glyph seeds were asked for (--glyphs fitter) and no font index was named: --font-index names the file `wz fontindex` writes. Nothing was fitted.", .{});
+        const gi = glyph_index orelse return refused("glyph seeds were asked for (--glyphs fitter) and no place for the glyph index was named: --glyph-index names the file the glyphs' shapes are kept in (it is made when it is not there). Nothing was fitted.", .{});
+        const faces = indexFaces(fi) orelse return refused("glyph seeds were asked for, and the font index {s} cannot be read. Nothing was fitted; fit without glyph seeds, or make the index again (wz fontindex).", .{fi});
+        if (faces == 0) return refused("glyph seeds were asked for, and the font index {s} names no font, so the fitter has no glyph to lay over the picture. Nothing was fitted; fit without glyph seeds, or make the index again where fonts are installed (wz fontindex).", .{fi});
+        font_index_z = gpa.dupeZ(u8, fi) catch return refused("out of memory", .{});
+        glyph_index_z = gpa.dupeZ(u8, gi) catch return refused("out of memory", .{});
+        // the glyph index belongs to one font index: beside it lies that index's checksum
+        const stamp = std.fmt.allocPrint(gpa, "{s}.of", .{gi}) catch return refused("out of memory", .{});
+        const want = std.fmt.allocPrint(gpa, "{x:0>16}\n", .{checksumOf(fi) orelse 0}) catch return refused("out of memory", .{});
+        const have = exists(gi) and sameText(stamp, want);
+        if (!have) {
+            out("note glyph seeds: the glyphs' shapes of {d} fonts are read once and kept in {s}; this takes a few minutes the first time", .{ faces, gi });
+            const tmp = std.fmt.allocPrintSentinel(gpa, "{s}.making", .{gi}, 0) catch return refused("out of memory", .{});
+            var mj: Job = .{};
+            mj.tag = "glyph index";
+            mj.glyphs = true;
+            if (!(mj.add(program) and mj.add("glyphindex") and mj.add(tmp))) return refused("out of memory", .{});
+            var one = [1]Job{mj};
+            if (runAll(&one, 1, program, &err)) |bad| {
+                _ = unlink(tmp);
+                return refused("glyph seeds were asked for, and the glyph index could not be made from the font index {s}: {s}. Nothing was fitted.", .{ fi, bad });
+            }
+            if (rename(tmp, glyph_index_z) != 0 or !writeText(stamp, want)) return refused("glyph seeds were asked for, and the glyph index could not be written as {s}. Nothing was fitted.", .{gi});
+        }
+        out("note glyph seeds: the fitter may place glyphs of the {d} fonts of {s} by itself, where one lies over the picture's ink", .{ faces, fi });
+    }
 
     // one procedure for the whole picture: every kept step is said, the last one is the procedure
     if (nlayers == 0 and count.one()) {
         var job: Job = .{};
         if (fitWhole(&su, &job, &err)) |bad| return refused("{s}", .{bad});
+        prefix = whole_prefix;
         var last: ?usize = null;
         for (job.rungs, 0..) |r, k| {
             const rung = r orelse break;
@@ -658,6 +891,7 @@ pub fn main(init: std.process.Init.Minimal) u8 {
             last = k;
         }
         const k = last orelse return refused("the fitter ended without a procedure", .{});
+        if (glyphs) out("note glyph seeds: {d} of the picture's procedures carry glyph seeds the fitter placed", .{seeded_tiles});
         out("procedure 0 0 0 1 {s}.r{d:0>2}.script", .{ prefix, k });
         out("done {d:.1}", .{now() - t0});
         return 0;
@@ -684,6 +918,7 @@ pub fn main(init: std.process.Init.Minimal) u8 {
                 var job: Job = .{};
                 if (fitWhole(&su, &job, &err)) |bad| return refused("{s}", .{bad});
                 whole_job = job;
+                prefix = whole_prefix;
             }
             var last: ?usize = null;
             for (whole_job.?.rungs, 0..) |r, k| {
@@ -706,6 +941,7 @@ pub fn main(init: std.process.Init.Minimal) u8 {
         result = std.fmt.allocPrint(gpa, "{s}/laid.script", .{rest[1]}) catch return refused("out of memory", .{});
         var sj: Job = .{};
         sj.tag = "Stack";
+        sj.glyphs = glyphs;
         var ok = sj.add(program) and sj.add("stack") and sj.add(result) and sj.add(scripts[0]);
         for (scripts[1..nlayers]) |sc| {
             ok = ok and sj.add(std.fmt.allocPrint(gpa, "mask={s}", .{mask}) catch "") and sj.add(std.fmt.allocPrint(gpa, "amount={s}", .{amount}) catch "") and
@@ -723,6 +959,7 @@ pub fn main(init: std.process.Init.Minimal) u8 {
         const c = layers[0];
         out("step 0 0 {d} {d} {s} {d} procedures, {d} across and {d} down", .{ if (last_join.ops != 0) last_join.ops else scriptOps(result), last_join.bytes, result, @as(u32, c.cols) * c.rows, c.cols, c.rows });
     }
+    if (glyphs) out("note glyph seeds: {d} of the picture's procedures carry glyph seeds the fitter placed", .{seeded_tiles});
     out("procedure 0 0 0 1 {s}", .{result});
     out("done {d:.1}", .{now() - t0});
     return 0;

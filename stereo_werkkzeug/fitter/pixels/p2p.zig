@@ -133,7 +133,7 @@ fn isModern(op: u8) bool {
 const OP_TEXT = 28;
 pub const OP_FLAT = 0;
 const OP_NORMALS = 16;
-const OP_TRANSFORM = 13;
+pub const OP_TRANSFORM = 13;
 const OP_MERGE = 21;
 const OP_BUMP = 23;
 const OP_MASK = 25;
@@ -882,7 +882,7 @@ fn parseInst(tok: *std.mem.TokenIterator(u8, .any)) ?Inst {
 fn f32of(w: u32) f32 {
     return @bitCast(w);
 }
-fn wordOf(f: f32) u32 {
+pub fn wordOf(f: f32) u32 {
     return @bitCast(f);
 }
 fn i32of(w: u32) i32 {
@@ -4579,6 +4579,9 @@ pub const Seed = struct {
     box_like: f32 = 0,
     drawing: bool = false,
     bytes: usize = 0,
+    /// how far the picture shows the glyph turned, in radians (a point g of the glyph lies at centre + R(turn) g, the
+    /// y axis down); only the reading that chooses seeds by itself finds a turn
+    turn: f32 = 0,
 };
 /// the seeds of a seed file: one glyph over the whole motif, or one per piece of it (a flower and its leaves); they
 /// share the whole picture's repeat
@@ -5345,6 +5348,679 @@ fn seedRead(path: [*:0]const u8, out_path: []const u8) void {
         var nb: [1024]u8 = undefined;
         writeFile(std.fmt.bufPrint(&nb, "{s}.pieces", .{out_path}) catch unreachable, pr.items);
     }
+}
+
+// ---------------------------------------------------------------- the fitter places glyph seeds by itself
+// (ORDER 514, milestone 10.) Until here a glyph seed was offered by the seed reading above and chosen by the eye.
+// This reading chooses by itself, and only from the picture's pixels: where the picture repeats, the mean cell's ink;
+// where it does not, the tile's own ink, piece by piece. A piece of ink is laid over every outline glyph of the glyph
+// index, as it lies and turned back in steps of fifteen degrees, and a glyph is taken when it lies over the piece by
+// SEED_T (the soft likeness of the seed reading) and better than a box or a disc by 0.05: the same two numbers the
+// eye was offered seeds by. What is found is which glyph, where, how large, turned how far and in which colour.
+// No name, caption or description of the picture is an input.
+
+pub const AutoOpt = struct {
+    /// the part of the picture that is the tile's own, from its top left corner, as shares of the side (a tile that
+    /// is not square is laid beside or above its mirror image; only its own pixels are read)
+    rx: f32 = 1,
+    ry: f32 = 1,
+    /// turn=0: the pieces are laid over the glyphs only as they lie
+    turn: bool = true,
+};
+
+/// How well a glyph must lie over a piece for the fitter to take it by itself. The seed reading offers the eye
+/// seeds from SEED_T (0.70) on; with no eye to refuse, the fitter asks for more: glyphs found again in pictures made
+/// from them lie at 0.97 to 0.99, the best glyph over a brick wall's mortar or a rock's blobs at 0.73 to 0.75
+/// (measured, milestone 10). mfit seedlike=L sets it.
+pub var auto_t: f32 = 0.80;
+/// How clearly the ink must stand out from its ground for the fitter to look for glyphs by itself (Otsu's
+/// separation; the seed reading offers the eye seeds from 0.60): pictures made from glyphs measure 0.97 to 1.00, a
+/// brick wall's mortar 0.61 to 0.68.
+const AUTO_ETA: f32 = 0.70;
+/// The least size of a piece the fitter lays over the glyphs by itself, in pixels of the picture it reads: its
+/// longer side, and its shorter side. Smaller pieces are a few cells of the comparison and lie over many glyphs
+/// (a brick wall's mean cell of 51 by 37 pixels lay over a music sign by 0.93).
+const AUTO_LONG: usize = 64;
+const AUTO_SHORT: usize = 16;
+fn autoSize(w: usize, h: usize) bool {
+    return @max(w, h) >= AUTO_LONG and @min(w, h) >= AUTO_SHORT;
+}
+
+var gi_grown: []u256 = &.{};
+
+fn giGrown() void {
+    if (gi_grown.len == gi.len) return;
+    gi_grown = alloc.alloc(u256, gi.len) catch die("out of memory", .{});
+    for (gi, 0..) |*e, i| gi_grown[i] = grow256(bits256(&e.bits));
+}
+
+/// how well the best outline glyph of the index lies over a piece at the coarse size, both grown by one cell
+fn seedCoarse(sl: *const Sil) f32 {
+    const mg = grow256(bits256(&sl.bits));
+    var best: f32 = 0;
+    for (gi, gi_la, gi_grown) |*e, la, gg| {
+        if (e.form != 1 or @abs(la - sl.la) > 0.27) continue;
+        best = @max(best, iou256(mg, gg));
+    }
+    return best;
+}
+
+/// The glyphs that lie over a piece, the best first (the seed reading's own measure and preference: a drawing by
+/// 0.03, then the fewer bytes). Returns how well a box or a disc lies over it.
+fn seedMatch(sl: *const Sil, limit: u32, cands: *std.ArrayList(SeedCand)) f32 {
+    var boxm: [GS * GS]bool = undefined;
+    var discm: [GS * GS]bool = undefined;
+    for (0..GS) |gy| {
+        for (0..GS) |gx| {
+            boxm[gy * GS + gx] = true;
+            const u = (@as(f32, @floatFromInt(gx)) + 0.5) / GS * 2.0 - 1.0;
+            const v = (@as(f32, @floatFromInt(gy)) + 0.5) / GS * 2.0 - 1.0;
+            discm[gy * GS + gx] = u * u + v * v <= 1.0;
+        }
+    }
+    const ms = softOf(&sl.m);
+    const bs = softOf(&boxm);
+    const ds = softOf(&discm);
+    const bl = @max(softLike(&ms, &bs), softLike(&ms, &ds));
+    const mg = grow256(bits256(&sl.bits));
+    var hcount = [_]u32{0} ** 101;
+    for (gi, gi_la, gi_grown) |*e, la, gg| {
+        if (e.form != 1 or @abs(la - sl.la) > 0.27) continue;
+        hcount[@intFromFloat(@round(100.0 * iou256(mg, gg)))] += 1;
+    }
+    var hmin: usize = 100;
+    var acc: u32 = hcount[100];
+    while (hmin > 0 and acc + hcount[hmin - 1] < limit) {
+        hmin -= 1;
+        acc += hcount[hmin];
+    }
+    var buf: [GS * GS]u8 = undefined;
+    var taken: u32 = 0;
+    for (gi, gi_la, gi_grown, 0..) |*e, la, gg, i| {
+        if (e.form != 1 or @abs(la - sl.la) > 0.27) continue;
+        if (@as(usize, @intFromFloat(@round(100.0 * iou256(mg, gg)))) < hmin) continue;
+        taken += 1;
+        if (taken > limit + limit / 2) break;
+        if (uc_class(e.cp) == 2) continue; // a presentation variant: the plain character draws the same shape
+        var v: [6]f32 = undefined;
+        var form: c_int = 0;
+        const key = fx_key.items[e.font];
+        if (wzb_glyph_mask2(key.ptr, e.cp, GS, &buf, &v, &form, null) != 0) continue;
+        var tm: [GS * GS]bool = undefined;
+        for (0..GS * GS) |q| tm[q] = buf[q] >= 128;
+        const ts = softOf(&tm);
+        const like = softLike(&ms, &ts);
+        const drawing = uc_drawing(e.cp) != 0;
+        var u8b: [8]u8 = undefined;
+        const ul = std.unicode.utf8Encode(@intCast(e.cp), &u8b) catch continue;
+        const bytes: usize = 1 + 4 * @as(usize, TEXT2_WORDS) + (@as(usize, ul) + 1) + (key.len + 1) + 1;
+        const sc = like + (if (drawing) @as(f32, 0.03) else 0.0) - 0.0005 * @as(f32, @floatFromInt(bytes));
+        cands.append(alloc, .{ .gi = @intCast(i), .like = like, .score = sc, .drawing = drawing, .bytes = bytes, .v = v }) catch die("out of memory", .{});
+    }
+    std.mem.sort(SeedCand, cands.items, {}, struct {
+        fn lt(_: void, a: SeedCand, b: SeedCand) bool {
+            return a.score > b.score;
+        }
+    }.lt);
+    return bl;
+}
+
+/// A piece and a glyph compared cell for cell at GL by GL (48), with no blur: the closer look that tells a
+/// medallion from a disc and an ornament from a box, which the soft likeness at 24 by 24 cannot.
+const Closer = struct { i: usize = 0, hg: f32 = 0, hb: f32 = 0 };
+
+fn cellsGL(mask: []const bool, w: usize, sl: *const Sil, out: *[GL * GL]bool) void {
+    const bw = sl.x1 - sl.x0;
+    const bh = sl.y1 - sl.y0;
+    for (0..GL) |gy| {
+        const ya = sl.y0 + gy * bh / GL;
+        const yb = @max(ya + 1, sl.y0 + (gy + 1) * bh / GL);
+        for (0..GL) |gx| {
+            const xa = sl.x0 + gx * bw / GL;
+            const xb = @max(xa + 1, sl.x0 + (gx + 1) * bw / GL);
+            var cnt: usize = 0;
+            var tot: usize = 0;
+            for (ya..@min(yb, sl.y1)) |y| {
+                for (xa..@min(xb, sl.x1)) |x| {
+                    tot += 1;
+                    if (mask[y * w + x]) cnt += 1;
+                }
+            }
+            out[gy * GL + gx] = tot > 0 and 2 * cnt >= tot;
+        }
+    }
+}
+
+fn hardGL(a: *const [GL * GL]bool, b: *const [GL * GL]bool) f32 {
+    var both: u32 = 0;
+    var any: u32 = 0;
+    for (a, b) |x, y| {
+        both += @intFromBool(x and y);
+        any += @intFromBool(x or y);
+    }
+    return if (any == 0) 0 else @as(f32, @floatFromInt(both)) / @as(f32, @floatFromInt(any));
+}
+
+/// Of the twelve glyphs that lie best over a piece by the soft likeness, the one that lies best cell for cell at
+/// GL by GL; and how well a box or a disc does there.
+fn seedCloser(mask: []const bool, w: usize, sl: *const Sil, cands: []const SeedCand) Closer {
+    var pm: [GL * GL]bool = undefined;
+    cellsGL(mask, w, sl, &pm);
+    var boxm: [GL * GL]bool = undefined;
+    var discm: [GL * GL]bool = undefined;
+    for (0..GL) |gy| {
+        for (0..GL) |gx| {
+            boxm[gy * GL + gx] = true;
+            const u = (@as(f32, @floatFromInt(gx)) + 0.5) / GL * 2.0 - 1.0;
+            const v = (@as(f32, @floatFromInt(gy)) + 0.5) / GL * 2.0 - 1.0;
+            discm[gy * GL + gx] = u * u + v * v <= 1.0;
+        }
+    }
+    var r = Closer{ .hb = @max(hardGL(&pm, &boxm), hardGL(&pm, &discm)) };
+    var best: f32 = -1;
+    var buf: [GL * GL]u8 = undefined;
+    var tm: [GL * GL]bool = undefined;
+    for (cands[0..@min(12, cands.len)], 0..) |*c, i| {
+        var v: [6]f32 = undefined;
+        var form: c_int = 0;
+        const e = &gi[c.gi];
+        if (wzb_glyph_mask2(fx_key.items[e.font].ptr, e.cp, GL, &buf, &v, &form, null) != 0) continue;
+        for (0..GL * GL) |q| tm[q] = buf[q] >= 128;
+        const h = hardGL(&pm, &tm);
+        // a drawing is preferred by a little, and the earlier of two that lie as well
+        const worth = h + (if (c.drawing) @as(f32, 0.01) else 0.0) - 0.001 * @as(f32, @floatFromInt(i));
+        if (worth > best) {
+            best = worth;
+            r.i = i;
+            r.hg = h;
+        }
+    }
+    return r;
+}
+
+/// Is the glyph a better drawing of the piece than a box or a disc? By the soft likeness (0.05 more), or, where
+/// the blur hides the difference, cell for cell: the glyph leaves at most half as many cells unexplained.
+fn beatsBox(c: *const SeedCand, box_soft: f32, cl: Closer) bool {
+    return c.like >= box_soft + 0.05 or (1.0 - cl.hg) <= 0.5 * (1.0 - cl.hb);
+}
+
+/// how well one glyph lies over a piece (the soft likeness)
+fn seedLikeOne(sl: *const Sil, gidx: u32) f32 {
+    var buf: [GS * GS]u8 = undefined;
+    var v: [6]f32 = undefined;
+    var form: c_int = 0;
+    const e = &gi[gidx];
+    if (wzb_glyph_mask2(fx_key.items[e.font].ptr, e.cp, GS, &buf, &v, &form, null) != 0) return 0;
+    var tm: [GS * GS]bool = undefined;
+    for (0..GS * GS) |q| tm[q] = buf[q] >= 128;
+    const ms = softOf(&sl.m);
+    const ts = softOf(&tm);
+    return softLike(&ms, &ts);
+}
+
+/// A piece of ink turned back by `ang` (radians) about its box's centre: where the picture shows a glyph turned by
+/// ang (a point g of the glyph at centre + R(ang) g, the y axis down), this is the glyph as its font draws it.
+fn turnedSil(mask: []const bool, w: usize, x0: usize, y0: usize, x1: usize, y1: usize, ang: f32, buf: *std.ArrayList(bool), side: *usize) ?Sil {
+    const bw: f32 = @floatFromInt(x1 - x0);
+    const bh: f32 = @floatFromInt(y1 - y0);
+    const d: usize = @as(usize, @intFromFloat(@ceil(@sqrt(bw * bw + bh * bh)))) + 2;
+    buf.resize(alloc, d * d) catch die("out of memory", .{});
+    side.* = d;
+    const cx = 0.5 * @as(f32, @floatFromInt(x0 + x1));
+    const cy = 0.5 * @as(f32, @floatFromInt(y0 + y1));
+    const ca = @cos(ang);
+    const sa = @sin(ang);
+    const half = 0.5 * @as(f32, @floatFromInt(d));
+    var bx0: usize = d;
+    var by0: usize = d;
+    var bx1: usize = 0;
+    var by1: usize = 0;
+    for (0..d) |oy| {
+        for (0..d) |ox| {
+            const dx = @as(f32, @floatFromInt(ox)) + 0.5 - half;
+            const dy = @as(f32, @floatFromInt(oy)) + 0.5 - half;
+            const sx = cx + ca * dx - sa * dy;
+            const sy = cy + sa * dx + ca * dy;
+            var on = false;
+            if (sx >= @as(f32, @floatFromInt(x0)) and sy >= @as(f32, @floatFromInt(y0))) {
+                const ix: usize = @intFromFloat(sx);
+                const iy: usize = @intFromFloat(sy);
+                if (ix < x1 and iy < y1) on = mask[iy * w + ix];
+            }
+            buf.items[oy * d + ox] = on;
+            if (on) {
+                bx0 = @min(bx0, ox);
+                by0 = @min(by0, oy);
+                bx1 = @max(bx1, ox + 1);
+                by1 = @max(by1, oy + 1);
+            }
+        }
+    }
+    if (bx1 <= bx0 or by1 <= by0) return null;
+    return silOf(buf.items, d, bx0, by0, bx1, by1);
+}
+
+const AutoFound = struct { ok: bool = false, c: SeedCand = undefined, ang: f32 = 0, bw: f32 = 0, bh: f32 = 0, box_like: f32 = 0, like0: f32 = 0, cl: Closer = .{} };
+
+/// One piece of ink laid over the glyph index, as it lies and turned. bw, bh: the glyph's own box in pixels.
+fn seedPiece(mask: []const bool, w: usize, x0: usize, y0: usize, x1: usize, y1: usize, turn: bool, tag: []const u8) AutoFound {
+    var f = AutoFound{};
+    const s0 = silOf(mask, w, x0, y0, x1, y1);
+    var cands: std.ArrayList(SeedCand) = .empty;
+    defer cands.deinit(alloc);
+    f.box_like = seedMatch(&s0, 1500, &cands);
+    f.bw = @floatFromInt(x1 - x0);
+    f.bh = @floatFromInt(y1 - y0);
+    if (cands.items.len > 0) {
+        f.cl = seedCloser(mask, w, &s0, cands.items);
+        f.c = cands.items[f.cl.i];
+        f.like0 = f.c.like;
+        f.ok = f.c.like >= auto_t and beatsBox(&f.c, f.box_like, f.cl);
+    }
+    if (turn) {
+        // the turns, coarse: the three that lie closest over some glyph are looked at exactly
+        var tb: std.ArrayList(bool) = .empty;
+        defer tb.deinit(alloc);
+        var td: usize = 0;
+        const NT = 24;
+        var coarse: [NT]f32 = undefined;
+        coarse[0] = seedCoarse(&s0);
+        for (1..NT) |k| {
+            const ang = 2.0 * std.math.pi * @as(f32, @floatFromInt(k)) / NT;
+            coarse[k] = if (turnedSil(mask, w, x0, y0, x1, y1, ang, &tb, &td)) |ts| seedCoarse(&ts) else 0;
+        }
+        var tried = [_]bool{false} ** NT;
+        tried[0] = true;
+        for (0..3) |_| {
+            var bk: usize = 0;
+            var bv: f32 = -1;
+            for (1..NT) |k| {
+                if (!tried[k] and coarse[k] > bv) {
+                    bv = coarse[k];
+                    bk = k;
+                }
+            }
+            if (bk == 0 or bv < coarse[0] + 0.02) break;
+            tried[bk] = true;
+            const ang = 2.0 * std.math.pi * @as(f32, @floatFromInt(bk)) / NT;
+            const ts = turnedSil(mask, w, x0, y0, x1, y1, ang, &tb, &td) orelse continue;
+            var tc: std.ArrayList(SeedCand) = .empty;
+            defer tc.deinit(alloc);
+            const tbl = seedMatch(&ts, 800, &tc);
+            if (tc.items.len == 0) continue;
+            const tcl = seedCloser(tb.items, td, &ts, tc.items);
+            const c = tc.items[tcl.i];
+            // a turn costs a Transform (33 bytes): it must lie closer than the piece as it lies by 0.03
+            // and a turn is one of twenty-four tries, so a turned glyph must lie closer still (0.08 more)
+            if (c.like >= auto_t + 0.08 and beatsBox(&c, tbl, tcl) and c.like > (if (f.ok) f.c.like else f.like0) + 0.03) {
+                f.ok = true;
+                f.cl = tcl;
+                f.c = c;
+                f.ang = ang;
+                f.box_like = tbl;
+                f.bw = @floatFromInt(ts.x1 - ts.x0);
+                f.bh = @floatFromInt(ts.y1 - ts.y0);
+            }
+        }
+        if (f.ok and f.ang != 0) {
+            // the turn, finer: steps of two and a half degrees around the coarse one, against the glyph taken
+            var best_a = f.ang;
+            var best_l = f.c.like;
+            var k: i32 = -3;
+            while (k <= 3) : (k += 1) {
+                if (k == 0) continue;
+                const ang = f.ang + @as(f32, @floatFromInt(k)) * (2.5 * std.math.pi / 180.0);
+                const ts = turnedSil(mask, w, x0, y0, x1, y1, ang, &tb, &td) orelse continue;
+                const l = seedLikeOne(&ts, f.c.gi);
+                if (l > best_l + 0.002) {
+                    best_l = l;
+                    best_a = ang;
+                    f.bw = @floatFromInt(ts.x1 - ts.x0);
+                    f.bh = @floatFromInt(ts.y1 - ts.y0);
+                }
+            }
+            f.ang = best_a;
+            f.c.like = best_l;
+        }
+    }
+    if (cands.items.len == 0 and !f.ok) {
+        say("  {s}: no outline glyph of the index has its proportions\n", .{tag});
+    } else if (f.ok) {
+        const e = &gi[f.c.gi];
+        say("  {s}: U+{X:0>4} of {s} lies over it by {d:.3} (a box or a disc {d:.3}; cell for cell {d:.3} and {d:.3}), turned by {d:.1} degrees{s}; {d} bytes\n", .{ tag, e.cp, fx_label.items[e.font], f.c.like, f.box_like, f.cl.hg, f.cl.hb, f.ang * 180.0 / std.math.pi, if (f.c.drawing) ", a drawing" else "", f.c.bytes });
+    } else {
+        say("  {s}: no glyph (the best lies over it by {d:.3}, a box or a disc by {d:.3}; cell for cell {d:.3} and {d:.3}; the fitter takes a glyph by itself from {d:.2}, turned from {d:.2}, and only one that draws the piece better than a box or a disc)\n", .{ tag, f.like0, f.box_like, f.cl.hg, f.cl.hb, auto_t, auto_t + 0.08 });
+    }
+    return f;
+}
+
+/// The seeds of a picture, chosen from its pixels: written into `seeds` (as loadSeed leaves them) and, for the
+/// record, into OUT. Returns how many. `rgb` is the picture, n by n, three values a pixel.
+pub fn seedAuto(rd: *const Reading, rgb: []const f32, opt: AutoOpt, out_path: []const u8) usize {
+    nseeds = 0;
+    var rec: std.ArrayList(u8) = .empty;
+    var line: [900]u8 = undefined;
+    const W = struct {
+        fn put(r: *std.ArrayList(u8), buf: []u8, comptime fmt: []const u8, args: anytype) void {
+            const l = std.fmt.bufPrint(buf, fmt, args) catch die("seed record line too long", .{});
+            r.appendSlice(alloc, l) catch die("out of memory", .{});
+        }
+    };
+    if (!giLoad()) die("glyph seeds were asked for and there is no glyph index: WZ_GLYPHINDEX and WZ_FONTINDEX name it and the font index it was made from (p2p glyphindex)", .{});
+    giGrown();
+    const n = rd.n;
+    const rw: usize = @max(1, @min(n, @as(usize, @intFromFloat(@round(opt.rx * @as(f32, @floatFromInt(n)))))));
+    const rh: usize = @max(1, @min(n, @as(usize, @intFromFloat(@round(opt.ry * @as(f32, @floatFromInt(n)))))));
+    const rep_cell = rw == n and rh == n and rd.cw != 0 and rd.nx * rd.ny >= 2;
+    var cw: usize = rw;
+    var ch: usize = rh;
+    var cell: []f32 = undefined;
+    if (rep_cell) {
+        cw = rd.cw;
+        ch = rd.ch;
+        cell = rd.cell;
+    } else {
+        cell = alloc.alloc(f32, cw * ch) catch die("out of memory", .{});
+        for (0..ch) |y| @memcpy(cell[y * cw ..][0..cw], rd.t[y * n ..][0..cw]);
+    }
+    // two shades by Otsu's threshold, as the seed reading does; the ink is the smaller shade
+    var lo: f32 = 1e9;
+    var hi: f32 = -1e9;
+    for (cell) |c| {
+        lo = @min(lo, c);
+        hi = @max(hi, c);
+    }
+    var hist = [_]f64{0} ** 64;
+    const span = @max(hi - lo, 1e-6);
+    for (cell) |c| hist[@min(63, @as(usize, @intFromFloat((c - lo) / span * 64.0)))] += 1;
+    const total: f64 = @floatFromInt(cw * ch);
+    var mu: f64 = 0;
+    for (hist, 0..) |hcount, b| mu += hcount * @as(f64, @floatFromInt(b));
+    mu /= total;
+    var vt: f64 = 0;
+    for (hist, 0..) |hcount, b| vt += hcount * (@as(f64, @floatFromInt(b)) - mu) * (@as(f64, @floatFromInt(b)) - mu);
+    vt /= total;
+    var w0: f64 = 0;
+    var m0: f64 = 0;
+    var best_b: usize = 0;
+    var best_v: f64 = -1;
+    for (0..63) |b| {
+        w0 += hist[b] / total;
+        m0 += hist[b] * @as(f64, @floatFromInt(b)) / total;
+        if (w0 <= 0 or w0 >= 1) continue;
+        const mb = (mu * w0 - m0);
+        const vb = mb * mb / (w0 * (1 - w0));
+        if (vb > best_v) {
+            best_v = vb;
+            best_b = b;
+        }
+    }
+    const eta: f32 = @floatCast(if (vt > 0) best_v / vt else 0);
+    const th = lo + span * (@as(f32, @floatFromInt(best_b)) + 1.0) / 64.0;
+    var nhigh: usize = 0;
+    for (cell) |c| {
+        if (c > th) nhigh += 1;
+    }
+    const ink_high = 2 * nhigh < cw * ch;
+    const ink = alloc.alloc(bool, cw * ch) catch die("out of memory", .{});
+    var nink: usize = 0;
+    for (cell, 0..) |c, i| {
+        ink[i] = (c > th) == ink_high;
+        if (ink[i]) nink += 1;
+    }
+    const share = @as(f32, @floatFromInt(nink)) / @as(f32, @floatFromInt(cw * ch));
+    if (rep_cell) {
+        say("glyph seeds: the picture repeats {d} by {d}{s}; its mean cell is {d} by {d} pixels; two shades by Otsu: separation {d:.2}; the ink is the {s} shade, {d:.3} of the cell\n", .{ rd.nx, rd.ny, if (rd.bonded) " in a bond" else "", cw, ch, eta, if (ink_high) "lighter" else "darker", share });
+    } else {
+        say("glyph seeds: the picture does not repeat; its own {d} by {d} pixels are read; two shades by Otsu: separation {d:.2}; the ink is the {s} shade, {d:.3} of them\n", .{ cw, ch, eta, if (ink_high) "lighter" else "darker", share });
+    }
+    W.put(&rec, &line, "# glyph seeds chosen from the pixels: {s}; {d} by {d}; Otsu separation {d:.3}; ink the {s} shade, {d:.3}\n", .{ if (rep_cell) "the mean cell of the repeat" else "the tile's own pixels", cw, ch, eta, if (ink_high) "lighter" else "darker", share });
+    if (eta < AUTO_ETA or share < 0.005) {
+        say("no glyph seed: the picture is no figure on a ground (separation {d:.2}; the fitter looks for glyphs by itself from {d:.2}; or no ink)\n", .{ eta, AUTO_ETA });
+        W.put(&rec, &line, "seed 0\nwhy the picture is no figure on a ground (Otsu separation {d:.3}, ink {d:.3})\n", .{ eta, share });
+        writeFile(out_path, rec.items);
+        return 0;
+    }
+    // a repeating cell is turned round so its first row and column hold the least ink (the motif is not cut)
+    var rx: usize = 0;
+    var ry: usize = 0;
+    if (rep_cell) {
+        var bestc: usize = std.math.maxInt(usize);
+        for (0..cw) |x| {
+            var c: usize = 0;
+            for (0..ch) |y| c += @intFromBool(ink[y * cw + x]);
+            if (c < bestc) {
+                bestc = c;
+                rx = x;
+            }
+        }
+        bestc = std.math.maxInt(usize);
+        for (0..ch) |y| {
+            var c: usize = 0;
+            for (0..cw) |x| c += @intFromBool(ink[y * cw + x]);
+            if (c < bestc) {
+                bestc = c;
+                ry = y;
+            }
+        }
+    }
+    const m = alloc.alloc(bool, cw * ch) catch die("out of memory", .{});
+    for (0..ch) |y| {
+        for (0..cw) |x| m[y * cw + x] = ink[((y + ry) % ch) * cw + (x + rx) % cw];
+    }
+    // the pieces (8-connected), each with its box
+    const lab = alloc.alloc(u32, cw * ch) catch die("out of memory", .{});
+    @memset(lab, 0);
+    const stack = alloc.alloc(usize, cw * ch) catch die("out of memory", .{});
+    const Piece = struct { l: u32, area: usize, b: [4]usize };
+    var pcs: std.ArrayList(Piece) = .empty;
+    var nl: u32 = 0;
+    var all = [4]usize{ cw, ch, 0, 0 };
+    for (0..cw * ch) |s0| {
+        if (!m[s0] or lab[s0] != 0) continue;
+        nl += 1;
+        var sp: usize = 1;
+        stack[0] = s0;
+        lab[s0] = nl;
+        var area: usize = 0;
+        var b = [4]usize{ cw, ch, 0, 0 };
+        while (sp > 0) {
+            sp -= 1;
+            const p = stack[sp];
+            const px = p % cw;
+            const py = p / cw;
+            area += 1;
+            b = .{ @min(b[0], px), @min(b[1], py), @max(b[2], px + 1), @max(b[3], py + 1) };
+            var dy: i32 = -1;
+            while (dy <= 1) : (dy += 1) {
+                var dx: i32 = -1;
+                while (dx <= 1) : (dx += 1) {
+                    const qx = @as(i32, @intCast(px)) + dx;
+                    const qy = @as(i32, @intCast(py)) + dy;
+                    if (qx < 0 or qy < 0 or qx >= @as(i32, @intCast(cw)) or qy >= @as(i32, @intCast(ch))) continue;
+                    const q: usize = @intCast(qy * @as(i32, @intCast(cw)) + qx);
+                    if (!m[q] or lab[q] != 0) continue;
+                    lab[q] = nl;
+                    stack[sp] = q;
+                    sp += 1;
+                }
+            }
+        }
+        all = .{ @min(all[0], b[0]), @min(all[1], b[1]), @max(all[2], b[2]), @max(all[3], b[3]) };
+        pcs.append(alloc, .{ .l = nl, .area = area, .b = b }) catch die("out of memory", .{});
+    }
+    std.mem.sort(Piece, pcs.items, {}, struct {
+        fn lt(_: void, a: Piece, b: Piece) bool {
+            return a.area > b.area;
+        }
+    }.lt);
+    // the ink's and the ground's colours: the picture's own pixels on each side of the threshold
+    var sums = [2][3]f64{ .{ 0, 0, 0 }, .{ 0, 0, 0 } };
+    var cnts = [2]f64{ 0, 0 };
+    for (0..n) |y| {
+        for (0..n) |x| {
+            if (x >= rw or y >= rh) continue;
+            const i = y * n + x;
+            const k: usize = if ((rd.t[i] > th) == ink_high) 0 else 1;
+            inline for (0..3) |c| sums[k][c] += rgb[3 * i + c];
+            cnts[k] += 1;
+        }
+    }
+    var cols: [2]u32 = undefined;
+    for (0..2) |k| {
+        const c3 = [3]f32{ @floatCast(sums[k][0] / @max(cnts[k], 1)), @floatCast(sums[k][1] / @max(cnts[k], 1)), @floatCast(sums[k][2] / @max(cnts[k], 1)) };
+        cols[k] = 0xff000000 | rgbWord(c3);
+    }
+    const fcw: f32 = @floatFromInt(cw);
+    const fch: f32 = @floatFromInt(ch);
+    var ox: f32 = 0;
+    var oy: f32 = 0;
+    if (rep_cell) {
+        ox = @as(f32, @floatFromInt(rx)) / fcw;
+        oy = @as(f32, @floatFromInt(ry)) / fch;
+        if (rd.bonded) {
+            const period = @as(f32, @floatFromInt(n)) / @as(f32, @floatFromInt(rd.ny));
+            const ymid = (@as(f32, @floatFromInt(ry)) + 0.5 * fch);
+            const y0 = rd.row0 * @as(f32, @floatFromInt(n));
+            const mrow = @floor(@mod(ymid - y0, @as(f32, @floatFromInt(n))) / period);
+            ox += mrow * rd.bond_shift;
+        }
+    }
+    // the frame the boxes are said in: the cell of a repeat, the whole square picture otherwise
+    const fw: f32 = if (rep_cell) fcw else @floatFromInt(n);
+    const fh: f32 = if (rep_cell) fch else @floatFromInt(n);
+    const Put = struct {
+        fn one(f: *const AutoFound, b: [4]usize, frame_w: f32, frame_h: f32, nx: usize, ny: usize, pox: f32, poy: f32, bonded: bool, bshift: f32, ink_c: u32, ground_c: u32, r: *std.ArrayList(u8), lb: []u8) void {
+            if (nseeds >= MAXSEED) return;
+            const e = &gi[f.c.gi];
+            const sd = &seeds[nseeds];
+            sd.* = .{ .have = true };
+            sd.key = fx_key.items[e.font];
+            sd.label = fx_label.items[e.font];
+            sd.cp = e.cp;
+            sd.gv = f.c.v;
+            // the box of the glyph as its font draws it, about the piece's centre
+            sd.box = .{
+                .cx = 0.5 * @as(f32, @floatFromInt(b[0] + b[2])) / frame_w,
+                .cy = 0.5 * @as(f32, @floatFromInt(b[1] + b[3])) / frame_h,
+                .hw = 0.5 * f.bw / frame_w,
+                .hh = 0.5 * f.bh / frame_h,
+            };
+            sd.nx = @floatFromInt(nx);
+            sd.ny = @floatFromInt(ny);
+            sd.ox = pox;
+            sd.oy = poy;
+            sd.bonded = bonded;
+            sd.bond_shift = bshift;
+            sd.ink = ink_c;
+            sd.ground = ground_c;
+            sd.like = f.c.like;
+            sd.box_like = f.box_like;
+            sd.drawing = f.c.drawing;
+            sd.bytes = f.c.bytes;
+            sd.turn = f.ang;
+            nseeds += 1;
+            W.put(r, lb, "seed 1\nlabel {s}\ncp {X}\ngv {d:.6} {d:.6} {d:.6} {d:.6} {d:.6} {d:.6}\nbox {d:.6} {d:.6} {d:.6} {d:.6}\nrepeat {d} {d} {d:.6} {d:.6} {d} {d:.6}\ncolour {x:0>8} {x:0>8}\nlike {d:.4} {d:.4}\nturn {d:.3}\ndrawing {d} bytes {d}\nkey {s}\n", .{ sd.label, sd.cp, sd.gv[0], sd.gv[1], sd.gv[2], sd.gv[3], sd.gv[4], sd.gv[5], sd.box.cx, sd.box.cy, sd.box.hw, sd.box.hh, nx, ny, pox, poy, @intFromBool(bonded), bshift, ink_c, ground_c, sd.like, sd.box_like, f.ang * 180.0 / std.math.pi, @intFromBool(sd.drawing), sd.bytes, sd.key });
+        }
+    };
+    const nxr: usize = if (rep_cell) rd.nx else 1;
+    const nyr: usize = if (rep_cell) rd.ny else 1;
+    const bonded = rep_cell and rd.bonded;
+    // all the ink as one glyph first (a glyph of several pieces: a snowflake's arms, an i and its dot)
+    const touches = !rep_cell and (all[0] == 0 or all[1] == 0 or all[2] == cw or all[3] == ch);
+    var whole_found = AutoFound{};
+    if (!touches and autoSize(all[2] - all[0], all[3] - all[1])) {
+        whole_found = seedPiece(m, cw, all[0], all[1], all[2], all[3], opt.turn, "all the ink");
+    } else if (touches) {
+        say("  all the ink: it reaches the tile's edge, so it is no whole glyph; its pieces are read on their own\n", .{});
+    } else {
+        say("  all the ink: {d} by {d} pixels, too small to tell glyphs apart (the fitter reads pieces from {d} pixels on their longer side)\n", .{ all[2] - all[0], all[3] - all[1], AUTO_LONG });
+    }
+    // each larger piece on its own too (a tile that holds several glyphs, or one whole glyph beside cut ones),
+    // unless one glyph already lies well over all the ink
+    const Got = struct { f: AutoFound, b: [4]usize, col: u32, area: usize };
+    var got: [MAXSEED]Got = undefined;
+    var ngot: usize = 0;
+    var explained: usize = 0;
+    var weighted: f64 = 0;
+    if ((pcs.items.len > 1 or touches) and !(whole_found.ok and whole_found.c.like >= 0.90)) {
+        var tried: usize = 0;
+        for (pcs.items) |pc| {
+            if (ngot >= MAXSEED or tried >= 9 or pc.area * 100 < nink * 3) break;
+            if (!autoSize(pc.b[2] - pc.b[0], pc.b[3] - pc.b[1])) continue;
+            if (!rep_cell and (pc.b[0] == 0 or pc.b[1] == 0 or pc.b[2] == cw or pc.b[3] == ch)) continue; // cut by the tile's edge
+            tried += 1;
+            const only = alloc.alloc(bool, cw * ch) catch die("out of memory", .{});
+            defer alloc.free(only);
+            for (lab, 0..) |l, i| only[i] = l == pc.l;
+            var tag: [64]u8 = undefined;
+            const f = seedPiece(only, cw, pc.b[0], pc.b[1], pc.b[2], pc.b[3], opt.turn, std.fmt.bufPrint(&tag, "piece {d} ({d} by {d} pixels)", .{ tried, pc.b[2] - pc.b[0], pc.b[3] - pc.b[1] }) catch "piece");
+            if (!f.ok) continue;
+            // the piece's own colour
+            var s3 = [3]f64{ 0, 0, 0 };
+            var cn: f64 = 0;
+            if (!rep_cell) {
+                for (0..ch) |y| {
+                    for (0..cw) |x| {
+                        if (!only[y * cw + x]) continue;
+                        inline for (0..3) |c| s3[c] += rgb[3 * (y * n + x) + c];
+                        cn += 1;
+                    }
+                }
+            }
+            const pc_col = if (cn > 0) 0xff000000 | rgbWord(.{ @floatCast(s3[0] / cn), @floatCast(s3[1] / cn), @floatCast(s3[2] / cn) }) else cols[0];
+            got[ngot] = .{ .f = f, .b = pc.b, .col = pc_col, .area = pc.area };
+            ngot += 1;
+            explained += pc.area;
+            weighted += @as(f64, @floatFromInt(pc.area)) * f.c.like;
+        }
+    }
+    // one glyph over all the ink, or a glyph for each piece: the reading under which more of the ink lies over
+    // its glyphs (the pieces' likeness weighted by their ink, against the one glyph's)
+    const pieces_worth: f32 = @floatCast(weighted / @as(f64, @floatFromInt(@max(1, nink))));
+    if (whole_found.ok and !(ngot > 0 and pieces_worth > whole_found.c.like + 0.05)) {
+        Put.one(&whole_found, all, fw, fh, nxr, nyr, ox, oy, bonded, rd.bond_shift, cols[0], cols[1], &rec, &line);
+        if (ngot > 0) say("glyph seeds: one glyph over all the ink is kept ({d:.3}); the pieces read on their own lie over their glyphs by {d:.3} of the ink\n", .{ whole_found.c.like, pieces_worth });
+    } else if (ngot > 0) {
+        for (got[0..ngot]) |*x| Put.one(&x.f, x.b, fw, fh, nxr, nyr, ox, oy, bonded, rd.bond_shift, x.col, cols[1], &rec, &line);
+        say("glyph seeds: {d} piece(s) have a glyph; they hold {d:.2} of the ink{s}\n", .{ nseeds, @as(f32, @floatFromInt(explained)) / @as(f32, @floatFromInt(@max(1, nink))), if (whole_found.ok) " (one glyph over all the ink lay less well)" else "" });
+    }
+    if (nseeds == 0) {
+        say("no glyph seed: no glyph of the index lies over the ink by {d:.2} and better than a box or a disc by 0.05\n", .{auto_t});
+        W.put(&rec, &line, "seed 0\nwhy no glyph of the index lies over the ink by {d:.2} and better than a box or a disc by 0.05 (all the ink: best {d:.3}, box or disc {d:.3})\n", .{ auto_t, whole_found.like0, whole_found.box_like });
+    }
+    writeFile(out_path, rec.items);
+    return nseeds;
+}
+
+/// p2p err SCRIPT PICTURE.ppm [region=RX,RY]: how far the procedure's drawing lies from the picture, as the mean
+/// difference of a colour value (0 to 255) over the picture's own part.
+fn errOf(script: [*:0]const u8, picture: [*:0]const u8, rx: f32, ry: f32) f32 {
+    const img = readPpm(picture);
+    const n = img.w;
+    if (img.h != n) die("the picture must be square ({d}x{d})", .{ img.w, img.h });
+    const g = parseScript(readFile(script));
+    const rgba = alloc.alloc(u8, n * n * 4) catch die("out of memory", .{});
+    if (hasModern(&g)) {
+        const bm = drawCanvas(&g, n, .{}, 99) orelse die("the procedure does not draw", .{});
+        cropRgba(bm, rgba);
+    } else {
+        var e: u32 = 0;
+        while ((@as(usize, 1) << @intCast(e)) < n) e += 1;
+        const bm = draw(&g, e) orelse die("the procedure does not draw", .{});
+        if (@as(usize, @intCast(wzb_width(bm))) != n or @as(usize, @intCast(wzb_height(bm))) != n) die("the procedure draws at another size than the picture's", .{});
+        wzb_rgba(bm, rgba.ptr);
+    }
+    const rw: usize = @max(1, @min(n, @as(usize, @intFromFloat(@round(rx * @as(f32, @floatFromInt(n)))))));
+    const rh: usize = @max(1, @min(n, @as(usize, @intFromFloat(@round(ry * @as(f32, @floatFromInt(n)))))));
+    var sum: f64 = 0;
+    for (0..rh) |y| {
+        for (0..rw) |x| {
+            const i = y * n + x;
+            inline for (0..3) |c| sum += @abs(@as(f64, img.rgb[3 * i + c]) * 255.0 - @as(f64, @floatFromInt(rgba[4 * i + c])));
+        }
+    }
+    return @floatCast(sum / @as(f64, @floatFromInt(3 * rw * rh)));
 }
 
 /// hard edges, contrast and softness: real Range, HSCB and Blur instances over the colour layer
@@ -6547,6 +7223,17 @@ pub fn mainC(argc: c_int, argv: [*]const [*:0]const u8) callconv(.c) c_int {
                 mo.tile = std.fmt.parseInt(usize, a[5..], 10) catch die("bad {s}", .{a});
             } else if (std.mem.startsWith(u8, a, "seeds=")) {
                 mo.seeds = argv[i] + 6;
+            } else if (std.mem.startsWith(u8, a, "region=")) {
+                // region=RX,RY: the tile's own part of the picture, from its top left corner (seeds=auto reads only there)
+                var it = std.mem.tokenizeScalar(u8, a[7..], ',');
+                mo.region_x = std.fmt.parseFloat(f32, it.next() orelse die("region=RX,RY", .{})) catch die("bad {s}", .{a});
+                mo.region_y = std.fmt.parseFloat(f32, it.next() orelse die("region=RX,RY", .{})) catch die("bad {s}", .{a});
+                if (!(mo.region_x > 0 and mo.region_x <= 1 and mo.region_y > 0 and mo.region_y <= 1)) die("region=RX,RY: two shares of the side, above 0 and at most 1", .{});
+            } else if (std.mem.startsWith(u8, a, "turn=")) {
+                mo.seed_turn = a[5] == '1';
+            } else if (std.mem.startsWith(u8, a, "seedlike=")) {
+                auto_t = std.fmt.parseFloat(f32, a[9..]) catch die("bad {s}", .{a});
+                if (!(auto_t >= 0.5 and auto_t <= 1)) die("seedlike=L: how well a glyph must lie over the ink for the fitter to take it, 0.5 to 1", .{});
             } else if (std.mem.startsWith(u8, a, "light=")) {
                 mo.light = a[6] == '1';
             } else if (std.mem.startsWith(u8, a, "close=")) {
@@ -6598,7 +7285,7 @@ pub fn mainC(argc: c_int, argv: [*]const [*:0]const u8) callconv(.c) c_int {
                 mo.bands_all = true;
             } else if (std.mem.eql(u8, a, "grainfit=cap")) {
                 mo.grain_cap = true;
-            } else die("mfit: {s} is not known (full=FULL.ppm, tile=SIDE, seeds=CHOSEN, light=0|1, close=0|1, off=LAYER,..., grainat=colour|field, seed=N, joints=full|scan, pairs=0|1, framed=0|1, grainfit=cap|closest, on=LAYER,..., marks=read|fixed, bands=all|7, struct=WHOLE.script,COLS,ROWS,COL,ROW, jointwarp=quarter|keep)", .{a});
+            } else die("mfit: {s} is not known (full=FULL.ppm, tile=SIDE, seeds=CHOSEN|auto, region=RX,RY, turn=0|1, seedlike=L, light=0|1, close=0|1, off=LAYER,..., grainat=colour|field, seed=N, joints=full|scan, pairs=0|1, framed=0|1, grainfit=cap|closest, on=LAYER,..., marks=read|fixed, bands=all|7, struct=WHOLE.script,COLS,ROWS,COL,ROW, jointwarp=quarter|keep)", .{a});
         }
         mfit.run(argv[2], argStr(argv, 3), mo);
         return 0;
@@ -6691,6 +7378,22 @@ pub fn mainC(argc: c_int, argv: [*]const [*:0]const u8) callconv(.c) c_int {
         }
         say_refusals = true;
         stackJoin(argStr(argv, 2), paths[0..np], lay[0..np]);
+        return 0;
+    }
+    if (n >= 4 and std.mem.eql(u8, argStr(argv, 1), "err")) {
+        // p2p err SCRIPT PICTURE.ppm [region=RX,RY]   (how far the procedure's drawing lies from the picture)
+        var rx: f32 = 1;
+        var ry: f32 = 1;
+        for (4..n) |i| {
+            const a = argStr(argv, i);
+            if (std.mem.startsWith(u8, a, "region=")) {
+                var it = std.mem.tokenizeScalar(u8, a[7..], ',');
+                rx = std.fmt.parseFloat(f32, it.next() orelse die("region=RX,RY", .{})) catch die("bad {s}", .{a});
+                ry = std.fmt.parseFloat(f32, it.next() orelse die("region=RX,RY", .{})) catch die("bad {s}", .{a});
+            } else die("err: {s} is not known (region=RX,RY)", .{a});
+        }
+        say_refusals = true;
+        say("error {d:.4}\n", .{errOf(argv[2], argv[3], rx, ry)});
         return 0;
     }
     if (n >= 4 and std.mem.eql(u8, argStr(argv, 1), "seed")) {

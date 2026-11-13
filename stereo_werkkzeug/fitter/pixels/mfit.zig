@@ -707,7 +707,10 @@ pub const Rung = struct { root: usize, label: []const u8 };
 pub const MOpt = struct {
     full: ?[*:0]const u8 = null, // the picture at full size: tiles of 512 corrected where they differ
     tile: usize = 512,
-    seeds: ?[*:0]const u8 = null, // milestone 2's seed, as the eye chose it (a .chosen file): a glyph scattered at the repeat
+    seeds: ?[*:0]const u8 = null, // milestone 2's seed, as the eye chose it (a .chosen file): a glyph scattered at the repeat; or "auto": the fitter chooses the seeds itself, from the pixels (P.seedAuto), and writes no procedure when it finds none
+    region_x: f32 = 1, // region=RX,RY: the tile's own part of the picture (seeds=auto reads only there)
+    region_y: f32 = 1,
+    seed_turn: bool = true, // turn=0: seeds=auto lays the ink over the glyphs only as it lies
     light: bool = true, // light=0: the eye left the light off (its sheet shows the procedure with and without it)
     close: bool = true, // close=0: milestone 2b's procedure, without the close-up layers of milestone 2c
     grain_in_field: bool = false, // grainat=field: the close-up grain laid into the field before the Ramp
@@ -754,9 +757,24 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
 
     // 2. a motif on a ground (milestone 2's seed, as the eye chose it), or the structure with the noise in its faces
     var motif = false;
+    var auto = false;
     if (opt.seeds) |sp| {
-        P.loadSeed(sp);
-        if (P.nseeds == 1) motif = true else note("motif: the seed file holds {d} seeds, one per piece: the eye refused them in milestone 2, so the motif stays with the image\n", .{P.nseeds});
+        if (std.mem.eql(u8, std.mem.span(sp), "auto")) {
+            // the fitter chooses the seeds itself, from this picture's pixels; without one this run writes no
+            // procedure (the one who asked keeps the procedure fitted without seeds)
+            var sn: [1024]u8 = undefined;
+            const ns = P.seedAuto(&rd, img.rgb, .{ .rx = opt.region_x, .ry = opt.region_y, .turn = opt.seed_turn }, std.fmt.bufPrint(&sn, "{s}.seed", .{prefix}) catch unreachable);
+            if (ns == 0) {
+                note("glyph seeds: none for this picture; no procedure is written by this run\n", .{});
+                P.writeFile(std.fmt.bufPrint(&sn, "{s}.log", .{prefix}) catch unreachable, logbuf.items);
+                return;
+            }
+            auto = true;
+            motif = true;
+        } else {
+            P.loadSeed(sp);
+            if (P.nseeds == 1) motif = true else note("motif: the seed file holds {d} seeds, one per piece: the eye refused them in milestone 2, so the motif stays with the image\n", .{P.nseeds});
+        }
     }
     if (opt.struct_none) note("structure: not read (struct=none: the whole picture has none)\n", .{});
     var st = if (motif or opt.seeds != null or opt.struct_none) Struct{} else if (opt.struct_from) |sf| structFrom(&g, sf, opt) else readStructure(&g, &pic, &rd, opt);
@@ -795,26 +813,54 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
         main_ramp = colour;
         rungs.append(alloc, .{ .root = colour, .label = "ground: Noise, Ramp" }) catch unreachable;
         if (motif) {
-            const sd = &P.seeds[0];
-            var fl = P.Node{ .op = P.OP_FLAT, .nw = 3 };
-            fl.w[0] = 7;
-            fl.w[1] = 7;
-            fl.w[2] = 0xff000000;
-            const fi = add(&g, fl);
-            var tx = P.seedText(sd, 0.5, 0.5, 0.5, 0.5, 128);
-            tx.nin = 1;
-            tx.in[0] = @intCast(fi);
-            const ti = add(&g, tx);
-            const cw = 1.0 / sd.nx;
-            const ch = 1.0 / sd.ny;
-            const m = @min(cw, ch);
-            const hw = sd.box.hw * cw;
-            const hh = sd.box.hh * ch;
-            const phx = sd.box.cx - 0.5 + sd.ox * sd.nx;
-            const phy = sd.box.cy - 0.5 + sd.oy * sd.ny;
-            colour = add(&g, mk(K_SCATTER, &.{ 1, sd.nx, sd.ny, 1, hw / m, 0, 0, 0, colourWord(ink_c), 0, 1, 0.3, 0.5, hh / hw, 1, phx, phy }, &.{ colour, ti }));
-            note("motif: U+{X} of {s} (milestone 2's seed, chosen by eye), {d} by {d} over the picture, {d:.3} by {d:.3} of the picture: Scatter of its glyph\n", .{ sd.cp, sd.key, sd.nx, sd.ny, 2 * hw, 2 * hh });
-            rungs.append(alloc, .{ .root = colour, .label = "+ the motif (Text, Scatter)" }) catch unreachable;
+            for (P.seeds[0..if (auto) P.nseeds else 1]) |*sd| {
+                var fl = P.Node{ .op = P.OP_FLAT, .nw = 3 };
+                fl.w[0] = 7;
+                fl.w[1] = 7;
+                fl.w[2] = 0xff000000;
+                const fi = add(&g, fl);
+                const cw = 1.0 / sd.nx;
+                const ch = 1.0 / sd.ny;
+                const m = @min(cw, ch);
+                const hw = sd.box.hw * cw;
+                const hh = sd.box.hh * ch;
+                const phx = sd.box.cx - 0.5 + sd.ox * sd.nx;
+                const phy = sd.box.cy - 0.5 + sd.oy * sd.ny;
+                const seed_ink = if (auto) rgbOfWord(sd.ink) else ink_c;
+                if (sd.turn == 0) {
+                    var tx = P.seedText(sd, 0.5, 0.5, 0.5, 0.5, 128);
+                    tx.nin = 1;
+                    tx.in[0] = @intCast(fi);
+                    const ti = add(&g, tx);
+                    colour = add(&g, mk(K_SCATTER, &.{ 1, sd.nx, sd.ny, 1, hw / m, 0, 0, 0, colourWord(seed_ink), 0, 1, 0.3, 0.5, hh / hw, 1, phx, phy }, &.{ colour, ti }));
+                    if (auto) {
+                        note("motif: U+{X} of {s} (chosen from the pixels: it lies over the ink by {d:.3}), {d} by {d} over the picture, {d:.3} by {d:.3} of the picture at {d:.3}, {d:.3}: Scatter of its glyph\n", .{ sd.cp, sd.key, sd.like, sd.nx, sd.ny, 2 * hw, 2 * hh, sd.box.cx * cw, sd.box.cy * ch });
+                    } else {
+                        note("motif: U+{X} of {s} (milestone 2's seed, chosen by eye), {d} by {d} over the picture, {d:.3} by {d:.3} of the picture: Scatter of its glyph\n", .{ sd.cp, sd.key, sd.nx, sd.ny, 2 * hw, 2 * hh });
+                    }
+                } else {
+                    // a turned glyph: drawn in its own proportions inside the circle the seed's picture holds, turned
+                    // there by Transform (werkkzeug3's Rotate reads its source at R(angle) of a point, the angle in
+                    // whole turns), and laid by Scatter as a square of the circle's size
+                    const r = @sqrt(hw * hw + hh * hh);
+                    var tx = P.seedText(sd, 0.5, 0.5, 0.5 * hw / r, 0.5 * hh / r, 128);
+                    tx.nin = 1;
+                    tx.in[0] = @intCast(fi);
+                    const ti = add(&g, tx);
+                    var tr = P.Node{ .op = P.OP_TRANSFORM, .nin = 1, .nw = 8, .lock = true, .keep = true };
+                    tr.in[0] = @intCast(ti);
+                    tr.w[0] = P.wordOf(@mod(-sd.turn / (2.0 * std.math.pi), 1.0));
+                    tr.w[1] = P.wordOf(1.0);
+                    tr.w[2] = P.wordOf(1.0);
+                    tr.w[3] = P.wordOf(0.5);
+                    tr.w[4] = P.wordOf(0.5);
+                    tr.w[5] = 0;
+                    const tri = add(&g, tr);
+                    colour = add(&g, mk(K_SCATTER, &.{ 1, sd.nx, sd.ny, 1, r / m, 0, 0, 0, colourWord(seed_ink), 0, 1, 0.3, 0.5, 1, 1, phx, phy }, &.{ colour, tri }));
+                    note("motif: U+{X} of {s} (chosen from the pixels: it lies over the ink by {d:.3}), turned by {d:.1} degrees, {d} by {d} over the picture, {d:.3} by {d:.3} of the picture at {d:.3}, {d:.3}: Text, Transform, Scatter\n", .{ sd.cp, sd.key, sd.like, sd.turn * 180.0 / std.math.pi, sd.nx, sd.ny, 2 * hw, 2 * hh, sd.box.cx * cw, sd.box.cy * ch });
+                }
+            }
+            rungs.append(alloc, .{ .root = colour, .label = if (auto) "+ the glyph seeds (Text, Scatter)" else "+ the motif (Text, Scatter)" }) catch unreachable;
         }
     } else if (st.ok) {
         // the faces' texture: the share of the faces' variation that lies between pieces, matched
