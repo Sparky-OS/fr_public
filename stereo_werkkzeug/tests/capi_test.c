@@ -504,12 +504,12 @@ int main(int argc, char **argv)
             CHECK(swz_doc_font(so, 0, &df) == 0 && df.state == 2 && df.recorded == 1);
             CHECK(swz_draw(so, root, &lim, &gone) == 0 && memcmp(gone.rgba, sp.rgba, 512 * 512 * 4) == 0);
             const char *said3 = swz_draw_notes(&nl3);
-            CHECK(nl3 > 0 && strstr(said3, "another version") != NULL);
+            CHECK(nl3 > 0 && (strstr(said3, "another version") != NULL || strstr(said3, "is not the one the document was made with") != NULL));
             swz_free(gone.rgba);
             CHECK(swz_take_font(so, "DejaVu Sans/Book", 16) == 0 && swz_doc_font(so, 0, &df) == 0 && df.state == 0);
             CHECK(swz_draw(so, root, &lim, &gone) == 0);
             said3 = swz_draw_notes(&nl3);
-            CHECK(strstr(said3, "another version") == NULL);
+            CHECK(strstr(said3, "another version") == NULL && strstr(said3, "is not the one the document was made with") == NULL);
             swz_free(gone.rgba);
             swz_close(so);
           }
