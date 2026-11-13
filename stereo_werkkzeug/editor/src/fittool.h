@@ -147,6 +147,7 @@ private:
     QPushButton *m_start;
     QPushButton *m_stop;
     QLabel *m_state;
+    QString m_glyphsSaid; // what a fit with glyph seeds has to say beside its state: the index being made, the seeds placed
     QProgressBar *m_bar;
     QListWidget *m_steps;
     QToolButton *m_showNotes;

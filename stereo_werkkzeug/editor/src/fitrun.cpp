@@ -1,5 +1,6 @@
 // Licence: BSD 2-clause, see ../../LICENSE.txt.
 #include "fitrun.h"
+#include "fonts.h"
 
 #include <KLocalizedString>
 #include <QCoreApplication>
@@ -132,6 +133,21 @@ void FitRun::start(const QImage &square, const QStringList &ask)
         return;
     }
     QStringList args = ask;
+    const int glyphsAt = int(args.indexOf(QStringLiteral("--glyphs")));
+    if (glyphsAt >= 0 && glyphsAt + 1 < args.size() && args.at(glyphsAt + 1) == QLatin1String("fitter")) {
+        // glyph seeds: the fitter lays the picture's ink over the glyphs of this machine's fonts. Without a font
+        // the fit that was asked for cannot be made, and it is not made without the seeds instead.
+        QString why;
+        if (!Fonts::self()->ensure(&why) || Fonts::self()->count() == 0) {
+            if (why.isEmpty()) {
+                why = i18nc("@info why no font is there; one whole sentence", "This machine's font folders hold no font the editor can read.");
+            }
+            fail(i18nc("@info %1 is the reason, one whole sentence in the person's language", "Glyph seeds were asked for, and the editor has no list of this machine's fonts. %1 Nothing was fitted. Fit with “Glyph seeds are placed by: Nobody”, or install fonts and choose “Look for Fonts Again” in the Glyphs panel.", why),
+                 QStringLiteral("Glyph seeds were asked for, and the person's editor has no list of the machine's fonts, so the fitter has no glyph to lay over the picture. Nothing was fitted; fit with glyph_seeds none, or ask the person to install fonts."));
+            return;
+        }
+        args << QStringLiteral("--font-index") << Fonts::indexPath() << QStringLiteral("--glyph-index") << Fonts::indexPath() + QStringLiteral(".glyphs");
+    }
     if (full.width() > 512) {
         args << QStringLiteral("--full") << fullPath;
     }
@@ -199,6 +215,13 @@ void FitRun::line(const QByteArray &l)
             if (!p.script.isEmpty()) {
                 m_procedures << p;
             }
+        }
+    } else if (l.startsWith("glyphs index ")) {
+        Q_EMIT glyphIndexBeingMade(l.mid(13).trimmed().toInt());
+    } else if (l.startsWith("glyphs placed ")) {
+        const QList<QByteArray> w = l.mid(14).trimmed().split(' ');
+        if (w.size() == 2) {
+            Q_EMIT glyphSeedsPlaced(w.at(0).toInt(), w.at(1).toInt());
         }
     } else if (l.startsWith("done ")) {
         m_seconds = l.mid(5).toDouble();

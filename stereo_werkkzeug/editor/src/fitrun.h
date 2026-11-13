@@ -62,6 +62,10 @@ Q_SIGNALS:
     /// What the fitter says while it reads the picture, in its own words.
     void note(const QString &line);
     void step(const FitStep &step);
+    /// A fit with glyph seeds: the glyphs' shapes of `fonts` fonts are being read first (once, minutes).
+    void glyphIndexBeingMade(int fonts);
+    /// A fit with glyph seeds ended: `placed` of the picture's `procedures` procedures carry seeds the fitter placed.
+    void glyphSeedsPlaced(int placed, int procedures);
     /// The fit ended: with procedures, or with the reason (in the person's language, and in English for a partner).
     void finished(bool ok, const QString &refusal, const QString &refusalEnglish);
 

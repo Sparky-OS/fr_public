@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: stereowerkkzeug\n"
 "Report-Msgid-Bugs-To: https://github.com/Sparky-OS/sparky-stereo-os/issues\n"
-"POT-Creation-Date: 2026-11-12 23:40+0000\n"
+"POT-Creation-Date: 2026-11-13 08:45+0000\n"
 "PO-Revision-Date: 2026-11-11 12:00+0000\n"
 "Last-Translator: Daniel Campos Ramos\n"
 "Language-Team: Sparky Stereo OS\n"
@@ -28,6 +28,24 @@ msgid " s"
 msgstr " s"
 
 #, kde-format
+msgid ""
+"%1 %2: this machine's font file is not the one the document was made with "
+"(both name the version %3, their checksums differ); it is drawn, and the "
+"text may differ. The document's record can take this machine's font"
+msgstr ""
+"%1 %2：本機的字型檔不是製作文件時所用的那個（兩者都標為版本 %3，但檢查碼不"
+"同）；它會被繪製，文字可能有差異。文件的記錄可以改用本機的字型"
+
+#, kde-format
+msgid ""
+"%1 %2: this machine's font is another version (%3) than the one the document "
+"was made with (%4); it is drawn, and the text may differ. The document's "
+"record can take this machine's font"
+msgstr ""
+"%1 %2：本機的字型是另一個版本（%3），不是製作文件時所用的版本（%4）；它會被繪"
+"製，文字可能有差異。文件的記錄可以改用本機的字型"
+
+#, kde-format
 msgctxt ""
 "@item:inlistbox %1 a font, %2 its licence class, %3 where it is published"
 msgid "%1 (%2; %3)"
@@ -37,6 +55,12 @@ msgstr "%1 (%2; %3)"
 msgctxt "@item a step's author: an AI partner, by its name"
 msgid "%1 (AI partner)"
 msgstr "%1（AI 夥伴）"
+
+#, kde-format
+msgctxt ""
+"@info %1 is a font's name and version; the font is one of this machine's own"
+msgid "%1 (on this machine)"
+msgstr "%1（本機）"
 
 #, kde-format
 msgctxt "@info"
@@ -188,6 +212,25 @@ msgid "%1 parameter words; a texture operator has at most 32"
 msgstr "有 %1 個參數字組；紋理運算子最多 32 個"
 
 #, kde-format
+msgid ""
+"%1 samples reached an HSCB above the range its table covers (a Bump's "
+"strongest highlight wraps); they read the table's top"
+msgstr ""
+"有 %1 個取樣到達 HSCB 時超出了其查找表涵蓋的範圍（Bump 最強的高光發生迴繞）；"
+"它們讀取表的頂端"
+
+#, kde-format
+msgid ""
+"%1 stands in for %2 (metric-compatible): %3 is not installed on this machine"
+msgstr "%1 代替 %2（度量相容）：本機沒有安裝 %3"
+
+#, kde-format
+msgid ""
+"%1 stands in for %2 (not metric-compatible: its letters are a different "
+"width): %3 is not installed on this machine"
+msgstr "%1 代替 %2（度量不相容：字母寬度不同）：本機沒有安裝 %3"
+
+#, kde-format
 msgctxt "@info activity line"
 msgid "%1 started the fitter on the picture you chose."
 msgstr "%1 已在您選擇的影像上啟動擬合器。"
@@ -310,9 +353,80 @@ msgid "%1: %2 %3 is outside %4..%5"
 msgstr "%1：%2 %3 超出 %4..%5"
 
 #, kde-format
+msgid ""
+"%1: %2 glyph(s) drawn from COLR colour layers, %3 of them version 1 paint "
+"graphs"
+msgstr "%1：由 COLR 顏色圖層繪製的字符 %2 個，其中版本 1 繪製圖 %3 個"
+
+#, kde-format
+msgid "%1: %2 glyph(s) drawn from SVG glyph documents"
+msgstr "%1：由 SVG 字符文件繪製的字符 %2 個"
+
+#, kde-format
+msgid "%1: %2 glyph(s) drawn from colour bitmaps (CBDT or sbix)"
+msgstr "%1：由彩色點陣圖（CBDT 或 sbix）繪製的字符 %2 個"
+
+#, kde-format
+msgid "%1: %2 glyph(s) drawn from outlines"
+msgstr "%1：由輪廓繪製的字符 %2 個"
+
+#, kde-format
+msgid "%1: %2 glyph(s) drawn from the font's %3 px bitmap strike laid at %4 px"
+msgstr "%1：由字型的 %3 px 點陣圖繪製並按 %4 px 放置的字符 %2 個"
+
+#, kde-format
+msgid ""
+"%1: %2 glyph(s) not drawn; the first is U+%3, which has no form this "
+"renderer draws"
+msgstr "%1：未繪製的字符 %2 個；第一個是 U+%3，它沒有本算繪器能繪製的形式"
+
+#, kde-format
+msgid ""
+"%1: %2 glyph(s) not drawn; the first is U+%3, whose COLR colour layers could "
+"not be drawn"
+msgstr "%1：未繪製的字符 %2 個；第一個是 U+%3，其 COLR 顏色圖層無法繪製"
+
+#, kde-format
+msgid ""
+"%1: %2 glyph(s) not drawn; the first is U+%3, whose SVG glyph document could "
+"not be drawn"
+msgstr "%1：未繪製的字符 %2 個；第一個是 U+%3，其 SVG 字符文件無法繪製"
+
+#, kde-format
+msgid ""
+"%1: %2 glyph(s) not drawn; the first is U+%3, whose bitmap strike could not "
+"be drawn"
+msgstr "%1：未繪製的字符 %2 個；第一個是 U+%3，其點陣圖無法繪製"
+
+#, kde-format
+msgid ""
+"%1: %2 glyph(s) not drawn; the first is U+%3, whose colour bitmap (CBDT or "
+"sbix) could not be drawn"
+msgstr ""
+"%1：未繪製的字符 %2 個；第一個是 U+%3，其彩色點陣圖（CBDT 或 sbix）無法繪製"
+
+#, kde-format
+msgid ""
+"%1: %2 glyph(s) not drawn; the first is U+%3, whose outline could not be "
+"drawn"
+msgstr "%1：未繪製的字符 %2 個；第一個是 U+%3，其輪廓無法繪製"
+
+#, kde-format
 msgctxt "@info activity line: partner, tool"
 msgid "%1: %2 was refused."
 msgstr "%1：%2 被拒絕。"
+
+#, kde-format
+msgid "%1: CPAL palette %2"
+msgstr "%1：CPAL 調色盤 %2"
+
+#, kde-format
+msgid ""
+"%1: SVG glyphs are drawn by plutosvg through FreeType's hooks, which pass no "
+"foreground colour: currentColor is black"
+msgstr ""
+"%1：SVG 字符由 plutosvg 透過 FreeType 的掛鉤繪製，掛鉤不傳遞前景色："
+"currentColor 為黑色"
 
 #, kde-format
 msgid "%1: a picture of %2 megapixels does not fit the memory limit"
@@ -327,9 +441,32 @@ msgstr ""
 "影像"
 
 #, kde-format
+msgid "%1: no glyph drawn"
+msgstr "%1：沒有繪製任何字符"
+
+#, kde-format
+msgid "%1: no glyph for %2, the font's missing glyph is drawn"
+msgstr "%1：沒有 %2 的字符，繪製字型的缺字字符"
+
+#, kde-format
+msgid ""
+"%1: no glyph for character 0x%2, the font's missing-glyph shape (.notdef) is "
+"drawn as Windows does"
+msgstr ""
+"%1：沒有字元 0x%2 的字符，依 Windows 的做法繪製字型的缺字形狀（.notdef）"
+
+#, kde-format
 msgctxt "@info %1 an operator"
 msgid "%1: only one side has a picture; the other says why it has none."
 msgstr "%1：只有一側有圖片；另一側說明了沒有圖片的原因。"
+
+#, kde-format
+msgid "%1: right-to-left runs ordered by UAX #9"
+msgstr "%1：由右至左的文字段依 UAX #9 排序"
+
+#, kde-format
+msgid "%1: the font has no OS/2 table, the line height is taken from hhea"
+msgstr "%1：字型沒有 OS/2 表，行高取自 hhea"
 
 #, kde-format
 msgctxt "@info %1 an operator"
@@ -342,6 +479,10 @@ msgstr "%1：兩張圖片逐位元組相同。此運算子的圖片與該步驟�
 msgctxt "@info %1 an operator"
 msgid "%1: the two pictures differ."
 msgstr "%1：兩張圖片不同。"
+
+#, kde-format
+msgid "%1: variable axes set to %2"
+msgstr "%1：可變軸設為 %2"
 
 #, kde-format
 msgctxt "@info %2 width, %3 height, %4 seconds; %1 operators"
@@ -459,6 +600,24 @@ msgstr ""
 msgctxt "@info"
 msgid "A fit is already running. Wait for it, or stop it first."
 msgstr "已有一次擬合正在執行。請等待它結束，或先將其停止。"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"A glyph of a font is a small, exact drawing that a procedure calls in a few "
+"bytes. With “The fitter, by itself”, the fitter lays the ink of the picture, "
+"or of each of its tiles, over the glyphs of this machine's fonts, and where "
+"a glyph lies over it, tries a procedure with that glyph as its seed. A tile "
+"keeps that procedure only when it draws closer to the tile's own pixels than "
+"the procedure without a seed. The glyph is chosen from the pixels alone. The "
+"first such fit reads the shapes of every font's glyphs once, which takes a "
+"few minutes."
+msgstr ""
+"字型的字符是一幅小而精確的圖畫，程序只需幾個位元組就能呼叫它。選擇「擬合器自"
+"行放置」時，擬合器會把影像或其每塊磁磚的墨跡疊到本機字型的字符上，在有字符與"
+"之重合的地方，嘗試以該字符為種子的程序。只有當這個程序比不帶種子的程序更接近"
+"磁磚自身的像素時，磁磚才保留它。字符只根據像素來選擇。第一次這樣擬合時要把所"
+"有字型的字符形狀讀取一遍，需要幾分鐘。"
 
 #, kde-format
 msgctxt "@label:textbox %1 an operator class"
@@ -979,6 +1138,16 @@ msgstr ""
 "像的運算子。"
 
 #, kde-format
+msgctxt "@info"
+msgid ""
+"First the shapes of the glyphs of %1 font are read, once; this takes a few "
+"minutes."
+msgid_plural ""
+"First the shapes of the glyphs of %1 fonts are read, once; this takes a few "
+"minutes."
+msgstr[0] "首先讀取一次 %1 個字型的字符形狀；這需要幾分鐘。"
+
+#, kde-format
 msgctxt "@title:window find a procedure for a picture"
 msgid "Fit a Picture"
 msgstr "擬合影像"
@@ -1066,6 +1235,28 @@ msgstr "帶邊框的磁磚"
 
 msgid "GeloetTex is not built yet"
 msgstr "GeloetTex 尚未包含"
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Glyph seeds are placed by:"
+msgstr "字符種子由誰放置："
+
+#, kde-format
+msgctxt ""
+"@info %1 and %2 are numbers: procedures with glyph seeds, and all the "
+"picture's procedures"
+msgid ""
+"Glyph seeds the fitter placed by itself: in %1 of the picture's %2 "
+"procedures."
+msgstr "擬合器自行放置的字符種子：在影像的 %2 個程序中有 %1 個。"
+
+#, kde-format
+msgctxt "@info %1 is the reason, one whole sentence in the person's language"
+msgid ""
+"Glyph seeds were asked for, and the editor has no list of this machine's "
+"fonts. %1 Nothing was fitted. Fit with “Glyph seeds are placed by: Nobody”, "
+"or install fonts and choose “Look for Fonts Again” in the Glyphs panel."
+msgstr "已要求放置字符種子，但編輯器沒有本機字型的清單。%1 沒有進行任何擬合。請改用「字符種子由誰放置：無人放置」進行擬合，或安裝字型後在「字符」面板中選擇「重新尋找字型」。"
 
 #, kde-format
 msgctxt "@title:window the glyphs of this machine's fonts"
@@ -1506,6 +1697,11 @@ msgid ""
 "No step to compare yet. After a change, the picture before it and after it "
 "are shown here."
 msgstr "還沒有可比較的步驟。變更之後，這裡會顯示變更前和變更後的圖片。"
+
+#, kde-format
+msgctxt "@item:inlistbox who places glyph seeds in a fit"
+msgid "Nobody (the fit as it always was)"
+msgstr "無人放置（擬合方式一如既往）"
 
 #, kde-format
 msgctxt "@label:listbox"
@@ -2178,6 +2374,13 @@ msgid "The drawing program's answer is not a whole picture."
 msgstr "繪製程式的回覆不是完整的影像。"
 
 #, kde-format
+msgctxt ""
+"@info %1 is one or more whole sentences about the picture just drawn, "
+"already in the person's language"
+msgid "The drawing says: %1"
+msgstr "繪製說明：%1"
+
+#, kde-format
 msgctxt "@info"
 msgid ""
 "The drawing was stopped: it ran longer than the limit of %1 seconds. The "
@@ -2279,6 +2482,23 @@ msgid "The fit was stopped. Nothing was placed."
 msgstr "擬合已停止。未放置任何內容。"
 
 #, kde-format
+msgctxt "@info"
+msgid "The fitter may place glyph seeds by itself."
+msgstr "擬合器可以自行放置字符種子。"
+
+#, kde-format
+msgctxt "@info %1 is how many procedures the picture got"
+msgid ""
+"The fitter placed no glyph seed: no glyph of this machine's fonts draws the "
+"picture's %1 procedure closer to its pixels."
+msgid_plural ""
+"The fitter placed no glyph seed: no glyph of this machine's fonts draws any "
+"of the picture's %1 procedures closer to its pixels."
+msgstr[0] ""
+"擬合器沒有放置字符種子：本機字型中沒有哪個字符能讓影像的 %1 個程序畫得更接近"
+"其像素。"
+
+#, kde-format
 msgctxt "@info %1 is a number of seconds"
 msgid "The fitter reads the left eye's picture: %1 s."
 msgstr "擬合器正在讀取左眼的影像：%1 秒。"
@@ -2309,9 +2529,9 @@ msgid ""
 msgstr "無法放置擬合器的程序；原因已在視窗中說明。復原可收回其中已放置的部分。"
 
 #, kde-format
-msgctxt "@info %1 is what the font renderer said, in its own words"
-msgid "The font renderer says: %1"
-msgstr "字型繪製器說：%1"
+msgctxt "@item:inlistbox"
+msgid "The fitter, by itself"
+msgstr "擬合器自行放置"
 
 #, kde-format
 msgctxt "@info %1 a font, %2 this machine's version, %3 the project's version"
@@ -2329,7 +2549,9 @@ msgid ""
 "The font “%1” on this machine is not the file this project was made with: "
 "both name the version %2, and their checksums differ. It is drawn with this "
 "machine's, and the texts may look different."
-msgstr "這台機器上的字型「%1」不是製作此專案時所用的檔案:兩者都稱版本為 %2,而檢查碼不同。將以這台機器的字型繪製,文字看起來可能不同。"
+msgstr ""
+"這台機器上的字型「%1」不是製作此專案時所用的檔案:兩者都稱版本為 %2,而檢查碼不"
+"同。將以這台機器的字型繪製,文字看起來可能不同。"
 
 #, kde-format
 msgctxt "@info %1 a number, %2 a font's name"
@@ -2693,6 +2915,11 @@ msgid ""
 msgstr ""
 "此桌面不接受立體宣告，因此預覽保持 2D。3D 需要一個能向每隻眼顯示各自影像的桌"
 "面，例如 Stereo KWin 桌面；在那裡，顯示設定可開啟螢幕的 3D。"
+
+#, kde-format
+msgctxt "@info why no font is there; one whole sentence"
+msgid "This machine's font folders hold no font the editor can read."
+msgstr "本機的字型資料夾中沒有編輯器能讀取的字型。"
 
 #, kde-format
 msgctxt "@info"
@@ -3096,6 +3323,14 @@ msgstr "以立體照片為來源時需要照片的檔案名稱"
 #, kde-format
 msgid "a text of %1 bytes is longer than the packed graph holds (65535)"
 msgstr "%1 位元組的文字超過了封裝圖所能容納的長度（65535）"
+
+msgid ""
+"a text's edges are drawn with 256 levels of coverage and a colour glyph with "
+"8 bits a channel, as the font renderer gives them; the picture under the "
+"text keeps its 16 bits"
+msgstr ""
+"文字的邊緣以 256 級覆蓋度繪製，彩色字符為每通道 8 位元，皆依字型算繪器給出的"
+"結果；文字下面的影像保持 16 位元"
 
 #, kde-format
 msgid ""
@@ -4793,6 +5028,10 @@ msgstr "當有內容位於前方時，表面的高度（%1）必須低於最高�
 msgid "the text has no end line: it was cut short"
 msgstr "文字沒有 end 行：它被截斷了"
 
+#, kde-format
+msgid "the text is drawn with %1"
+msgstr "文字以 %1 繪製"
+
 msgid "the text is empty"
 msgstr "文字是空的"
 
@@ -4985,6 +5224,28 @@ msgid ""
 msgstr ""
 "「%1」已寫入，但重新讀回時它不是所匯出的立體影像。請不要依賴該檔案；請重新匯"
 "出。"
+
+#, kde-format
+#~ msgctxt "@info %1 is the reason, a sentence in the person's language"
+#~ msgid ""
+#~ "Glyph seeds were asked for, and the editor has no list of this machine's "
+#~ "fonts: %1. Nothing was fitted. Fit with “Glyph seeds are placed by: "
+#~ "Nobody”, or install fonts and choose “Look for Fonts Again” in the Glyphs "
+#~ "panel."
+#~ msgstr ""
+#~ "已要求放置字符種子，但編輯器沒有本機字型的清單：%1。沒有進行任何擬合。請改"
+#~ "用「字符種子由誰放置：無人放置」進行擬合，或安裝字型後在「字符」面板中選擇"
+#~ "「重新尋找字型」。"
+
+#, kde-format
+#~ msgctxt "@info why no font is there"
+#~ msgid "this machine's font folders hold no font the editor can read"
+#~ msgstr "本機的字型資料夾中沒有編輯器能讀取的字型"
+
+#, kde-format
+#~ msgctxt "@info %1 is what the font renderer said, in its own words"
+#~ msgid "The font renderer says: %1"
+#~ msgstr "字型繪製器說：%1"
 
 #, kde-format
 #~ msgctxt "@info"

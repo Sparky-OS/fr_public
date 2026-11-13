@@ -293,8 +293,9 @@ void Preview::finished(const Drawn &d)
             + i18ncp("@info", "%1 Text operator handed its input on undrawn, as “Draw Past Text Operators” asks.", "%1 Text operators handed their input on undrawn, as “Draw Past Text Operators” asks.", int(d.textHandedOn));
     }
     if (!d.notes.isEmpty()) {
-        // which font drew each text, in the font renderer's own words
-        m_facts_text += QLatin1Char('\n') + i18nc("@info %1 is what the font renderer said, in its own words", "The font renderer says: %1", d.notes);
+        // what the drawing said beside its picture (which font drew each text, a font that stood in, a missing
+        // glyph): the core's sentences, said in the person's language by the catalogue
+        m_facts_text += QLatin1Char('\n') + i18nc("@info %1 is one or more whole sentences about the picture just drawn, already in the person's language", "The drawing says: %1", d.notes);
     }
     if (m_shape < 0) {
         m_view->setImage(m_image);
@@ -423,6 +424,10 @@ void Preview::eyesFinished(const Drawn &d)
             m_facts_text = i18nc("@info %1 width, %2 height, %3 seconds", "the texture on an object, each eye %1 × %2 pixels, %3 s", QString::number(m_left.width()), QString::number(m_left.height()), QLocale().toString(d.seconds, 'f', 3));
             if (d.bits == 16) {
                 m_facts_text += QLatin1Char('\n') + i18nc("@info", "16 bits a channel (the operators hold 15). This window shows 8; saved and exported pictures keep 16.");
+            }
+            if (!d.notes.isEmpty()) {
+                // what the drawing of the texture said beside it: on an object it is said as on the flat picture
+                m_facts_text += QLatin1Char('\n') + i18nc("@info %1 is one or more whole sentences about the picture just drawn, already in the person's language", "The drawing says: %1", d.notes);
             }
         } else {
             say(d.refusal);

@@ -1875,6 +1875,7 @@ int partner(MainWindow *w, const QString &fr, const QString &scenario, const QSt
 #include "fit-scenarios.inc"
 #include "m8-scenarios.inc"
 #include "m9-scenarios.inc"
+#include "m10-scenarios.inc"
 }
 
 int main(int argc, char **argv)
@@ -1928,9 +1929,10 @@ int main(int argc, char **argv)
                                    QStringLiteral("stereo-pair"), QStringLiteral("stereo-refused"), QStringLiteral("stereo-photo"), QStringLiteral("stereo-examples"),
                                    QStringLiteral("fit-tool"), QStringLiteral("fit-photo"), QStringLiteral("fit-partner"), QStringLiteral("fit-partner-suggest"), QStringLiteral("stereo-partner"),
                                    QStringLiteral("corrections"), QStringLiteral("panel-fits"), QStringLiteral("fit-real"), QStringLiteral("material"), QStringLiteral("depth16"), QStringLiteral("fit-options"),
-                                   QStringLiteral("glyphs"), QStringLiteral("font-missing"), QStringLiteral("fit-counts")}
+                                   QStringLiteral("glyphs"), QStringLiteral("font-missing"), QStringLiteral("fit-counts"),
+                                   QStringLiteral("fit-seeds"), QStringLiteral("fit-seeds-nofonts"), QStringLiteral("fit-seeds-partner"), QStringLiteral("notes")}
                            .contains(scenario);
-    if (scenario.startsWith(QLatin1String("fit-partner")) || scenario == QLatin1String("stereo-partner")) {
+    if (scenario.startsWith(QLatin1String("fit-partner")) || scenario == QLatin1String("stereo-partner") || scenario == QLatin1String("fit-seeds-partner") || scenario == QLatin1String("notes")) {
         KConfigGroup group = KSharedConfig::openConfig()->group(QStringLiteral("Partners"));
         group.writeEntry("Mode", scenario == QLatin1String("fit-partner-suggest") ? "SuggestOnly" : "ApplyAndShow");
         group.sync();
@@ -1959,6 +1961,12 @@ int main(int argc, char **argv)
                 QFile::copy(f, dir + QLatin1Char('/') + QFileInfo(f).fileName());
             }
         }
+        qputenv("SWZ_FONT_DIRS", QFile::encodeName(dir));
+    }
+    if (scenario == QLatin1String("fit-seeds-nofonts")) {
+        // this proof's machine has no font at all: its font folders are one empty folder
+        const QString dir = outDir + QStringLiteral("/no-fonts");
+        QDir().mkpath(dir);
         qputenv("SWZ_FONT_DIRS", QFile::encodeName(dir));
     }
     QApplication::setWindowIcon(MainWindow::programIcon());
@@ -2016,6 +2024,14 @@ int main(int argc, char **argv)
         fontMissing(window, fr);
     } else if (scenario == QLatin1String("fit-counts")) {
         fitCounts(window, fr);
+    } else if (scenario == QLatin1String("fit-seeds")) {
+        fitSeeds(window, fr);
+    } else if (scenario == QLatin1String("fit-seeds-nofonts")) {
+        fitSeedsNoFonts(window, fr);
+    } else if (scenario == QLatin1String("fit-seeds-partner")) {
+        fitSeedsPartner(window, fr, scenario, args.mid(4));
+    } else if (scenario == QLatin1String("notes")) {
+        notesSaid(window, fr, scenario, args.mid(4));
     } else if (scenario == QLatin1String("open-edit")) {
         openEdit(window, fr);
     } else if (scenario == QLatin1String("build")) {

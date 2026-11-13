@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: stereowerkkzeug\n"
 "Report-Msgid-Bugs-To: https://github.com/Sparky-OS/sparky-stereo-os/issues\n"
-"POT-Creation-Date: 2026-11-12 23:40+0000\n"
+"POT-Creation-Date: 2026-11-13 08:45+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -29,6 +29,20 @@ msgid " s"
 msgstr ""
 
 #, kde-format
+msgid ""
+"%1 %2: this machine's font file is not the one the document was made with "
+"(both name the version %3, their checksums differ); it is drawn, and the "
+"text may differ. The document's record can take this machine's font"
+msgstr ""
+
+#, kde-format
+msgid ""
+"%1 %2: this machine's font is another version (%3) than the one the document "
+"was made with (%4); it is drawn, and the text may differ. The document's "
+"record can take this machine's font"
+msgstr ""
+
+#, kde-format
 msgctxt ""
 "@item:inlistbox %1 a font, %2 its licence class, %3 where it is published"
 msgid "%1 (%2; %3)"
@@ -37,6 +51,12 @@ msgstr ""
 #, kde-format
 msgctxt "@item a step's author: an AI partner, by its name"
 msgid "%1 (AI partner)"
+msgstr ""
+
+#, kde-format
+msgctxt ""
+"@info %1 is a font's name and version; the font is one of this machine's own"
+msgid "%1 (on this machine)"
 msgstr ""
 
 #, kde-format
@@ -189,6 +209,23 @@ msgid "%1 parameter words; a texture operator has at most 32"
 msgstr ""
 
 #, kde-format
+msgid ""
+"%1 samples reached an HSCB above the range its table covers (a Bump's "
+"strongest highlight wraps); they read the table's top"
+msgstr ""
+
+#, kde-format
+msgid ""
+"%1 stands in for %2 (metric-compatible): %3 is not installed on this machine"
+msgstr ""
+
+#, kde-format
+msgid ""
+"%1 stands in for %2 (not metric-compatible: its letters are a different "
+"width): %3 is not installed on this machine"
+msgstr ""
+
+#, kde-format
 msgctxt "@info activity line"
 msgid "%1 started the fitter on the picture you chose."
 msgstr ""
@@ -309,8 +346,76 @@ msgid "%1: %2 %3 is outside %4..%5"
 msgstr ""
 
 #, kde-format
+msgid ""
+"%1: %2 glyph(s) drawn from COLR colour layers, %3 of them version 1 paint "
+"graphs"
+msgstr ""
+
+#, kde-format
+msgid "%1: %2 glyph(s) drawn from SVG glyph documents"
+msgstr ""
+
+#, kde-format
+msgid "%1: %2 glyph(s) drawn from colour bitmaps (CBDT or sbix)"
+msgstr ""
+
+#, kde-format
+msgid "%1: %2 glyph(s) drawn from outlines"
+msgstr ""
+
+#, kde-format
+msgid "%1: %2 glyph(s) drawn from the font's %3 px bitmap strike laid at %4 px"
+msgstr ""
+
+#, kde-format
+msgid ""
+"%1: %2 glyph(s) not drawn; the first is U+%3, which has no form this "
+"renderer draws"
+msgstr ""
+
+#, kde-format
+msgid ""
+"%1: %2 glyph(s) not drawn; the first is U+%3, whose COLR colour layers could "
+"not be drawn"
+msgstr ""
+
+#, kde-format
+msgid ""
+"%1: %2 glyph(s) not drawn; the first is U+%3, whose SVG glyph document could "
+"not be drawn"
+msgstr ""
+
+#, kde-format
+msgid ""
+"%1: %2 glyph(s) not drawn; the first is U+%3, whose bitmap strike could not "
+"be drawn"
+msgstr ""
+
+#, kde-format
+msgid ""
+"%1: %2 glyph(s) not drawn; the first is U+%3, whose colour bitmap (CBDT or "
+"sbix) could not be drawn"
+msgstr ""
+
+#, kde-format
+msgid ""
+"%1: %2 glyph(s) not drawn; the first is U+%3, whose outline could not be "
+"drawn"
+msgstr ""
+
+#, kde-format
 msgctxt "@info activity line: partner, tool"
 msgid "%1: %2 was refused."
+msgstr ""
+
+#, kde-format
+msgid "%1: CPAL palette %2"
+msgstr ""
+
+#, kde-format
+msgid ""
+"%1: SVG glyphs are drawn by plutosvg through FreeType's hooks, which pass no "
+"foreground colour: currentColor is black"
 msgstr ""
 
 #, kde-format
@@ -324,8 +429,30 @@ msgid ""
 msgstr ""
 
 #, kde-format
+msgid "%1: no glyph drawn"
+msgstr ""
+
+#, kde-format
+msgid "%1: no glyph for %2, the font's missing glyph is drawn"
+msgstr ""
+
+#, kde-format
+msgid ""
+"%1: no glyph for character 0x%2, the font's missing-glyph shape (.notdef) is "
+"drawn as Windows does"
+msgstr ""
+
+#, kde-format
 msgctxt "@info %1 an operator"
 msgid "%1: only one side has a picture; the other says why it has none."
+msgstr ""
+
+#, kde-format
+msgid "%1: right-to-left runs ordered by UAX #9"
+msgstr ""
+
+#, kde-format
+msgid "%1: the font has no OS/2 table, the line height is taken from hhea"
 msgstr ""
 
 #, kde-format
@@ -338,6 +465,10 @@ msgstr ""
 #, kde-format
 msgctxt "@info %1 an operator"
 msgid "%1: the two pictures differ."
+msgstr ""
+
+#, kde-format
+msgid "%1: variable axes set to %2"
 msgstr ""
 
 #, kde-format
@@ -451,6 +582,19 @@ msgstr ""
 #, kde-format
 msgctxt "@info"
 msgid "A fit is already running. Wait for it, or stop it first."
+msgstr ""
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"A glyph of a font is a small, exact drawing that a procedure calls in a few "
+"bytes. With “The fitter, by itself”, the fitter lays the ink of the picture, "
+"or of each of its tiles, over the glyphs of this machine's fonts, and where "
+"a glyph lies over it, tries a procedure with that glyph as its seed. A tile "
+"keeps that procedure only when it draws closer to the tile's own pixels than "
+"the procedure without a seed. The glyph is chosen from the pixels alone. The "
+"first such fit reads the shapes of every font's glyphs once, which takes a "
+"few minutes."
 msgstr ""
 
 #, kde-format
@@ -955,6 +1099,17 @@ msgid ""
 msgstr ""
 
 #, kde-format
+msgctxt "@info"
+msgid ""
+"First the shapes of the glyphs of %1 font are read, once; this takes a few "
+"minutes."
+msgid_plural ""
+"First the shapes of the glyphs of %1 fonts are read, once; this takes a few "
+"minutes."
+msgstr[0] ""
+msgstr[1] ""
+
+#, kde-format
 msgctxt "@title:window find a procedure for a picture"
 msgid "Fit a Picture"
 msgstr ""
@@ -1035,6 +1190,28 @@ msgid "Framed tiles"
 msgstr ""
 
 msgid "GeloetTex is not built yet"
+msgstr ""
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Glyph seeds are placed by:"
+msgstr ""
+
+#, kde-format
+msgctxt ""
+"@info %1 and %2 are numbers: procedures with glyph seeds, and all the "
+"picture's procedures"
+msgid ""
+"Glyph seeds the fitter placed by itself: in %1 of the picture's %2 "
+"procedures."
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 is the reason, one whole sentence in the person's language"
+msgid ""
+"Glyph seeds were asked for, and the editor has no list of this machine's "
+"fonts. %1 Nothing was fitted. Fit with “Glyph seeds are placed by: Nobody”, "
+"or install fonts and choose “Look for Fonts Again” in the Glyphs panel."
 msgstr ""
 
 #, kde-format
@@ -1447,6 +1624,11 @@ msgctxt "@info"
 msgid ""
 "No step to compare yet. After a change, the picture before it and after it "
 "are shown here."
+msgstr ""
+
+#, kde-format
+msgctxt "@item:inlistbox who places glyph seeds in a fit"
+msgid "Nobody (the fit as it always was)"
 msgstr ""
 
 #, kde-format
@@ -2095,6 +2277,13 @@ msgid "The drawing program's answer is not a whole picture."
 msgstr ""
 
 #, kde-format
+msgctxt ""
+"@info %1 is one or more whole sentences about the picture just drawn, "
+"already in the person's language"
+msgid "The drawing says: %1"
+msgstr ""
+
+#, kde-format
 msgctxt "@info"
 msgid ""
 "The drawing was stopped: it ran longer than the limit of %1 seconds. The "
@@ -2191,6 +2380,22 @@ msgid "The fit was stopped. Nothing was placed."
 msgstr ""
 
 #, kde-format
+msgctxt "@info"
+msgid "The fitter may place glyph seeds by itself."
+msgstr ""
+
+#, kde-format
+msgctxt "@info %1 is how many procedures the picture got"
+msgid ""
+"The fitter placed no glyph seed: no glyph of this machine's fonts draws the "
+"picture's %1 procedure closer to its pixels."
+msgid_plural ""
+"The fitter placed no glyph seed: no glyph of this machine's fonts draws any "
+"of the picture's %1 procedures closer to its pixels."
+msgstr[0] ""
+msgstr[1] ""
+
+#, kde-format
 msgctxt "@info %1 is a number of seconds"
 msgid "The fitter reads the left eye's picture: %1 s."
 msgstr ""
@@ -2220,8 +2425,8 @@ msgid ""
 msgstr ""
 
 #, kde-format
-msgctxt "@info %1 is what the font renderer said, in its own words"
-msgid "The font renderer says: %1"
+msgctxt "@item:inlistbox"
+msgid "The fitter, by itself"
 msgstr ""
 
 #, kde-format
@@ -2575,6 +2780,11 @@ msgid ""
 "This desktop takes no stereo declaration, so the preview stays 2D. 3D needs "
 "a desktop that shows each eye its own picture, as the Stereo KWin desktop "
 "does; there, Display Settings turn a screen's 3D on."
+msgstr ""
+
+#, kde-format
+msgctxt "@info why no font is there; one whole sentence"
+msgid "This machine's font folders hold no font the editor can read."
 msgstr ""
 
 #, kde-format
@@ -2957,6 +3167,12 @@ msgstr ""
 
 #, kde-format
 msgid "a text of %1 bytes is longer than the packed graph holds (65535)"
+msgstr ""
+
+msgid ""
+"a text's edges are drawn with 256 levels of coverage and a colour glyph with "
+"8 bits a channel, as the font renderer gives them; the picture under the "
+"text keeps its 16 bits"
 msgstr ""
 
 #, kde-format
@@ -4619,6 +4835,10 @@ msgid ""
 msgstr ""
 
 msgid "the text has no end line: it was cut short"
+msgstr ""
+
+#, kde-format
+msgid "the text is drawn with %1"
 msgstr ""
 
 msgid "the text is empty"

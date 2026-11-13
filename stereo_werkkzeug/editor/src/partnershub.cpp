@@ -542,6 +542,9 @@ void PartnersHub::drawEnded(QLocalSocket *socket, const QString &partner, const 
         picture.peak_bytes = d.peakBytes;
         picture.bits = quint32(d.bits);
         swz_partner_answer_t out{};
+        // what the drawing said beside the picture, as the window says it to the person
+        const QByteArray saidNotes = d.notes.toUtf8();
+        swz_partner_draw_notes(saidNotes.constData(), size_t(saidNotes.size()));
         const int rc = swz_partner_draw_end(m_doc->handle(), &hostHolder.host, partner.toUtf8().constData(), args.constData(), size_t(args.size()), id, &picture, &out);
         if (rc != 0) {
             answer(socket, true, "The editor ran out of memory for the answer.", QByteArray());

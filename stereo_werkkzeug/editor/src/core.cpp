@@ -53,6 +53,10 @@ static QString valueShown(const QString &v)
     if (v == QLatin1String("other (the font's own words)")) {
         return i18nc("@info a font's licence class", "other (see the font's own words)");
     }
+    if (v.endsWith(QLatin1String(" (machine)"))) {
+        // a font's label ends with where the font index found it; "machine" is its word for this machine's own font folders
+        return i18nc("@info %1 is a font's name and version; the font is one of this machine's own", "%1 (on this machine)", v.chopped(10));
+    }
     return v;
 }
 

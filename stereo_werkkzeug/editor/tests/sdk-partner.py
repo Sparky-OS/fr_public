@@ -135,6 +135,33 @@ async def pairs(c):
     check("with one camera nothing lies in front or behind", not r1.is_error and data(r1).get("cameras") == 1 and data(r1).get("parallax_front_px") == 0, data(r1))
 
 
+async def seeds(c):
+    """Ask the fitter for glyph seeds it places by itself, on the picture the person chose."""
+    bad = await c.call_tool("fit_picture", {"picture": "chosen", "glyph_seeds": "somebody"})
+    check("an unknown value of glyph_seeds is refused, and the refusal names the two there are", bad.is_error and "\"none\"" in text(bad) and "\"fitter\"" in text(bad), text(bad))
+    tool = [t for t in (await c.list_tools()).tools if t.name == "fit_picture"][0]
+    schema = getattr(tool, "input_schema", None) or getattr(tool, "inputSchema", None) or {}
+    prop = schema.get("properties", {}).get("glyph_seeds", {})
+    check("the tool's schema offers glyph_seeds: none or fitter", prop.get("enum") == ["none", "fitter"] and "pixels" in prop.get("description", ""), prop)
+    r = await c.call_tool("fit_picture", {"picture": "chosen", "procedures": "4", "glyph_seeds": "fitter", "why": "the proof's partner asks the fitter to place glyph seeds by itself"})
+    d = data(r)
+    record["fit"] = d
+    check("the fit with glyph seeds is applied under the partner's name", not r.is_error and d.get("outcome") == "applied" and d.get("author") == "sdk-partner", text(r)[:300])
+    o = data(await c.call_tool("read_operator", {"id": d.get("procedure", 0)}))
+    check("the answer's procedure is a Quad the partner can read", o.get("class") == "Quad", o)
+
+
+async def notes(c):
+    """Draw the textures the proof names and keep what each drawing said beside its picture."""
+    record["notes"] = {}
+    for name in os.environ.get("SWZ_NOTES_NAMES", "").split(","):
+        if not name:
+            continue
+        r = await c.call_tool("draw_texture", {"texture": name, "picture": "none"})
+        record["notes"][name] = data(r).get("notes", "")
+        check("the texture %s is drawn for the partner, and its answer carries notes" % name, not r.is_error and data(r).get("notes"), text(r)[:200])
+
+
 async def main():
     record["file_sha256"] = hashlib.sha256(open(K, "rb").read()).hexdigest()
     params = StdioServerParameters(command=SERVER, args=["--attach", SOCKET])
@@ -149,6 +176,14 @@ async def main():
             return
         if SCENARIO == "stereo-partner":
             await pairs(c)
+            print(json.dumps(record))
+            return
+        if SCENARIO == "fit-seeds-partner":
+            await seeds(c)
+            print(json.dumps(record))
+            return
+        if SCENARIO == "notes":
+            await notes(c)
             print(json.dumps(record))
             return
         check("the project is the one the person has open, unchanged so far", info.get("sha256_as_it_would_be_written") == record["file_sha256"], info)

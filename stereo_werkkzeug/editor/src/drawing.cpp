@@ -178,9 +178,28 @@ void Drawing::ended(int exitCode, bool crashed)
         // after the picture's bytes, when the drawing has something to say beside it: "SWZN", a length, the lines
         const qint64 pictureBytes = qint64(d.width) * d.height * (d.bits == 16 ? 8 : 4);
         qint64 rest = qint64(out.size()) - head - pictureBytes;
-        if (rest >= 8 && out.mid(head + pictureBytes, 4) == "SWZN" && qint64(u32(out, head + pictureBytes + 4)) == rest - 8) {
-            d.notes = QString::fromUtf8(out.constData() + head + pictureBytes + 8, rest - 8).trimmed();
-            rest = 0;
+        // (English, one sentence a line); then "SWZR", a length, the same notes without a language: one record a
+        // line, the sentence's number in the core's catalogue and its values, each after a tab
+        if (rest >= 8 && out.mid(head + pictureBytes, 4) == "SWZN" && qint64(u32(out, head + pictureBytes + 4)) <= rest - 8) {
+            const qint64 at = head + pictureBytes;
+            const qint64 nl = u32(out, at + 4);
+            const QStringList english = QString::fromUtf8(out.constData() + at + 8, nl).trimmed().split(QLatin1Char('\n'));
+            QStringList said = english;
+            qint64 after = at + 8 + nl;
+            if (qint64(out.size()) - after >= 8 && out.mid(after, 4) == "SWZR" && qint64(u32(out, after + 4)) == qint64(out.size()) - after - 8) {
+                const QStringList records = QString::fromUtf8(out.constData() + after + 8, qint64(out.size()) - after - 8).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+                // each note in the person's language
+                for (int i = 0; i < records.size() && i < said.size(); ++i) {
+                    QStringList values = records.at(i).split(QLatin1Char('\t'));
+                    const quint32 number = values.takeFirst().toUInt();
+                    said[i] = Core::sentence(number, values, english.at(i));
+                }
+                after = out.size();
+            }
+            if (after == qint64(out.size())) {
+                d.notes = said.join(QLatin1Char('\n'));
+                rest = 0;
+            }
         }
         if (rest != 0 || d.width == 0 || d.height == 0) {
             d.refusal = i18nc("@info", "The drawing program's answer is not a whole picture.");

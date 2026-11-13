@@ -186,6 +186,14 @@ FitTool::FitTool(Document *doc, QWidget *parent)
         ++m_noteCount;
         m_notes->appendPlainText(line);
     });
+    connect(&m_run, &FitRun::glyphIndexBeingMade, this, [this](int fonts) {
+        m_glyphsSaid = i18ncp("@info", "First the shapes of the glyphs of %1 font are read, once; this takes a few minutes.", "First the shapes of the glyphs of %1 fonts are read, once; this takes a few minutes.", fonts);
+        sayProgress();
+    });
+    connect(&m_run, &FitRun::glyphSeedsPlaced, this, [this](int placed, int procedures) {
+        m_glyphsSaid = placed == 0 ? i18ncp("@info %1 is how many procedures the picture got", "The fitter placed no glyph seed: no glyph of this machine's fonts draws the picture's %1 procedure closer to its pixels.", "The fitter placed no glyph seed: no glyph of this machine's fonts draws any of the picture's %1 procedures closer to its pixels.", procedures)
+                                   : i18nc("@info %1 and %2 are numbers: procedures with glyph seeds, and all the picture's procedures", "Glyph seeds the fitter placed by itself: in %1 of the picture's %2 procedures.", placed, procedures);
+    });
     connect(&m_run, &FitRun::finished, this, &FitTool::runFinished);
     m_tick.setInterval(500);
     connect(&m_tick, &QTimer::timeout, this, &FitTool::sayProgress);
@@ -252,7 +260,7 @@ FitTool::FitTool(Document *doc, QWidget *parent)
 
 void FitTool::setState(const QString &text)
 {
-    m_state->setText(text);
+    m_state->setText(m_glyphsSaid.isEmpty() ? text : text + QLatin1Char(' ') + m_glyphsSaid);
     keepRoom(m_state);
 }
 
@@ -462,6 +470,7 @@ void FitTool::begin(const QList<QImage> &pictures)
 void FitTool::next()
 {
     const int which = int(m_targets.size()) - m_queue;
+    m_glyphsSaid.clear();
     m_run.start(m_targets.at(which), m_ask);
     refreshButtons();
     sayProgress();

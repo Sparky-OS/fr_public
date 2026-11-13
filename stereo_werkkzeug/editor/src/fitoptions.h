@@ -22,6 +22,7 @@ struct FitOptions {
     bool sevenBands = false;                  // the noise's sizes read on the seven finest bands only
     bool jointsAsRead = false;                // a thin joint's wobble as the fitter reads it
     QStringList asks;                         // bevel, shadow, hue, darkjoint, finegrain, second, hollow, framed
+    bool glyphSeeds = false;                  // the fitter may place glyph seeds by itself (off: the fit as it was)
 
     /// The arguments for swz-fit; none for a fit as the adapter starts it.
     QStringList arguments() const;
@@ -45,6 +46,7 @@ public:
     QComboBox *seamBox() const { return m_seam; }
     QComboBox *bandsBox() const { return m_bands; }
     QComboBox *jointsBox() const { return m_joints; }
+    QComboBox *glyphSeedsBox() const { return m_glyphSeeds; }
     QList<QCheckBox *> askBoxes() const { return m_asks; }
 
 private:
@@ -57,5 +59,6 @@ private:
     QComboBox *m_seam;
     QComboBox *m_bands;
     QComboBox *m_joints;
+    QComboBox *m_glyphSeeds;
     QList<QCheckBox *> m_asks;
 };

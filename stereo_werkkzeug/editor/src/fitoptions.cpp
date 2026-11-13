@@ -31,6 +31,10 @@ QStringList FitOptions::arguments() const
     if (!asks.isEmpty()) {
         a << QStringLiteral("--option") << QStringLiteral("on=") + asks.join(QLatin1Char(','));
     }
+    if (glyphSeeds) {
+        // which fonts, and where their glyphs' shapes are kept, is added where the fit is started (FitRun)
+        a << QStringLiteral("--glyphs") << QStringLiteral("fitter");
+    }
     return a;
 }
 
@@ -58,6 +62,9 @@ QString FitOptions::said() const
     const int more = (seam != QLatin1String("smooth")) + sevenBands + jointsAsRead + int(asks.size());
     if (more > 0) {
         text += QLatin1Char(' ') + i18nc("@info %1 is a number", "Choices that are not as the fitter starts: %1.", more);
+    }
+    if (glyphSeeds) {
+        text += QLatin1Char(' ') + i18nc("@info", "The fitter may place glyph seeds by itself.");
     }
     return text;
 }
@@ -136,6 +143,12 @@ FitOptionsDialog::FitOptionsDialog(const FitOptions &o, QWidget *parent)
     m_joints->addItem(i18nc("@item:inlistbox how thin joints between tiles or bricks are drawn", "Straight (no wider wobble than a quarter of the joint)"), false);
     m_joints->addItem(i18nc("@item:inlistbox", "As the fitter reads their wobble"), true);
     form->addRow(i18nc("@label:listbox", "Thin joints:"), m_joints);
+    m_glyphSeeds = new QComboBox(this);
+    m_glyphSeeds->setObjectName(QStringLiteral("fitGlyphSeeds"));
+    m_glyphSeeds->addItem(i18nc("@item:inlistbox who places glyph seeds in a fit", "Nobody (the fit as it always was)"), false);
+    m_glyphSeeds->addItem(i18nc("@item:inlistbox", "The fitter, by itself"), true);
+    m_glyphSeeds->setToolTip(i18nc("@info:tooltip", "A glyph of a font is a small, exact drawing that a procedure calls in a few bytes. With “The fitter, by itself”, the fitter lays the ink of the picture, or of each of its tiles, over the glyphs of this machine's fonts, and where a glyph lies over it, tries a procedure with that glyph as its seed. A tile keeps that procedure only when it draws closer to the tile's own pixels than the procedure without a seed. The glyph is chosen from the pixels alone. The first such fit reads the shapes of every font's glyphs once, which takes a few minutes."));
+    form->addRow(i18nc("@label:listbox", "Glyph seeds are placed by:"), m_glyphSeeds);
     layout->addLayout(form);
     auto *asks = new QGroupBox(i18nc("@title:group", "Ask the fitter for"), this);
     asks->setToolTip(i18nc("@info:tooltip", "Layers the fitter leaves out when its own readings are too weak. Ask for one when your eye sees it in the picture."));
@@ -172,6 +185,7 @@ FitOptionsDialog::FitOptionsDialog(const FitOptions &o, QWidget *parent)
     m_seam->setCurrentIndex(qMax(0, m_seam->findData(o.seam)));
     m_bands->setCurrentIndex(o.sevenBands ? 1 : 0);
     m_joints->setCurrentIndex(o.jointsAsRead ? 1 : 0);
+    m_glyphSeeds->setCurrentIndex(o.glyphSeeds ? 1 : 0);
     connect(m_procedures, &QComboBox::currentIndexChanged, this, &FitOptionsDialog::refresh);
     connect(m_under, &QComboBox::currentIndexChanged, this, &FitOptionsDialog::refresh);
     refresh();
@@ -201,6 +215,7 @@ FitOptions FitOptionsDialog::options() const
     o.seam = m_seam->currentData().toString();
     o.sevenBands = m_bands->currentData().toBool();
     o.jointsAsRead = m_joints->currentData().toBool();
+    o.glyphSeeds = m_glyphSeeds->currentData().toBool();
     for (QCheckBox *box : m_asks) {
         if (box->isChecked()) {
             o.asks << box->property("fitAsk").toString();

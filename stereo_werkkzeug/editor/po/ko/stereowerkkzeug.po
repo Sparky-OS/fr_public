@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: stereowerkkzeug\n"
 "Report-Msgid-Bugs-To: https://github.com/Sparky-OS/sparky-stereo-os/issues\n"
-"POT-Creation-Date: 2026-11-12 23:40+0000\n"
+"POT-Creation-Date: 2026-11-13 08:45+0000\n"
 "PO-Revision-Date: 2026-11-11 12:00+0000\n"
 "Last-Translator: Daniel Campos Ramos\n"
 "Language-Team: Sparky Stereo OS\n"
@@ -28,6 +28,26 @@ msgid " s"
 msgstr " s"
 
 #, kde-format
+msgid ""
+"%1 %2: this machine's font file is not the one the document was made with "
+"(both name the version %3, their checksums differ); it is drawn, and the "
+"text may differ. The document's record can take this machine's font"
+msgstr ""
+"%1 %2: 이 컴퓨터의 글꼴 파일은 문서를 만들 때 쓴 것과 다릅니다(둘 다 버전 %3"
+"이라고 하지만 체크섬이 다릅니다). 그려지기는 하지만 텍스트가 다르게 보일 수 "
+"있습니다. 문서의 기록을 이 컴퓨터의 글꼴로 바꿀 수 있습니다"
+
+#, kde-format
+msgid ""
+"%1 %2: this machine's font is another version (%3) than the one the document "
+"was made with (%4); it is drawn, and the text may differ. The document's "
+"record can take this machine's font"
+msgstr ""
+"%1 %2: 이 컴퓨터의 글꼴은 문서를 만들 때 쓴 것(%4)과 다른 버전(%3)입니다. 그"
+"려지기는 하지만 텍스트가 다르게 보일 수 있습니다. 문서의 기록을 이 컴퓨터의 "
+"글꼴로 바꿀 수 있습니다"
+
+#, kde-format
 msgctxt ""
 "@item:inlistbox %1 a font, %2 its licence class, %3 where it is published"
 msgid "%1 (%2; %3)"
@@ -37,6 +57,12 @@ msgstr "%1 (%2; %3)"
 msgctxt "@item a step's author: an AI partner, by its name"
 msgid "%1 (AI partner)"
 msgstr "%1(AI 파트너)"
+
+#, kde-format
+msgctxt ""
+"@info %1 is a font's name and version; the font is one of this machine's own"
+msgid "%1 (on this machine)"
+msgstr "%1(이 컴퓨터)"
 
 #, kde-format
 msgctxt "@info"
@@ -191,6 +217,29 @@ msgid "%1 parameter words; a texture operator has at most 32"
 msgstr "매개변수 워드가 %1개입니다. 텍스처 연산자는 최대 32개입니다"
 
 #, kde-format
+msgid ""
+"%1 samples reached an HSCB above the range its table covers (a Bump's "
+"strongest highlight wraps); they read the table's top"
+msgstr ""
+"샘플 %1개가 HSCB의 표가 다루는 범위를 넘어 도달했습니다(Bump의 가장 강한 하이"
+"라이트가 넘칩니다). 표의 맨 위 값을 읽습니다"
+
+#, kde-format
+msgid ""
+"%1 stands in for %2 (metric-compatible): %3 is not installed on this machine"
+msgstr ""
+"%1이(가) %2을(를) 대신합니다(메트릭 호환): %3은(는) 이 컴퓨터에 설치되어 있"
+"지 않습니다"
+
+#, kde-format
+msgid ""
+"%1 stands in for %2 (not metric-compatible: its letters are a different "
+"width): %3 is not installed on this machine"
+msgstr ""
+"%1이(가) %2을(를) 대신합니다(메트릭 호환 아님: 글자 너비가 다릅니다): %3은"
+"(는) 이 컴퓨터에 설치되어 있지 않습니다"
+
+#, kde-format
 msgctxt "@info activity line"
 msgid "%1 started the fitter on the picture you chose."
 msgstr "%1이(가) 선택하신 그림으로 피터를 시작했습니다."
@@ -314,9 +363,91 @@ msgid "%1: %2 %3 is outside %4..%5"
 msgstr "%1: %2 %3은(는) %4..%5 범위 밖입니다"
 
 #, kde-format
+msgid ""
+"%1: %2 glyph(s) drawn from COLR colour layers, %3 of them version 1 paint "
+"graphs"
+msgstr "%1: COLR 색 레이어로 그린 글리프 %2개, 그중 버전 1 페인트 그래프 %3개"
+
+#, kde-format
+msgid "%1: %2 glyph(s) drawn from SVG glyph documents"
+msgstr "%1: SVG 글리프 문서로 그린 글리프 %2개"
+
+#, kde-format
+msgid "%1: %2 glyph(s) drawn from colour bitmaps (CBDT or sbix)"
+msgstr "%1: 컬러 비트맵(CBDT 또는 sbix)으로 그린 글리프 %2개"
+
+#, kde-format
+msgid "%1: %2 glyph(s) drawn from outlines"
+msgstr "%1: 윤곽선으로 그린 글리프 %2개"
+
+#, kde-format
+msgid "%1: %2 glyph(s) drawn from the font's %3 px bitmap strike laid at %4 px"
+msgstr "%1: 글꼴의 %3 px 비트맵으로 그려 %4 px로 놓은 글리프 %2개"
+
+#, kde-format
+msgid ""
+"%1: %2 glyph(s) not drawn; the first is U+%3, which has no form this "
+"renderer draws"
+msgstr ""
+"%1: 그려지지 않은 글리프 %2개. 첫 번째는 U+%3이며, 이 렌더러가 그릴 수 있는 "
+"형식이 없습니다"
+
+#, kde-format
+msgid ""
+"%1: %2 glyph(s) not drawn; the first is U+%3, whose COLR colour layers could "
+"not be drawn"
+msgstr ""
+"%1: 그려지지 않은 글리프 %2개. 첫 번째는 U+%3이며, COLR 색 레이어를 그릴 수 "
+"없었습니다"
+
+#, kde-format
+msgid ""
+"%1: %2 glyph(s) not drawn; the first is U+%3, whose SVG glyph document could "
+"not be drawn"
+msgstr ""
+"%1: 그려지지 않은 글리프 %2개. 첫 번째는 U+%3이며, SVG 글리프 문서를 그릴 수 "
+"없었습니다"
+
+#, kde-format
+msgid ""
+"%1: %2 glyph(s) not drawn; the first is U+%3, whose bitmap strike could not "
+"be drawn"
+msgstr ""
+"%1: 그려지지 않은 글리프 %2개. 첫 번째는 U+%3이며, 비트맵을 그릴 수 없었습니"
+"다"
+
+#, kde-format
+msgid ""
+"%1: %2 glyph(s) not drawn; the first is U+%3, whose colour bitmap (CBDT or "
+"sbix) could not be drawn"
+msgstr ""
+"%1: 그려지지 않은 글리프 %2개. 첫 번째는 U+%3이며, 컬러 비트맵(CBDT 또는 "
+"sbix)을 그릴 수 없었습니다"
+
+#, kde-format
+msgid ""
+"%1: %2 glyph(s) not drawn; the first is U+%3, whose outline could not be "
+"drawn"
+msgstr ""
+"%1: 그려지지 않은 글리프 %2개. 첫 번째는 U+%3이며, 윤곽선을 그릴 수 없었습니"
+"다"
+
+#, kde-format
 msgctxt "@info activity line: partner, tool"
 msgid "%1: %2 was refused."
 msgstr "%1: %2이(가) 거부되었습니다."
+
+#, kde-format
+msgid "%1: CPAL palette %2"
+msgstr "%1: CPAL 팔레트 %2"
+
+#, kde-format
+msgid ""
+"%1: SVG glyphs are drawn by plutosvg through FreeType's hooks, which pass no "
+"foreground colour: currentColor is black"
+msgstr ""
+"%1: SVG 글리프는 FreeType의 훅을 통해 plutosvg가 그립니다. 훅이 전경색을 넘겨"
+"주지 않으므로 currentColor는 검정입니다"
 
 #, kde-format
 msgid "%1: a picture of %2 megapixels does not fit the memory limit"
@@ -331,10 +462,34 @@ msgstr ""
 "크기의 그림이어야 합니다"
 
 #, kde-format
+msgid "%1: no glyph drawn"
+msgstr "%1: 그려진 글리프 없음"
+
+#, kde-format
+msgid "%1: no glyph for %2, the font's missing glyph is drawn"
+msgstr "%1: %2에 해당하는 글리프가 없어 글꼴의 누락 글리프를 그립니다"
+
+#, kde-format
+msgid ""
+"%1: no glyph for character 0x%2, the font's missing-glyph shape (.notdef) is "
+"drawn as Windows does"
+msgstr ""
+"%1: 문자 0x%2에 해당하는 글리프가 없어 Windows처럼 글꼴의 누락 글리프 모양"
+"(.notdef)을 그립니다"
+
+#, kde-format
 msgctxt "@info %1 an operator"
 msgid "%1: only one side has a picture; the other says why it has none."
 msgstr ""
 "%1: 한쪽에만 그림이 있습니다. 다른 쪽은 그림이 없는 이유를 알려 줍니다."
+
+#, kde-format
+msgid "%1: right-to-left runs ordered by UAX #9"
+msgstr "%1: 오른쪽에서 왼쪽으로 쓰는 구간을 UAX #9에 따라 정렬했습니다"
+
+#, kde-format
+msgid "%1: the font has no OS/2 table, the line height is taken from hhea"
+msgstr "%1: 글꼴에 OS/2 표가 없어 줄 높이를 hhea에서 가져왔습니다"
 
 #, kde-format
 msgctxt "@info %1 an operator"
@@ -349,6 +504,10 @@ msgstr ""
 msgctxt "@info %1 an operator"
 msgid "%1: the two pictures differ."
 msgstr "%1: 두 그림이 다릅니다."
+
+#, kde-format
+msgid "%1: variable axes set to %2"
+msgstr "%1: 가변 축을 %2(으)로 설정"
 
 #, kde-format
 msgctxt "@info %2 width, %3 height, %4 seconds; %1 operators"
@@ -468,6 +627,26 @@ msgstr ""
 msgctxt "@info"
 msgid "A fit is already running. Wait for it, or stop it first."
 msgstr "맞추기가 이미 실행 중입니다. 끝나기를 기다리거나 먼저 중지하십시오."
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid ""
+"A glyph of a font is a small, exact drawing that a procedure calls in a few "
+"bytes. With “The fitter, by itself”, the fitter lays the ink of the picture, "
+"or of each of its tiles, over the glyphs of this machine's fonts, and where "
+"a glyph lies over it, tries a procedure with that glyph as its seed. A tile "
+"keeps that procedure only when it draws closer to the tile's own pixels than "
+"the procedure without a seed. The glyph is chosen from the pixels alone. The "
+"first such fit reads the shapes of every font's glyphs once, which takes a "
+"few minutes."
+msgstr ""
+"글꼴의 글리프는 프로시저가 몇 바이트로 불러 쓰는 작고 정확한 그림입니다. “피"
+"터가 스스로”를 고르면 피터가 그림 또는 각 타일의 잉크를 이 컴퓨터 글꼴들의 글"
+"리프에 겹쳐 보고, 글리프가 겹치는 곳에서는 그 글리프를 시드로 하는 프로시저"
+"를 시도합니다. 타일은 그 프로시저가 시드 없는 프로시저보다 타일 자신의 픽셀"
+"에 더 가깝게 그릴 때에만 그것을 택합니다. 글리프는 픽셀만 보고 고릅니다. 이"
+"런 맞추기를 처음 할 때에는 모든 글꼴의 글리프 모양을 한 번 읽으므로 몇 분이 "
+"걸립니다."
 
 #, kde-format
 msgctxt "@label:textbox %1 an operator class"
@@ -997,6 +1176,16 @@ msgstr ""
 "림을 그리는 연산자를 새 페이지에 놓습니다."
 
 #, kde-format
+msgctxt "@info"
+msgid ""
+"First the shapes of the glyphs of %1 font are read, once; this takes a few "
+"minutes."
+msgid_plural ""
+"First the shapes of the glyphs of %1 fonts are read, once; this takes a few "
+"minutes."
+msgstr[0] "먼저 글꼴 %1개의 글리프 모양을 한 번만 읽습니다. 몇 분이 걸립니다."
+
+#, kde-format
 msgctxt "@title:window find a procedure for a picture"
 msgid "Fit a Picture"
 msgstr "그림 맞추기"
@@ -1086,6 +1275,28 @@ msgstr "테두리가 있는 타일"
 
 msgid "GeloetTex is not built yet"
 msgstr "GeloetTex는 아직 들어 있지 않습니다"
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Glyph seeds are placed by:"
+msgstr "글리프 시드를 놓는 주체:"
+
+#, kde-format
+msgctxt ""
+"@info %1 and %2 are numbers: procedures with glyph seeds, and all the "
+"picture's procedures"
+msgid ""
+"Glyph seeds the fitter placed by itself: in %1 of the picture's %2 "
+"procedures."
+msgstr "피터가 스스로 놓은 글리프 시드: 그림의 프로시저 %2개 중 %1개."
+
+#, kde-format
+msgctxt "@info %1 is the reason, one whole sentence in the person's language"
+msgid ""
+"Glyph seeds were asked for, and the editor has no list of this machine's "
+"fonts. %1 Nothing was fitted. Fit with “Glyph seeds are placed by: Nobody”, "
+"or install fonts and choose “Look for Fonts Again” in the Glyphs panel."
+msgstr "글리프 시드를 요청했지만 편집기에 이 컴퓨터의 글꼴 목록이 없습니다. %1 아무것도 맞추지 않았습니다. “글리프 시드를 놓는 주체: 아무도 놓지 않음”으로 맞추거나, 글꼴을 설치한 뒤 글리프 패널에서 “글꼴 다시 찾기”를 선택하십시오."
 
 #, kde-format
 msgctxt "@title:window the glyphs of this machine's fonts"
@@ -1541,6 +1752,11 @@ msgid ""
 msgstr ""
 "아직 비교할 단계가 없습니다. 변경하면 그 이전과 이후의 그림이 여기에 표시됩니"
 "다."
+
+#, kde-format
+msgctxt "@item:inlistbox who places glyph seeds in a fit"
+msgid "Nobody (the fit as it always was)"
+msgstr "아무도 놓지 않음(지금까지와 같은 맞추기)"
 
 #, kde-format
 msgctxt "@label:listbox"
@@ -2227,6 +2443,13 @@ msgid "The drawing program's answer is not a whole picture."
 msgstr "그리기 프로그램의 응답이 온전한 그림이 아닙니다."
 
 #, kde-format
+msgctxt ""
+"@info %1 is one or more whole sentences about the picture just drawn, "
+"already in the person's language"
+msgid "The drawing says: %1"
+msgstr "그림이 알리는 말: %1"
+
+#, kde-format
 msgctxt "@info"
 msgid ""
 "The drawing was stopped: it ran longer than the limit of %1 seconds. The "
@@ -2338,6 +2561,23 @@ msgid "The fit was stopped. Nothing was placed."
 msgstr "맞추기를 중지했습니다. 아무것도 배치되지 않았습니다."
 
 #, kde-format
+msgctxt "@info"
+msgid "The fitter may place glyph seeds by itself."
+msgstr "피터가 스스로 글리프 시드를 놓을 수 있습니다."
+
+#, kde-format
+msgctxt "@info %1 is how many procedures the picture got"
+msgid ""
+"The fitter placed no glyph seed: no glyph of this machine's fonts draws the "
+"picture's %1 procedure closer to its pixels."
+msgid_plural ""
+"The fitter placed no glyph seed: no glyph of this machine's fonts draws any "
+"of the picture's %1 procedures closer to its pixels."
+msgstr[0] ""
+"피터가 글리프 시드를 놓지 않았습니다. 이 컴퓨터 글꼴의 어떤 글리프도 그림의 "
+"프로시저 %1개를 그 픽셀에 더 가깝게 그리지 못합니다."
+
+#, kde-format
 msgctxt "@info %1 is a number of seconds"
 msgid "The fitter reads the left eye's picture: %1 s."
 msgstr "피터가 왼쪽 눈의 그림을 읽는 중: %1초."
@@ -2371,9 +2611,9 @@ msgstr ""
 "미 놓인 부분을 되돌립니다."
 
 #, kde-format
-msgctxt "@info %1 is what the font renderer said, in its own words"
-msgid "The font renderer says: %1"
-msgstr "글꼴 렌더러의 말: %1"
+msgctxt "@item:inlistbox"
+msgid "The fitter, by itself"
+msgstr "피터가 스스로"
 
 #, kde-format
 msgctxt "@info %1 a font, %2 this machine's version, %3 the project's version"
@@ -2391,7 +2631,10 @@ msgid ""
 "The font “%1” on this machine is not the file this project was made with: "
 "both name the version %2, and their checksums differ. It is drawn with this "
 "machine's, and the texts may look different."
-msgstr "이 컴퓨터의 글꼴 “%1”은(는) 이 프로젝트를 만들 때 쓴 파일이 아닙니다. 둘 다 버전 %2(이)라고 하지만 체크섬이 다릅니다. 이 컴퓨터의 글꼴로 그리므로 텍스트가 다르게 보일 수 있습니다."
+msgstr ""
+"이 컴퓨터의 글꼴 “%1”은(는) 이 프로젝트를 만들 때 쓴 파일이 아닙니다. 둘 다 "
+"버전 %2(이)라고 하지만 체크섬이 다릅니다. 이 컴퓨터의 글꼴로 그리므로 텍스트"
+"가 다르게 보일 수 있습니다."
 
 #, kde-format
 msgctxt "@info %1 a number, %2 a font's name"
@@ -2782,6 +3025,11 @@ msgstr ""
 "이 데스크톱은 스테레오 선언을 받지 않으므로 미리 보기는 2D로 남습니다. 3D에"
 "는 Stereo KWin 데스크톱처럼 눈마다 자기 그림을 보여 주는 데스크톱이 필요합니"
 "다. 거기에서는 디스플레이 설정이 화면의 3D를 켭니다."
+
+#, kde-format
+msgctxt "@info why no font is there; one whole sentence"
+msgid "This machine's font folders hold no font the editor can read."
+msgstr "이 컴퓨터의 글꼴 폴더에 편집기가 읽을 수 있는 글꼴이 없습니다."
 
 #, kde-format
 msgctxt "@info"
@@ -3204,6 +3452,14 @@ msgstr "스테레오 사진을 원본으로 하려면 사진의 파일 이름이
 #, kde-format
 msgid "a text of %1 bytes is longer than the packed graph holds (65535)"
 msgstr "%1바이트의 텍스트는 압축 그래프가 담을 수 있는 길이(65535)보다 깁니다"
+
+msgid ""
+"a text's edges are drawn with 256 levels of coverage and a colour glyph with "
+"8 bits a channel, as the font renderer gives them; the picture under the "
+"text keeps its 16 bits"
+msgstr ""
+"텍스트의 가장자리는 256단계의 커버리지로, 컬러 글리프는 채널당 8비트로 그려집"
+"니다(글꼴 렌더러가 주는 그대로). 텍스트 아래의 그림은 16비트를 유지합니다"
 
 #, kde-format
 msgid ""
@@ -5013,6 +5269,10 @@ msgstr ""
 msgid "the text has no end line: it was cut short"
 msgstr "텍스트에 end 행이 없습니다. 중간에 잘렸습니다"
 
+#, kde-format
+msgid "the text is drawn with %1"
+msgstr "텍스트는 %1(으)로 그려집니다"
+
 msgid "the text is empty"
 msgstr "텍스트가 비어 있습니다"
 
@@ -5213,6 +5473,29 @@ msgid ""
 msgstr ""
 "“%1”을(를) 썼으나, 다시 읽으니 내보낸 스테레오 그림이 아닙니다. 이 파일을 믿"
 "지 말고 다시 내보내십시오."
+
+#, kde-format
+#~ msgctxt "@info %1 is the reason, a sentence in the person's language"
+#~ msgid ""
+#~ "Glyph seeds were asked for, and the editor has no list of this machine's "
+#~ "fonts: %1. Nothing was fitted. Fit with “Glyph seeds are placed by: "
+#~ "Nobody”, or install fonts and choose “Look for Fonts Again” in the Glyphs "
+#~ "panel."
+#~ msgstr ""
+#~ "글리프 시드를 요청했지만 편집기에 이 컴퓨터의 글꼴 목록이 없습니다: %1. 아"
+#~ "무것도 맞추지 않았습니다. “글리프 시드를 놓는 주체: 아무도 놓지 않음”으로 "
+#~ "맞추거나, 글꼴을 설치한 뒤 글리프 패널에서 “글꼴 다시 찾기”를 선택하십시"
+#~ "오."
+
+#, kde-format
+#~ msgctxt "@info why no font is there"
+#~ msgid "this machine's font folders hold no font the editor can read"
+#~ msgstr "이 컴퓨터의 글꼴 폴더에 편집기가 읽을 수 있는 글꼴이 없습니다"
+
+#, kde-format
+#~ msgctxt "@info %1 is what the font renderer said, in its own words"
+#~ msgid "The font renderer says: %1"
+#~ msgstr "글꼴 렌더러의 말: %1"
 
 #, kde-format
 #~ msgctxt "@info"
