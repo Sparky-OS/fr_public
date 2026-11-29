@@ -407,7 +407,13 @@ static int wzb_apply_inner(const char *name, const uint32_t *w32, int nin, void 
     o = clone(I[0]);
     // version 2 (our extension) says so in its tenth word; werkkzeug3's own Text has nine
     if (U(9) == 2) { if (text_v2(o, F(0), F(1), F(2), F(3), U(4), U(5), N(6), F(8), N(10), N(11), err, errlen)) { delete o; return 1; } }
-    else if (U(9) != 0) { delete o; SETERR("Text version %u is not known (1: werkkzeug3's, 2: any font, any character)", U(9)); }
+    else if (U(9) != 0) {
+      delete o;
+      WZ_REFUSAL(err, errlen, "Text version %u is not known (1: werkkzeug3's, 2: any font, any character)", U(9));
+      // Reuse the core's catalogue template with the rendered unsigned value.
+      wz_last_refusal.text = "Text version %d is not known (1: werkkzeug3's, 2: any font, any character)";
+      return 1;
+    }
     else if (text_wz3(o, F(0), F(1), F(2), F(3), U(4), U(5), N(6), F(7), F(8), g_text, g_font, err, errlen)) { delete o; return 1; }
   }
   else SETERR("is not an operator of this module");

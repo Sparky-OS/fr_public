@@ -85,7 +85,6 @@
     {341777573u, kli18n("the seed file is cut short")},
     {347182251u, kli18n("the file's stereo values are damaged")},
     {365742743u, kli18n("+ chipped edges, each piece's grain and stain (Tiles version 2, Ramp read again)")},
-    {367263722u, kli18n("Text version %1 is not known (1: werkkzeug3's, 2: any font, any character)")},
     {368144994u, kli18n("the document names %1 fonts; there is no font %2")},
     {374139742u, kli18n("  furrow width %1: %2 of the picture in dark lines, runs %3 pixels long (the picture's %4, %5)")},
     {391918861u, kli18n("framed tiles: not chosen (none agrees 0.01 better than the inserts layout)")},

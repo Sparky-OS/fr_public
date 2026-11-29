@@ -63,12 +63,16 @@ def table(english, context=""):
 po = Path(sys.argv[1])
 by_language = {lang: messages(po / lang / "stereowerkkzeug.po") for lang in LANGUAGES[1:]}
 entries = {}
+number_for_english = {}
 for line in (po / "core-catalogue.tsv").read_text(encoding="utf-8").splitlines():
     number, english = line.split("\t", 1)
     number = int(number)
     if number in entries:
         sys.exit(f"duplicate catalogue number {number}")
+    if english in number_for_english:
+        sys.exit(f"duplicate catalogue sentence {english!r}: {number_for_english[english]} and {number}")
     entries[number] = english
+    number_for_english[english] = number
 
 print("// Generated from editor/po by gen-note-translations.py.")
 print("pub const languages = [_][]const u8{" +

@@ -510,7 +510,7 @@ pub const templates = [_][]const u8{
     "new size %d, %d is outside 0..13",
     "a %lldx%lld picture needs about %lld MB and the graph already holds %lld MB; the limit is %lld MB",
     "merge of pictures of different sizes",
-    "Text version %u is not known (1: werkkzeug3's, 2: any font, any character)",
+    "Text version %d is not known (1: werkkzeug3's, 2: any font, any character)",
     "is not an operator of this module",
     "the font map %.200s cannot be read",
     "the font map has a line that is not  name = file | sentence: %.150s",
