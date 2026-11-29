@@ -533,6 +533,11 @@ fn relay(a: Alloc, partner: []const u8, tool: []const u8, args_obj: ?std.json.Ob
         .string => |x| answer.image_base64 = x,
         else => {},
     };
+    if (was_refused) {
+        if (obj.get("refusal_catalogue")) |catalogue| {
+            if (catalogue == .object) answer.refusal_catalogue = catalogue.object;
+        }
+    }
     return answer;
 }
 
@@ -843,6 +848,13 @@ fn handleLine(a: Alloc, line: []const u8) void {
             o.raw("\"content\":[{\"type\":\"text\",\"text\":");
             o.str(answer.text);
             o.raw("}],\"isError\":true");
+            if (answer.refusal_catalogue) |catalogue| {
+                const data = std.json.Stringify.valueAlloc(a, Value{ .object = catalogue }, .{}) catch
+                    return sendError(a, id, -32603, "Out of memory for the answer.", null);
+                o.raw(",\"structuredContent\":{\"refusal_catalogue\":");
+                o.raw(data);
+                o.raw("}");
+            }
         } else {
             if (answer.failed) {
                 logLine("tools/call {s} -32603", .{tool.name});

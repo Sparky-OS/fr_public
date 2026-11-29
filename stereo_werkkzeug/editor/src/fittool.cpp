@@ -414,6 +414,7 @@ void FitTool::setOptions(const FitOptions &options)
 
 void FitTool::startForPartner(const QString &partner, bool photograph, const QString &name, const QStringList &ask, const PartnerDone &done)
 {
+    m_partnerRefusalCatalogue = {};
     if (busy()) {
         done(false, QStringLiteral("A fit is already running in the person's editor; call again when it has ended."), QString(), {});
         return;
@@ -514,6 +515,7 @@ void FitTool::runFinished(bool ok, const QString &refusal, const QString &partne
         if (m_forPartner && m_partnerDone) {
             const PartnerDone done = m_partnerDone;
             m_partnerDone = nullptr;
+            m_partnerRefusalCatalogue = m_run.refusalCatalogue();
             done(false, partnerRefusal, QString(), {});
         } else {
             Q_EMIT said(refusal, true);

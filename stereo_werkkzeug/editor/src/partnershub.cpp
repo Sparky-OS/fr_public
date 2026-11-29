@@ -477,13 +477,16 @@ quint32 PartnersHub::askNow()
 
 namespace
 {
-void answer(QLocalSocket *socket, bool refused, const QByteArray &text, const QByteArray &png)
+void answer(QLocalSocket *socket, bool refused, const QByteArray &text, const QByteArray &png, const QJsonObject &refusalCatalogue = {})
 {
     QJsonObject o;
     o.insert(QLatin1String("refused"), refused);
     o.insert(QLatin1String("text"), QString::fromUtf8(text));
     if (!png.isEmpty()) {
         o.insert(QLatin1String("png"), QString::fromLatin1(png));
+    }
+    if (!refusalCatalogue.isEmpty()) {
+        o.insert(QLatin1String("refusal_catalogue"), refusalCatalogue);
     }
     socket->write(QJsonDocument(o).toJson(QJsonDocument::Compact) + '\n');
     socket->flush();
@@ -657,7 +660,7 @@ void PartnersHub::handleFit(QLocalSocket *socket, const QString &partner, const 
             return; // the partner left meanwhile
         }
         if (!ok) {
-            answer(socket, true, refusal.toUtf8(), QByteArray());
+            answer(socket, true, refusal.toUtf8(), QByteArray(), m_fitTool->partnerRefusalCatalogue());
         } else if (generation != m_doc->generation() || !m_doc->isOpen()) {
             answer(socket, true, "The person opened another project while the picture was being fitted; nothing was placed.", QByteArray());
         } else {

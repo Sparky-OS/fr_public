@@ -1932,6 +1932,8 @@ pub const Answer = struct {
     text: []const u8,
     /// A PNG as base64, when the tool made a picture.
     image_base64: ?[]const u8 = null,
+    /// A numbered fitter refusal from the attached editor.
+    refusal_catalogue: ?std.json.ObjectMap = null,
     /// Memory ran out while the answer was written.
     failed: bool = false,
 };

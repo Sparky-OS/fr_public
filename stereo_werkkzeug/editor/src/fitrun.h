@@ -59,6 +59,7 @@ public:
     QList<FitStep> steps() const { return m_steps; }
     QList<FitProcedure> procedures() const { return m_procedures; }
     double seconds() const { return m_seconds; }
+    const QJsonObject &refusalCatalogue() const { return m_refusalCatalogue; }
 
 Q_SIGNALS:
     /// What the fitter says while it reads the picture, in its own words.
@@ -88,4 +89,5 @@ private:
     bool m_receivedRefusalRecord = false;
     QString m_refusedEnglish;
     QString m_refusedLocalized;
+    QJsonObject m_refusalCatalogue;
 };

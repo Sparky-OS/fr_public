@@ -187,6 +187,7 @@ void FitRun::start(const QImage &square, const QStringList &ask)
     m_refusedEnglish.clear();
     m_refusedLocalized.clear();
     m_receivedRefusalRecord = false;
+    m_refusalCatalogue = {};
     m_seconds = 0;
     const QString path = program();
     if (path.isEmpty()) {
@@ -319,7 +320,11 @@ void FitRun::line(const QByteArray &l)
         m_done = true;
     } else if (l.startsWith("refused-record ")) {
         m_receivedRefusalRecord = true;
-        m_refusedLocalized = recordText(l.mid(15));
+        m_refusalCatalogue = {};
+        m_refusedLocalized = recordText(l.mid(15), &m_refusalCatalogue);
+        if (m_refusedLocalized.isEmpty()) {
+            m_refusalCatalogue = {};
+        }
     } else if (l.startsWith("refused ")) {
         m_refusedEnglish = QString::fromUtf8(l.mid(8));
     }
@@ -332,6 +337,7 @@ void FitRun::ended(int exitCode, bool crashed)
     m_process = nullptr;
     p->deleteLater();
     if (crashed) {
+        m_refusalCatalogue = {};
         fail(i18nc("@info", "The fit program ended on a fault of its own. It ran in a process of its own, so the project and the window are unharmed; nothing was placed."));
     } else if (!m_refusedLocalized.isEmpty()) {
         fail(i18nc("@info %1 is the fitter's own sentence", "The fit was not made. The fitter says: %1", m_refusedLocalized), m_refusedLocalized);

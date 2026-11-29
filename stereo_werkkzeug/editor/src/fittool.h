@@ -72,6 +72,7 @@ public:
     QPlainTextEdit *notes() const { return m_notes; }
     QString notesText() const;
     const QJsonArray &notesCatalogue() const { return m_notesCatalogue; }
+    const QJsonObject &partnerRefusalCatalogue() const { return m_partnerRefusalCatalogue; }
     QLabel *stateLabel() const { return m_state; }
     PictureView *pictureView() const { return m_pictureView; }
     PictureView *procedureView() const { return m_procedureView; }
@@ -137,6 +138,7 @@ private:
     QList<QImage> m_shownTargets; // the squares of the last finished fit, for the comparison
     int m_noteCount = 0;
     QJsonArray m_notesCatalogue;
+    QJsonObject m_partnerRefusalCatalogue;
     double m_fitSeconds = 0;
     int m_memoryMb = 256;
     double m_seconds = 30;
