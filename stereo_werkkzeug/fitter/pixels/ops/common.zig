@@ -30,20 +30,30 @@ pub const Canvas = struct {
     wp: f32 = 0,
     wcx: f32 = 0.5,
     wcy: f32 = 0.5,
+    /// such a tile's procedure is drawn from the picture's own places: the window (wx, wy, ws) is then the picture's,
+    /// and a pixel at the picture's place X is at the procedure's place (X * ts + tbx) / tk (and Y the same with tby),
+    /// so the same place of the picture gives the same bits whatever window is drawn; 1, 0, 0, 1 leave every other
+    /// canvas's places as they were, bit for bit
+    ts: f32 = 1,
+    tbx: f32 = 0,
+    tby: f32 = 0,
+    tk: f32 = 1,
 
     pub fn inner(c: *const Canvas) f32 {
         return @floatFromInt(c.w - 2 * c.m);
     }
     /// the size of one pixel in parts of the picture
     pub fn px(c: *const Canvas) f32 {
-        return c.ws / c.inner();
+        return c.ws / c.inner() * c.ts / c.tk;
     }
     pub fn u(c: *const Canvas, i: usize) f32 {
-        const p = c.wx + (@as(f32, @floatFromInt(i)) - @as(f32, @floatFromInt(c.m)) + 0.5) * c.px();
+        const x = c.wx + (@as(f32, @floatFromInt(i)) - @as(f32, @floatFromInt(c.m)) + 0.5) * (c.ws / c.inner());
+        const p = (x * c.ts + c.tbx) / c.tk;
         return if (c.wp > 0) wrapPlace(p, c.wcx, c.wp) else p;
     }
     pub fn v(c: *const Canvas, j: usize) f32 {
-        const p = c.wy + (@as(f32, @floatFromInt(j)) - @as(f32, @floatFromInt(c.m)) + 0.5) * c.px();
+        const y = c.wy + (@as(f32, @floatFromInt(j)) - @as(f32, @floatFromInt(c.m)) + 0.5) * (c.ws / c.inner());
+        const p = (y * c.ts + c.tby) / c.tk;
         return if (c.wp > 0) wrapPlace(p, c.wcy, c.wp) else p;
     }
 };

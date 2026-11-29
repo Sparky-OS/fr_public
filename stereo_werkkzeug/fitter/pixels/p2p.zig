@@ -610,6 +610,10 @@ pub fn draw(g: *const Graph, size: u32) ?*anyopaque {
                 h = mix(h, @as(u32, @bitCast(cv.wp)));
                 h = mix(h, @as(u32, @bitCast(cv.wcx)));
                 h = mix(h, @as(u32, @bitCast(cv.wcy)));
+                h = mix(h, @as(u32, @bitCast(cv.ts)));
+                h = mix(h, @as(u32, @bitCast(cv.tbx)));
+                h = mix(h, @as(u32, @bitCast(cv.tby)));
+                h = mix(h, @as(u32, @bitCast(cv.tk)));
             }
         }
         for (0..nk) |p| h = mix(h, w[p]);
@@ -6970,7 +6974,7 @@ fn drawQuad(g: *const Graph, side: usize, win: Win, maxoct: u32) ?*anyopaque {
     defer alloc.free(subs);
     // row 508 milestone 4: a Quad of version 2 draws each quarter's procedure with its overlap (grid.tileWindow)
     const ov = modern.quad.overlapOf(rt.w[0..wordsOf(&rt)]);
-    const pxs = modern.grid.tileWindow(win.x, win.y, win.s, 0, 0, 2, 2, 2.0, ov).s / @as(f32, @floatFromInt(side));
+    const pxs = modern.grid.tileWindow(win.x, win.y, win.s, 0, 0, 2, 2, 2.0, ov).pixel(@floatFromInt(side));
     var m: usize = 0;
     for (0..4) |q| {
         subs[q] = quadPart(g, q);
@@ -6997,7 +7001,7 @@ fn drawQuad(g: *const Graph, side: usize, win: Win, maxoct: u32) ?*anyopaque {
     };
     for (0..4) |q| {
         const tw = modern.grid.tileWindow(win.x, win.y, win.s, q % 2, q / 2, 2, 2, 2.0, ov);
-        modern.c.cv = .{ .w = cw, .h = cw, .m = m, .wx = tw.x, .wy = tw.y, .ws = tw.s, .maxoct = maxoct, .wp = tw.wrap, .wcx = tw.cx, .wcy = tw.cy };
+        modern.c.cv = .{ .w = cw, .h = cw, .m = m, .wx = tw.x, .wy = tw.y, .ws = tw.s, .maxoct = maxoct, .wp = tw.wrap, .wcx = tw.cx, .wcy = tw.cy, .ts = tw.ts, .tbx = tw.bx, .tby = tw.by, .tk = tw.k };
         const bm = draw(&subs[q], 0) orelse {
             say(fit_messages.draw_layer_failed ++ "\n", .{ "Quad", q + 1 });
             return null;
@@ -7062,7 +7066,7 @@ fn drawGrid(g: *const Graph, side: usize, win: Win, maxoct: u32) ?*anyopaque {
     defer alloc.free(subs);
     // row 508 milestone 4: a Grid of version 2 draws each tile's procedure with its overlap (grid.tileWindow)
     const ov = modern.grid.overlapOf(rt.w[0..wordsOf(&rt)]);
-    const pxs = modern.grid.tileWindow(win.x, win.y, win.s, 0, 0, cols, rows, sc, ov).s / @as(f32, @floatFromInt(side));
+    const pxs = modern.grid.tileWindow(win.x, win.y, win.s, 0, 0, cols, rows, sc, ov).pixel(@floatFromInt(side));
     var m: usize = 0;
     for (0..nt) |q| {
         subs[q] = quadPart(g, q);
@@ -7082,7 +7086,7 @@ fn drawGrid(g: *const Graph, side: usize, win: Win, maxoct: u32) ?*anyopaque {
     };
     for (0..nt) |q| {
         const tw = modern.grid.tileWindow(win.x, win.y, win.s, q % cols, q / cols, cols, rows, sc, ov);
-        modern.c.cv = .{ .w = cw, .h = cw, .m = m, .wx = tw.x, .wy = tw.y, .ws = tw.s, .maxoct = maxoct, .wp = tw.wrap, .wcx = tw.cx, .wcy = tw.cy };
+        modern.c.cv = .{ .w = cw, .h = cw, .m = m, .wx = tw.x, .wy = tw.y, .ws = tw.s, .maxoct = maxoct, .wp = tw.wrap, .wcx = tw.cx, .wcy = tw.cy, .ts = tw.ts, .tbx = tw.bx, .tby = tw.by, .tk = tw.k };
         const bm = draw(&subs[q], 0) orelse {
             say(fit_messages.draw_layer_failed ++ "\n", .{ "Grid", q + 1 });
             return null;
