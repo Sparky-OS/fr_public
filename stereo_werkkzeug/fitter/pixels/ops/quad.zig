@@ -71,7 +71,7 @@ pub fn side(t: f32) usize {
 
 pub fn draw(out: c.Pix, ins: []const c.Pix, w: []const u32) error{Refused}!void {
     const ver = try c.versionUpTo(name, w, version);
-    if (w.len < wordCount(ver)) return c.refuse("Quad version {d} holds {d} words, the graph gives {d}", .{ ver, wordCount(ver), w.len });
+    if (w.len < wordCount(ver)) return c.refuse("{s} version {d} holds {d} words, the graph gives {d}", .{ "Quad", ver, wordCount(ver), w.len });
     if (ver >= 2) _ = try c.flt(&params, w, 7);
     const seam = try c.int(&params, w, 1);
     const band = try c.flt(&params, w, 2);

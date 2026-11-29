@@ -7214,6 +7214,9 @@ msgstr "La version %2 de %1 est inconnue. Utilisez une version de 1 à %3."
 msgid "Grid: %1 by %2 tiles take %3 procedures, the graph gives %4"
 msgstr "Grid : %1 × %2 tuiles exigent %3 procédures, le graphe en fournit %4"
 
+msgid "%1 version %2 holds %3 words, the graph gives %4"
+msgstr "La version %2 de %1 compte %3 mots, le graphe en fournit %4"
+
 msgid "Ramp: place %1 is %2, outside 0..1"
 msgstr "Ramp : la position %1 vaut %2, hors de l’intervalle de 0 à 1"
 

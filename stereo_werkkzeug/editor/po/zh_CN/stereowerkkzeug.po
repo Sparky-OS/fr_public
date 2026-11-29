@@ -6693,6 +6693,9 @@ msgstr "不支持 %1 的版本 %2。请使用版本 1 至 %3。"
 msgid "Grid: %1 by %2 tiles take %3 procedures, the graph gives %4"
 msgstr "Grid：%1 × %2 个图块需要 %3 个过程，图中提供了 %4 个"
 
+msgid "%1 version %2 holds %3 words, the graph gives %4"
+msgstr "%1 的版本 %2 有 %3 个字，图中提供了 %4 个"
+
 msgid "Ramp: place %1 is %2, outside 0..1"
 msgstr "Ramp：位置 %1 的值为 %2，超出 0 至 1 的范围"
 

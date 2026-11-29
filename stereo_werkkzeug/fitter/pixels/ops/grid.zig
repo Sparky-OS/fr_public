@@ -145,7 +145,7 @@ pub fn centres(t: f32, n: usize, wv: *[4]f32) void {
 
 pub fn draw(out: c.Pix, ins: []const c.Pix, w: []const u32) error{Refused}!void {
     const ver = try c.versionUpTo(name, w, version);
-    if (w.len < wordCount(ver)) return c.refuse("Grid version {d} holds {d} words, the graph gives {d}", .{ ver, wordCount(ver), w.len });
+    if (w.len < wordCount(ver)) return c.refuse("{s} version {d} holds {d} words, the graph gives {d}", .{ "Grid", ver, wordCount(ver), w.len });
     if (ver >= 2) _ = try c.flt(&params, w, 21);
     const cols: usize = @intCast(try c.int(&params, w, 1));
     const rows: usize = @intCast(try c.int(&params, w, 2));

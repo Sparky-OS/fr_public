@@ -823,6 +823,7 @@
     {3609204469u, kli18n("  hollow %1, light at 0, %2: the joint's profile agrees %3 with the picture's")},
     {3610166565u, kli18n("mortar: the joints' colours spread %1 in the picture, %2 drawn (noise in the mortar from twice the drawn and 0.01 more)")},
     {3616496481u, kli18n("mix")},
+    {3617642152u, kli18n("%1 version %2 holds %3 words, the graph gives %4")},
     {3619473922u, kli18n("the fitter's answer, line %1: an operator line is NAME OPERATOR INPUTS WORDS")},
     {3621321132u, kli18n("operator %1 (Stack): a picture of %2 by %3 pixels does not fit the memory limit of %4 MB")},
     {3626537522u, kli18n("the eye width %1 is outside 8..16384")},

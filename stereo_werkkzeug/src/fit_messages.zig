@@ -495,6 +495,7 @@ pub const templates = [_][]const u8{
     "{s} version {d} is not known (this module draws version {d})",
     "{s} version {d} is not known (this module draws versions 1 to {d})",
     "Grid: {d} by {d} tiles take {d} procedures, the graph gives {d}",
+    "{s} version {d} holds {d} words, the graph gives {d}",
     "Ramp: place {d} is {d}, outside 0..1",
     "Ramp: place {d} ({d}) lies before place {d} ({d}); places must rise",
     "Scatter: an instance reaches {d} cells; at most 3 (size times aspect too large for the grid)",

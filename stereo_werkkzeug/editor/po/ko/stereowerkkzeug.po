@@ -6953,6 +6953,9 @@ msgstr "%1 버전 %2를 지원하지 않습니다. 버전 1~%3을 사용하세�
 msgid "Grid: %1 by %2 tiles take %3 procedures, the graph gives %4"
 msgstr "Grid: %1 × %2 타일에 프로시저 %3개가 필요하지만 그래프에는 %4개가 있습니다"
 
+msgid "%1 version %2 holds %3 words, the graph gives %4"
+msgstr "%1 버전 %2는 단어 %3개로 이루어지지만 그래프에는 %4개가 있습니다"
+
 msgid "Ramp: place %1 is %2, outside 0..1"
 msgstr "Ramp: 위치 %1의 값 %2는 0~1 범위를 벗어납니다"
 

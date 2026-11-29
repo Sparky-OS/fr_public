@@ -6370,6 +6370,9 @@ msgstr ""
 msgid "Grid: %1 by %2 tiles take %3 procedures, the graph gives %4"
 msgstr ""
 
+msgid "%1 version %2 holds %3 words, the graph gives %4"
+msgstr ""
+
 msgid "Ramp: place %1 is %2, outside 0..1"
 msgstr ""
 
