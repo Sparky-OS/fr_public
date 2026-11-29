@@ -6476,3 +6476,369 @@ msgstr "  Kachel %1,%2: Helligkeit %3, Sättigung %4. Prozedur des Gesamtbildes 
 
 msgid "tiles: %1 of %2 take a Tint of their own"
 msgstr "Kacheln: %1 von %2 erhalten einen eigenen Tint"
+
+msgid "joints at 1:1: not read for this layout (its joints are not straight lines between pieces)"
+msgstr "Fugen bei 1:1: für dieses Layout nicht gemessen, da die Fugen zwischen den Teilen nicht gerade verlaufen"
+
+msgid "joints at 1:1: no joint stands out of the faces across the drawn joint lines (depth %1 and %2); the scan's width kept"
+msgstr "Fugen bei 1:1: Quer zu den gezeichneten Fugenlinien hebt sich keine Fuge von den Flächen ab (Tiefe %1 und %2). Die zuerst gemessene Breite bleibt erhalten."
+
+msgid "joints at 1:1: %1 pixels wide at half depth, %2 at a quarter (horizontal %3, upright %4; centres moved %5 and %6 pixels); the joint %7 of a piece, the bevel %8 (the scan at 512 read %9 and %10)"
+msgstr "Fugen bei 1:1: %1 Pixel breit auf halber Tiefe und %2 auf einem Viertel (waagerecht %3, senkrecht %4, Mitten um %5 und %6 Pixel verschoben). Fuge %7 eines Teils, Fase %8 (Messung bei 512: %9 und %10)."
+
+msgid "joints at 1:1: their colour %1, the darkest line of the profile (%2 and %3 pixels from the drawn lines; asked for by eye, on=darkjoint)"
+msgstr "Fugen bei 1:1: Farbe %1 der dunkelsten Profillinie (%2 und %3 Pixel von den gezeichneten Linien, auf Sicht verlangt, on=darkjoint)"
+
+msgid "  hollow %1, light at 0, %2: the joint's profile agrees %3 with the picture's"
+msgstr "  Vertiefung %1, Licht bei 0, %2: Das Fugenprofil stimmt zu %3 mit dem Bild überein"
+
+msgid "joints at 1:1: flat (no hollow agrees 0.05 better than the flat joint: %1 against %2)"
+msgstr "Fugen bei 1:1: flach (keine Vertiefung passt um 0,05 besser als die flache Fuge: %1 gegenüber %2)"
+
+msgid "joints at 1:1: the hollow not read (joints under 6 pixels at full size, or no horizontal joint)"
+msgstr "Fugen bei 1:1: Vertiefung nicht gemessen (Fugen bei Originalgröße unter 6 Pixeln oder keine waagerechte Fuge)"
+
+msgid "framed tiles at 1:1: the inserts layout as a map of its parts agrees %1 with the picture"
+msgstr "Eingefasste Kacheln bei 1:1: Die Anordnung der Einsätze als Karte ihrer Teile stimmt zu %1 mit dem Bild überein"
+
+msgid "  framed, a central square %1 of the tile: %2"
+msgstr "  Rahmen mit Mittelquadrat von %1 der Kachel: %2"
+
+msgid "framed tiles at 1:1: chosen, a central square %1 of the tile and four trapezoids around it (they agree %2, the inserts layout %3)"
+msgstr "Eingefasste Kacheln bei 1:1: Mittleres Quadrat von %1 der Kachel mit vier Trapezen rundherum gewählt (Übereinstimmung %2, Anordnung mit Einsätzen %3)"
+
+msgid "framed tiles at 1:1: not chosen (none agrees 0.005 better than the inserts layout)"
+msgstr "Eingefasste Kacheln bei 1:1: nicht gewählt (keine passt um 0,005 besser als die Anordnung mit Einsätzen)"
+
+msgid "joints at 1:1: a hollow asked for by eye (on=hollow; Daniel: \"mortar usually has a \"u\" shape to it in a depression\"): %1, the one whose profile agrees best (%2, flat %3), with a light at 0, %4 unless one is read on the relief"
+msgstr "Fugen bei 1:1: Vertiefung verlangt (on=hollow, Daniel: Mörtel in einer Vertiefung ist meist U-förmig). %1 hat das passendste Profil (Übereinstimmung %2, flach %3), mit Licht bei 0, %4, falls auf dem Relief keines gemessen wird."
+
+msgid "joints at 1:1: a hollow %1 (a u in a depression; with a light at 0, %2 it agrees %3, flat %4; the light itself is read later on the whole relief)"
+msgstr "Fugen bei 1:1: U-förmige Vertiefung %1 (mit Licht bei 0, %2 Übereinstimmung %3, flach %4). Das Licht wird danach am ganzen Relief gemessen."
+
+msgid "framed tiles at 1:1: asked for by eye (Daniel: \"one tiny centralized square with surrounding trapezoids\"); the central square's size read"
+msgstr "Eingefasste Kacheln bei 1:1: auf Sicht verlangt (Daniel: ein kleines mittiges Quadrat, umgeben von Trapezen). Größe des mittleren Quadrats gemessen."
+
+msgid "joints at 1:1: the inserts %1 of a piece across (their visible side kept as the scan read it)"
+msgstr "Fugen bei 1:1: Einsätze %1 eines Teils breit (sichtbare Seite wie zuerst gemessen)"
+
+msgid "joints at 1:1: the corners rounded %1 of a piece (no more than twice the joint)"
+msgstr "Fugen bei 1:1: Ecken um %1 eines Teils gerundet (höchstens die doppelte Fugenbreite)"
+
+msgid "joints at 1:1: the layout's warp %1 of the picture is wider than a quarter of the joint; %2 now"
+msgstr "Fugen bei 1:1: Die Layoutverzerrung (%1 des Bildes) überschreitet ein Viertel der Fuge. Auf %2 reduziert."
+
+msgid "joints at 1:1: the pieces' jitter %1 of a piece is wider than a quarter of the joint; %2 now"
+msgstr "Fugen bei 1:1: Die Zufallsverschiebung (%1 eines Teils) überschreitet ein Viertel der Fuge. Auf %2 reduziert."
+
+msgid "joints at 1:1: under 3 pixels: their edges filtered over the pixel they fall in (Tiles version 4)"
+msgstr "Fugen bei 1:1: Unter 3 Pixeln werden die Kanten über den Pixel gefiltert, in den sie fallen (Tiles Version 4)"
+
+msgid "hue: the coloured pixels' main hue %1 degrees (HSV: red 0, yellow 60, green 120)"
+msgstr "Farbton: Hauptfarbton der farbigen Pixel %1° (HSV: Rot 0, Gelb 60, Grün 120)"
+
+msgid "joints at 1:1: their colour %1 (the picture's mean in their core, %2 pixels, %3)"
+msgstr "Fugen bei 1:1: Farbe %1 (Bildmittelwert im Fugenkern, %2 Pixel, %3)"
+
+msgid "framed tiles at 1:1: the joints %1 than the faces in the map (%2)"
+msgstr "Eingefasste Kacheln bei 1:1: In der Karte sind die Fugen %1 als die Flächen (%2)"
+
+msgid "hue: %1 pixels %2 of the picture (laid from 0.005): none"
+msgstr "Farbton: %1 gefärbte Pixel machen %2 des Bildes aus (Schwelle 0,005). Keine Schicht."
+
+msgid "hue: %1 pixels %2 of the picture, mean %3, patches about %4 pixels across (%5 cells, warp %6): laid where its noise is above %7 to %8"
+msgstr "Farbton: %1 gefärbte Pixel machen %2 des Bildes aus, Farbmittelwert %3. Flecken etwa %4 Pixel breit (%5 Zellen, Verzerrung %6). Rauschschwellen %7 und %8."
+
+msgid "  bevel %1 of a piece: the picture brightens %2 across, %3 down with its slopes (fit share %4)"
+msgstr "  Fase %1 eines Teils: Das Bild wird mit der Neigung um %2 quer und %3 abwärts heller (erklärter Anteil %4)"
+
+msgid "bevel: asked for by eye (%1); %2 of a piece, where the picture's light agrees best with the slopes (fit share %3; it was %4)"
+msgstr "Fase: auf Sicht verlangt (%1), %2 eines Teils, wo das Licht am besten zu den Neigungen im Bild passt (erklärter Anteil %3, zuvor %4)"
+
+msgid "light: under the reading's threshold (fit share %1, laid from 0.010), laid because the eye asked for the bevel"
+msgstr "Licht: unter der Messschwelle (erklärter Anteil %1, Schwelle 0,010). Wegen der angeforderten Fase eingesetzt."
+
+msgid "light: no direction read on the bevel; from the top left (-0.42, -0.42), said"
+msgstr "Licht: keine Richtung auf der Fase gemessen. Von links oben (-0,42, -0,42) beleuchtet."
+
+msgid "light: from %1, %2 (across, down; up 0.8), depth %3 (Shade version 2 reading the structure's own relief, on the widened bevel; no shadow)"
+msgstr "Licht: Richtung %1, %2 (quer, abwärts, aufwärts 0,8), Tiefe %3. Shade Version 2 liest das eigene Relief der Struktur auf der verbreiterten Fase. Kein Schatten."
+
+msgid "  shadow %1 of the picture long, strength %2: detail differs %3"
+msgstr "  Schattenlänge %1 des Bildes, Stärke %2: Details weichen um %3 ab"
+
+msgid "light: from %1, %2 (across, down; up 0.8), depth %3, its cast shadow %4 of the picture long, strength %5 (Shade version 2, asked for by eye: on=shadow)"
+msgstr "Licht: Richtung %1, %2 (quer, abwärts, aufwärts 0,8), Tiefe %3. Schlagschatten %4 des Bildes lang, Stärke %5 (Shade Version 2, auf Sicht verlangt, on=shadow)."
+
+msgid "structure: the whole picture's (%1), %2 by %3 pieces here (the tile at column %4, row %5 of %6 by %7), phase %8, %9"
+msgstr "Struktur des Gesamtbildes (%1): hier %2 × %3 Teile (Kachel in Spalte %4, Zeile %5 von %6 × %7), Phase %8, %9"
+
+msgid "structure: the joints' colour %1, the whole's"
+msgstr "Struktur: Fugenfarbe %1 aus dem Gesamtbild"
+
+msgid "both directions"
+msgstr "beide Richtungen"
+
+msgid "the horizontal joints, whose place was read"
+msgstr "waagerechte Fugen mit gemessener Lage"
+
+msgid "the upright joints, whose place was read"
+msgstr "senkrechte Fugen mit gemessener Lage"
+
+msgid "lighter"
+msgstr "heller"
+
+msgid "darker"
+msgstr "dunkler"
+
+msgid "framed asked for by eye: on=framed"
+msgstr "Rahmen auf Sicht verlangt: on=framed"
+
+msgid "framed chosen only where it agrees better"
+msgstr "Rahmen nur bei besserer Übereinstimmung gewählt"
+
+msgid "warmer"
+msgstr "wärmer"
+
+msgid "cooler"
+msgstr "kühler"
+
+msgid "%1 version %2: %3 values given, %4 needed"
+msgstr "%1 Version %2: %3 Werte angegeben, %4 erforderlich"
+
+msgid "a Ramp has too few pixels to read its colours from (%1 drawn, %2 in the picture)"
+msgstr "Zu wenige Pixel zum Lesen der Farben für Ramp (%1 gezeichnet, %2 im Bild)"
+
+msgid "struct=%1: the procedure holds no Tiles"
+msgstr "struct=%1: Die Prozedur enthält kein Tiles"
+
+msgid "struct=%1: %2 by %3 pieces do not divide by the tile's scale %4"
+msgstr "struct=%1: %2 × %3 Teile lassen sich nicht durch die Kachelskalierung %4 teilen"
+
+msgid "close up: the picture is %1 pixels; the close-up readings need 1024 or more, so none is read"
+msgstr "Nahaufnahme: Das Bild hat %1 Pixel, die Messungen brauchen mindestens 1024. Keine Messung."
+
+msgid "close up: C, the central half at %1 pixels (%2), and H, the whole at %3 pixels"
+msgstr "Nahaufnahme: C ist die mittlere Hälfte mit %1 Pixeln (%2), H das ganze Bild mit %3 Pixeln"
+
+msgid "close up: a figure on a ground; the marks are not read (the motif's edges would count)"
+msgstr "Nahaufnahme: Figur auf Hintergrund. Spuren werden ausgelassen, da die Motivkanten mitzählen würden."
+
+msgid "close up: %1 s"
+msgstr "Nahaufnahme: %1 s"
+
+msgid "grain: left off by eye (off=grain)"
+msgstr "Körnung: auf Sicht ausgelassen (off=grain)"
+
+msgid "grain: a figure on a ground; the ground's detail at 1:1 is %1, drawn %2 (grain from 1.4 times)"
+msgstr "Körnung: Figur auf Hintergrund. Hintergrunddetails bei 1:1 %1, gezeichnet %2 (Körnung ab dem 1,4-Fachen)."
+
+msgid "grain: none on the ground"
+msgstr "Körnung: keine auf dem Hintergrund"
+
+msgid "grain: at 1:1 the picture's 2, 4 and 8 pixel bands are %1, %2, %3 stronger (log variance) than the drawing's (grain is laid from 0.70)"
+msgstr "Körnung: Bei 1:1 übersteigt die log. Varianz der Bänder von 2, 4 und 8 Pixeln die Zeichnung um %1, %2 und %3 (Schwelle 0,70)"
+
+msgid "grain: none"
+msgstr "Körnung: keine"
+
+msgid "  the surface's noise %1 octave(s) finer: bands %2 %3 %4 (the picture's %5 %6 %7), across against down %8 (the picture's %9)"
+msgstr "  Oberflächenrauschen %1 Oktaven feiner: Bänder %2 %3 %4 (Bild %5 %6 %7), quer zu abwärts %8 (Bild %9)"
+
+msgid "  grain %1, fall %2: bands %3 %4 %5 (the picture's %6 %7 %8)"
+msgstr "  Körnung %1, Abfall %2: Bänder %3 %4 %5 (Bild %6 %7 %8)"
+
+msgid "grain: the surface's own noise continued %1 octave(s) finer (it matches the picture's bands and grain better than a grain of its own: %2 against %3)"
+msgstr "Körnung: Oberflächenrauschen um %1 feinere Oktaven fortgeführt. Passt besser zu Bildbändern und Körnung als separate Körnung (%2 gegenüber %3)."
+
+msgid "grain: a Noise of 128 cells, 4 octaves, each %1 of the last, laid at a strength of %2 into the field before its Ramp (grainat=field; the Ramp read again on the whole)"
+msgstr "Körnung: Noise mit 128 Zellen und 4 Oktaven, jeweils %1 der vorherigen, mit Stärke %2 ins Feld vor Ramp gelegt (grainat=field, Ramp auf dem Gesamtbild neu gemessen)"
+
+msgid "grain: a Noise of 128 cells, 4 octaves, each %1 of the last, laid at a strength of %2 over the surface's colours (Layer, detail)"
+msgstr "Körnung: Noise mit 128 Zellen und 4 Oktaven, jeweils %1 der vorherigen, mit Stärke %2 über die Oberflächenfarben gelegt (Layer, Details)"
+
+msgid "1:1"
+msgstr "1:1"
+
+msgid "reduced"
+msgstr "verkleinert"
+
+msgid "%1: left off by eye (off=%2)"
+msgstr "%1: auf Sicht ausgelassen (off=%2)"
+
+msgid "chips"
+msgstr "Absplitterungen"
+
+msgid "mortar"
+msgstr "Mörtel"
+
+msgid "patches"
+msgstr "Flecken"
+
+msgid "spots"
+msgstr "Sprenkel"
+
+msgid "furrows"
+msgstr "Rillen"
+
+msgid "knots"
+msgstr "Astlöcher"
+
+msgid "stones"
+msgstr "Steine"
+
+msgid "pits"
+msgstr "Vertiefungen"
+
+msgid "  chip %1 of %2 cells: the joints' outline %3 per pixel inside (the picture's %4)"
+msgstr "  Absplitterung %1 bei %2 Zellen: Fugenumriss %3 pro Innenpixel (Bild %4)"
+
+msgid "chips: none (the picture's joints are not more ragged than drawn: %1 against %2; chips from 1.2 times)"
+msgstr "Absplitterungen: keine. Die Bildfugen sind nicht unregelmäßiger als gezeichnet (%1 gegenüber %2, Schwelle 1,2-fach)."
+
+msgid "chips: %1 of a piece's side, %2 noise cells across"
+msgstr "Absplitterungen: %1 einer Teilseite, %2 Rauschzellen quer"
+
+msgid "grain: the finest grains only, asked for by eye (on=finegrain): 1024 and 2048 cells"
+msgstr "Körnung: auf Sicht nur die feinste Körnung, 1024 und 2048 Zellen (on=finegrain)"
+
+msgid "  grain %1 of %2 cells, stain %3: the faces' detail %4 %5 %6 (the picture's %7 %8 %9)%10"
+msgstr "  Körnung %1 mit %2 Zellen, Verfärbung %3: Flächendetails %4 %5 %6 (Bild %7 %8 %9)%10"
+
+msgid "grain: none in the faces (the picture's faces %1, drawn %2)"
+msgstr "Körnung: keine auf den Flächen (Bild %1, Zeichnung %2)"
+
+msgid "grain: each piece's own grain %1 of %2 cells and stain %3 (Tiles version 2)"
+msgstr "Körnung: eigene Körnung %1 mit %2 Zellen und Verfärbung %3 je Teil (Tiles Version 2)"
+
+msgid "mortar: the joints hold %1 of the picture at 1:1, their colour %2 from the faces' (the faces spread %3; a mortar of its own from 0.03 of the picture and half a spread apart)"
+msgstr "Mörtel: Fugen nehmen bei 1:1 %1 des Bildes ein, Farbabweichung von Flächen %2 (Flächenstreuung %3). Eigener Mörtel ab 0,03 Bildanteil und einer halben Streuung Abstand."
+
+msgid "mortar: the joints' colours spread %1 in the picture, %2 drawn (noise in the mortar from twice the drawn and 0.01 more)"
+msgstr "Mörtel: Streuung der Fugenfarben im Bild %1, gezeichnet %2. Mörtelrauschen ab dem Doppelten des gezeichneten Werts plus 0,01."
+
+msgid "  mortar colours %1: the joints spread %2 along their own colour axis, the middle half's spread (the picture's %3)"
+msgstr "  Mörtelfarben %1: Streuung der mittleren Hälfte der Fugen entlang der eigenen Farbachse %2 (Bild %3)"
+
+msgid "mortar: its own colours (a Ramp along the joints' colour axis %1 %2 %3) laid %4 into the joints"
+msgstr "Mörtel: eigene Farben (Ramp entlang der Fugenfarbachse %1 %2 %3), mit Stärke %4 in die Fugen gelegt"
+
+msgid "  mortar noise %1: the joints spread %2 (the picture's %3)"
+msgstr "  Mörtelrauschen %1: Fugenstreuung %2 (Bild %3)"
+
+msgid "mortar: a Noise of 96 cells laid %1 into the joints (Layer version 2, the joints as a falling mask)"
+msgstr "Mörtel: Noise mit 96 Zellen und Stärke %1 in den Fugen (Layer Version 2, Fugen als abfallende Maske)"
+
+msgid "mortar: its colours as drawn"
+msgstr "Mörtel: Farben der Zeichnung bleiben erhalten"
+
+msgid ": raises a band above the picture's, not taken"
+msgstr ": verworfen, da ein Band den Bildwert überschreitet"
+
+msgid "mortar specks: %1 light marks of about %2 pixels in the joints at 1:1 (specks: 6 or more, 10 pixels or more each)"
+msgstr "Mörtelsprenkel: %1 helle Spuren von etwa %2 Pixeln in den Fugen bei 1:1 (mindestens 6 Stück mit je mindestens 10 Pixeln)"
+
+msgid "mortar specks: Scatter version 2, %1 cells across, light, laid in the joints only"
+msgstr "Mörtelsprenkel: Scatter Version 2, %1 Zellen quer, hell, nur in den Fugen"
+
+msgid "patches: milestone 2b's second material is laid already"
+msgstr "Flecken: Das zweite Material aus Meilenstein 2b ist bereits aufgetragen"
+
+msgid "patches: colours leaning one way (%1): %2 of the whole, in patches about %3 pixels across at %4"
+msgstr "Flecken: Farben in eine Richtung verschoben (%1) in %2 des Bildes, etwa %3 Pixel breit bei %4"
+
+msgid "  patches warped %1: edge %2 per pixel inside (the picture's %3)"
+msgstr "  Fleckenverzerrung %1: Kante %2 pro Innenpixel (Bild %3)"
+
+msgid "patches: a second colour %1 (%2 of the whole) in ragged patches of %3 cells (warp %4), laid where the noise is above %5 to %6"
+msgstr "Flecken: Zweitfarbe %1 in %2 des Bildes, unregelmäßige Flecken mit %3 Zellen (Verzerrung %4), Rauschschwellen %5 und %6"
+
+msgid "wet: over blocks of %1 pixels the brightness and the detail agree %2 (dark and smooth patches from 0.50)"
+msgstr "Nässe: In Blöcken von %1 Pixeln stimmen Helligkeit und Detail zu %2 überein (dunkle glatte Flecken ab 0,50)"
+
+msgid "wet: %1 of the whole in dark smooth patches of %2 cells, the surface multiplied there by %3 %4 %5"
+msgstr "Nässe: Dunkle glatte Flecken mit %2 Zellen in %1 des Bildes. Die Fläche dort mit %3 %4 %5 multipliziert."
+
+msgid "spots: the second colour is laid as patches already"
+msgstr "Sprenkel: Die zweite Farbe ist bereits als Flecken aufgetragen"
+
+msgid "spots: the darkest fifth of the whole at %1, its granules joined, lies %2 in %3 compact marks of about %4 pixels, gathered %5, %6 spreads darker than the rest (spots: 0.45 in 30 or more, 5 pixels, 2.2 spreads)"
+msgstr "Sprenkel: Dunkelstes Fünftel des Bildes bei %1 mit verbundenen Körnern, Anteil %2 in %3 kompakten Spuren von etwa %4 Pixeln. Bündelung %5, um %6 Streuungen dunkler (Schwelle 0,45 in mindestens 30 Spuren, 5 Pixel, 2,2 Streuungen)."
+
+msgid "spots: asked for by eye (on=spots) below the reading's thresholds; every value below is still read from the pixels"
+msgstr "Sprenkel: unter den Messschwellen auf Sicht verlangt (on=spots). Alle folgenden Werte stammen aus den Pixeln."
+
+msgid "spots: milestone 2b's second material (a Layer through a noise) is taken out; the spots carry it"
+msgstr "Sprenkel: Zweites Material aus Meilenstein 2b (Layer durch Rauschen) herausgenommen. Die Sprenkel ersetzen es."
+
+msgid "spots: the surface's Ramp read again on the first material alone (%1 of the whole)"
+msgstr "Sprenkel: Ramp der Fläche nur auf dem ersten Material neu gemessen (%1 des Bildes)"
+
+msgid "spots: %1 cells across, size %2 of a cell, %3 times as long down, gathered %4; the spot %5, the stain %6"
+msgstr "Sprenkel: %1 Zellen quer, Größe %2 einer Zelle, abwärts %3-mal so lang, Bündelung %4. Sprenkelfarbe %5, Verfärbung %6."
+
+msgid "halo: beside the spots %1 of the pixels are stained, far from them %2 (a halo from 1.5 times)"
+msgstr "Hof: %1 der Pixel neben den Sprenkeln verfärbt, fern davon %2 (Hof ab dem 1,5-Fachen)"
+
+msgid "halo: Wear grow over %1 of the picture in the stain's colour"
+msgstr "Hof: Wear breitet sich über %1 des Bildes in der Farbe der Verfärbung aus"
+
+msgid "drips: at 1:1 the darkest fifth stays alike %1 pixels down, %2 across (runs from 1.3 times)"
+msgstr "Laufspuren: Bei 1:1 bleibt das dunkelste Fünftel %1 Pixel abwärts und %2 quer ähnlich (Spuren ab dem 1,3-Fachen)"
+
+msgid "drips: Wear drips %1 of the picture long from the spots"
+msgstr "Laufspuren: Wear erzeugt von den Sprenkeln aus Spuren mit Länge %1 des Bildes"
+
+msgid "  spots softness %1, laid %2: edges %3, contrast %4 (the picture's %5, %6)"
+msgstr "  Weichheit der Sprenkel %1, Auftrag %2: Kanten %3, Kontrast %4 (Bild %5, %6)"
+
+msgid "spots: softness %1, laid %2 (read: the darkest fifth's edges and contrast)"
+msgstr "Sprenkel: Weichheit %1, Auftrag %2 (Kanten und Kontrast des dunkelsten Fünftels)"
+
+msgid "furrows: at 1:1 the dark lines run %1 pixels down and %2 across (%3 times longer one way; drawn %4), %5 of them across a row (furrows from 1.5 times, and 1.2 times the drawn)"
+msgstr "Rillen: Bei 1:1 dunkle Linien %1 Pixel abwärts und %2 quer (%3-mal länger in einer Richtung, Zeichnung %4), %5 Linien pro Reihe (Schwellen 1,5-fach und 1,2-fach der Zeichnung)"
+
+msgid "furrows: none"
+msgstr "Rillen: keine"
+
+msgid "  furrow width %1: %2 of the picture in dark lines, runs %3 pixels long (the picture's %4, %5)"
+msgstr "  Rillenbreite %1: %2 des Bildes in dunklen Linien, Länge %3 Pixel (Bild %4, %5)"
+
+msgid "furrows: Cells version 2 cracks, %1 across by %2 down, width %3 wandering 0.8, darkened to the picture's darkest"
+msgstr "Rillen: Risse mit Cells Version 2, %1 quer und %2 abwärts, Breite %3, Schlängelung 0,8. Bis zum dunkelsten Bildwert abgedunkelt."
+
+msgid "knots: the dark marks are the spots already"
+msgstr "Astlöcher: Die dunklen Spuren sind bereits als Sprenkel erfasst"
+
+msgid "knots: %1 large dark compact marks of about %2 pixels in the whole at %3 (knots: 3 to 40, of 300 pixels or more each)"
+msgstr "Astlöcher: %1 große dunkle kompakte Spuren von etwa %2 Pixeln im Gesamtbild bei %3 (3 bis 40, je mindestens 300 Pixel)"
+
+msgid "knots: Scatter version 2, %1 cells across at a density of 0.3, rough dark ellipses %2 times as long down"
+msgstr "Astlöcher: Scatter Version 2, %1 Zellen quer bei Dichte 0,3, unregelmäßige dunkle Ellipsen %2-mal so lang abwärts"
+
+msgid "  light on them: none read (the sides differ by %1)"
+msgstr "  Licht auf den Spuren: keines erkannt (Seiten unterscheiden sich um %1)"
+
+msgid "  light depth %1: the drawn marks' sides differ by %2 (the picture's %3)"
+msgstr "  Lichttiefe %1: Die Seiten gezeichneter Spuren unterscheiden sich um %2 (Bild %3)"
+
+msgid "  light on them: from %1, %2, depth %3 (Shade)"
+msgstr "  Licht auf den Spuren: Richtung %1, %2, Tiefe %3 (Shade)"
+
+msgid "stones: the lightest fifth of the whole at %1, joined, lies %2 in %3 compact marks of about %4 pixels, %5 spreads lighter than the rest (stones: 0.45 in 8 or more, 5 pixels, 2.2 spreads)"
+msgstr "Steine: Verbundenes hellstes Fünftel des Bildes bei %1, Anteil %2 in %3 kompakten Spuren von etwa %4 Pixeln, um %5 Streuungen heller (Schwelle 0,45 in mindestens 8 Spuren, 5 Pixel, 2,2 Streuungen)."
+
+msgid "stones: Scatter version 2, %1 cells across, rough light raised discs in %2"
+msgstr "Steine: Scatter Version 2, %1 Zellen quer, raue helle erhabene Scheiben in Farbe %2"
+
+msgid "pits: in the whole at %1 %2 dark compact marks of about %3 pixels, drawn %4 (pits: 3 or more, of 40 pixels or more each, twice the drawn)"
+msgstr "Vertiefungen: Im Gesamtbild bei %1 sind %2 dunkle kompakte Spuren von etwa %3 Pixeln, gezeichnet %4 (mindestens 3 mit je 40 Pixeln oder mehr und doppelt so viele wie gezeichnet)"
+
+msgid "pits: Scatter version 2, %1 cells across, rough sunk discs"
+msgstr "Vertiefungen: Scatter Version 2, %1 Zellen quer, raue versenkte Scheiben"
+
+msgid "  light on them: not laid on a structure whose joints were read at 1:1 (the pieces' narrow edges went black)"
+msgstr "  Licht auf den Spuren: bei einer Struktur mit bei 1:1 gemessenen Fugen ausgelassen (schmale Teilkanten wurden schwarz)"
+
+msgid "close up: the faces' Ramp does not follow the structure"
+msgstr "Nahaufnahme: Der Ramp der Flächen folgt nicht auf die Struktur"

@@ -6384,3 +6384,369 @@ msgstr "  タイル %1、%2: 明るさ %3、彩度 %4。全体の手順をその
 
 msgid "tiles: %1 of %2 take a Tint of their own"
 msgstr "タイル: %2 枚中 %1 枚に固有の Tint を適用"
+
+msgid "joints at 1:1: not read for this layout (its joints are not straight lines between pieces)"
+msgstr "等倍の目地: 部品間の目地が直線ではないため、この配置では測定しません"
+
+msgid "joints at 1:1: no joint stands out of the faces across the drawn joint lines (depth %1 and %2); the scan's width kept"
+msgstr "等倍の目地: 描画の目地を横切る断面で目地が表面から区別できません（深さ %1 と %2）。初回測定の幅を保持します。"
+
+msgid "joints at 1:1: %1 pixels wide at half depth, %2 at a quarter (horizontal %3, upright %4; centres moved %5 and %6 pixels); the joint %7 of a piece, the bevel %8 (the scan at 512 read %9 and %10)"
+msgstr "等倍の目地: 深さの半分で幅 %1 ピクセル、4 分の 1 で %2（横 %3、縦 %4、中心の移動 %5 と %6 ピクセル）。部品に対する目地の割合 %7、面取り %8（512 での測定値は %9 と %10）。"
+
+msgid "joints at 1:1: their colour %1, the darkest line of the profile (%2 and %3 pixels from the drawn lines; asked for by eye, on=darkjoint)"
+msgstr "等倍の目地: 輪郭の最も暗い線の色 %1（描画線から %2 と %3 ピクセル、目視指定、on=darkjoint）"
+
+msgid "  hollow %1, light at 0, %2: the joint's profile agrees %3 with the picture's"
+msgstr "  くぼみ %1、光の位置 0、%2: 目地の断面と画像の一致度 %3"
+
+msgid "joints at 1:1: flat (no hollow agrees 0.05 better than the flat joint: %1 against %2)"
+msgstr "等倍の目地: 平ら（平らな目地より一致度が 0.05 向上するくぼみがありません。%1 対 %2）"
+
+msgid "joints at 1:1: the hollow not read (joints under 6 pixels at full size, or no horizontal joint)"
+msgstr "等倍の目地: くぼみ未測定（原寸で目地が 6 ピクセル未満、または横方向の目地がない）"
+
+msgid "framed tiles at 1:1: the inserts layout as a map of its parts agrees %1 with the picture"
+msgstr "等倍の枠付きタイル: 部品マップとして描いた挿入部の配置と画像の一致度 %1"
+
+msgid "  framed, a central square %1 of the tile: %2"
+msgstr "  枠付き、中央の正方形はタイルの %1: %2"
+
+msgid "framed tiles at 1:1: chosen, a central square %1 of the tile and four trapezoids around it (they agree %2, the inserts layout %3)"
+msgstr "等倍の枠付きタイル: タイルの %1 の中央正方形と周囲の台形 4 個を採用（一致度 %2、挿入部の配置は %3）"
+
+msgid "framed tiles at 1:1: not chosen (none agrees 0.005 better than the inserts layout)"
+msgstr "等倍の枠付きタイル: 不採用（挿入部の配置より一致度が 0.005 向上する配置がありません）"
+
+msgid "joints at 1:1: a hollow asked for by eye (on=hollow; Daniel: \"mortar usually has a \"u\" shape to it in a depression\"): %1, the one whose profile agrees best (%2, flat %3), with a light at 0, %4 unless one is read on the relief"
+msgstr "等倍の目地: くぼみを目視指定（on=hollow、Daniel: くぼんだモルタルは通常 U 字形）。最も一致する %1 を採用（一致度 %2、平坦時 %3）。レリーフから光を測定できなければ光の位置を 0、%4 に設定。"
+
+msgid "joints at 1:1: a hollow %1 (a u in a depression; with a light at 0, %2 it agrees %3, flat %4; the light itself is read later on the whole relief)"
+msgstr "等倍の目地: U 字形のくぼみ %1（光の位置 0、%2 で一致度 %3、平坦時は %4）。光は後でレリーフ全体から測定。"
+
+msgid "framed tiles at 1:1: asked for by eye (Daniel: \"one tiny centralized square with surrounding trapezoids\"); the central square's size read"
+msgstr "等倍の枠付きタイル: 目視指定（Daniel: 小さな中央正方形を台形が囲む）。中央正方形の大きさを測定。"
+
+msgid "joints at 1:1: the inserts %1 of a piece across (their visible side kept as the scan read it)"
+msgstr "等倍の目地: 挿入部の幅は部品の %1（見えている側は初回測定のまま）"
+
+msgid "joints at 1:1: the corners rounded %1 of a piece (no more than twice the joint)"
+msgstr "等倍の目地: 角を部品の %1 だけ丸めました（目地幅の 2 倍以下）"
+
+msgid "joints at 1:1: the layout's warp %1 of the picture is wider than a quarter of the joint; %2 now"
+msgstr "等倍の目地: 配置のゆがみ（画像の %1）が目地幅の 4 分の 1 を超えるため、%2 に縮小。"
+
+msgid "joints at 1:1: the pieces' jitter %1 of a piece is wider than a quarter of the joint; %2 now"
+msgstr "等倍の目地: 部品のランダムなずれ（部品の %1）が目地幅の 4 分の 1 を超えるため、%2 に縮小。"
+
+msgid "joints at 1:1: under 3 pixels: their edges filtered over the pixel they fall in (Tiles version 4)"
+msgstr "等倍の目地: 3 ピクセル未満では境界が入る画素でフィルタリング（Tiles バージョン 4）"
+
+msgid "hue: the coloured pixels' main hue %1 degrees (HSV: red 0, yellow 60, green 120)"
+msgstr "色相: 有彩色画素の主な色相 %1°（HSV: 赤 0、黄 60、緑 120）"
+
+msgid "joints at 1:1: their colour %1 (the picture's mean in their core, %2 pixels, %3)"
+msgstr "等倍の目地: 色 %1（目地中央の画像平均、%2 ピクセル、%3）"
+
+msgid "framed tiles at 1:1: the joints %1 than the faces in the map (%2)"
+msgstr "等倍の枠付きタイル: マップの目地は表面より %1（%2）"
+
+msgid "hue: %1 pixels %2 of the picture (laid from 0.005): none"
+msgstr "色相: %1 画素は画像の %2（しきい値 0.005）。レイヤーなし。"
+
+msgid "hue: %1 pixels %2 of the picture, mean %3, patches about %4 pixels across (%5 cells, warp %6): laid where its noise is above %7 to %8"
+msgstr "色相: %1 画素は画像の %2、平均色 %3。斑点の幅は約 %4 ピクセル（%5 セル、ゆがみ %6）。ノイズしきい値 %7 と %8。"
+
+msgid "  bevel %1 of a piece: the picture brightens %2 across, %3 down with its slopes (fit share %4)"
+msgstr "  部品の %1 の面取り: 傾きに伴う画像の明るさ変化は横 %2、縦 %3（当てはまりの割合 %4）"
+
+msgid "bevel: asked for by eye (%1); %2 of a piece, where the picture's light agrees best with the slopes (fit share %3; it was %4)"
+msgstr "面取り: 目視指定（%1）。画像の光が傾きと最も一致する部品の %2 を採用（当てはまりの割合 %3、変更前 %4）。"
+
+msgid "light: under the reading's threshold (fit share %1, laid from 0.010), laid because the eye asked for the bevel"
+msgstr "光: 測定しきい値未満（当てはまりの割合 %1、しきい値 0.010）。面取りが指定されたため適用。"
+
+msgid "light: no direction read on the bevel; from the top left (-0.42, -0.42), said"
+msgstr "光: 面取りから方向を測定できませんでした。左上（-0.42、-0.42）から照明。"
+
+msgid "light: from %1, %2 (across, down; up 0.8), depth %3 (Shade version 2 reading the structure's own relief, on the widened bevel; no shadow)"
+msgstr "光: 方向 %1、%2（横、下方向、高さ 0.8）、深さ %3。Shade バージョン 2 は広げた面取りで構造固有のレリーフを測定。影なし。"
+
+msgid "  shadow %1 of the picture long, strength %2: detail differs %3"
+msgstr "  影の長さは画像の %1、強さ %2: 細部の差 %3"
+
+msgid "light: from %1, %2 (across, down; up 0.8), depth %3, its cast shadow %4 of the picture long, strength %5 (Shade version 2, asked for by eye: on=shadow)"
+msgstr "光: 方向 %1、%2（横、下方向、高さ 0.8）、深さ %3。落ちる影の長さは画像の %4、強さ %5（Shade バージョン 2、目視指定、on=shadow）。"
+
+msgid "structure: the whole picture's (%1), %2 by %3 pieces here (the tile at column %4, row %5 of %6 by %7), phase %8, %9"
+msgstr "画像全体の構造（%1）: ここでは部品 %2 × %3 個（%6 × %7 枚のタイルの %4 列目、%5 行目）、位相 %8、%9"
+
+msgid "structure: the joints' colour %1, the whole's"
+msgstr "構造: 画像全体の目地の色 %1"
+
+msgid "both directions"
+msgstr "両方向"
+
+msgid "the horizontal joints, whose place was read"
+msgstr "位置を測定した横方向の目地"
+
+msgid "the upright joints, whose place was read"
+msgstr "位置を測定した縦方向の目地"
+
+msgid "lighter"
+msgstr "明るい"
+
+msgid "darker"
+msgstr "暗い"
+
+msgid "framed asked for by eye: on=framed"
+msgstr "枠は目視指定: on=framed"
+
+msgid "framed chosen only where it agrees better"
+msgstr "一致度が上がる場合だけ枠を採用"
+
+msgid "warmer"
+msgstr "暖色の"
+
+msgid "cooler"
+msgstr "寒色の"
+
+msgid "%1 version %2: %3 values given, %4 needed"
+msgstr "%1 バージョン %2: 値が %3 個指定されましたが、%4 個必要です"
+
+msgid "a Ramp has too few pixels to read its colours from (%1 drawn, %2 in the picture)"
+msgstr "Ramp の色を測定する画素が不足しています（描画 %1、画像 %2）"
+
+msgid "struct=%1: the procedure holds no Tiles"
+msgstr "struct=%1: 手順に Tiles がありません"
+
+msgid "struct=%1: %2 by %3 pieces do not divide by the tile's scale %4"
+msgstr "struct=%1: 部品の数 %2 × %3 はタイルの倍率 %4 で割り切れません"
+
+msgid "close up: the picture is %1 pixels; the close-up readings need 1024 or more, so none is read"
+msgstr "拡大測定: 画像は %1 ピクセルです。1024 ピクセル以上必要なため測定しません。"
+
+msgid "close up: C, the central half at %1 pixels (%2), and H, the whole at %3 pixels"
+msgstr "拡大測定: C は中央半分の %1 ピクセル（%2）、H は全体の %3 ピクセル"
+
+msgid "close up: a figure on a ground; the marks are not read (the motif's edges would count)"
+msgstr "拡大測定: 背景の上の図形。モチーフの縁を含めないよう模様を測定しません。"
+
+msgid "close up: %1 s"
+msgstr "拡大測定: %1 秒"
+
+msgid "grain: left off by eye (off=grain)"
+msgstr "粒状感: 目視指定で無効化（off=grain）"
+
+msgid "grain: a figure on a ground; the ground's detail at 1:1 is %1, drawn %2 (grain from 1.4 times)"
+msgstr "粒状感: 背景上の図形。等倍の背景の細部は画像 %1、描画 %2（1.4 倍以上で粒状感を追加）。"
+
+msgid "grain: none on the ground"
+msgstr "粒状感: 背景にはなし"
+
+msgid "grain: at 1:1 the picture's 2, 4 and 8 pixel bands are %1, %2, %3 stronger (log variance) than the drawing's (grain is laid from 0.70)"
+msgstr "粒状感: 等倍の 2、4、8 ピクセル帯の対数分散は描画より %1、%2、%3 高い（粒状感のしきい値 0.70）。"
+
+msgid "grain: none"
+msgstr "粒状感: なし"
+
+msgid "  the surface's noise %1 octave(s) finer: bands %2 %3 %4 (the picture's %5 %6 %7), across against down %8 (the picture's %9)"
+msgstr "  表面ノイズを %1 オクターブ細かく: 帯域 %2 %3 %4（画像 %5 %6 %7）、横と縦の比 %8（画像 %9）"
+
+msgid "  grain %1, fall %2: bands %3 %4 %5 (the picture's %6 %7 %8)"
+msgstr "  粒状感 %1、減衰 %2: 帯域 %3 %4 %5（画像 %6 %7 %8）"
+
+msgid "grain: the surface's own noise continued %1 octave(s) finer (it matches the picture's bands and grain better than a grain of its own: %2 against %3)"
+msgstr "粒状感: 表面ノイズを %1 オクターブ細かく延長。独立の粒状感より画像の帯域と粒状感に一致（%2 対 %3）。"
+
+msgid "grain: a Noise of 128 cells, 4 octaves, each %1 of the last, laid at a strength of %2 into the field before its Ramp (grainat=field; the Ramp read again on the whole)"
+msgstr "粒状感: Noise は 128 セル、4 オクターブ、各強さは前の %1。Ramp の前のフィールドに強さ %2 で重ねます（grainat=field、Ramp は全体で再測定）。"
+
+msgid "grain: a Noise of 128 cells, 4 octaves, each %1 of the last, laid at a strength of %2 over the surface's colours (Layer, detail)"
+msgstr "粒状感: Noise は 128 セル、4 オクターブ、各強さは前の %1。表面の色に強さ %2 で重ねます（Layer、細部）。"
+
+msgid "1:1"
+msgstr "1:1"
+
+msgid "reduced"
+msgstr "縮小"
+
+msgid "%1: left off by eye (off=%2)"
+msgstr "%1: 目視指定で無効化（off=%2）"
+
+msgid "chips"
+msgstr "縁の欠け"
+
+msgid "mortar"
+msgstr "目地材"
+
+msgid "patches"
+msgstr "斑点"
+
+msgid "spots"
+msgstr "小斑点"
+
+msgid "furrows"
+msgstr "溝"
+
+msgid "knots"
+msgstr "節"
+
+msgid "stones"
+msgstr "石"
+
+msgid "pits"
+msgstr "くぼみ"
+
+msgid "  chip %1 of %2 cells: the joints' outline %3 per pixel inside (the picture's %4)"
+msgstr "  欠け %1、%2 セル: 目地輪郭の内側画素あたりの値 %3（画像 %4）"
+
+msgid "chips: none (the picture's joints are not more ragged than drawn: %1 against %2; chips from 1.2 times)"
+msgstr "欠け: なし。画像の目地は描画の目地より粗くありません（%1 対 %2、しきい値 1.2 倍）。"
+
+msgid "chips: %1 of a piece's side, %2 noise cells across"
+msgstr "欠け: 部品の辺の %1、ノイズセルは横 %2 個"
+
+msgid "grain: the finest grains only, asked for by eye (on=finegrain): 1024 and 2048 cells"
+msgstr "粒状感: 目視指定で最も細かい粒子のみ、1024 と 2048 セル（on=finegrain）"
+
+msgid "  grain %1 of %2 cells, stain %3: the faces' detail %4 %5 %6 (the picture's %7 %8 %9)%10"
+msgstr "  粒状感 %1、%2 セル、染み %3: 表面の細部 %4 %5 %6（画像 %7 %8 %9）%10"
+
+msgid "grain: none in the faces (the picture's faces %1, drawn %2)"
+msgstr "粒状感: 表面にはなし（画像 %1、描画 %2）"
+
+msgid "grain: each piece's own grain %1 of %2 cells and stain %3 (Tiles version 2)"
+msgstr "粒状感: 部品ごとの粒状感 %1、%2 セル、染み %3（Tiles バージョン 2）"
+
+msgid "mortar: the joints hold %1 of the picture at 1:1, their colour %2 from the faces' (the faces spread %3; a mortar of its own from 0.03 of the picture and half a spread apart)"
+msgstr "目地材: 等倍で目地は画像の %1、表面との色差 %2（表面のばらつき %3）。画像の 0.03 以上かつばらつきの半分以上の差で別の目地材を使う。"
+
+msgid "mortar: the joints' colours spread %1 in the picture, %2 drawn (noise in the mortar from twice the drawn and 0.01 more)"
+msgstr "目地材: 目地の色のばらつきは画像 %1、描画 %2。描画の 2 倍に 0.01 を足した値以上でノイズを追加。"
+
+msgid "  mortar colours %1: the joints spread %2 along their own colour axis, the middle half's spread (the picture's %3)"
+msgstr "  目地材の色 %1: 目地の色軸に沿った中央半数のばらつき %2（画像 %3）"
+
+msgid "mortar: its own colours (a Ramp along the joints' colour axis %1 %2 %3) laid %4 into the joints"
+msgstr "目地材: 固有の色（目地の色軸 %1 %2 %3 に沿う Ramp）を強さ %4 で目地に重ねる"
+
+msgid "  mortar noise %1: the joints spread %2 (the picture's %3)"
+msgstr "  目地材のノイズ %1: 目地のばらつき %2（画像 %3）"
+
+msgid "mortar: a Noise of 96 cells laid %1 into the joints (Layer version 2, the joints as a falling mask)"
+msgstr "目地材: 96 セルの Noise を強さ %1 で目地に適用（Layer バージョン 2、目地を値が下がるマスクに使用）"
+
+msgid "mortar: its colours as drawn"
+msgstr "目地材: 描画の色を保持"
+
+msgid ": raises a band above the picture's, not taken"
+msgstr ": 帯域の値が画像を上回るため不採用"
+
+msgid "mortar specks: %1 light marks of about %2 pixels in the joints at 1:1 (specks: 6 or more, 10 pixels or more each)"
+msgstr "目地材の斑点: 等倍の目地に約 %2 ピクセルの明るい跡 %1 個（10 ピクセル以上の跡が 6 個以上）"
+
+msgid "mortar specks: Scatter version 2, %1 cells across, light, laid in the joints only"
+msgstr "目地材の斑点: Scatter バージョン 2、横 %1 セル、明るい斑点を目地だけに配置"
+
+msgid "patches: milestone 2b's second material is laid already"
+msgstr "斑点: マイルストーン2bの第2の素材は適用済み"
+
+msgid "patches: colours leaning one way (%1): %2 of the whole, in patches about %3 pixels across at %4"
+msgstr "斑点: 一方向（%1）に偏る色は全体の %2、%4 ピクセル時に斑点幅は約 %3 ピクセル"
+
+msgid "  patches warped %1: edge %2 per pixel inside (the picture's %3)"
+msgstr "  斑点のゆがみ %1: 内側の画素あたりの境界値 %2（画像 %3）"
+
+msgid "patches: a second colour %1 (%2 of the whole) in ragged patches of %3 cells (warp %4), laid where the noise is above %5 to %6"
+msgstr "斑点: 第2の色 %1 は全体の %2。不規則な斑点 %3 セル（ゆがみ %4）。ノイズしきい値 %5 と %6。"
+
+msgid "wet: over blocks of %1 pixels the brightness and the detail agree %2 (dark and smooth patches from 0.50)"
+msgstr "湿り: %1 ピクセルのブロックで明るさと細部の一致度 %2（0.50 以上で暗い滑らかな斑点）"
+
+msgid "wet: %1 of the whole in dark smooth patches of %2 cells, the surface multiplied there by %3 %4 %5"
+msgstr "湿り: 暗く滑らかな %2 セルの斑点が全体の %1。その部分の表面に %3 %4 %5 を乗算。"
+
+msgid "spots: the second colour is laid as patches already"
+msgstr "小斑点: 第2の色は斑点として適用済み"
+
+msgid "spots: the darkest fifth of the whole at %1, its granules joined, lies %2 in %3 compact marks of about %4 pixels, gathered %5, %6 spreads darker than the rest (spots: 0.45 in 30 or more, 5 pixels, 2.2 spreads)"
+msgstr "小斑点: %1 で全体の暗い方の 5 分の 1 の粒をつなぐと、%2 は約 %4 ピクセルのまとまった跡 %3 個に入ります。集まり %5、残りより %6 ばらつき分暗い（しきい値 0.45、30 個以上、5 ピクセル、ばらつき 2.2）。"
+
+msgid "spots: asked for by eye (on=spots) below the reading's thresholds; every value below is still read from the pixels"
+msgstr "小斑点: 測定しきい値未満ですが目視指定で追加（on=spots）。以下の値はすべて画素から測定。"
+
+msgid "spots: milestone 2b's second material (a Layer through a noise) is taken out; the spots carry it"
+msgstr "小斑点: マイルストーン2bの第2の素材（ノイズを通した Layer）を取り除き、小斑点に置き換えます。"
+
+msgid "spots: the surface's Ramp read again on the first material alone (%1 of the whole)"
+msgstr "小斑点: 第1の素材だけで表面の Ramp を再測定（全体の %1）"
+
+msgid "spots: %1 cells across, size %2 of a cell, %3 times as long down, gathered %4; the spot %5, the stain %6"
+msgstr "小斑点: 横 %1 セル、セルに対する大きさ %2、縦の長さは %3 倍、集まり %4。小斑点の色 %5、染みの色 %6。"
+
+msgid "halo: beside the spots %1 of the pixels are stained, far from them %2 (a halo from 1.5 times)"
+msgstr "縁取り: 小斑点の近くで染みがある画素の割合 %1、離れた所では %2（1.5 倍以上で縁取り）。"
+
+msgid "halo: Wear grow over %1 of the picture in the stain's colour"
+msgstr "縁取り: Wear を染みの色で画像の %1 に拡張"
+
+msgid "drips: at 1:1 the darkest fifth stays alike %1 pixels down, %2 across (runs from 1.3 times)"
+msgstr "垂れ跡: 等倍で暗い方の 5 分の 1 は縦 %1、横 %2 ピクセルにわたり類似（1.3 倍以上で流れ跡）。"
+
+msgid "drips: Wear drips %1 of the picture long from the spots"
+msgstr "垂れ跡: Wear で小斑点から画像の %1 の長さの跡を生成"
+
+msgid "  spots softness %1, laid %2: edges %3, contrast %4 (the picture's %5, %6)"
+msgstr "  小斑点のぼかし %1、適用量 %2: 境界 %3、コントラスト %4（画像 %5、%6）"
+
+msgid "spots: softness %1, laid %2 (read: the darkest fifth's edges and contrast)"
+msgstr "小斑点: ぼかし %1、適用量 %2（暗い方の 5 分の 1 の境界とコントラストから測定）。"
+
+msgid "furrows: at 1:1 the dark lines run %1 pixels down and %2 across (%3 times longer one way; drawn %4), %5 of them across a row (furrows from 1.5 times, and 1.2 times the drawn)"
+msgstr "溝: 等倍で暗線は縦 %1、横 %2 ピクセル（片方向に %3 倍長い、描画は %4）、1 行に %5 本（しきい値 1.5 倍、描画の 1.2 倍）。"
+
+msgid "furrows: none"
+msgstr "溝: なし"
+
+msgid "  furrow width %1: %2 of the picture in dark lines, runs %3 pixels long (the picture's %4, %5)"
+msgstr "  溝の幅 %1: 暗線は画像の %2、長さ %3 ピクセル（画像 %4、%5）"
+
+msgid "furrows: Cells version 2 cracks, %1 across by %2 down, width %3 wandering 0.8, darkened to the picture's darkest"
+msgstr "溝: Cells バージョン 2 のひびを横 %1、縦 %2、幅 %3、蛇行 0.8 で適用。画像内の最暗色まで暗くします。"
+
+msgid "knots: the dark marks are the spots already"
+msgstr "節: 暗い跡は小斑点として測定済み"
+
+msgid "knots: %1 large dark compact marks of about %2 pixels in the whole at %3 (knots: 3 to 40, of 300 pixels or more each)"
+msgstr "節: 全体を %3 で測定し、約 %2 ピクセルの大きく暗いまとまった跡 %1 個（3～40 個、それぞれ 300 ピクセル以上）。"
+
+msgid "knots: Scatter version 2, %1 cells across at a density of 0.3, rough dark ellipses %2 times as long down"
+msgstr "節: Scatter バージョン 2、横 %1 セル、密度 0.3、縦に %2 倍長い粗い暗色の楕円"
+
+msgid "  light on them: none read (the sides differ by %1)"
+msgstr "  跡の光: 検出されませんでした（側面間の差 %1）。"
+
+msgid "  light depth %1: the drawn marks' sides differ by %2 (the picture's %3)"
+msgstr "  光の深さ %1: 描画された跡の側面間の差 %2（画像 %3）"
+
+msgid "  light on them: from %1, %2, depth %3 (Shade)"
+msgstr "  跡の光: 方向 %1、%2、深さ %3（Shade）"
+
+msgid "stones: the lightest fifth of the whole at %1, joined, lies %2 in %3 compact marks of about %4 pixels, %5 spreads lighter than the rest (stones: 0.45 in 8 or more, 5 pixels, 2.2 spreads)"
+msgstr "石: %1 で全体の明るい方の 5 分の 1 をつなぐと、%2 は約 %4 ピクセルのまとまった跡 %3 個に入ります。残りより %5 ばらつき分明るい（しきい値 0.45、8 個以上、5 ピクセル、ばらつき 2.2）。"
+
+msgid "stones: Scatter version 2, %1 cells across, rough light raised discs in %2"
+msgstr "石: Scatter バージョン 2、横 %1 セル、色 %2 の明るく粗い隆起した円盤"
+
+msgid "pits: in the whole at %1 %2 dark compact marks of about %3 pixels, drawn %4 (pits: 3 or more, of 40 pixels or more each, twice the drawn)"
+msgstr "くぼみ: 全体を %1 で測定し、約 %3 ピクセルの暗いまとまった跡 %2 個、描画は %4 個（3 個以上、各 40 ピクセル以上、描画の 2 倍）。"
+
+msgid "pits: Scatter version 2, %1 cells across, rough sunk discs"
+msgstr "くぼみ: Scatter バージョン 2、横 %1 セル、粗いくぼんだ円盤"
+
+msgid "  light on them: not laid on a structure whose joints were read at 1:1 (the pieces' narrow edges went black)"
+msgstr "  跡の光: 目地を等倍で測定した構造には適用しません（部品の細い縁が黒くなったため）。"
+
+msgid "close up: the faces' Ramp does not follow the structure"
+msgstr "拡大測定: 表面の Ramp が構造の後にありません"

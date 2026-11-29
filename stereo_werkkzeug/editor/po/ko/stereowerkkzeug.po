@@ -6239,3 +6239,369 @@ msgstr "  타일 %1,%2: 밝기 %3, 채도 %4. 전체 절차를 그대로 사용.
 
 msgid "tiles: %1 of %2 take a Tint of their own"
 msgstr "타일: %2개 중 %1개에 개별 Tint 적용"
+
+msgid "joints at 1:1: not read for this layout (its joints are not straight lines between pieces)"
+msgstr "1:1 이음새: 조각 사이 이음새가 직선이 아니어서 이 배치에서는 측정하지 않음"
+
+msgid "joints at 1:1: no joint stands out of the faces across the drawn joint lines (depth %1 and %2); the scan's width kept"
+msgstr "1:1 이음새: 그려진 이음새의 단면에서 표면과 구분되는 이음새가 없음(깊이 %1 및 %2). 초기 측정 너비를 유지합니다."
+
+msgid "joints at 1:1: %1 pixels wide at half depth, %2 at a quarter (horizontal %3, upright %4; centres moved %5 and %6 pixels); the joint %7 of a piece, the bevel %8 (the scan at 512 read %9 and %10)"
+msgstr "1:1 이음새: 깊이 절반에서 너비 %1픽셀, 4분의 1에서 %2픽셀(가로 %3, 세로 %4, 중심 이동은 %5와 %6픽셀). 조각 대비 이음새 %7, 모따기 %8(512에서 측정한 값 %9와 %10)."
+
+msgid "joints at 1:1: their colour %1, the darkest line of the profile (%2 and %3 pixels from the drawn lines; asked for by eye, on=darkjoint)"
+msgstr "1:1 이음새: 단면에서 가장 어두운 선의 색상 %1(그려진 선에서 %2 및 %3픽셀, 육안 지정, on=darkjoint)"
+
+msgid "  hollow %1, light at 0, %2: the joint's profile agrees %3 with the picture's"
+msgstr "  오목부 %1, 조명 위치 0, %2: 이음새 단면과 이미지의 일치도 %3"
+
+msgid "joints at 1:1: flat (no hollow agrees 0.05 better than the flat joint: %1 against %2)"
+msgstr "1:1 이음새: 평평함(평평한 이음새보다 일치도가 0.05 이상 높아지는 오목부가 없음: %1 대 %2)"
+
+msgid "joints at 1:1: the hollow not read (joints under 6 pixels at full size, or no horizontal joint)"
+msgstr "1:1 이음새: 오목부를 측정하지 않음(원본에서 이음새가 6픽셀 미만이거나 가로 이음새 없음)"
+
+msgid "framed tiles at 1:1: the inserts layout as a map of its parts agrees %1 with the picture"
+msgstr "1:1 테두리 타일: 부품 지도로 만든 삽입부 배치와 이미지의 일치도 %1"
+
+msgid "  framed, a central square %1 of the tile: %2"
+msgstr "  테두리, 중앙 정사각형은 타일의 %1: %2"
+
+msgid "framed tiles at 1:1: chosen, a central square %1 of the tile and four trapezoids around it (they agree %2, the inserts layout %3)"
+msgstr "1:1 테두리 타일: 타일의 %1에 해당하는 중앙 정사각형과 그 둘레의 사다리꼴 4개 선택(일치도 %2, 삽입부 배치는 %3)"
+
+msgid "framed tiles at 1:1: not chosen (none agrees 0.005 better than the inserts layout)"
+msgstr "1:1 테두리 타일: 선택하지 않음(삽입부 배치보다 일치도가 0.005 이상 높은 경우가 없음)"
+
+msgid "joints at 1:1: a hollow asked for by eye (on=hollow; Daniel: \"mortar usually has a \"u\" shape to it in a depression\"): %1, the one whose profile agrees best (%2, flat %3), with a light at 0, %4 unless one is read on the relief"
+msgstr "1:1 이음새: 오목부를 육안 지정(on=hollow, Daniel: 움푹한 곳의 모르타르는 보통 U자 모양). 가장 일치하는 %1 선택(일치도 %2, 평평할 때 %3). 요철에서 조명을 측정하지 못하면 조명 위치는 0, %4."
+
+msgid "joints at 1:1: a hollow %1 (a u in a depression; with a light at 0, %2 it agrees %3, flat %4; the light itself is read later on the whole relief)"
+msgstr "1:1 이음새: U자 오목부 %1(조명 위치 0, %2에서 일치도 %3, 평평할 때 %4). 조명은 나중에 전체 요철에서 측정."
+
+msgid "framed tiles at 1:1: asked for by eye (Daniel: \"one tiny centralized square with surrounding trapezoids\"); the central square's size read"
+msgstr "1:1 테두리 타일: 육안 지정(Daniel: 작은 중앙 정사각형을 둘러싼 사다리꼴). 중앙 정사각형의 크기를 측정."
+
+msgid "joints at 1:1: the inserts %1 of a piece across (their visible side kept as the scan read it)"
+msgstr "1:1 이음새: 삽입부 너비는 조각의 %1(보이는 쪽은 초기 측정값 유지)"
+
+msgid "joints at 1:1: the corners rounded %1 of a piece (no more than twice the joint)"
+msgstr "1:1 이음새: 모서리를 조각의 %1만큼 둥글게 만듦(이음새 너비의 두 배 이하)"
+
+msgid "joints at 1:1: the layout's warp %1 of the picture is wider than a quarter of the joint; %2 now"
+msgstr "1:1 이음새: 배치 변형(이미지의 %1)이 이음새 너비의 4분의 1을 초과하여 %2로 줄임."
+
+msgid "joints at 1:1: the pieces' jitter %1 of a piece is wider than a quarter of the joint; %2 now"
+msgstr "1:1 이음새: 조각의 무작위 이동(조각의 %1)이 이음새 너비의 4분의 1을 초과하여 %2로 줄임."
+
+msgid "joints at 1:1: under 3 pixels: their edges filtered over the pixel they fall in (Tiles version 4)"
+msgstr "1:1 이음새: 3픽셀 미만이면 경계가 위치한 픽셀 안에서 필터링(Tiles 버전 4)"
+
+msgid "hue: the coloured pixels' main hue %1 degrees (HSV: red 0, yellow 60, green 120)"
+msgstr "색조: 유채색 픽셀의 주 색조 %1°(HSV: 빨강 0, 노랑 60, 초록 120)"
+
+msgid "joints at 1:1: their colour %1 (the picture's mean in their core, %2 pixels, %3)"
+msgstr "1:1 이음새: 색상 %1(이음새 중심의 이미지 평균, %2픽셀, %3)"
+
+msgid "framed tiles at 1:1: the joints %1 than the faces in the map (%2)"
+msgstr "1:1 테두리 타일: 지도에서 이음새는 표면보다 %1(%2)"
+
+msgid "hue: %1 pixels %2 of the picture (laid from 0.005): none"
+msgstr "색조: %1 픽셀은 이미지의 %2(임계값 0.005). 레이어 없음."
+
+msgid "hue: %1 pixels %2 of the picture, mean %3, patches about %4 pixels across (%5 cells, warp %6): laid where its noise is above %7 to %8"
+msgstr "색조: %1 픽셀은 이미지의 %2, 평균 색상 %3. 얼룩 너비는 약 %4픽셀(%5셀, 변형 %6). 노이즈 임계값 %7 및 %8."
+
+msgid "  bevel %1 of a piece: the picture brightens %2 across, %3 down with its slopes (fit share %4)"
+msgstr "  조각의 %1에 해당하는 모따기: 기울기에 따른 이미지 밝기 변화는 가로 %2, 세로 %3(맞춤 설명 비율 %4)"
+
+msgid "bevel: asked for by eye (%1); %2 of a piece, where the picture's light agrees best with the slopes (fit share %3; it was %4)"
+msgstr "모따기: 육안 지정(%1). 이미지 조명이 기울기와 가장 잘 맞는 조각의 %2 선택(맞춤 설명 비율 %3, 이전 %4)."
+
+msgid "light: under the reading's threshold (fit share %1, laid from 0.010), laid because the eye asked for the bevel"
+msgstr "빛: 측정 임계값 미만(맞춤 설명 비율 %1, 임계값 0.010). 모따기가 지정되어 적용."
+
+msgid "light: no direction read on the bevel; from the top left (-0.42, -0.42), said"
+msgstr "빛: 모따기에서 방향을 측정하지 못했습니다. 왼쪽 위(-0.42, -0.42)에서 조명을 적용합니다."
+
+msgid "light: from %1, %2 (across, down; up 0.8), depth %3 (Shade version 2 reading the structure's own relief, on the widened bevel; no shadow)"
+msgstr "빛: 방향 %1, %2(가로, 아래, 위 0.8), 깊이 %3. Shade 버전 2는 넓힌 모따기에서 구조 자체의 요철을 읽음. 그림자 없음."
+
+msgid "  shadow %1 of the picture long, strength %2: detail differs %3"
+msgstr "  그림자 길이는 이미지의 %1, 강도 %2: 세부 차이 %3"
+
+msgid "light: from %1, %2 (across, down; up 0.8), depth %3, its cast shadow %4 of the picture long, strength %5 (Shade version 2, asked for by eye: on=shadow)"
+msgstr "빛: 방향 %1, %2(가로, 아래, 위 0.8), 깊이 %3. 투영 그림자 길이는 이미지의 %4, 강도 %5(Shade 버전 2, 육안 지정, on=shadow)."
+
+msgid "structure: the whole picture's (%1), %2 by %3 pieces here (the tile at column %4, row %5 of %6 by %7), phase %8, %9"
+msgstr "전체 이미지의 구조(%1): 이곳에 조각 %2 × %3개(타일 %6 × %7개 중 %4열, %5행), 위상 %8, %9"
+
+msgid "structure: the joints' colour %1, the whole's"
+msgstr "구조: 전체 이미지의 이음새 색상 %1"
+
+msgid "both directions"
+msgstr "양방향"
+
+msgid "the horizontal joints, whose place was read"
+msgstr "위치를 측정한 가로 이음새"
+
+msgid "the upright joints, whose place was read"
+msgstr "위치를 측정한 세로 이음새"
+
+msgid "lighter"
+msgstr "밝음"
+
+msgid "darker"
+msgstr "어두움"
+
+msgid "framed asked for by eye: on=framed"
+msgstr "테두리를 육안으로 지정: on=framed"
+
+msgid "framed chosen only where it agrees better"
+msgstr "일치도가 더 높을 때만 테두리 선택"
+
+msgid "warmer"
+msgstr "더 따뜻한"
+
+msgid "cooler"
+msgstr "더 차가운"
+
+msgid "%1 version %2: %3 values given, %4 needed"
+msgstr "%1 버전 %2: 값 %3개가 지정되었지만 %4개가 필요합니다"
+
+msgid "a Ramp has too few pixels to read its colours from (%1 drawn, %2 in the picture)"
+msgstr "Ramp 색상을 측정할 픽셀이 너무 적습니다(그림 %1개, 이미지 %2개)"
+
+msgid "struct=%1: the procedure holds no Tiles"
+msgstr "struct=%1: 절차에 Tiles가 없습니다"
+
+msgid "struct=%1: %2 by %3 pieces do not divide by the tile's scale %4"
+msgstr "struct=%1: 조각 개수 %2 × %3을 타일 배율 %4로 나눌 수 없습니다"
+
+msgid "close up: the picture is %1 pixels; the close-up readings need 1024 or more, so none is read"
+msgstr "확대 측정: 이미지가 %1픽셀입니다. 1024픽셀 이상 필요하여 측정하지 않습니다."
+
+msgid "close up: C, the central half at %1 pixels (%2), and H, the whole at %3 pixels"
+msgstr "확대 측정: C는 %1픽셀의 중앙 절반(%2), H는 %3픽셀의 전체 이미지"
+
+msgid "close up: a figure on a ground; the marks are not read (the motif's edges would count)"
+msgstr "확대 측정: 바탕 위 도형. 모티프의 가장자리가 포함되므로 자국은 측정하지 않음."
+
+msgid "close up: %1 s"
+msgstr "확대 측정: %1초"
+
+msgid "grain: left off by eye (off=grain)"
+msgstr "입자감: 육안 지정으로 제외함(off=grain)"
+
+msgid "grain: a figure on a ground; the ground's detail at 1:1 is %1, drawn %2 (grain from 1.4 times)"
+msgstr "입자감: 바탕 위 도형. 1:1 바탕 세부 값은 이미지 %1, 그림 %2(1.4배 이상에서 입자 추가)."
+
+msgid "grain: none on the ground"
+msgstr "입자감: 바탕에는 없음"
+
+msgid "grain: at 1:1 the picture's 2, 4 and 8 pixel bands are %1, %2, %3 stronger (log variance) than the drawing's (grain is laid from 0.70)"
+msgstr "입자감: 1:1에서 2, 4, 8픽셀 대역의 로그 분산이 그림보다 %1, %2, %3 높음(입자감 임계값 0.70)"
+
+msgid "grain: none"
+msgstr "입자감: 없음"
+
+msgid "  the surface's noise %1 octave(s) finer: bands %2 %3 %4 (the picture's %5 %6 %7), across against down %8 (the picture's %9)"
+msgstr "  표면 노이즈를 %1옥타브 더 미세하게: 대역 %2 %3 %4(이미지 %5 %6 %7), 가로 대 세로 비율 %8(이미지 %9)"
+
+msgid "  grain %1, fall %2: bands %3 %4 %5 (the picture's %6 %7 %8)"
+msgstr "  입자감 %1, 감쇠 %2: 대역 %3 %4 %5(이미지 %6 %7 %8)"
+
+msgid "grain: the surface's own noise continued %1 octave(s) finer (it matches the picture's bands and grain better than a grain of its own: %2 against %3)"
+msgstr "입자감: 표면 노이즈를 %1옥타브 더 미세하게 확장. 별도 입자감보다 이미지 대역과 입자감에 잘 맞음(%2 대 %3)."
+
+msgid "grain: a Noise of 128 cells, 4 octaves, each %1 of the last, laid at a strength of %2 into the field before its Ramp (grainat=field; the Ramp read again on the whole)"
+msgstr "입자감: 128셀, 4옥타브의 Noise, 각 옥타브는 이전 강도의 %1. Ramp 앞 필드에 강도 %2로 적용(grainat=field, Ramp는 전체에서 재측정)."
+
+msgid "grain: a Noise of 128 cells, 4 octaves, each %1 of the last, laid at a strength of %2 over the surface's colours (Layer, detail)"
+msgstr "입자감: 128셀, 4옥타브의 Noise, 각 옥타브는 이전 강도의 %1. 표면 색상 위에 강도 %2로 적용(Layer, 세부)."
+
+msgid "1:1"
+msgstr "1:1"
+
+msgid "reduced"
+msgstr "축소"
+
+msgid "%1: left off by eye (off=%2)"
+msgstr "%1: 육안 지정으로 제외함(off=%2)"
+
+msgid "chips"
+msgstr "깨진 부분"
+
+msgid "mortar"
+msgstr "모르타르"
+
+msgid "patches"
+msgstr "얼룩"
+
+msgid "spots"
+msgstr "반점"
+
+msgid "furrows"
+msgstr "고랑"
+
+msgid "knots"
+msgstr "옹이"
+
+msgid "stones"
+msgstr "돌"
+
+msgid "pits"
+msgstr "움푹한 자국"
+
+msgid "  chip %1 of %2 cells: the joints' outline %3 per pixel inside (the picture's %4)"
+msgstr "  깨짐 %1, %2셀: 내부 픽셀당 이음새 윤곽 %3(이미지 %4)"
+
+msgid "chips: none (the picture's joints are not more ragged than drawn: %1 against %2; chips from 1.2 times)"
+msgstr "깨짐: 없음. 이미지의 이음새가 그림보다 더 거칠지 않음(%1 대 %2, 임계값 1.2배)."
+
+msgid "chips: %1 of a piece's side, %2 noise cells across"
+msgstr "깨짐: 조각 한 변의 %1, 가로로 노이즈 셀 %2개"
+
+msgid "grain: the finest grains only, asked for by eye (on=finegrain): 1024 and 2048 cells"
+msgstr "입자감: 육안 지정으로 가장 작은 입자만 사용, 1024 및 2048셀(on=finegrain)"
+
+msgid "  grain %1 of %2 cells, stain %3: the faces' detail %4 %5 %6 (the picture's %7 %8 %9)%10"
+msgstr "  입자감 %1, %2셀, 얼룩 %3: 표면 세부 %4 %5 %6(이미지 %7 %8 %9)%10"
+
+msgid "grain: none in the faces (the picture's faces %1, drawn %2)"
+msgstr "입자감: 표면에는 없음(이미지 %1, 그림 %2)"
+
+msgid "grain: each piece's own grain %1 of %2 cells and stain %3 (Tiles version 2)"
+msgstr "입자감: 각 조각에 개별 입자감 %1, %2셀 및 얼룩 %3(Tiles 버전 2)"
+
+msgid "mortar: the joints hold %1 of the picture at 1:1, their colour %2 from the faces' (the faces spread %3; a mortar of its own from 0.03 of the picture and half a spread apart)"
+msgstr "모르타르: 1:1에서 이음새는 이미지의 %1, 표면과의 색상 차이 %2(표면 편차 %3). 비율 0.03 이상이며 편차 절반 이상 차이 나면 별도 모르타르 사용."
+
+msgid "mortar: the joints' colours spread %1 in the picture, %2 drawn (noise in the mortar from twice the drawn and 0.01 more)"
+msgstr "모르타르: 이음새 색상 편차는 이미지 %1, 그림 %2. 그림 값의 두 배에 0.01을 더한 값부터 노이즈 적용."
+
+msgid "  mortar colours %1: the joints spread %2 along their own colour axis, the middle half's spread (the picture's %3)"
+msgstr "  모르타르 색상 %1: 고유 색상축을 따른 이음새 중앙 절반의 편차 %2(이미지 %3)"
+
+msgid "mortar: its own colours (a Ramp along the joints' colour axis %1 %2 %3) laid %4 into the joints"
+msgstr "모르타르: 고유 색상(이음새 색상축 %1 %2 %3을 따른 Ramp)을 강도 %4로 이음새에 적용"
+
+msgid "  mortar noise %1: the joints spread %2 (the picture's %3)"
+msgstr "  모르타르 노이즈 %1: 이음새 편차 %2(이미지 %3)"
+
+msgid "mortar: a Noise of 96 cells laid %1 into the joints (Layer version 2, the joints as a falling mask)"
+msgstr "모르타르: 96셀의 Noise를 강도 %1로 이음새에 적용(Layer 버전 2, 이음새를 감소 마스크로 사용)"
+
+msgid "mortar: its colours as drawn"
+msgstr "모르타르: 그림의 색상 유지"
+
+msgid ": raises a band above the picture's, not taken"
+msgstr ": 대역이 이미지 값을 초과하여 제외함"
+
+msgid "mortar specks: %1 light marks of about %2 pixels in the joints at 1:1 (specks: 6 or more, 10 pixels or more each)"
+msgstr "모르타르 반점: 1:1 이음새에 약 %2픽셀 크기의 밝은 자국 %1개(10픽셀 이상인 자국이 6개 이상)"
+
+msgid "mortar specks: Scatter version 2, %1 cells across, light, laid in the joints only"
+msgstr "모르타르 반점: Scatter 버전 2, 가로 %1셀, 밝은 반점을 이음새에만 적용"
+
+msgid "patches: milestone 2b's second material is laid already"
+msgstr "얼룩: 마일스톤 2b의 두 번째 재질이 이미 적용됨"
+
+msgid "patches: colours leaning one way (%1): %2 of the whole, in patches about %3 pixels across at %4"
+msgstr "얼룩: 한쪽(%1)으로 치우친 색상이 전체의 %2, %4에서 얼룩 너비는 약 %3픽셀"
+
+msgid "  patches warped %1: edge %2 per pixel inside (the picture's %3)"
+msgstr "  얼룩 변형 %1: 내부 픽셀당 경계 값 %2(이미지 %3)"
+
+msgid "patches: a second colour %1 (%2 of the whole) in ragged patches of %3 cells (warp %4), laid where the noise is above %5 to %6"
+msgstr "얼룩: 두 번째 색상 %1은 전체의 %2. 불규칙한 얼룩 %3셀(변형 %4). 노이즈 임계값 %5와 %6."
+
+msgid "wet: over blocks of %1 pixels the brightness and the detail agree %2 (dark and smooth patches from 0.50)"
+msgstr "젖음: %1픽셀 블록에서 밝기와 세부의 일치도 %2(0.50 이상이면 어둡고 매끄러운 얼룩)"
+
+msgid "wet: %1 of the whole in dark smooth patches of %2 cells, the surface multiplied there by %3 %4 %5"
+msgstr "젖음: %2셀의 어둡고 매끄러운 얼룩이 전체의 %1. 그 위치의 표면에 %3 %4 %5를 곱함."
+
+msgid "spots: the second colour is laid as patches already"
+msgstr "반점: 두 번째 색상이 이미 얼룩으로 적용됨"
+
+msgid "spots: the darkest fifth of the whole at %1, its granules joined, lies %2 in %3 compact marks of about %4 pixels, gathered %5, %6 spreads darker than the rest (spots: 0.45 in 30 or more, 5 pixels, 2.2 spreads)"
+msgstr "반점: %1에서 전체의 가장 어두운 5분의 1의 알갱이를 합치면 %2가 약 %4픽셀의 조밀한 자국 %3개에 들어갑니다. 군집도 %5, 나머지보다 편차 %6만큼 어두움(임계값 0.45, 30개 이상, 5픽셀, 편차 2.2)."
+
+msgid "spots: asked for by eye (on=spots) below the reading's thresholds; every value below is still read from the pixels"
+msgstr "반점: 측정 임계값 미만이나 육안 지정으로 추가(on=spots). 아래의 모든 값은 픽셀에서 취득."
+
+msgid "spots: milestone 2b's second material (a Layer through a noise) is taken out; the spots carry it"
+msgstr "반점: 마일스톤 2b의 두 번째 재질(노이즈를 통과한 Layer)을 제거하고 반점으로 대체."
+
+msgid "spots: the surface's Ramp read again on the first material alone (%1 of the whole)"
+msgstr "반점: 첫 번째 재질에서만 표면의 Ramp를 재측정(전체의 %1)"
+
+msgid "spots: %1 cells across, size %2 of a cell, %3 times as long down, gathered %4; the spot %5, the stain %6"
+msgstr "반점: 가로 %1셀, 크기는 셀의 %2, 세로 길이는 %3배, 군집도 %4. 반점 색상 %5, 얼룩 %6."
+
+msgid "halo: beside the spots %1 of the pixels are stained, far from them %2 (a halo from 1.5 times)"
+msgstr "테두리: 반점 가까이 얼룩진 픽셀 비율 %1, 멀리서는 %2(1.5배 이상에서 테두리 적용)."
+
+msgid "halo: Wear grow over %1 of the picture in the stain's colour"
+msgstr "테두리: 얼룩 색상으로 이미지의 %1에 걸쳐 Wear 확장"
+
+msgid "drips: at 1:1 the darkest fifth stays alike %1 pixels down, %2 across (runs from 1.3 times)"
+msgstr "흘러내린 자국: 1:1에서 가장 어두운 5분의 1의 유사성이 세로 %1픽셀, 가로 %2픽셀 이어짐(1.3배 이상에서 적용)."
+
+msgid "drips: Wear drips %1 of the picture long from the spots"
+msgstr "흘러내린 자국: Wear로 반점에서 이미지의 %1 길이인 자국 생성"
+
+msgid "  spots softness %1, laid %2: edges %3, contrast %4 (the picture's %5, %6)"
+msgstr "  반점 부드러움 %1, 적용량 %2: 경계 %3, 대비 %4(이미지 %5, %6)"
+
+msgid "spots: softness %1, laid %2 (read: the darkest fifth's edges and contrast)"
+msgstr "반점: 부드러움 %1, 적용량 %2(가장 어두운 5분의 1의 경계와 대비에서 측정)."
+
+msgid "furrows: at 1:1 the dark lines run %1 pixels down and %2 across (%3 times longer one way; drawn %4), %5 of them across a row (furrows from 1.5 times, and 1.2 times the drawn)"
+msgstr "고랑: 1:1에서 어두운 선은 세로 %1픽셀, 가로 %2픽셀(한 방향으로 %3배 더 김, 그림 %4), 행당 %5개(임계값 1.5배, 그림의 1.2배)."
+
+msgid "furrows: none"
+msgstr "고랑: 없음"
+
+msgid "  furrow width %1: %2 of the picture in dark lines, runs %3 pixels long (the picture's %4, %5)"
+msgstr "  고랑 너비 %1: 어두운 선은 이미지의 %2, 길이 %3픽셀(이미지 %4, %5)"
+
+msgid "furrows: Cells version 2 cracks, %1 across by %2 down, width %3 wandering 0.8, darkened to the picture's darkest"
+msgstr "고랑: Cells 버전 2 균열 가로 %1개, 세로 %2개, 너비 %3, 굴곡 0.8. 이미지의 가장 어두운 값으로 어둡게 함."
+
+msgid "knots: the dark marks are the spots already"
+msgstr "옹이: 어두운 자국을 이미 반점으로 처리함"
+
+msgid "knots: %1 large dark compact marks of about %2 pixels in the whole at %3 (knots: 3 to 40, of 300 pixels or more each)"
+msgstr "옹이: %3에서 전체 이미지에 약 %2픽셀인 크고 어두운 조밀한 자국 %1개(3~40개, 각각 300픽셀 이상)."
+
+msgid "knots: Scatter version 2, %1 cells across at a density of 0.3, rough dark ellipses %2 times as long down"
+msgstr "옹이: Scatter 버전 2, 가로 %1셀, 밀도 0.3, 세로로 %2배 긴 거친 어두운 타원"
+
+msgid "  light on them: none read (the sides differ by %1)"
+msgstr "  자국의 빛: 감지되지 않음(양쪽 면의 차이 %1)."
+
+msgid "  light depth %1: the drawn marks' sides differ by %2 (the picture's %3)"
+msgstr "  빛 깊이 %1: 그려진 자국 양쪽 면의 차이 %2(이미지 %3)"
+
+msgid "  light on them: from %1, %2, depth %3 (Shade)"
+msgstr "  자국의 빛: 방향 %1, %2, 깊이 %3(Shade)"
+
+msgid "stones: the lightest fifth of the whole at %1, joined, lies %2 in %3 compact marks of about %4 pixels, %5 spreads lighter than the rest (stones: 0.45 in 8 or more, 5 pixels, 2.2 spreads)"
+msgstr "돌: %1에서 전체의 가장 밝은 5분의 1을 합치면 %2가 약 %4픽셀의 조밀한 자국 %3개에 들어갑니다. 나머지보다 편차 %5만큼 밝음(임계값 0.45, 8개 이상, 5픽셀, 편차 2.2)."
+
+msgid "stones: Scatter version 2, %1 cells across, rough light raised discs in %2"
+msgstr "돌: Scatter 버전 2, 가로 %1셀, %2 색상의 밝고 거친 돌출 원판"
+
+msgid "pits: in the whole at %1 %2 dark compact marks of about %3 pixels, drawn %4 (pits: 3 or more, of 40 pixels or more each, twice the drawn)"
+msgstr "움푹한 자국: %1에서 전체 이미지에 약 %3픽셀인 어둡고 조밀한 자국 %2개, 그림은 %4개(3개 이상, 각 40픽셀 이상, 그림의 두 배)."
+
+msgid "pits: Scatter version 2, %1 cells across, rough sunk discs"
+msgstr "움푹한 자국: Scatter 버전 2, 가로 %1셀, 거친 함몰 원판"
+
+msgid "  light on them: not laid on a structure whose joints were read at 1:1 (the pieces' narrow edges went black)"
+msgstr "  자국의 빛: 1:1에서 이음새를 측정한 구조에는 적용하지 않음(조각의 좁은 가장자리가 검게 변함)."
+
+msgid "close up: the faces' Ramp does not follow the structure"
+msgstr "확대 측정: 표면 Ramp가 구조 뒤에 있지 않습니다."

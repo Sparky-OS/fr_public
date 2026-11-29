@@ -5978,3 +5978,369 @@ msgstr "  瓦片 %1、%2：亮度 %3，饱和度 %4。沿用整张图片的程�
 
 msgid "tiles: %1 of %2 take a Tint of their own"
 msgstr "瓦片：%2 个中有 %1 个使用各自的 Tint"
+
+msgid "joints at 1:1: not read for this layout (its joints are not straight lines between pieces)"
+msgstr "1:1 接缝：此布局中部件之间的接缝不是直线，因而不测量"
+
+msgid "joints at 1:1: no joint stands out of the faces across the drawn joint lines (depth %1 and %2); the scan's width kept"
+msgstr "1:1 接缝：沿绘制接缝的横截面看不出接缝与表面的区别（深度 %1 和 %2）。保留初次扫描的宽度。"
+
+msgid "joints at 1:1: %1 pixels wide at half depth, %2 at a quarter (horizontal %3, upright %4; centres moved %5 and %6 pixels); the joint %7 of a piece, the bevel %8 (the scan at 512 read %9 and %10)"
+msgstr "1:1 接缝：半深处宽 %1 像素，四分之一深处宽 %2（横向 %3、纵向 %4，中心移动 %5 和 %6 像素）。接缝占部件的 %7，倒角为 %8（在 512 像素时测得 %9 和 %10）。"
+
+msgid "joints at 1:1: their colour %1, the darkest line of the profile (%2 and %3 pixels from the drawn lines; asked for by eye, on=darkjoint)"
+msgstr "1:1 接缝：使用截面最暗线的颜色 %1（距绘制线 %2 和 %3 像素，按目视要求，on=darkjoint）"
+
+msgid "  hollow %1, light at 0, %2: the joint's profile agrees %3 with the picture's"
+msgstr "  凹槽 %1，光的位置 0、%2：接缝截面与原图的相似度为 %3"
+
+msgid "joints at 1:1: flat (no hollow agrees 0.05 better than the flat joint: %1 against %2)"
+msgstr "1:1 接缝：平坦（没有凹槽比平坦接缝的相似度高出 0.05：%1 对 %2）"
+
+msgid "joints at 1:1: the hollow not read (joints under 6 pixels at full size, or no horizontal joint)"
+msgstr "1:1 接缝：未测量凹槽（原始尺寸下接缝不足 6 像素，或没有横向接缝）"
+
+msgid "framed tiles at 1:1: the inserts layout as a map of its parts agrees %1 with the picture"
+msgstr "1:1 带框瓦片：以部件图表示的嵌件布局与原图的相似度为 %1"
+
+msgid "  framed, a central square %1 of the tile: %2"
+msgstr "  带框，中央正方形为瓦片的 %1：%2"
+
+msgid "framed tiles at 1:1: chosen, a central square %1 of the tile and four trapezoids around it (they agree %2, the inserts layout %3)"
+msgstr "1:1 带框瓦片：选用瓦片的 %1 作为中央正方形，周围有四个梯形（相似度 %2，嵌件布局为 %3）"
+
+msgid "framed tiles at 1:1: not chosen (none agrees 0.005 better than the inserts layout)"
+msgstr "1:1 带框瓦片：未选用（没有布局比嵌件布局的相似度提高 0.005）"
+
+msgid "joints at 1:1: a hollow asked for by eye (on=hollow; Daniel: \"mortar usually has a \"u\" shape to it in a depression\"): %1, the one whose profile agrees best (%2, flat %3), with a light at 0, %4 unless one is read on the relief"
+msgstr "1:1 接缝：按目视要求创建凹槽（on=hollow，Daniel：凹处的砂浆通常呈 U 形）。选用截面最相近的 %1（相似度 %2，平坦截面 %3），若未在浮雕上测得光，则设置光的位置为 0、%4。"
+
+msgid "joints at 1:1: a hollow %1 (a u in a depression; with a light at 0, %2 it agrees %3, flat %4; the light itself is read later on the whole relief)"
+msgstr "1:1 接缝：U 形凹槽 %1（光位 0、%2 时相似度 %3，平坦时 %4）。稍后在整个浮雕上测量光照。"
+
+msgid "framed tiles at 1:1: asked for by eye (Daniel: \"one tiny centralized square with surrounding trapezoids\"); the central square's size read"
+msgstr "1:1 带框瓦片：按目视要求（Daniel：一个很小的中央正方形，周围是梯形）。已测量中央正方形的大小。"
+
+msgid "joints at 1:1: the inserts %1 of a piece across (their visible side kept as the scan read it)"
+msgstr "1:1 接缝：嵌件宽度为部件的 %1（可见一侧保留初次扫描读数）"
+
+msgid "joints at 1:1: the corners rounded %1 of a piece (no more than twice the joint)"
+msgstr "1:1 接缝：按部件的 %1 将边角变圆（不超过接缝宽度两倍）"
+
+msgid "joints at 1:1: the layout's warp %1 of the picture is wider than a quarter of the joint; %2 now"
+msgstr "1:1 接缝：布局变形量（图像的 %1）超过接缝宽度的四分之一。已缩小到 %2。"
+
+msgid "joints at 1:1: the pieces' jitter %1 of a piece is wider than a quarter of the joint; %2 now"
+msgstr "1:1 接缝：部件的随机偏移（部件大小的 %1）超过接缝宽度的四分之一。已缩小到 %2。"
+
+msgid "joints at 1:1: under 3 pixels: their edges filtered over the pixel they fall in (Tiles version 4)"
+msgstr "1:1 接缝：宽度不足 3 像素时，在边缘所在像素内过滤（Tiles 第 4 版）"
+
+msgid "hue: the coloured pixels' main hue %1 degrees (HSV: red 0, yellow 60, green 120)"
+msgstr "色相：彩色像素的主要色相为 %1°（HSV：红色 0，黄色 60，绿色 120）"
+
+msgid "joints at 1:1: their colour %1 (the picture's mean in their core, %2 pixels, %3)"
+msgstr "1:1 接缝：颜色 %1（接缝中心的原图平均值，%2 像素，%3）"
+
+msgid "framed tiles at 1:1: the joints %1 than the faces in the map (%2)"
+msgstr "1:1 带框瓦片：图中的接缝比表面%1（%2）"
+
+msgid "hue: %1 pixels %2 of the picture (laid from 0.005): none"
+msgstr "色相：%1像素占图像的 %2（阈值 0.005）。未应用图层。"
+
+msgid "hue: %1 pixels %2 of the picture, mean %3, patches about %4 pixels across (%5 cells, warp %6): laid where its noise is above %7 to %8"
+msgstr "色相：%1像素占图像的 %2，平均颜色 %3。斑块宽约 %4 像素（%5 个单元格，变形量 %6）。噪声阈值 %7 和 %8。"
+
+msgid "  bevel %1 of a piece: the picture brightens %2 across, %3 down with its slopes (fit share %4)"
+msgstr "  倒角为部件的 %1：随坡度变化，图片横向亮度增量 %2、纵向 %3（拟合解释比例 %4）"
+
+msgid "bevel: asked for by eye (%1); %2 of a piece, where the picture's light agrees best with the slopes (fit share %3; it was %4)"
+msgstr "倒角：按目视要求添加（%1），取光照与坡度最匹配的部件比例 %2（拟合解释比例 %3，原为 %4）。"
+
+msgid "light: under the reading's threshold (fit share %1, laid from 0.010), laid because the eye asked for the bevel"
+msgstr "光照：低于测量阈值（拟合解释比例 %1，阈值 0.010）。因要求倒角而应用光照。"
+
+msgid "light: no direction read on the bevel; from the top left (-0.42, -0.42), said"
+msgstr "光照：未测得倒角上光线的方向。使用左上方（-0.42、-0.42）的光。"
+
+msgid "light: from %1, %2 (across, down; up 0.8), depth %3 (Shade version 2 reading the structure's own relief, on the widened bevel; no shadow)"
+msgstr "光照：方向 %1、%2（横向、向下、向上 0.8），深度 %3。Shade 第 2 版在加宽的倒角上读取结构自身的浮雕。无阴影。"
+
+msgid "  shadow %1 of the picture long, strength %2: detail differs %3"
+msgstr "  阴影长度为图像的 %1，强度 %2：细节差异 %3"
+
+msgid "light: from %1, %2 (across, down; up 0.8), depth %3, its cast shadow %4 of the picture long, strength %5 (Shade version 2, asked for by eye: on=shadow)"
+msgstr "光照：方向 %1、%2（横向、向下、向上 0.8），深度 %3。投影长度为图像的 %4，强度 %5（Shade 第 2 版，按目视要求，on=shadow）。"
+
+msgid "structure: the whole picture's (%1), %2 by %3 pieces here (the tile at column %4, row %5 of %6 by %7), phase %8, %9"
+msgstr "整张图像的结构（%1）：此处有 %2 × %3 个部件（%6 × %7 个瓦片中的第 %4 列、第 %5 行），相位 %8、%9"
+
+msgid "structure: the joints' colour %1, the whole's"
+msgstr "结构：沿用整张图像的接缝颜色 %1"
+
+msgid "both directions"
+msgstr "两个方向"
+
+msgid "the horizontal joints, whose place was read"
+msgstr "已测出位置的横向接缝"
+
+msgid "the upright joints, whose place was read"
+msgstr "已测出位置的纵向接缝"
+
+msgid "lighter"
+msgstr "亮"
+
+msgid "darker"
+msgstr "暗"
+
+msgid "framed asked for by eye: on=framed"
+msgstr "按目视要求使用边框：on=framed"
+
+msgid "framed chosen only where it agrees better"
+msgstr "仅在相似度提高时选用边框"
+
+msgid "warmer"
+msgstr "较暖色的"
+
+msgid "cooler"
+msgstr "较冷色的"
+
+msgid "%1 version %2: %3 values given, %4 needed"
+msgstr "%1 第 %2 版：给出了 %3 个值，需要 %4 个"
+
+msgid "a Ramp has too few pixels to read its colours from (%1 drawn, %2 in the picture)"
+msgstr "用于读取 Ramp 颜色的像素太少（绘图 %1 个，原图 %2 个）"
+
+msgid "struct=%1: the procedure holds no Tiles"
+msgstr "struct=%1：程序没有 Tiles"
+
+msgid "struct=%1: %2 by %3 pieces do not divide by the tile's scale %4"
+msgstr "struct=%1：%2 × %3 个部件无法被瓦片的缩放比例 %4 整除"
+
+msgid "close up: the picture is %1 pixels; the close-up readings need 1024 or more, so none is read"
+msgstr "近景：图片为 %1 像素，近景测量至少需要 1024 像素，因而跳过。"
+
+msgid "close up: C, the central half at %1 pixels (%2), and H, the whole at %3 pixels"
+msgstr "近景：C 为中央一半，%1 像素（%2）。H 为整张图，%3 像素。"
+
+msgid "close up: a figure on a ground; the marks are not read (the motif's edges would count)"
+msgstr "近景：底色上的图案。为避免把图案边缘算作痕迹，不测量痕迹。"
+
+msgid "close up: %1 s"
+msgstr "近景：%1 秒"
+
+msgid "grain: left off by eye (off=grain)"
+msgstr "颗粒：按目视要求禁用（off=grain）"
+
+msgid "grain: a figure on a ground; the ground's detail at 1:1 is %1, drawn %2 (grain from 1.4 times)"
+msgstr "颗粒：底色上的图案。1:1 下底色细节为 %1，绘图为 %2（达到 1.4 倍时加颗粒）。"
+
+msgid "grain: none on the ground"
+msgstr "颗粒：底色上没有"
+
+msgid "grain: at 1:1 the picture's 2, 4 and 8 pixel bands are %1, %2, %3 stronger (log variance) than the drawing's (grain is laid from 0.70)"
+msgstr "颗粒：1:1 时，图片的 2、4、8 像素频带对数方差比绘图高 %1、%2、%3（颗粒阈值为 0.70）。"
+
+msgid "grain: none"
+msgstr "颗粒：无"
+
+msgid "  the surface's noise %1 octave(s) finer: bands %2 %3 %4 (the picture's %5 %6 %7), across against down %8 (the picture's %9)"
+msgstr "  表面噪声细化 %1 个倍频程：频带 %2 %3 %4（原图 %5 %6 %7），横纵比 %8（原图 %9）"
+
+msgid "  grain %1, fall %2: bands %3 %4 %5 (the picture's %6 %7 %8)"
+msgstr "  颗粒 %1，衰减 %2：频带 %3 %4 %5（原图 %6 %7 %8）"
+
+msgid "grain: the surface's own noise continued %1 octave(s) finer (it matches the picture's bands and grain better than a grain of its own: %2 against %3)"
+msgstr "颗粒：将表面噪声延伸至更细的 %1 个倍频程。比独立颗粒更符合图像的频带和颗粒度（%2 对 %3）。"
+
+msgid "grain: a Noise of 128 cells, 4 octaves, each %1 of the last, laid at a strength of %2 into the field before its Ramp (grainat=field; the Ramp read again on the whole)"
+msgstr "颗粒：Noise 含 128 个单元格、4 个倍频程，各为上一频程的 %1。以强度 %2 加入 Ramp 之前的场（grainat=field，重新测量全图的 Ramp）。"
+
+msgid "grain: a Noise of 128 cells, 4 octaves, each %1 of the last, laid at a strength of %2 over the surface's colours (Layer, detail)"
+msgstr "颗粒：Noise 含 128 个单元格、4 个倍频程，各为上一频程的 %1。以强度 %2 叠加在表面色彩上（Layer，细节）。"
+
+msgid "1:1"
+msgstr "1:1"
+
+msgid "reduced"
+msgstr "已缩小"
+
+msgid "%1: left off by eye (off=%2)"
+msgstr "%1：按目视要求禁用（off=%2）"
+
+msgid "chips"
+msgstr "缺口"
+
+msgid "mortar"
+msgstr "砂浆"
+
+msgid "patches"
+msgstr "斑块"
+
+msgid "spots"
+msgstr "斑点"
+
+msgid "furrows"
+msgstr "沟槽"
+
+msgid "knots"
+msgstr "木节"
+
+msgid "stones"
+msgstr "石粒"
+
+msgid "pits"
+msgstr "凹坑"
+
+msgid "  chip %1 of %2 cells: the joints' outline %3 per pixel inside (the picture's %4)"
+msgstr "  缺口 %1，%2 个单元格：每内部像素的接缝轮廓值 %3（原图 %4）"
+
+msgid "chips: none (the picture's joints are not more ragged than drawn: %1 against %2; chips from 1.2 times)"
+msgstr "缺口：无。原图接缝并未比绘图更参差（%1 对 %2，阈值 1.2 倍）。"
+
+msgid "chips: %1 of a piece's side, %2 noise cells across"
+msgstr "缺口：部件边长的 %1，横向 %2 个噪声单元格"
+
+msgid "grain: the finest grains only, asked for by eye (on=finegrain): 1024 and 2048 cells"
+msgstr "颗粒：按目视要求只使用最细颗粒，1024 和 2048 个单元格（on=finegrain）"
+
+msgid "  grain %1 of %2 cells, stain %3: the faces' detail %4 %5 %6 (the picture's %7 %8 %9)%10"
+msgstr "  颗粒 %1，%2 个单元格，污渍 %3：表面细节 %4 %5 %6（原图 %7 %8 %9）%10"
+
+msgid "grain: none in the faces (the picture's faces %1, drawn %2)"
+msgstr "颗粒：表面没有（原图 %1，绘图 %2）"
+
+msgid "grain: each piece's own grain %1 of %2 cells and stain %3 (Tiles version 2)"
+msgstr "颗粒：每个部件独有的颗粒 %1，%2 个单元格，污渍 %3（Tiles 第 2 版）"
+
+msgid "mortar: the joints hold %1 of the picture at 1:1, their colour %2 from the faces' (the faces spread %3; a mortar of its own from 0.03 of the picture and half a spread apart)"
+msgstr "砂浆：1:1 下接缝占图像的 %1，与表面的色差为 %2（表面离散度 %3）。占比至少 0.03，且色差达到离散度一半时使用独立砂浆。"
+
+msgid "mortar: the joints' colours spread %1 in the picture, %2 drawn (noise in the mortar from twice the drawn and 0.01 more)"
+msgstr "砂浆：接缝颜色离散度在原图中为 %1、绘图中为 %2。达到绘图值的两倍再加 0.01 时添加噪声。"
+
+msgid "  mortar colours %1: the joints spread %2 along their own colour axis, the middle half's spread (the picture's %3)"
+msgstr "  砂浆颜色 %1：接缝沿自身颜色轴的中间一半离散度为 %2（原图 %3）"
+
+msgid "mortar: its own colours (a Ramp along the joints' colour axis %1 %2 %3) laid %4 into the joints"
+msgstr "砂浆：将自身颜色（沿接缝颜色轴 %1 %2 %3 的 Ramp）以强度 %4 加入接缝。"
+
+msgid "  mortar noise %1: the joints spread %2 (the picture's %3)"
+msgstr "  砂浆噪声 %1：接缝离散度 %2（原图 %3）"
+
+msgid "mortar: a Noise of 96 cells laid %1 into the joints (Layer version 2, the joints as a falling mask)"
+msgstr "砂浆：将 96 个单元格的 Noise 以强度 %1 应用于接缝（Layer 第 2 版，接缝用作递减遮罩）。"
+
+msgid "mortar: its colours as drawn"
+msgstr "砂浆：保留绘图的颜色"
+
+msgid ": raises a band above the picture's, not taken"
+msgstr "：有频带比原图高，未选用"
+
+msgid "mortar specks: %1 light marks of about %2 pixels in the joints at 1:1 (specks: 6 or more, 10 pixels or more each)"
+msgstr "砂浆斑点：1:1 接缝中有 %1 个约 %2 像素的亮斑（至少 6 个且每个至少 10 像素）"
+
+msgid "mortar specks: Scatter version 2, %1 cells across, light, laid in the joints only"
+msgstr "砂浆斑点：Scatter 第 2 版，横向 %1 个单元格，亮斑仅应用于接缝。"
+
+msgid "patches: milestone 2b's second material is laid already"
+msgstr "斑块：里程碑 2b 的第二种材质已叠加"
+
+msgid "patches: colours leaning one way (%1): %2 of the whole, in patches about %3 pixels across at %4"
+msgstr "斑块：颜色向一侧（%1）偏移，占全图 %2。在 %4 下斑块宽约 %3 像素。"
+
+msgid "  patches warped %1: edge %2 per pixel inside (the picture's %3)"
+msgstr "  斑块变形 %1：每内部像素的边缘值 %2（原图 %3）"
+
+msgid "patches: a second colour %1 (%2 of the whole) in ragged patches of %3 cells (warp %4), laid where the noise is above %5 to %6"
+msgstr "斑块：第二种颜色 %1，占全图 %2；不规则斑块有 %3 个单元格（变形量 %4），噪声阈值 %5 和 %6。"
+
+msgid "wet: over blocks of %1 pixels the brightness and the detail agree %2 (dark and smooth patches from 0.50)"
+msgstr "潮湿：在 %1 像素的块内，亮度与细节相关性 %2（从 0.50 起计为暗而平滑的斑块）。"
+
+msgid "wet: %1 of the whole in dark smooth patches of %2 cells, the surface multiplied there by %3 %4 %5"
+msgstr "潮湿：%2 个单元格的暗而平滑的斑块占全图 %1，其表面乘以 %3 %4 %5。"
+
+msgid "spots: the second colour is laid as patches already"
+msgstr "斑点：第二种颜色已作为斑块叠加"
+
+msgid "spots: the darkest fifth of the whole at %1, its granules joined, lies %2 in %3 compact marks of about %4 pixels, gathered %5, %6 spreads darker than the rest (spots: 0.45 in 30 or more, 5 pixels, 2.2 spreads)"
+msgstr "斑点：在 %1 下合并整张图最暗五分之一的颗粒，%2 落在 %3 个约 %4 像素的紧凑斑点内。聚集度 %5，比其余部分暗 %6 个离散度（阈值 0.45、至少 30 个、5 像素、2.2 个离散度）。"
+
+msgid "spots: asked for by eye (on=spots) below the reading's thresholds; every value below is still read from the pixels"
+msgstr "斑点：低于测量阈值，但按目视要求添加（on=spots）。以下所有数值仍从像素读取。"
+
+msgid "spots: milestone 2b's second material (a Layer through a noise) is taken out; the spots carry it"
+msgstr "斑点：移除里程碑 2b 的第二种材质（通过噪声的 Layer），改由斑点承载。"
+
+msgid "spots: the surface's Ramp read again on the first material alone (%1 of the whole)"
+msgstr "斑点：仅在第一种材质上重新读取表面 Ramp（占全图 %1）。"
+
+msgid "spots: %1 cells across, size %2 of a cell, %3 times as long down, gathered %4; the spot %5, the stain %6"
+msgstr "斑点：横向 %1 个单元格，大小为单元格的 %2，纵向为 %3 倍长，聚集度 %4。斑点色 %5，污渍色 %6。"
+
+msgid "halo: beside the spots %1 of the pixels are stained, far from them %2 (a halo from 1.5 times)"
+msgstr "光晕：斑点旁有 %1 的像素染色，远处为 %2（达到 1.5 倍时应用光晕）。"
+
+msgid "halo: Wear grow over %1 of the picture in the stain's colour"
+msgstr "光晕：以污渍颜色将 Wear 扩展到图像的 %1。"
+
+msgid "drips: at 1:1 the darkest fifth stays alike %1 pixels down, %2 across (runs from 1.3 times)"
+msgstr "流痕：1:1 时，最暗五分之一的相似性纵向延续 %1 像素，横向 %2 像素（达到 1.3 倍时应用流痕）。"
+
+msgid "drips: Wear drips %1 of the picture long from the spots"
+msgstr "流痕：Wear 从斑点生成长度为图像 %1 的流痕。"
+
+msgid "  spots softness %1, laid %2: edges %3, contrast %4 (the picture's %5, %6)"
+msgstr "  斑点柔化度 %1，应用量 %2：边缘 %3，对比度 %4（原图 %5、%6）"
+
+msgid "spots: softness %1, laid %2 (read: the darkest fifth's edges and contrast)"
+msgstr "斑点：柔化度 %1，应用量 %2（根据最暗五分之一的边缘和对比度测得）。"
+
+msgid "furrows: at 1:1 the dark lines run %1 pixels down and %2 across (%3 times longer one way; drawn %4), %5 of them across a row (furrows from 1.5 times, and 1.2 times the drawn)"
+msgstr "沟槽：1:1 时暗线纵向长 %1 像素，横向长 %2 像素（单方向长 %3 倍，绘图为 %4），每行 %5 条（阈值 1.5 倍，且为绘图的 1.2 倍）。"
+
+msgid "furrows: none"
+msgstr "沟槽：无"
+
+msgid "  furrow width %1: %2 of the picture in dark lines, runs %3 pixels long (the picture's %4, %5)"
+msgstr "  沟槽宽度 %1：暗线占图像的 %2，长度 %3 像素（原图 %4、%5）。"
+
+msgid "furrows: Cells version 2 cracks, %1 across by %2 down, width %3 wandering 0.8, darkened to the picture's darkest"
+msgstr "沟槽：Cells 第 2 版裂缝横向 %1 条，纵向 %2 条，宽度 %3，弯曲度 0.8。加深至原图最暗色。"
+
+msgid "knots: the dark marks are the spots already"
+msgstr "木节：暗色痕迹已计为斑点"
+
+msgid "knots: %1 large dark compact marks of about %2 pixels in the whole at %3 (knots: 3 to 40, of 300 pixels or more each)"
+msgstr "木节：在 %3 下全图有 %1 个约 %2 像素的大块紧实暗斑（3 至 40 个，每个至少 300 像素）。"
+
+msgid "knots: Scatter version 2, %1 cells across at a density of 0.3, rough dark ellipses %2 times as long down"
+msgstr "木节：Scatter 第 2 版，横向 %1 个单元格，密度 0.3，粗糙暗椭圆纵向长 %2 倍。"
+
+msgid "  light on them: none read (the sides differ by %1)"
+msgstr "  痕迹上的光照：未检测到（各侧相差 %1）。"
+
+msgid "  light depth %1: the drawn marks' sides differ by %2 (the picture's %3)"
+msgstr "  光照深度 %1：绘制痕迹各侧相差 %2（原图 %3）。"
+
+msgid "  light on them: from %1, %2, depth %3 (Shade)"
+msgstr "  痕迹上的光照：方向 %1、%2，深度 %3（Shade）。"
+
+msgid "stones: the lightest fifth of the whole at %1, joined, lies %2 in %3 compact marks of about %4 pixels, %5 spreads lighter than the rest (stones: 0.45 in 8 or more, 5 pixels, 2.2 spreads)"
+msgstr "石粒：在 %1 下合并全图最亮五分之一，%2 落在 %3 个约 %4 像素的紧凑斑点内，比其余部分亮 %5 个离散度（阈值 0.45、至少 8 个、5 像素、2.2 个离散度）。"
+
+msgid "stones: Scatter version 2, %1 cells across, rough light raised discs in %2"
+msgstr "石粒：Scatter 第 2 版，横向 %1 个单元格，颜色 %2 的亮色粗糙凸起圆片。"
+
+msgid "pits: in the whole at %1 %2 dark compact marks of about %3 pixels, drawn %4 (pits: 3 or more, of 40 pixels or more each, twice the drawn)"
+msgstr "凹坑：在 %1 下全图有 %2 个约 %3 像素的紧凑暗斑，绘图为 %4 个（至少 3 个，每个至少 40 像素，数量为绘图的两倍）。"
+
+msgid "pits: Scatter version 2, %1 cells across, rough sunk discs"
+msgstr "凹坑：Scatter 第 2 版，横向 %1 个单元格，粗糙凹陷圆片。"
+
+msgid "  light on them: not laid on a structure whose joints were read at 1:1 (the pieces' narrow edges went black)"
+msgstr "  痕迹上的光照：未应用于按 1:1 测量接缝的结构（部件狭窄边缘变黑）。"
+
+msgid "close up: the faces' Ramp does not follow the structure"
+msgstr "近景：表面的 Ramp 未位于结构之后。"

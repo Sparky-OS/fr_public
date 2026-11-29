@@ -5654,3 +5654,369 @@ msgstr ""
 
 msgid "tiles: %1 of %2 take a Tint of their own"
 msgstr ""
+
+msgid "joints at 1:1: not read for this layout (its joints are not straight lines between pieces)"
+msgstr ""
+
+msgid "joints at 1:1: no joint stands out of the faces across the drawn joint lines (depth %1 and %2); the scan's width kept"
+msgstr ""
+
+msgid "joints at 1:1: %1 pixels wide at half depth, %2 at a quarter (horizontal %3, upright %4; centres moved %5 and %6 pixels); the joint %7 of a piece, the bevel %8 (the scan at 512 read %9 and %10)"
+msgstr ""
+
+msgid "joints at 1:1: their colour %1, the darkest line of the profile (%2 and %3 pixels from the drawn lines; asked for by eye, on=darkjoint)"
+msgstr ""
+
+msgid "  hollow %1, light at 0, %2: the joint's profile agrees %3 with the picture's"
+msgstr ""
+
+msgid "joints at 1:1: flat (no hollow agrees 0.05 better than the flat joint: %1 against %2)"
+msgstr ""
+
+msgid "joints at 1:1: the hollow not read (joints under 6 pixels at full size, or no horizontal joint)"
+msgstr ""
+
+msgid "framed tiles at 1:1: the inserts layout as a map of its parts agrees %1 with the picture"
+msgstr ""
+
+msgid "  framed, a central square %1 of the tile: %2"
+msgstr ""
+
+msgid "framed tiles at 1:1: chosen, a central square %1 of the tile and four trapezoids around it (they agree %2, the inserts layout %3)"
+msgstr ""
+
+msgid "framed tiles at 1:1: not chosen (none agrees 0.005 better than the inserts layout)"
+msgstr ""
+
+msgid "joints at 1:1: a hollow asked for by eye (on=hollow; Daniel: \"mortar usually has a \"u\" shape to it in a depression\"): %1, the one whose profile agrees best (%2, flat %3), with a light at 0, %4 unless one is read on the relief"
+msgstr ""
+
+msgid "joints at 1:1: a hollow %1 (a u in a depression; with a light at 0, %2 it agrees %3, flat %4; the light itself is read later on the whole relief)"
+msgstr ""
+
+msgid "framed tiles at 1:1: asked for by eye (Daniel: \"one tiny centralized square with surrounding trapezoids\"); the central square's size read"
+msgstr ""
+
+msgid "joints at 1:1: the inserts %1 of a piece across (their visible side kept as the scan read it)"
+msgstr ""
+
+msgid "joints at 1:1: the corners rounded %1 of a piece (no more than twice the joint)"
+msgstr ""
+
+msgid "joints at 1:1: the layout's warp %1 of the picture is wider than a quarter of the joint; %2 now"
+msgstr ""
+
+msgid "joints at 1:1: the pieces' jitter %1 of a piece is wider than a quarter of the joint; %2 now"
+msgstr ""
+
+msgid "joints at 1:1: under 3 pixels: their edges filtered over the pixel they fall in (Tiles version 4)"
+msgstr ""
+
+msgid "hue: the coloured pixels' main hue %1 degrees (HSV: red 0, yellow 60, green 120)"
+msgstr ""
+
+msgid "joints at 1:1: their colour %1 (the picture's mean in their core, %2 pixels, %3)"
+msgstr ""
+
+msgid "framed tiles at 1:1: the joints %1 than the faces in the map (%2)"
+msgstr ""
+
+msgid "hue: %1 pixels %2 of the picture (laid from 0.005): none"
+msgstr ""
+
+msgid "hue: %1 pixels %2 of the picture, mean %3, patches about %4 pixels across (%5 cells, warp %6): laid where its noise is above %7 to %8"
+msgstr ""
+
+msgid "  bevel %1 of a piece: the picture brightens %2 across, %3 down with its slopes (fit share %4)"
+msgstr ""
+
+msgid "bevel: asked for by eye (%1); %2 of a piece, where the picture's light agrees best with the slopes (fit share %3; it was %4)"
+msgstr ""
+
+msgid "light: under the reading's threshold (fit share %1, laid from 0.010), laid because the eye asked for the bevel"
+msgstr ""
+
+msgid "light: no direction read on the bevel; from the top left (-0.42, -0.42), said"
+msgstr ""
+
+msgid "light: from %1, %2 (across, down; up 0.8), depth %3 (Shade version 2 reading the structure's own relief, on the widened bevel; no shadow)"
+msgstr ""
+
+msgid "  shadow %1 of the picture long, strength %2: detail differs %3"
+msgstr ""
+
+msgid "light: from %1, %2 (across, down; up 0.8), depth %3, its cast shadow %4 of the picture long, strength %5 (Shade version 2, asked for by eye: on=shadow)"
+msgstr ""
+
+msgid "structure: the whole picture's (%1), %2 by %3 pieces here (the tile at column %4, row %5 of %6 by %7), phase %8, %9"
+msgstr ""
+
+msgid "structure: the joints' colour %1, the whole's"
+msgstr ""
+
+msgid "both directions"
+msgstr ""
+
+msgid "the horizontal joints, whose place was read"
+msgstr ""
+
+msgid "the upright joints, whose place was read"
+msgstr ""
+
+msgid "lighter"
+msgstr ""
+
+msgid "darker"
+msgstr ""
+
+msgid "framed asked for by eye: on=framed"
+msgstr ""
+
+msgid "framed chosen only where it agrees better"
+msgstr ""
+
+msgid "warmer"
+msgstr ""
+
+msgid "cooler"
+msgstr ""
+
+msgid "%1 version %2: %3 values given, %4 needed"
+msgstr ""
+
+msgid "a Ramp has too few pixels to read its colours from (%1 drawn, %2 in the picture)"
+msgstr ""
+
+msgid "struct=%1: the procedure holds no Tiles"
+msgstr ""
+
+msgid "struct=%1: %2 by %3 pieces do not divide by the tile's scale %4"
+msgstr ""
+
+msgid "close up: the picture is %1 pixels; the close-up readings need 1024 or more, so none is read"
+msgstr ""
+
+msgid "close up: C, the central half at %1 pixels (%2), and H, the whole at %3 pixels"
+msgstr ""
+
+msgid "close up: a figure on a ground; the marks are not read (the motif's edges would count)"
+msgstr ""
+
+msgid "close up: %1 s"
+msgstr ""
+
+msgid "grain: left off by eye (off=grain)"
+msgstr ""
+
+msgid "grain: a figure on a ground; the ground's detail at 1:1 is %1, drawn %2 (grain from 1.4 times)"
+msgstr ""
+
+msgid "grain: none on the ground"
+msgstr ""
+
+msgid "grain: at 1:1 the picture's 2, 4 and 8 pixel bands are %1, %2, %3 stronger (log variance) than the drawing's (grain is laid from 0.70)"
+msgstr ""
+
+msgid "grain: none"
+msgstr ""
+
+msgid "  the surface's noise %1 octave(s) finer: bands %2 %3 %4 (the picture's %5 %6 %7), across against down %8 (the picture's %9)"
+msgstr ""
+
+msgid "  grain %1, fall %2: bands %3 %4 %5 (the picture's %6 %7 %8)"
+msgstr ""
+
+msgid "grain: the surface's own noise continued %1 octave(s) finer (it matches the picture's bands and grain better than a grain of its own: %2 against %3)"
+msgstr ""
+
+msgid "grain: a Noise of 128 cells, 4 octaves, each %1 of the last, laid at a strength of %2 into the field before its Ramp (grainat=field; the Ramp read again on the whole)"
+msgstr ""
+
+msgid "grain: a Noise of 128 cells, 4 octaves, each %1 of the last, laid at a strength of %2 over the surface's colours (Layer, detail)"
+msgstr ""
+
+msgid "1:1"
+msgstr ""
+
+msgid "reduced"
+msgstr ""
+
+msgid "%1: left off by eye (off=%2)"
+msgstr ""
+
+msgid "chips"
+msgstr ""
+
+msgid "mortar"
+msgstr ""
+
+msgid "patches"
+msgstr ""
+
+msgid "spots"
+msgstr ""
+
+msgid "furrows"
+msgstr ""
+
+msgid "knots"
+msgstr ""
+
+msgid "stones"
+msgstr ""
+
+msgid "pits"
+msgstr ""
+
+msgid "  chip %1 of %2 cells: the joints' outline %3 per pixel inside (the picture's %4)"
+msgstr ""
+
+msgid "chips: none (the picture's joints are not more ragged than drawn: %1 against %2; chips from 1.2 times)"
+msgstr ""
+
+msgid "chips: %1 of a piece's side, %2 noise cells across"
+msgstr ""
+
+msgid "grain: the finest grains only, asked for by eye (on=finegrain): 1024 and 2048 cells"
+msgstr ""
+
+msgid "  grain %1 of %2 cells, stain %3: the faces' detail %4 %5 %6 (the picture's %7 %8 %9)%10"
+msgstr ""
+
+msgid "grain: none in the faces (the picture's faces %1, drawn %2)"
+msgstr ""
+
+msgid "grain: each piece's own grain %1 of %2 cells and stain %3 (Tiles version 2)"
+msgstr ""
+
+msgid "mortar: the joints hold %1 of the picture at 1:1, their colour %2 from the faces' (the faces spread %3; a mortar of its own from 0.03 of the picture and half a spread apart)"
+msgstr ""
+
+msgid "mortar: the joints' colours spread %1 in the picture, %2 drawn (noise in the mortar from twice the drawn and 0.01 more)"
+msgstr ""
+
+msgid "  mortar colours %1: the joints spread %2 along their own colour axis, the middle half's spread (the picture's %3)"
+msgstr ""
+
+msgid "mortar: its own colours (a Ramp along the joints' colour axis %1 %2 %3) laid %4 into the joints"
+msgstr ""
+
+msgid "  mortar noise %1: the joints spread %2 (the picture's %3)"
+msgstr ""
+
+msgid "mortar: a Noise of 96 cells laid %1 into the joints (Layer version 2, the joints as a falling mask)"
+msgstr ""
+
+msgid "mortar: its colours as drawn"
+msgstr ""
+
+msgid ": raises a band above the picture's, not taken"
+msgstr ""
+
+msgid "mortar specks: %1 light marks of about %2 pixels in the joints at 1:1 (specks: 6 or more, 10 pixels or more each)"
+msgstr ""
+
+msgid "mortar specks: Scatter version 2, %1 cells across, light, laid in the joints only"
+msgstr ""
+
+msgid "patches: milestone 2b's second material is laid already"
+msgstr ""
+
+msgid "patches: colours leaning one way (%1): %2 of the whole, in patches about %3 pixels across at %4"
+msgstr ""
+
+msgid "  patches warped %1: edge %2 per pixel inside (the picture's %3)"
+msgstr ""
+
+msgid "patches: a second colour %1 (%2 of the whole) in ragged patches of %3 cells (warp %4), laid where the noise is above %5 to %6"
+msgstr ""
+
+msgid "wet: over blocks of %1 pixels the brightness and the detail agree %2 (dark and smooth patches from 0.50)"
+msgstr ""
+
+msgid "wet: %1 of the whole in dark smooth patches of %2 cells, the surface multiplied there by %3 %4 %5"
+msgstr ""
+
+msgid "spots: the second colour is laid as patches already"
+msgstr ""
+
+msgid "spots: the darkest fifth of the whole at %1, its granules joined, lies %2 in %3 compact marks of about %4 pixels, gathered %5, %6 spreads darker than the rest (spots: 0.45 in 30 or more, 5 pixels, 2.2 spreads)"
+msgstr ""
+
+msgid "spots: asked for by eye (on=spots) below the reading's thresholds; every value below is still read from the pixels"
+msgstr ""
+
+msgid "spots: milestone 2b's second material (a Layer through a noise) is taken out; the spots carry it"
+msgstr ""
+
+msgid "spots: the surface's Ramp read again on the first material alone (%1 of the whole)"
+msgstr ""
+
+msgid "spots: %1 cells across, size %2 of a cell, %3 times as long down, gathered %4; the spot %5, the stain %6"
+msgstr ""
+
+msgid "halo: beside the spots %1 of the pixels are stained, far from them %2 (a halo from 1.5 times)"
+msgstr ""
+
+msgid "halo: Wear grow over %1 of the picture in the stain's colour"
+msgstr ""
+
+msgid "drips: at 1:1 the darkest fifth stays alike %1 pixels down, %2 across (runs from 1.3 times)"
+msgstr ""
+
+msgid "drips: Wear drips %1 of the picture long from the spots"
+msgstr ""
+
+msgid "  spots softness %1, laid %2: edges %3, contrast %4 (the picture's %5, %6)"
+msgstr ""
+
+msgid "spots: softness %1, laid %2 (read: the darkest fifth's edges and contrast)"
+msgstr ""
+
+msgid "furrows: at 1:1 the dark lines run %1 pixels down and %2 across (%3 times longer one way; drawn %4), %5 of them across a row (furrows from 1.5 times, and 1.2 times the drawn)"
+msgstr ""
+
+msgid "furrows: none"
+msgstr ""
+
+msgid "  furrow width %1: %2 of the picture in dark lines, runs %3 pixels long (the picture's %4, %5)"
+msgstr ""
+
+msgid "furrows: Cells version 2 cracks, %1 across by %2 down, width %3 wandering 0.8, darkened to the picture's darkest"
+msgstr ""
+
+msgid "knots: the dark marks are the spots already"
+msgstr ""
+
+msgid "knots: %1 large dark compact marks of about %2 pixels in the whole at %3 (knots: 3 to 40, of 300 pixels or more each)"
+msgstr ""
+
+msgid "knots: Scatter version 2, %1 cells across at a density of 0.3, rough dark ellipses %2 times as long down"
+msgstr ""
+
+msgid "  light on them: none read (the sides differ by %1)"
+msgstr ""
+
+msgid "  light depth %1: the drawn marks' sides differ by %2 (the picture's %3)"
+msgstr ""
+
+msgid "  light on them: from %1, %2, depth %3 (Shade)"
+msgstr ""
+
+msgid "stones: the lightest fifth of the whole at %1, joined, lies %2 in %3 compact marks of about %4 pixels, %5 spreads lighter than the rest (stones: 0.45 in 8 or more, 5 pixels, 2.2 spreads)"
+msgstr ""
+
+msgid "stones: Scatter version 2, %1 cells across, rough light raised discs in %2"
+msgstr ""
+
+msgid "pits: in the whole at %1 %2 dark compact marks of about %3 pixels, drawn %4 (pits: 3 or more, of 40 pixels or more each, twice the drawn)"
+msgstr ""
+
+msgid "pits: Scatter version 2, %1 cells across, rough sunk discs"
+msgstr ""
+
+msgid "  light on them: not laid on a structure whose joints were read at 1:1 (the pieces' narrow edges went black)"
+msgstr ""
+
+msgid "close up: the faces' Ramp does not follow the structure"
+msgstr ""

@@ -202,11 +202,9 @@ fn labelNumber(label: []const u8) ?u32 {
 
 fn emitRung(k: u32, rung: Rung, tag: []const u8, tag_record: []const u8) bool {
     if (getenv("SWZ_FIT_RECORDS") == null) return false;
-    const number = labelNumber(rung.label) orelse return false;
-    var detail: [10]u8 = undefined;
-    const label = std.fmt.bufPrint(&detail, "{d}", .{number}) catch unreachable;
-    const note = Sentence.make(fit_messages.rung_readout, .{ k, rung.ops, rung.bytes, rung.label })
-        .withContext(tag, tag_record).withDetail(label);
+    _ = labelNumber(rung.label) orelse return false;
+    const note = Sentence.make(fit_messages.rung_readout, .{ k, rung.ops, rung.bytes, msg.Word{ .english = rung.label } })
+        .withContext(tag, tag_record);
     out("note-record {s}", .{note.record});
     return true;
 }
@@ -442,7 +440,7 @@ const Job = struct {
                     continue;
                 }
                 const rung = rungOf(text);
-                const recorded = !j.quiet and (if (rung) |x| emitRung(x.k, x.r, j.tag, j.tag_record) else false);
+                const recorded = !j.quiet and !j.next_line_has_record and (if (rung) |x| emitRung(x.k, x.r, j.tag, j.tag_record) else false);
                 if (!j.quiet and !j.next_line_has_record and !recorded) {
                     if (j.tag.len != 0) out("note {s}: {s}", .{ j.tag, text }) else out("note {s}", .{text});
                 }

@@ -153,7 +153,7 @@ pub const step_furrows = "+ furrows (Cells, Ramp, Layer)";
 pub const step_knots = "+ knots (Scatter)";
 pub const step_stones_shaded = "+ stones (Scatter, Shade)";
 pub const step_pits_shaded = "+ pits (Scatter, Shade)";
-pub const rung_readout = "step {d}: {d} operators, {d} bytes — {s}";
+pub const rung_readout = "step {d}: {d} operators, {d} bytes — {f}";
 
 pub const ridges_light = "ridged, ridges light";
 pub const ridges_dark = "ridged, ridges dark";
@@ -225,6 +225,141 @@ pub const tile_count_full = "tiles: {d} by {d} of {d} pixels at full size ({d})"
 pub const tile_tint = "  tile {d},{d}: brightness {d:.3}, saturation {d:.3}: Tint";
 pub const tile_whole = "  tile {d},{d}: brightness {d:.3}, saturation {d:.3}: the whole's procedure as it is";
 pub const tile_tint_count = "tiles: {d} of {d} take a Tint of their own";
+
+pub const joints_layout_skip = "joints at 1:1: not read for this layout (its joints are not straight lines between pieces)";
+pub const joints_depth_absent = "joints at 1:1: no joint stands out of the faces across the drawn joint lines (depth {d:.3} and {d:.3}); the scan's width kept";
+pub const joints_width_full = "joints at 1:1: {d:.1} pixels wide at half depth, {d:.1} at a quarter (horizontal {d:.1}, upright {d:.1}; centres moved {d:.1} and {d:.1} pixels); the joint {d:.4} of a piece, the bevel {d:.4} (the scan at 512 read {d:.4} and {d:.4})";
+pub const joints_dark_colour = "joints at 1:1: their colour {x:0>6}, the darkest line of the profile ({d} and {d} pixels from the drawn lines; asked for by eye, on=darkjoint)";
+pub const hollow_trial = "  hollow {d:.2}, light at 0, {d:.1}: the joint's profile agrees {d:.3} with the picture's";
+pub const hollow_flat = "joints at 1:1: flat (no hollow agrees 0.05 better than the flat joint: {d:.3} against {d:.3})";
+pub const hollow_unread = "joints at 1:1: the hollow not read (joints under 6 pixels at full size, or no horizontal joint)";
+pub const frame_insert_match = "framed tiles at 1:1: the inserts layout as a map of its parts agrees {d:.4} with the picture";
+pub const frame_trial_full = "  framed, a central square {d:.2} of the tile: {d:.4}";
+pub const frame_chosen_full = "framed tiles at 1:1: chosen, a central square {d:.2} of the tile and four trapezoids around it (they agree {d:.4}, the inserts layout {d:.4})";
+pub const frame_rejected_full = "framed tiles at 1:1: not chosen (none agrees 0.005 better than the inserts layout)";
+
+pub const hollow_requested = "joints at 1:1: a hollow asked for by eye (on=hollow; Daniel: \"mortar usually has a \"u\" shape to it in a depression\"): {d:.2}, the one whose profile agrees best ({d:.3}, flat {d:.3}), with a light at 0, {d:.1} unless one is read on the relief";
+pub const hollow_measured = "joints at 1:1: a hollow {d:.2} (a u in a depression; with a light at 0, {d:.1} it agrees {d:.3}, flat {d:.3}; the light itself is read later on the whole relief)";
+pub const frame_requested = "framed tiles at 1:1: asked for by eye (Daniel: \"one tiny centralized square with surrounding trapezoids\"); the central square's size read";
+pub const joint_insert_size = "joints at 1:1: the inserts {d:.3} of a piece across (their visible side kept as the scan read it)";
+pub const joint_round = "joints at 1:1: the corners rounded {d:.4} of a piece (no more than twice the joint)";
+pub const joint_warp_limit = "joints at 1:1: the layout's warp {d:.4} of the picture is wider than a quarter of the joint; {d:.5} now";
+pub const joint_jitter_limit = "joints at 1:1: the pieces' jitter {d:.4} of a piece is wider than a quarter of the joint; {d:.5} now";
+pub const joint_filter = "joints at 1:1: under 3 pixels: their edges filtered over the pixel they fall in (Tiles version 4)";
+pub const hue_main = "hue: the coloured pixels' main hue {d:.0} degrees (HSV: red 0, yellow 60, green 120)";
+
+pub const joint_core_colour = "joints at 1:1: their colour {x:0>6} (the picture's mean in their core, {d:.0} pixels, {f})";
+pub const frame_contrast = "framed tiles at 1:1: the joints {f} than the faces in the map ({f})";
+pub const hue_small = "hue: {f} pixels {d:.3} of the picture (laid from 0.005): none";
+pub const hue_patches = "hue: {f} pixels {d:.3} of the picture, mean {x:0>6}, patches about {d:.0} pixels across ({d} cells, warp {d:.2}): laid where its noise is above {d:.3} to {d:.3}";
+pub const bevel_trial = "  bevel {d:.3} of a piece: the picture brightens {d:.3} across, {d:.3} down with its slopes (fit share {d:.3})";
+pub const bevel_chosen = "bevel: asked for by eye ({s}); {d:.3} of a piece, where the picture's light agrees best with the slopes (fit share {d:.3}; it was {d:.3})";
+pub const bevel_light_threshold = "light: under the reading's threshold (fit share {d:.3}, laid from 0.010), laid because the eye asked for the bevel";
+pub const bevel_light_corner = "light: no direction read on the bevel; from the top left (-0.42, -0.42), said";
+pub const bevel_light_final = "light: from {d:.2}, {d:.2} (across, down; up 0.8), depth {d:.3} (Shade version 2 reading the structure's own relief, on the widened bevel; no shadow)";
+pub const shadow_trial = "  shadow {d:.3} of the picture long, strength {d:.1}: detail differs {d:.5}";
+pub const shadow_final = "light: from {d:.2}, {d:.2} (across, down; up 0.8), depth {d:.3}, its cast shadow {d:.3} of the picture long, strength {d:.1} (Shade version 2, asked for by eye: on=shadow)";
+pub const structure_inherited = "structure: the whole picture's ({s}), {d} by {d} pieces here (the tile at column {d}, row {d} of {d} by {d}), phase {d:.3}, {d:.3}";
+pub const structure_inherited_colour = "structure: the joints' colour {x:0>6}, the whole's";
+
+pub const joints_both = "both directions";
+pub const joints_horizontal = "the horizontal joints, whose place was read";
+pub const joints_vertical = "the upright joints, whose place was read";
+pub const joints_brighter = "lighter";
+pub const joints_darker = "darker";
+pub const frame_user = "framed asked for by eye: on=framed";
+pub const frame_if_better = "framed chosen only where it agrees better";
+pub const hue_warmer = "warmer";
+pub const hue_cooler = "cooler";
+pub const operator_value_count = "{s} version {d}: {d} values given, {d} needed";
+pub const ramp_few_pixels = "a Ramp has too few pixels to read its colours from ({d} drawn, {d} in the picture)";
+pub const structure_no_tiles = "struct={s}: the procedure holds no Tiles";
+pub const structure_scale = "struct={s}: {d} by {d} pieces do not divide by the tile's scale {d}";
+
+pub const close_too_small = "close up: the picture is {d} pixels; the close-up readings need 1024 or more, so none is read";
+pub const close_views = "close up: C, the central half at {d} pixels ({f}), and H, the whole at {d} pixels";
+pub const close_motif = "close up: a figure on a ground; the marks are not read (the motif's edges would count)";
+pub const close_seconds = "close up: {d:.1} s";
+pub const grain_off = "grain: left off by eye (off=grain)";
+pub const grain_motif = "grain: a figure on a ground; the ground's detail at 1:1 is {d:.4}, drawn {d:.4} (grain from 1.4 times)";
+pub const grain_ground_none = "grain: none on the ground";
+pub const grain_bands = "grain: at 1:1 the picture's 2, 4 and 8 pixel bands are {d:.2}, {d:.2}, {d:.2} stronger (log variance) than the drawing's (grain is laid from 0.70)";
+pub const grain_none = "grain: none";
+pub const surface_fine_trial = "  the surface's noise {d} octave(s) finer: bands {d:.2} {d:.2} {d:.2} (the picture's {d:.2} {d:.2} {d:.2}), across against down {d:.2} (the picture's {d:.2})";
+pub const grain_fall_trial = "  grain {d:.2}, fall {d:.2}: bands {d:.2} {d:.2} {d:.2} (the picture's {d:.2} {d:.2} {d:.2})";
+pub const grain_surface_chosen = "grain: the surface's own noise continued {d} octave(s) finer (it matches the picture's bands and grain better than a grain of its own: {d:.3} against {d:.3})";
+pub const grain_into_field = "grain: a Noise of 128 cells, 4 octaves, each {d:.2} of the last, laid at a strength of {d:.2} into the field before its Ramp (grainat=field; the Ramp read again on the whole)";
+pub const grain_over_colour = "grain: a Noise of 128 cells, 4 octaves, each {d:.2} of the last, laid at a strength of {d:.2} over the surface's colours (Layer, detail)";
+
+pub const close_one_to_one = "1:1";
+pub const close_reduced = "reduced";
+
+pub const close_omitted = "{f}: left off by eye (off={s})";
+pub const close_chips = "chips";
+pub const close_mortar = "mortar";
+pub const close_patches = "patches";
+pub const close_spots = "spots";
+pub const close_furrows = "furrows";
+pub const close_knots = "knots";
+pub const close_stones = "stones";
+pub const close_pits = "pits";
+
+pub const chip_trial = "  chip {d:.2} of {d} cells: the joints' outline {d:.4} per pixel inside (the picture's {d:.4})";
+pub const chips_none = "chips: none (the picture's joints are not more ragged than drawn: {d:.4} against {d:.4}; chips from 1.2 times)";
+pub const chips_chosen = "chips: {d:.2} of a piece's side, {d} noise cells across";
+pub const fine_grain_asked = "grain: the finest grains only, asked for by eye (on=finegrain): 1024 and 2048 cells";
+pub const face_grain_trial = "  grain {d:.2} of {d} cells, stain {d:.2}: the faces' detail {d:.4} {d:.4} {d:.4} (the picture's {d:.4} {d:.4} {d:.4}){f}";
+pub const face_grain_none = "grain: none in the faces (the picture's faces {d:.4}, drawn {d:.4})";
+pub const face_grain_chosen = "grain: each piece's own grain {d:.2} of {d} cells and stain {d:.2} (Tiles version 2)";
+pub const mortar_spread = "mortar: the joints hold {d:.3} of the picture at 1:1, their colour {d:.3} from the faces' (the faces spread {d:.3}; a mortar of its own from 0.03 of the picture and half a spread apart)";
+pub const mortar_noise_threshold = "mortar: the joints' colours spread {d:.4} in the picture, {d:.4} drawn (noise in the mortar from twice the drawn and 0.01 more)";
+pub const mortar_colours_trial = "  mortar colours {d:.2}: the joints spread {d:.4} along their own colour axis, the middle half's spread (the picture's {d:.4})";
+pub const mortar_ramp_applied = "mortar: its own colours (a Ramp along the joints' colour axis {d:.2} {d:.2} {d:.2}) laid {d:.2} into the joints";
+pub const mortar_noise_trial = "  mortar noise {d:.2}: the joints spread {d:.4} (the picture's {d:.4})";
+pub const mortar_noise_applied = "mortar: a Noise of 96 cells laid {d:.2} into the joints (Layer version 2, the joints as a falling mask)";
+pub const mortar_colours_kept = "mortar: its colours as drawn";
+
+pub const face_grain_above = ": raises a band above the picture's, not taken";
+
+pub const mortar_specks_read = "mortar specks: {d} light marks of about {d:.1} pixels in the joints at 1:1 (specks: 6 or more, 10 pixels or more each)";
+pub const mortar_specks_drawn = "mortar specks: Scatter version 2, {d} cells across, light, laid in the joints only";
+pub const patches_already = "patches: milestone 2b's second material is laid already";
+pub const patches_leaning = "patches: colours leaning one way ({d}): {d:.3} of the whole, in patches about {d:.0} pixels across at {d}";
+pub const patches_close_warp = "  patches warped {d:.2}: edge {d:.3} per pixel inside (the picture's {d:.3})";
+pub const patches_close_chosen = "patches: a second colour {x:0>6} ({d:.3} of the whole) in ragged patches of {d} cells (warp {d:.2}), laid where the noise is above {d:.3} to {d:.3}";
+pub const wet_match = "wet: over blocks of {d} pixels the brightness and the detail agree {d:.2} (dark and smooth patches from 0.50)";
+pub const wet_applied = "wet: {d:.2} of the whole in dark smooth patches of {d} cells, the surface multiplied there by {d:.2} {d:.2} {d:.2}";
+pub const spots_already = "spots: the second colour is laid as patches already";
+pub const spots_measured = "spots: the darkest fifth of the whole at {d}, its granules joined, lies {d:.2} in {d} compact marks of about {d:.1} pixels, gathered {d:.1}, {d:.2} spreads darker than the rest (spots: 0.45 in 30 or more, 5 pixels, 2.2 spreads)";
+pub const spots_asked = "spots: asked for by eye (on=spots) below the reading's thresholds; every value below is still read from the pixels";
+pub const spots_replaced_material = "spots: milestone 2b's second material (a Layer through a noise) is taken out; the spots carry it";
+pub const spots_ramp_read = "spots: the surface's Ramp read again on the first material alone ({d:.2} of the whole)";
+pub const spots_applied = "spots: {d} cells across, size {d:.2} of a cell, {d:.1} times as long down, gathered {d:.1}; the spot {x:0>6}, the stain {x:0>6}";
+
+pub const halo_read = "halo: beside the spots {d:.3} of the pixels are stained, far from them {d:.3} (a halo from 1.5 times)";
+pub const halo_wear = "halo: Wear grow over {d:.4} of the picture in the stain's colour";
+pub const drips_darkest = "drips: at 1:1 the darkest fifth stays alike {d:.0} pixels down, {d:.0} across (runs from 1.3 times)";
+pub const drips_spots = "drips: Wear drips {d:.3} of the picture long from the spots";
+pub const spots_soft_trial = "  spots softness {d:.2}, laid {d:.2}: edges {d:.3}, contrast {d:.2} (the picture's {d:.3}, {d:.2})";
+pub const spots_soft_chosen = "spots: softness {d:.2}, laid {d:.2} (read: the darkest fifth's edges and contrast)";
+pub const furrows_measured = "furrows: at 1:1 the dark lines run {d:.1} pixels down and {d:.1} across ({d:.2} times longer one way; drawn {d:.2}), {d:.2} of them across a row (furrows from 1.5 times, and 1.2 times the drawn)";
+pub const furrows_none = "furrows: none";
+pub const furrows_trial = "  furrow width {d:.3}: {d:.3} of the picture in dark lines, runs {d:.1} pixels long (the picture's {d:.3}, {d:.1})";
+pub const furrows_drawn = "furrows: Cells version 2 cracks, {d} across by {d} down, width {d:.3} wandering 0.8, darkened to the picture's darkest";
+
+pub const knots_already = "knots: the dark marks are the spots already";
+pub const knots_measured = "knots: {d} large dark compact marks of about {d:.1} pixels in the whole at {d} (knots: 3 to 40, of 300 pixels or more each)";
+pub const knots_drawn = "knots: Scatter version 2, {d} cells across at a density of 0.3, rough dark ellipses {d:.1} times as long down";
+pub const marks_light_none = "  light on them: none read (the sides differ by {d:.3})";
+pub const marks_light_trial = "  light depth {d:.3}: the drawn marks' sides differ by {d:.3} (the picture's {d:.3})";
+pub const marks_light_used = "  light on them: from {d:.2}, {d:.2}, depth {d:.3} (Shade)";
+pub const stones_measured = "stones: the lightest fifth of the whole at {d}, joined, lies {d:.2} in {d} compact marks of about {d:.1} pixels, {d:.2} spreads lighter than the rest (stones: 0.45 in 8 or more, 5 pixels, 2.2 spreads)";
+pub const stones_drawn_close = "stones: Scatter version 2, {d} cells across, rough light raised discs in {x:0>6}";
+pub const pits_measured = "pits: in the whole at {d} {d} dark compact marks of about {d:.1} pixels, drawn {d} (pits: 3 or more, of 40 pixels or more each, twice the drawn)";
+pub const pits_drawn_close = "pits: Scatter version 2, {d} cells across, rough sunk discs";
+pub const pits_light_skipped = "  light on them: not laid on a structure whose joints were read at 1:1 (the pieces' narrow edges went black)";
+
+pub const close_ramp_order = "close up: the faces' Ramp does not follow the structure";
 
 pub const templates = [_][]const u8{
     band,
@@ -406,6 +541,128 @@ pub const templates = [_][]const u8{
     tile_tint,
     tile_whole,
     tile_tint_count,
+    joints_layout_skip,
+    joints_depth_absent,
+    joints_width_full,
+    joints_dark_colour,
+    hollow_trial,
+    hollow_flat,
+    hollow_unread,
+    frame_insert_match,
+    frame_trial_full,
+    frame_chosen_full,
+    frame_rejected_full,
+    hollow_requested,
+    hollow_measured,
+    frame_requested,
+    joint_insert_size,
+    joint_round,
+    joint_warp_limit,
+    joint_jitter_limit,
+    joint_filter,
+    hue_main,
+    joint_core_colour,
+    frame_contrast,
+    hue_small,
+    hue_patches,
+    bevel_trial,
+    bevel_chosen,
+    bevel_light_threshold,
+    bevel_light_corner,
+    bevel_light_final,
+    shadow_trial,
+    shadow_final,
+    structure_inherited,
+    structure_inherited_colour,
+    joints_both,
+    joints_horizontal,
+    joints_vertical,
+    joints_brighter,
+    joints_darker,
+    frame_user,
+    frame_if_better,
+    hue_warmer,
+    hue_cooler,
+    operator_value_count,
+    ramp_few_pixels,
+    structure_no_tiles,
+    structure_scale,
+    close_too_small,
+    close_views,
+    close_motif,
+    close_seconds,
+    grain_off,
+    grain_motif,
+    grain_ground_none,
+    grain_bands,
+    grain_none,
+    surface_fine_trial,
+    grain_fall_trial,
+    grain_surface_chosen,
+    grain_into_field,
+    grain_over_colour,
+    close_one_to_one,
+    close_reduced,
+    close_omitted,
+    close_chips,
+    close_mortar,
+    close_patches,
+    close_spots,
+    close_furrows,
+    close_knots,
+    close_stones,
+    close_pits,
+    chip_trial,
+    chips_none,
+    chips_chosen,
+    fine_grain_asked,
+    face_grain_trial,
+    face_grain_none,
+    face_grain_chosen,
+    mortar_spread,
+    mortar_noise_threshold,
+    mortar_colours_trial,
+    mortar_ramp_applied,
+    mortar_noise_trial,
+    mortar_noise_applied,
+    mortar_colours_kept,
+    face_grain_above,
+    mortar_specks_read,
+    mortar_specks_drawn,
+    patches_already,
+    patches_leaning,
+    patches_close_warp,
+    patches_close_chosen,
+    wet_match,
+    wet_applied,
+    spots_already,
+    spots_measured,
+    spots_asked,
+    spots_replaced_material,
+    spots_ramp_read,
+    spots_applied,
+    halo_read,
+    halo_wear,
+    drips_darkest,
+    drips_spots,
+    spots_soft_trial,
+    spots_soft_chosen,
+    furrows_measured,
+    furrows_none,
+    furrows_trial,
+    furrows_drawn,
+    knots_already,
+    knots_measured,
+    knots_drawn,
+    marks_light_none,
+    marks_light_trial,
+    marks_light_used,
+    stones_measured,
+    stones_drawn_close,
+    pits_measured,
+    pits_drawn_close,
+    pits_light_skipped,
+    close_ramp_order,
 } ++ step_labels ++ [_][]const u8{rung_readout};
 
 pub const step_labels = [_][]const u8{

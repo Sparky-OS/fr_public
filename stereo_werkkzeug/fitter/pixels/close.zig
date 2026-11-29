@@ -33,6 +33,10 @@ const F = @import("mfit.zig");
 const alloc = std.heap.c_allocator;
 const note = F.note;
 
+fn omitted(comptime layer: []const u8) void {
+    note(fit_messages.close_omitted ++ "\n", .{ P.Word{ .english = layer }, layer });
+}
+
 /// a view of the full-size picture: its pixels, the values along its own main colour axis, and the window of the
 /// whole picture it shows (a drawing in the same window is read the same way)
 pub const View = struct {
@@ -417,14 +421,14 @@ pub fn run(cx: *Ctx) usize {
     cx.tiles0 = cx.st.tiles;
     const N = cx.N;
     if (N < 1024) {
-        note("close up: the picture is {d} pixels; the close-up readings need 1024 or more, so none is read\n", .{N});
+        note(fit_messages.close_too_small ++ "\n", .{N});
         return cx.root;
     }
     const C = makeView(cx.full, N, N / 4, N / 2, @max(1, N / 2 / 1024), .{ .x = 0.25, .y = 0.25, .s = 0.5 });
     const H = makeView(cx.full, N, 0, N, @max(1, N / 1024), .{});
-    note("close up: C, the central half at {d} pixels ({s}), and H, the whole at {d} pixels\n", .{ C.pic.n, if (N / 2 / 1024 == 1) "1:1" else "reduced", H.pic.n });
+    note(fit_messages.close_views ++ "\n", .{ C.pic.n, P.Word{ .english = if (N / 2 / 1024 == 1) fit_messages.close_one_to_one else fit_messages.close_reduced }, H.pic.n });
     if (cx.motif) {
-        note("close up: a figure on a ground; the marks are not read (the motif's edges would count)\n", .{});
+        note(fit_messages.close_motif ++ "\n", .{});
         grainLayer(cx, &C, &H);
         return cx.root;
     }
@@ -440,7 +444,7 @@ pub fn run(cx: *Ctx) usize {
     knotsLayer(cx, &H);
     stonesLayer(cx, &H);
     pitsLayer(cx, &H);
-    note("close up: {d:.1} s\n", .{P.seconds() - t0});
+    note(fit_messages.close_seconds ++ "\n", .{P.seconds() - t0});
     return cx.root;
 }
 
@@ -463,7 +467,7 @@ fn bands(cx: *Ctx, root: usize, v: *const View) [3]f32 {
 
 fn grainLayer(cx: *Ctx, C: *const View, H: *const View) void {
     if (refused(cx.off, "grain")) {
-        note("grain: left off by eye (off=grain)\n", .{});
+        note(fit_messages.grain_off ++ "\n", .{});
         return;
     }
     const g = cx.g;
@@ -486,9 +490,9 @@ fn grainLayer(cx: *Ctx, C: *const View, H: *const View) void {
         defer alloc.free(kd);
         const p1 = bandSd(C.pic.t, n, 1, gm);
         const d1 = bandSd(kd, n, 1, gm);
-        note("grain: a figure on a ground; the ground's detail at 1:1 is {d:.4}, drawn {d:.4} (grain from 1.4 times)\n", .{ p1, d1 });
+        note(fit_messages.grain_motif ++ "\n", .{ p1, d1 });
         if (p1 < 1.4 * d1 + 0.002) {
-            note("grain: none on the ground\n", .{});
+            note(fit_messages.grain_ground_none ++ "\n", .{});
             return;
         }
     }
@@ -497,9 +501,9 @@ fn grainLayer(cx: *Ctx, C: *const View, H: *const View) void {
     const gap0 = op[0] - od[0];
     const gap1 = op[1] - od[1];
     const gap2 = op[2] - od[2];
-    note("grain: at 1:1 the picture's 2, 4 and 8 pixel bands are {d:.2}, {d:.2}, {d:.2} stronger (log variance) than the drawing's (grain is laid from 0.70)\n", .{ gap0, gap1, gap2 });
+    note(fit_messages.grain_bands ++ "\n", .{ gap0, gap1, gap2 });
     if (@max(gap0, gap1) < 0.7) {
-        note("grain: none\n", .{});
+        note(fit_messages.grain_none ++ "\n", .{});
         return;
     }
     var map: [P.MAXN]usize = undefined;
@@ -525,7 +529,7 @@ fn grainLayer(cx: *Ctx, C: *const View, H: *const View) void {
             alloc.free(kk);
             g.n = keep;
             const d = (op[0] - o[0]) * (op[0] - o[0]) + (op[1] - o[1]) * (op[1] - o[1]) + (op[2] - o[2]) * (op[2] - o[2]) + @log(an / an_pic) * @log(an / an_pic);
-            note("  the surface's noise {d} octave(s) finer: bands {d:.2} {d:.2} {d:.2} (the picture's {d:.2} {d:.2} {d:.2}), across against down {d:.2} (the picture's {d:.2})\n", .{ more, o[0], o[1], o[2], op[0], op[1], op[2], an, an_pic });
+            note(fit_messages.surface_fine_trial ++ "\n", .{ more, o[0], o[1], o[2], op[0], op[1], op[2], an, an_pic });
             if (d < cont_d) {
                 cont_d = d;
                 cont_best = more;
@@ -552,7 +556,7 @@ fn grainLayer(cx: *Ctx, C: *const View, H: *const View) void {
             alloc.free(kk);
             g.n = keep;
             const d = (op[0] - o[0]) * (op[0] - o[0]) + (op[1] - o[1]) * (op[1] - o[1]) + (op[2] - o[2]) * (op[2] - o[2]) + @log(an / an_pic) * @log(an / an_pic);
-            note("  grain {d:.2}, fall {d:.2}: bands {d:.2} {d:.2} {d:.2} (the picture's {d:.2} {d:.2} {d:.2})\n", .{ tr.k, tr.gn, o[0], o[1], o[2], op[0], op[1], op[2] });
+            note(fit_messages.grain_fall_trial ++ "\n", .{ tr.k, tr.gn, o[0], o[1], o[2], op[0], op[1], op[2] });
             if (d < best_d) {
                 best_d = d;
                 best_k = tr.k;
@@ -570,7 +574,7 @@ fn grainLayer(cx: *Ctx, C: *const View, H: *const View) void {
         cx.main_ramp = map[cx.main_ramp];
         cx.field = map[cx.field];
         cx.nb.field = ni;
-        note("grain: the surface's own noise continued {d} octave(s) finer (it matches the picture's bands and grain better than a grain of its own: {d:.3} against {d:.3})\n", .{ cont_best, cont_d, best_d });
+        note(fit_messages.grain_surface_chosen ++ "\n", .{ cont_best, cont_d, best_d });
         push(cx, fit_messages.step_surface_fine);
         return;
     }
@@ -578,10 +582,10 @@ fn grainLayer(cx: *Ctx, C: *const View, H: *const View) void {
     if (cx.grain_in_field) {
         cx.main_ramp = map[cx.main_ramp];
         cx.field = cx.g.nodes[cx.main_ramp].in[0];
-        note("grain: a Noise of 128 cells, 4 octaves, each {d:.2} of the last, laid at a strength of {d:.2} into the field before its Ramp (grainat=field; the Ramp read again on the whole)\n", .{ best_g, best_k });
+        note(fit_messages.grain_into_field ++ "\n", .{ best_g, best_k });
         push(cx, fit_messages.step_grain_field);
     } else {
-        note("grain: a Noise of 128 cells, 4 octaves, each {d:.2} of the last, laid at a strength of {d:.2} over the surface's colours (Layer, detail)\n", .{ best_g, best_k });
+        note(fit_messages.grain_over_colour ++ "\n", .{ best_g, best_k });
         push(cx, fit_messages.step_grain);
     }
 }
@@ -660,7 +664,7 @@ fn structLayers(cx: *Ctx, C: *const View, H: *const View) void {
     const e_pic = smoothEdge(pm, n, 3);
     // chips: the drawn joints' outline against the picture's
     var chip: f32 = 0;
-    if (refused(cx.off, "chips")) note("chips: left off by eye (off=chips)\n", .{}) else {
+    if (refused(cx.off, "chips")) omitted(fit_messages.close_chips) else {
         var best_d: f32 = 1e9;
         var e0: f32 = 0;
         // milestone 2d: finer chip cells too (with the joints read at 1:1 the bevel no longer hides a coarse bite)
@@ -685,7 +689,7 @@ fn structLayers(cx: *Ctx, C: *const View, H: *const View) void {
             alloc.free(dm);
             dt.free();
             if (ch == 0) e0 = e;
-            note("  chip {d:.2} of {d} cells: the joints' outline {d:.4} per pixel inside (the picture's {d:.4})\n", .{ ch, @as(i32, @intFromFloat(cc)), e, e_pic });
+            note(fit_messages.chip_trial ++ "\n", .{ ch, @as(i32, @intFromFloat(cc)), e, e_pic });
             if (F.absDiff(e, e_pic) < best_d) {
                 best_d = F.absDiff(e, e_pic);
                 chip = ch;
@@ -695,8 +699,8 @@ fn structLayers(cx: *Ctx, C: *const View, H: *const View) void {
         w[18] = bcc;
         if (e_pic < 1.2 * e0) {
             chip = 0;
-            note("chips: none (the picture's joints are not more ragged than drawn: {d:.4} against {d:.4}; chips from 1.2 times)\n", .{ e_pic, e0 });
-        } else note("chips: {d:.2} of a piece's side, {d} noise cells across\n", .{ chip, @as(i32, @intFromFloat(w[18])) });
+            note(fit_messages.chips_none ++ "\n", .{ e_pic, e0 });
+        } else note(fit_messages.chips_chosen ++ "\n", .{ chip, @as(i32, @intFromFloat(w[18])) });
     }
     w[17] = chip;
     // grain and stain in the faces: the faces' 2, 4 and 8 pixel detail and their coarse variation inside a piece
@@ -707,7 +711,7 @@ fn structLayers(cx: *Ctx, C: *const View, H: *const View) void {
     var bg: f32 = 0;
     var bs: f32 = 0;
     var bgc: f64 = 256;
-    if (refused(cx.off, "grain")) note("grain: left off by eye (off=grain)\n", .{}) else {
+    if (refused(cx.off, "grain")) note(fit_messages.grain_off ++ "\n", .{}) else {
         var best_d: f32 = 1e9;
         var first = true;
         var d1_0: f32 = 0;
@@ -717,7 +721,7 @@ fn structLayers(cx: *Ctx, C: *const View, H: *const View) void {
         // milestone 2e (Daniel on the terracotta: "just need more very fine granularity"): on=finegrain tries only
         // the finest grains, of 1024 and 2048 cells across the picture (one or two pixels at 2048)
         const fine = refused(cx.on, "finegrain");
-        if (fine) note("grain: the finest grains only, asked for by eye (on=finegrain): 1024 and 2048 cells\n", .{});
+        if (fine) note(fit_messages.fine_grain_asked ++ "\n", .{});
         const gcs = if (fine) [_]f64{ 1024, 2048, 2048 } else if (cx.grain_cap) [_]f64{ 256, 512, 1024 } else [_]f64{ 256, 256, 256 };
         for (gcs, 0..) |gc, gci| for ([_]f32{ 0, 0.25, 0.5, 0.75, 1.0 }) |gr| {
             if (gci > 0 and (gr == 0 or gc == gcs[gci - 1])) continue;
@@ -746,7 +750,7 @@ fn structLayers(cx: *Ctx, C: *const View, H: *const View) void {
                 // milestone 2d (Daniel on the bricks: "too much granulated"): the grain may not raise a band of the
                 // drawn faces above the picture's (or above the faces without grain, where they are above it already)
                 const over = cx.grain_cap and (d1 > @max(p1, 1.02 * b0[0]) or d3 > @max(p3, 1.02 * b0[1]) or d12 > @max(p12, 1.02 * b0[2]));
-                note("  grain {d:.2} of {d} cells, stain {d:.2}: the faces' detail {d:.4} {d:.4} {d:.4} (the picture's {d:.4} {d:.4} {d:.4}){s}\n", .{ gr, @as(i32, @intFromFloat(gc)), sn, d1, d3, d12, p1, p3, p12, if (over) ": raises a band above the picture's, not taken" else "" });
+                note(fit_messages.face_grain_trial ++ "\n", .{ gr, @as(i32, @intFromFloat(gc)), sn, d1, d3, d12, p1, p3, p12, P.Word{ .english = if (over) fit_messages.face_grain_above else "" } });
                 if (!over and dist < best_d) {
                     bgc = gc;
                     best_d = dist;
@@ -755,7 +759,7 @@ fn structLayers(cx: *Ctx, C: *const View, H: *const View) void {
                 }
             }
         };
-        if (p1 < 1.4 * d1_0 and bg == 0 and bs == 0) note("grain: none in the faces (the picture's faces {d:.4}, drawn {d:.4})\n", .{ p1, d1_0 }) else note("grain: each piece's own grain {d:.2} of {d} cells and stain {d:.2} (Tiles version 2)\n", .{ bg, @as(i32, @intFromFloat(bgc)), bs });
+        if (p1 < 1.4 * d1_0 and bg == 0 and bs == 0) note(fit_messages.face_grain_none ++ "\n", .{ p1, d1_0 }) else note(fit_messages.face_grain_chosen ++ "\n", .{ bg, @as(i32, @intFromFloat(bgc)), bs });
     }
     w[19] = bg;
     w[20] = bgc;
@@ -792,7 +796,7 @@ fn structBuild(cx: *Ctx, H: *const View, w: []const f64, map: []usize) usize {
     const jc = F.meanColour(&H.pic, jsel);
     const rw = F.rampWords(dl.grey, face, &H.pic, face, false, jc);
     const rr = map[cx.main_ramp];
-    if (rr == cx.main_ramp) P.die("close up: the faces' Ramp does not follow the structure", .{});
+    if (rr == cx.main_ramp) P.die(fit_messages.close_ramp_order, .{});
     for (0..18) |i| {
         g.nodes[rr].w[i] = switch (P.ops[P.OP_MODERN + F.K_RAMP].kinds[i]) {
             'i' => @bitCast(@as(i32, @intFromFloat(rw[i]))),
@@ -826,10 +830,10 @@ fn mortarLayers(cx: *Ctx, C: *const View) void {
     const kj = maskedMean(C.pic.t, jm);
     const kf = maskedMean(C.pic.t, fm);
     const sf = maskedSd(C.pic.t, fm);
-    note("mortar: the joints hold {d:.3} of the picture at 1:1, their colour {d:.3} from the faces' (the faces spread {d:.3}; a mortar of its own from 0.03 of the picture and half a spread apart)\n", .{ share, kj - kf, sf });
+    note(fit_messages.mortar_spread ++ "\n", .{ share, kj - kf, sf });
     if (share < 0.03 or @abs(kj - kf) < 0.5 * sf) return;
     if (refused(cx.off, "mortar")) {
-        note("mortar: left off by eye (off=mortar)\n", .{});
+        omitted(fit_messages.close_mortar);
         return;
     }
     var dc = drawIn(g, cx.root, C);
@@ -853,7 +857,7 @@ fn mortarLayers(cx: *Ctx, C: *const View) void {
     const jmm = if (ncore > 200) jcore else jm;
     const pj = maskedSd(C.pic.t, jmm);
     const dj = maskedSd(kd, jmm);
-    note("mortar: the joints' colours spread {d:.4} in the picture, {d:.4} drawn (noise in the mortar from twice the drawn and 0.01 more)\n", .{ pj, dj });
+    note(fit_messages.mortar_noise_threshold ++ "\n", .{ pj, dj });
     if (pj > 2 * dj + 0.01 and cx.grain_cap) {
         // milestone 2d (Daniel on the metal plate: "colors still off"): the mortar's own colours, not only its
         // shade: the joints' own main colour axis (the plate's green against its rust, the mortar's greys), the
@@ -913,14 +917,14 @@ fn mortarLayers(cx: *Ctx, C: *const View) void {
             dd.free();
             const sv = robustSd(k2, jmm);
             alloc.free(k2);
-            note("  mortar colours {d:.2}: the joints spread {d:.4} along their own colour axis, the middle half's spread (the picture's {d:.4})\n", .{ k, sv, pja });
+            note(fit_messages.mortar_colours_trial ++ "\n", .{ k, sv, pja });
             if (F.absDiff(sv, pja) < best_d) {
                 best_d = F.absDiff(sv, pja);
                 best_k = k;
             }
         }
         cx.root = F.add(g, F.mk(F.K_LAYER, &.{ 2, 0, 0.12, 0.03, best_k, 0, 0 }, &.{ cx.root, mr, cx.st.tiles }));
-        note("mortar: its own colours (a Ramp along the joints' colour axis {d:.2} {d:.2} {d:.2}) laid {d:.2} into the joints\n", .{ ax[0], ax[1], ax[2], best_k });
+        note(fit_messages.mortar_ramp_applied ++ "\n", .{ ax[0], ax[1], ax[2], best_k });
         push(cx, fit_messages.step_mortar_colour);
     } else if (pj > 2 * dj + 0.01) {
         var best_k: f32 = 0;
@@ -935,20 +939,20 @@ fn mortarLayers(cx: *Ctx, C: *const View) void {
             dd.free();
             const sv = maskedSd(k2, jmm);
             alloc.free(k2);
-            note("  mortar noise {d:.2}: the joints spread {d:.4} (the picture's {d:.4})\n", .{ k, sv, pj });
+            note(fit_messages.mortar_noise_trial ++ "\n", .{ k, sv, pj });
             if (F.absDiff(sv, pj) < best_d) {
                 best_d = F.absDiff(sv, pj);
                 best_k = k;
             }
         }
         cx.root = F.add(g, F.mk(F.K_LAYER, &.{ 2, 3, 0.12, 0.03, best_k, 0, 0 }, &.{ cx.root, nz, cx.st.tiles }));
-        note("mortar: a Noise of 96 cells laid {d:.2} into the joints (Layer version 2, the joints as a falling mask)\n", .{best_k});
+        note(fit_messages.mortar_noise_applied ++ "\n", .{best_k});
         push(cx, fit_messages.step_mortar_noise);
-    } else note("mortar: its colours as drawn\n", .{});
+    } else note(fit_messages.mortar_colours_kept ++ "\n", .{});
     // light specks in the mortar (lime, sand): light compact marks of 10 pixels or more within the joints
     const sp = marks(C.pic.t, n, 6, 2.5, false, 10, 400, jm);
     const cnt_whole: f32 = @as(f32, @floatFromInt(sp.count)) / (share * 0.25);
-    note("mortar specks: {d} light marks of about {d:.1} pixels in the joints at 1:1 (specks: 6 or more, 10 pixels or more each)\n", .{ sp.count, sp.radius });
+    note(fit_messages.mortar_specks_read ++ "\n", .{ sp.count, sp.radius });
     if (sp.count >= 6) {
         const col = F.colourAtRankSel(&C.pic, 0.97, jm);
         // instances anywhere, laid only in the joints: cells so that the joints' share of them meets the count
@@ -957,7 +961,7 @@ fn mortarLayers(cx: *Ctx, C: *const View) void {
         const size = @min(0.45, @max(0.01, sp.radius * @as(f32, @floatFromInt(cx.N / 2)) / @as(f32, @floatFromInt(n)) / cellpx));
         const sc = F.add(g, scatter2(cx.root, cells, 0.5, size, 0.5, col, 0.15, 17, 0.1, 0.4, 1, 8, 0, 0.5, 3, 0));
         cx.root = F.add(g, F.mk(F.K_LAYER, &.{ 2, 0, 0.12, 0.03, 1, 0, 0 }, &.{ cx.root, sc, cx.st.tiles }));
-        note("mortar specks: Scatter version 2, {d} cells across, light, laid in the joints only\n", .{cells});
+        note(fit_messages.mortar_specks_drawn ++ "\n", .{cells});
         push(cx, fit_messages.step_mortar_specks);
     }
 }
@@ -969,11 +973,11 @@ fn patchesLayer(cx: *Ctx, H: *const View) void {
     const n = H.pic.n;
     if (cx.st.ok) return;
     if (cx.second) {
-        note("patches: milestone 2b's second material is laid already\n", .{});
+        note(fit_messages.patches_already ++ "\n", .{});
         return;
     }
     if (refused(cx.off, "patches")) {
-        note("patches: left off by eye (off=patches)\n", .{});
+        omitted(fit_messages.close_patches);
         return;
     }
     // colours off the main axis by 0.05 or more (milestone 2b read 0.10), grouped by the way they lean (three groups
@@ -1048,7 +1052,7 @@ fn patchesLayer(cx: *Ctx, H: *const View) void {
         const mb = R.blur(mask, n, 2);
         const cl = R.corrLength(mb, n, false);
         alloc.free(mb);
-        note("patches: colours leaning one way ({d}): {d:.3} of the whole, in patches about {d:.0} pixels across at {d}\n", .{ k, share, cl, n });
+        note(fit_messages.patches_leaning ++ "\n", .{ k, share, cl, n });
         if (share >= 0.03 and cl >= 5 and cl * share > best_cl * best_share) {
             best_k = k;
             best_cl = cl;
@@ -1081,7 +1085,7 @@ fn patchesLayer(cx: *Ctx, H: *const View) void {
             for (dm.grey, 0..) |v, i| bin[i] = if (v > thr) 1 else 0;
             const epa = R.edgePerArea(bin, n, 0.5);
             alloc.free(bin);
-            note("  patches warped {d:.2}: edge {d:.3} per pixel inside (the picture's {d:.3})\n", .{ wv, epa, epa_pic });
+            note(fit_messages.patches_close_warp ++ "\n", .{ wv, epa, epa_pic });
             if (F.absDiff(epa, epa_pic) < bdd) {
                 bdd = F.absDiff(epa, epa_pic);
                 bw = wv;
@@ -1097,7 +1101,7 @@ fn patchesLayer(cx: *Ctx, H: *const View) void {
         const r2 = F.add(g, F.mk(F.K_RAMP, &rw, &.{cx.field}));
         cx.root = F.add(g, F.mk(F.K_LAYER, &.{ 1, 0, lo, hi, 1, 2, 0.1 }, &.{ cx.root, r2, mx }));
         const sc = F.meanColour(&H.pic, sel);
-        note("patches: a second colour {x:0>6} ({d:.3} of the whole) in ragged patches of {d} cells (warp {d:.2}), laid where the noise is above {d:.3} to {d:.3}\n", .{ @as(u32, @intFromFloat(F.colourWord(sc))) & 0xffffff, share, cells, bw, lo, hi });
+        note(fit_messages.patches_close_chosen ++ "\n", .{ @as(u32, @intFromFloat(F.colourWord(sc))) & 0xffffff, share, cells, bw, lo, hi });
         cx.patches = true;
         push(cx, fit_messages.step_colour_patches);
         return;
@@ -1144,7 +1148,7 @@ fn patchesLayer(cx: *Ctx, H: *const View) void {
         syy += (ds[i] - md) * (ds[i] - md);
     }
     const corr: f32 = @floatCast(sxy / @sqrt(sxx * syy + 1e-18));
-    note("wet: over blocks of {d} pixels the brightness and the detail agree {d:.2} (dark and smooth patches from 0.50)\n", .{ B, corr });
+    note(fit_messages.wet_match ++ "\n", .{ B, corr });
     if (corr < 0.5) return;
     // the wet blocks: darker and smoother than the mean
     const sel2 = alloc.alloc(bool, n * n) catch unreachable;
@@ -1180,7 +1184,7 @@ fn patchesLayer(cx: *Ctx, H: *const View) void {
     const rw0 = F.colourWord(ratio);
     const top = F.add(g, F.mk(F.K_RAMP, &.{ 1, 2, 0, rw0, 1, rw0, 1, 0xff808080, 1, 0xff808080, 1, 0xff808080, 1, 0xff808080, 1, 0xff808080, 1, 0xff808080 }, &.{cx.field}));
     cx.root = F.add(g, F.mk(F.K_LAYER, &.{ 1, 1, lo, hi, 1, 0, 0 }, &.{ cx.root, top, mx }));
-    note("wet: {d:.2} of the whole in dark smooth patches of {d} cells, the surface multiplied there by {d:.2} {d:.2} {d:.2}\n", .{ wshare, cells, ratio[0], ratio[1], ratio[2] });
+    note(fit_messages.wet_applied ++ "\n", .{ wshare, cells, ratio[0], ratio[1], ratio[2] });
     push(cx, fit_messages.step_wet);
 }
 
@@ -1223,20 +1227,20 @@ fn spotsLayer(cx: *Ctx, C: *const View, H: *const View) void {
     const n = H.pic.n;
     if (cx.st.ok) return;
     if (cx.patches) {
-        note("spots: the second colour is laid as patches already\n", .{});
+        note(fit_messages.spots_already ++ "\n", .{});
         return;
     }
     if (refused(cx.off, "spots")) {
-        note("spots: left off by eye (off=spots)\n", .{});
+        omitted(fit_messages.close_spots);
         return;
     }
     var am = axisMarks(H, true, 0.2);
     defer alloc.free(am.region);
     defer am.comps.deinit(alloc);
-    note("spots: the darkest fifth of the whole at {d}, its granules joined, lies {d:.2} in {d} compact marks of about {d:.1} pixels, gathered {d:.1}, {d:.2} spreads darker than the rest (spots: 0.45 in 30 or more, 5 pixels, 2.2 spreads)\n", .{ n, am.share, am.comps.items.len, am.rad, am.disp, am.contrast });
+    note(fit_messages.spots_measured ++ "\n", .{ n, am.share, am.comps.items.len, am.rad, am.disp, am.contrast });
     if (am.share < 0.45 or am.comps.items.len < 30 or am.rad < 5 or am.contrast < 2.2) {
         if (!refused(cx.on, "spots")) return;
-        note("spots: asked for by eye (on=spots) below the reading's thresholds; every value below is still read from the pixels\n", .{});
+        note(fit_messages.spots_asked ++ "\n", .{});
     }
     const region = am.region;
     var map: [P.MAXN]usize = undefined;
@@ -1244,7 +1248,7 @@ fn spotsLayer(cx: *Ctx, C: *const View, H: *const View) void {
     if (cx.second_layer != 0) {
         cx.root = rewire(g, cx.root, cx.second_layer, g.nodes[cx.second_layer].in[0], &map);
         cx.main_ramp = map[cx.main_ramp];
-        note("spots: milestone 2b's second material (a Layer through a noise) is taken out; the spots carry it\n", .{});
+        note(fit_messages.spots_replaced_material ++ "\n", .{});
     }
     // the base: the first material, read away from the spots and their stains
     const rb_f = alloc.alloc(f32, n * n) catch unreachable;
@@ -1269,7 +1273,7 @@ fn spotsLayer(cx: *Ctx, C: *const View, H: *const View) void {
     const base = F.add(g, F.mk(F.K_RAMP, &rw, &.{cx.field}));
     cx.root = rewire(g, cx.root, cx.main_ramp, base, &map);
     cx.main_ramp = base;
-    note("spots: the surface's Ramp read again on the first material alone ({d:.2} of the whole)\n", .{@as(f32, @floatFromInt(ncl)) / @as(f32, @floatFromInt(n * n))});
+    note(fit_messages.spots_ramp_read ++ "\n", .{@as(f32, @floatFromInt(ncl)) / @as(f32, @floatFromInt(n * n))});
     // colours: the spot as a whole, its darkest granules, the stain around it
     const spot_c = F.meanColour(&H.pic, region);
     const stained = alloc.alloc(bool, n * n) catch unreachable;
@@ -1305,13 +1309,13 @@ fn spotsLayer(cx: *Ctx, C: *const View, H: *const View) void {
     }
     const ringv = ring / @max(1, ringn);
     const farv = far / @max(1, farn);
-    note("spots: {d} cells across, size {d:.2} of a cell, {d:.1} times as long down, gathered {d:.1}; the spot {x:0>6}, the stain {x:0>6}\n", .{ cells, size, asp, clu, @as(u32, @intFromFloat(F.colourWord(spot_c))) & 0xffffff, @as(u32, @intFromFloat(F.colourWord(halo_c))) & 0xffffff });
-    note("halo: beside the spots {d:.3} of the pixels are stained, far from them {d:.3} (a halo from 1.5 times)\n", .{ ringv, farv });
+    note(fit_messages.spots_applied ++ "\n", .{ cells, size, asp, clu, @as(u32, @intFromFloat(F.colourWord(spot_c))) & 0xffffff, @as(u32, @intFromFloat(F.colourWord(halo_c))) & 0xffffff });
+    note(fit_messages.halo_read ++ "\n", .{ ringv, farv });
     if (ringv >= 1.5 * farv and ringv > 0.02 and !refused(cx.off, "halo")) {
         // the stain reaches as far as the picture's stained ring does (two radii beyond the spot), at its share
         const rr = @min(0.1, 3.0 * am.rad / @as(f32, @floatFromInt(n)));
         colour = F.add(g, F.mk(F.K_WEAR, &.{ 1, 3, rr, 0.05, 0.15, 0.6, @min(0.9, 1.5 * ringv), F.colourWord(halo_c), @as(f64, @floatFromInt(cells)) * 2, 0.3, 33, 4.0 }, &.{ colour, sm }));
-        note("halo: Wear grow over {d:.4} of the picture in the stain's colour\n", .{rr});
+        note(fit_messages.halo_wear ++ "\n", .{rr});
     }
     // runs down: at 1:1 the darkest fifth stays alike further down than across
     const nc = C.pic.n;
@@ -1323,11 +1327,11 @@ fn spotsLayer(cx: *Ctx, C: *const View, H: *const View) void {
     defer alloc.free(mcb);
     const la = R.corrLength(mcb, nc, false);
     const ld = R.corrLength(mcb, nc, true);
-    note("drips: at 1:1 the darkest fifth stays alike {d:.0} pixels down, {d:.0} across (runs from 1.3 times)\n", .{ ld, la });
+    note(fit_messages.drips_darkest ++ "\n", .{ ld, la });
     if (ld >= 1.3 * la and ld - la >= 3 and !refused(cx.off, "drips")) {
         const len = @min(0.25, 3.0 * (ld - la) / @as(f32, @floatFromInt(cx.N)));
         colour = F.add(g, F.mk(F.K_WEAR, &.{ 1, 2, 0.01, len, 0.2, 0.7, 0.5, F.colourWord(halo_c), @as(f64, @floatFromInt(cells)) * 4, 0.6, 35, 1.0 }, &.{ colour, sm }));
-        note("drips: Wear drips {d:.3} of the picture long from the spots\n", .{len});
+        note(fit_messages.drips_spots ++ "\n", .{len});
     }
     // the spots themselves: the same instances as the mask, the spot's colour, darker granules at the core; milestone
     // 2d: their softness and how much they are laid (blend) read from the darkest fifth's edges and contrast
@@ -1347,7 +1351,7 @@ fn spotsLayer(cx: *Ctx, C: *const View, H: *const View) void {
                 const de = F.markEdge(k, n);
                 alloc.free(k);
                 const d = @abs(@log((de[0] + 1e-4) / (pe[0] + 1e-4))) + @abs(@log((de[1] + 1e-4) / (pe[1] + 1e-4)));
-                note("  spots softness {d:.2}, laid {d:.2}: edges {d:.3}, contrast {d:.2} (the picture's {d:.3}, {d:.2})\n", .{ sf, op, de[0], de[1], pe[0], pe[1] });
+                note(fit_messages.spots_soft_trial ++ "\n", .{ sf, op, de[0], de[1], pe[0], pe[1] });
                 if (d < bd) {
                     bd = d;
                     soft = sf;
@@ -1355,7 +1359,7 @@ fn spotsLayer(cx: *Ctx, C: *const View, H: *const View) void {
                 }
             }
         }
-        note("spots: softness {d:.2}, laid {d:.2} (read: the darkest fifth's edges and contrast)\n", .{ soft, opac });
+        note(fit_messages.spots_soft_chosen ++ "\n", .{ soft, opac });
     }
     colour = F.add(g, scatter2o(colour, cells, 0.9, size, 0.8, spot_c, 0.25, 31, -0.2, soft, asp, 8, clu, 0.6, 3, -0.45, opac));
     cx.root = colour;
@@ -1370,7 +1374,7 @@ fn furrowsLayer(cx: *Ctx, C: *const View) void {
     const n = C.pic.n;
     if (cx.st.ok) return;
     if (refused(cx.off, "furrows")) {
-        note("furrows: left off by eye (off=furrows)\n", .{});
+        omitted(fit_messages.close_furrows);
         return;
     }
     // the dark lines at 1:1: the detail (blurred by 1, less its blur of 12) a spread darker; their runs across and down
@@ -1388,9 +1392,9 @@ fn furrowsLayer(cx: *Ctx, C: *const View) void {
     const ddn = runs(ddk, n, false);
     const el_pic = @max(rdn[1] / ra[1], ra[1] / rdn[1]);
     const el_dr = @max(ddn[1] / da[1], da[1] / ddn[1]);
-    note("furrows: at 1:1 the dark lines run {d:.1} pixels down and {d:.1} across ({d:.2} times longer one way; drawn {d:.2}), {d:.2} of them across a row (furrows from 1.5 times, and 1.2 times the drawn)\n", .{ rdn[1], ra[1], el_pic, el_dr, ra[0] });
+    note(fit_messages.furrows_measured ++ "\n", .{ rdn[1], ra[1], el_pic, el_dr, ra[0] });
     if (el_pic < 1.5 or el_pic < 1.2 * el_dr) {
-        note("furrows: none\n", .{});
+        note(fit_messages.furrows_none ++ "\n", .{});
         return;
     }
     const down = rdn[1] > ra[1];
@@ -1431,14 +1435,14 @@ fn furrowsLayer(cx: *Ctx, C: *const View) void {
         sh /= @floatFromInt(n * n);
         const r2 = runs(dk2, n, !down);
         alloc.free(dk2);
-        note("  furrow width {d:.3}: {d:.3} of the picture in dark lines, runs {d:.1} pixels long (the picture's {d:.3}, {d:.1})\n", .{ width0 * kw, sh, r2[1], share_pic, if (down) rdn[1] else ra[1] });
+        note(fit_messages.furrows_trial ++ "\n", .{ width0 * kw, sh, r2[1], share_pic, if (down) rdn[1] else ra[1] });
         if (F.absDiff(sh, share_pic) < best_d) {
             best_d = F.absDiff(sh, share_pic);
             best_w = width0 * kw;
         }
     }
     cx.root = furrowNodes(g, cx.root, nx, ny, best_w, ratio);
-    note("furrows: Cells version 2 cracks, {d} across by {d} down, width {d:.3} wandering 0.8, darkened to the picture's darkest\n", .{ nx, ny, best_w });
+    note(fit_messages.furrows_drawn ++ "\n", .{ nx, ny, best_w });
     push(cx, fit_messages.step_furrows);
 }
 
@@ -1471,15 +1475,15 @@ fn knotsLayer(cx: *Ctx, H: *const View) void {
     const n = H.pic.n;
     if (cx.st.ok) return;
     if (cx.spots) {
-        note("knots: the dark marks are the spots already\n", .{});
+        note(fit_messages.knots_already ++ "\n", .{});
         return;
     }
     if (refused(cx.off, "knots")) {
-        note("knots: left off by eye (off=knots)\n", .{});
+        omitted(fit_messages.close_knots);
         return;
     }
     const b = marks(H.pic.t, n, 48, 2.2, true, 300, 12000, null);
-    note("knots: {d} large dark compact marks of about {d:.1} pixels in the whole at {d} (knots: 3 to 40, of 300 pixels or more each)\n", .{ b.count, b.radius, n });
+    note(fit_messages.knots_measured ++ "\n", .{ b.count, b.radius, n });
     if (b.count < 3 or b.count > 40) return;
     const cells: i32 = @max(2, @as(i32, @intFromFloat(@sqrt(@as(f32, @floatFromInt(b.count)) / 0.3))));
     const cellpx = @as(f32, @floatFromInt(n)) / @as(f32, @floatFromInt(cells));
@@ -1487,7 +1491,7 @@ fn knotsLayer(cx: *Ctx, H: *const View) void {
     const size = @min(0.9 / (asp * 1.3), @max(0.02, b.radius / cellpx));
     const col = F.colourAtRank(&H.pic, 0.03);
     cx.root = F.add(g, scatter2(cx.root, cells, 0.3, size, 0.3, col, 0.2, 43, -0.4, 0.6, asp, 4, 0, 0.3, 3, -0.4));
-    note("knots: Scatter version 2, {d} cells across at a density of 0.3, rough dark ellipses {d:.1} times as long down\n", .{ cells, asp });
+    note(fit_messages.knots_drawn ++ "\n", .{ cells, asp });
     push(cx, fit_messages.step_knots);
 }
 
@@ -1500,7 +1504,7 @@ fn lightOn(cx: *Ctx, ma: MarkArgs, reading: [2]f32, v: *const View) void {
     const sg: f32 = if (ma.dark) -1 else 1;
     const len = @sqrt(reading[0] * reading[0] + reading[1] * reading[1]);
     if (len <= 0.3) {
-        note("  light on them: none read (the sides differ by {d:.3})\n", .{len});
+        note(fit_messages.marks_light_none ++ "\n", .{len});
         return;
     }
     const lx = -sg * reading[0] / len * 0.6;
@@ -1517,14 +1521,14 @@ fn lightOn(cx: *Ctx, ma: MarkArgs, reading: [2]f32, v: *const View) void {
         alloc.free(k);
         ds.free();
         const got = @sqrt(r.left_light * r.left_light + r.up_light * r.up_light);
-        note("  light depth {d:.3}: the drawn marks' sides differ by {d:.3} (the picture's {d:.3})\n", .{ dp, got, len });
+        note(fit_messages.marks_light_trial ++ "\n", .{ dp, got, len });
         if (F.absDiff(got, len) < bd) {
             bd = F.absDiff(got, len);
             best = dp;
         }
     }
     cx.root = F.add(g, F.mk(F.K_SHADE, &.{ 1, lx, ly, 0.8, best, 0.8 }, &.{cx.root}));
-    note("  light on them: from {d:.2}, {d:.2}, depth {d:.3} (Shade)\n", .{ lx, ly, best });
+    note(fit_messages.marks_light_used ++ "\n", .{ lx, ly, best });
 }
 
 fn stonesLayer(cx: *Ctx, H: *const View) void {
@@ -1532,13 +1536,13 @@ fn stonesLayer(cx: *Ctx, H: *const View) void {
     const n = H.pic.n;
     if (cx.st.ok) return;
     if (refused(cx.off, "stones")) {
-        note("stones: left off by eye (off=stones)\n", .{});
+        omitted(fit_messages.close_stones);
         return;
     }
     var am = axisMarks(H, false, 0.2);
     defer alloc.free(am.region);
     defer am.comps.deinit(alloc);
-    note("stones: the lightest fifth of the whole at {d}, joined, lies {d:.2} in {d} compact marks of about {d:.1} pixels, {d:.2} spreads lighter than the rest (stones: 0.45 in 8 or more, 5 pixels, 2.2 spreads)\n", .{ n, am.share, am.comps.items.len, am.rad, am.contrast });
+    note(fit_messages.stones_measured ++ "\n", .{ n, am.share, am.comps.items.len, am.rad, am.contrast });
     if (am.share < 0.45 or am.comps.items.len < 8 or am.rad < 5 or am.contrast < 2.2) return;
     const cnt: f32 = @floatFromInt(am.comps.items.len);
     const cells: i32 = @max(2, @as(i32, @intFromFloat(@sqrt(cnt / 0.5))));
@@ -1547,7 +1551,7 @@ fn stonesLayer(cx: *Ctx, H: *const View) void {
     const size = @min(0.6, @max(0.02, am.rad / cellpx));
     const col = F.meanColour(&H.pic, am.region);
     cx.root = F.add(g, scatter2(cx.root, cells, 0.5, size, 0.45, col, 0.15, 47, 0.5, 0.12, asp, 8, 0, 0.45, 2, 0.1));
-    note("stones: Scatter version 2, {d} cells across, rough light raised discs in {x:0>6}\n", .{ cells, @as(u32, @intFromFloat(F.colourWord(col))) & 0xffffff });
+    note(fit_messages.stones_drawn_close ++ "\n", .{ cells, @as(u32, @intFromFloat(F.colourWord(col))) & 0xffffff });
     const b = marks(H.pic.t, n, 24, 1.3, false, 80, 6000, null);
     lightOn(cx, .{ .r = 24, .k = 1.3, .dark = false, .min = 80, .max = 6000 }, .{ b.left_light, b.up_light }, H);
     push(cx, fit_messages.step_stones_shaded);
@@ -1557,7 +1561,7 @@ fn pitsLayer(cx: *Ctx, C: *const View) void {
     const g = cx.g;
     const n = C.pic.n;
     if (refused(cx.off, "pits")) {
-        note("pits: left off by eye (off=pits)\n", .{});
+        omitted(fit_messages.close_pits);
         return;
     }
     // on a structure the pits are read on its faces only
@@ -1587,7 +1591,7 @@ fn pitsLayer(cx: *Ctx, C: *const View) void {
     dd.free();
     defer alloc.free(kd);
     const bd = marks(kd, n, 12, 2.5, true, 40, 1500, null);
-    note("pits: in the whole at {d} {d} dark compact marks of about {d:.1} pixels, drawn {d} (pits: 3 or more, of 40 pixels or more each, twice the drawn)\n", .{ n, b.count, b.radius, bd.count });
+    note(fit_messages.pits_measured ++ "\n", .{ n, b.count, b.radius, bd.count });
     if (b.count < 3 or b.count < 2 * bd.count) return;
     const cells: i32 = @max(2, @as(i32, @intFromFloat(@sqrt(@as(f32, @floatFromInt(b.count)) / 0.5))));
     const cellpx = @as(f32, @floatFromInt(n)) / @as(f32, @floatFromInt(cells));
@@ -1595,11 +1599,11 @@ fn pitsLayer(cx: *Ctx, C: *const View) void {
     const col = if (fsel) |f| F.colourAtRankSel(&C.pic, 0.03, f) else F.colourAtRank(&C.pic, 0.03);
     const asp = @min(3.0, @max(0.5, b.down));
     cx.root = F.add(g, scatter2(cx.root, cells, 0.5, size, 0.5, col, 0.2, 53, -0.5, 0.35, asp, 8, 0, 0.35, 3, -0.3));
-    note("pits: Scatter version 2, {d} cells across, rough sunk discs\n", .{cells});
+    note(fit_messages.pits_drawn_close ++ "\n", .{cells});
     if (cx.st.ok and cx.joints_full) {
         // milestone 2d: with the joints read at 1:1 the pieces' edges are narrow, and the light read on the pits
         // darkens them into black outlines (by eye); on such a structure the pits stay colour only
-        note("  light on them: not laid on a structure whose joints were read at 1:1 (the pieces' narrow edges went black)\n", .{});
+        note(fit_messages.pits_light_skipped ++ "\n", .{});
         push(cx, fit_messages.step_pits);
         return;
     }

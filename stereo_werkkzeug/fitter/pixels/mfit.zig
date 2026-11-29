@@ -38,11 +38,17 @@ pub const K_TINT = 8;
 
 var logbuf: std.ArrayList(u8) = .empty;
 pub fn note(comptime fmt: []const u8, args: anytype) void {
-    var b: [1024]u8 = undefined;
-    const s = std.fmt.bufPrint(&b, fmt, args) catch return;
+    if (comptime !fit_messages.contains(std.mem.trimEnd(u8, fmt, "\n")))
+        @compileError("the fitter note must have a catalogue entry: " ++ fmt);
+    var buf: [1024]u8 = undefined;
+    const line = std.fmt.bufPrint(&buf, fmt, args) catch return;
     P.recordNote(fmt, args);
-    P.sayRaw(s);
-    logbuf.appendSlice(alloc, s) catch {};
+    logEnglish(line);
+}
+
+fn logEnglish(line: []const u8) void {
+    P.sayRaw(line);
+    logbuf.appendSlice(alloc, line) catch {};
 }
 
 /// milestone 2d: every seed word the fit writes is moved by this much (mfit seed=N), so the four quarters of a picture
@@ -59,7 +65,7 @@ pub fn mk(k: usize, v: []const f64, ins: []const usize) P.Node {
     var nd = P.Node{ .op = @intCast(P.OP_MODERN + k) };
     const kinds_all = P.ops[P.OP_MODERN + k].kinds;
     const nwv = M.wordsFor(k, @intFromFloat(v[0]));
-    if (v.len != nwv) P.die("{s} version {d}: {d} values given, {d} needed", .{ P.ops[P.OP_MODERN + k].name, v[0], v.len, nwv });
+    if (v.len != nwv) P.die(fit_messages.operator_value_count, .{ P.ops[P.OP_MODERN + k].name, v[0], v.len, nwv });
     const kinds = kinds_all[0..nwv];
     const prm = M.paramsOf(k);
     for (kinds, 0..) |kd, i| {
@@ -158,7 +164,7 @@ pub fn rampWords2(F: []const f32, fsel: ?[]const bool, pic: *const Pic, psel: ?[
     for (0..pic.n * pic.n) |i| {
         if (psel == null or psel.?[i]) pi.append(alloc, @intCast(i)) catch unreachable;
     }
-    if (fv.items.len < 16 or pi.items.len < 16) P.die("a Ramp has too few pixels to read its colours from ({d} drawn, {d} in the picture)", .{ fv.items.len, pi.items.len });
+    if (fv.items.len < 16 or pi.items.len < 16) P.die(fit_messages.ramp_few_pixels, .{ fv.items.len, pi.items.len });
     std.mem.sort(f32, fv.items, {}, std.sort.asc(f32));
     const Ctx = struct {
         t: []const f32,
@@ -1248,7 +1254,11 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
         c.root = rg.root;
         c.prune();
         P.writeFile(std.fmt.bufPrint(&name, "{s}.r{d:0>2}.script", .{ prefix, k }) catch unreachable, P.scriptText(&c, &buf));
-        note("rung {d}: {s}: {d} operators, {d} bytes\n", .{ k, rg.label, c.n, c.bytes() });
+        var line: [1024]u8 = undefined;
+        if (std.fmt.bufPrint(&line, "rung {d}: {s}: {d} operators, {d} bytes\n", .{ k, rg.label, c.n, c.bytes() })) |legacy| {
+            P.recordNote(fit_messages.rung_readout, .{ k, c.n, c.bytes(), P.Word{ .english = rg.label } });
+            logEnglish(legacy);
+        } else |_| {}
     }
     var fin = g;
     fin.prune();
@@ -1523,7 +1533,7 @@ fn jointsAtFull(g: *P.Graph, st: *Struct, path: [*:0]const u8, try_framed: bool,
     defer P.cacheClear();
     var layout = st.layout;
     if (!(layout <= 2 or layout == 8 or layout == 10)) {
-        note("joints at 1:1: not read for this layout (its joints are not straight lines between pieces)\n", .{});
+        note(fit_messages.joints_layout_skip ++ "\n", .{});
         return;
     }
     const img = P.readPpm(path);
@@ -1542,7 +1552,7 @@ fn jointsAtFull(g: *P.Graph, st: *Struct, path: [*:0]const u8, try_framed: bool,
     const hj = readJoint(&pr, true, reach);
     const vj = readJoint(&pr, false, reach);
     if (!hj.ok and !vj.ok) {
-        note("joints at 1:1: no joint stands out of the faces across the drawn joint lines (depth {d:.3} and {d:.3}); the scan's width kept\n", .{ hj.depth, vj.depth });
+        note(fit_messages.joints_depth_absent ++ "\n", .{ hj.depth, vj.depth });
         return;
     }
     // the place: the profile's centre moves the joints (in pieces)
@@ -1556,7 +1566,7 @@ fn jointsAtFull(g: *P.Graph, st: *Struct, path: [*:0]const u8, try_framed: bool,
     // reaches further than the pieces' rounded edge)
     const bevel = std.math.clamp(@min(0.5 * (w10 - w50), 0.5 * w50) / mpx, 0.002, 0.5);
 
-    note("joints at 1:1: {d:.1} pixels wide at half depth, {d:.1} at a quarter (horizontal {d:.1}, upright {d:.1}; centres moved {d:.1} and {d:.1} pixels); the joint {d:.4} of a piece, the bevel {d:.4} (the scan at 512 read {d:.4} and {d:.4})\n", .{ w50, w10, hj.w50, vj.w50, hj.centre, vj.centre, joint, bevel, tw(g, ti, 5), tw(g, ti, 6) });
+    note(fit_messages.joints_width_full ++ "\n", .{ w50, w10, hj.w50, vj.w50, hj.centre, vj.centre, joint, bevel, tw(g, ti, 5), tw(g, ti, 6) });
     // the joints' own colour, in their core at full size
     var pr2 = Prof{};
     var jc = [4]f64{ 0, 0, 0, 0 };
@@ -1584,7 +1594,7 @@ fn jointsAtFull(g: *P.Graph, st: *Struct, path: [*:0]const u8, try_framed: bool,
         profileOf(t, img.rgb, N, gm, &pr3, .{ @floatFromInt(best[0]), @floatFromInt(best[1]) }, 0.5, &dk, .{ hj.ok, vj.ok });
         if (dk[3] > 50) {
             st.jc = .{ @floatCast(dk[0] / dk[3]), @floatCast(dk[1] / dk[3]), @floatCast(dk[2] / dk[3]) };
-            note("joints at 1:1: their colour {x:0>6}, the darkest line of the profile ({d} and {d} pixels from the drawn lines; asked for by eye, on=darkjoint)\n", .{ @as(u32, @intFromFloat(colourWord(st.jc.?))) & 0xffffff, best[0], best[1] });
+            note(fit_messages.joints_dark_colour ++ "\n", .{ @as(u32, @intFromFloat(colourWord(st.jc.?))) & 0xffffff, best[0], best[1] });
             if (best[0] != 0 and hj.ok) gm.phy += @as(f32, @floatFromInt(best[0])) / (Nf / gm.ny);
             if (best[1] != 0 and vj.ok) gm.phx += @as(f32, @floatFromInt(best[1])) / (Nf / gm.nx);
             g.nodes[ti].w[15] = @bitCast(gm.phx);
@@ -1594,7 +1604,7 @@ fn jointsAtFull(g: *P.Graph, st: *Struct, path: [*:0]const u8, try_framed: bool,
     }
     if (jc[3] > 50) {
         st.jc = .{ @floatCast(jc[0] / jc[3]), @floatCast(jc[1] / jc[3]), @floatCast(jc[2] / jc[3]) };
-        note("joints at 1:1: their colour {x:0>6} (the picture's mean in their core, {d:.0} pixels, {s})\n", .{ @as(u32, @intFromFloat(colourWord(st.jc.?))) & 0xffffff, jc[3], if (hj.ok and vj.ok) "both directions" else if (hj.ok) "the horizontal joints, whose place was read" else "the upright joints, whose place was read" });
+        note(fit_messages.joint_core_colour ++ "\n", .{ @as(u32, @intFromFloat(colourWord(st.jc.?))) & 0xffffff, jc[3], P.Word{ .english = if (hj.ok and vj.ok) fit_messages.joints_both else if (hj.ok) fit_messages.joints_horizontal else fit_messages.joints_vertical } });
     }
     // the hollow: inside the horizontal joints, the picture's profile against hollows drawn with a light from above
     // and from below; a hollow only where it agrees 0.05 better than the flat joint
@@ -1642,7 +1652,7 @@ fn jointsAtFull(g: *P.Graph, st: *Struct, path: [*:0]const u8, try_framed: bool,
                     sbb += (dp.h(k) - mb) * (dp.h(k) - mb);
                 }
                 const cr: f32 = @floatCast(sab / (@sqrt(saa * sbb) + 1e-12));
-                note("  hollow {d:.2}, light at 0, {d:.1}: the joint's profile agrees {d:.3} with the picture's\n", .{ hv, ly, cr });
+                note(fit_messages.hollow_trial ++ "\n", .{ hv, ly, cr });
                 if (hv == 0 and cr > flat_c) flat_c = cr;
                 if (hv > 0 and cr > ask_c) {
                     ask_c = cr;
@@ -1659,13 +1669,13 @@ fn jointsAtFull(g: *P.Graph, st: *Struct, path: [*:0]const u8, try_framed: bool,
         if (ask_hollow) {
             x3.hollow = ask_h;
             st.hollow_ly = ask_ly;
-            note("joints at 1:1: a hollow asked for by eye (on=hollow; Daniel: \"mortar usually has a \"u\" shape to it in a depression\"): {d:.2}, the one whose profile agrees best ({d:.3}, flat {d:.3}), with a light at 0, {d:.1} unless one is read on the relief\n", .{ ask_h, ask_c, flat_c, ask_ly });
+            note(fit_messages.hollow_requested ++ "\n", .{ ask_h, ask_c, flat_c, ask_ly });
         } else if (best_h > 0 and best_c >= flat_c + 0.05) {
             x3.hollow = best_h;
             st.hollow_ly = best_ly;
-            note("joints at 1:1: a hollow {d:.2} (a u in a depression; with a light at 0, {d:.1} it agrees {d:.3}, flat {d:.3}; the light itself is read later on the whole relief)\n", .{ best_h, best_ly, best_c, flat_c });
-        } else note("joints at 1:1: flat (no hollow agrees 0.05 better than the flat joint: {d:.3} against {d:.3})\n", .{ best_c, flat_c });
-    } else if (layout <= 2) note("joints at 1:1: the hollow not read (joints under 6 pixels at full size, or no horizontal joint)\n", .{});
+            note(fit_messages.hollow_measured ++ "\n", .{ best_h, best_ly, best_c, flat_c });
+        } else note(fit_messages.hollow_flat ++ "\n", .{ best_c, flat_c });
+    } else if (layout <= 2) note(fit_messages.hollow_unread ++ "\n", .{});
     // the structure again with the joints read at 1:1 (version 3 where a hollow or a layout of version 3 needs it)
     const old = g.nodes[ti];
     const isv3 = old.w[0] >= 3;
@@ -1685,13 +1695,13 @@ fn jointsAtFull(g: *P.Graph, st: *Struct, path: [*:0]const u8, try_framed: bool,
         const jd = if (vj.ok) vj.depth else hj.depth;
         const jv: f64 = if (jd > 0) 1.0 else 0.4;
         const ref = partsFull(g, tilesNodeV(8, nxi, nyi, gm.bond, joint, bevel, @min(tw(g, ti, 7), 2 * joint), 0, sz8, gm.phx, gm.phy, .{}), N, t, jv);
-        note("framed tiles at 1:1: the inserts layout as a map of its parts agrees {d:.4} with the picture\n", .{ref});
-        note("framed tiles at 1:1: the joints {s} than the faces in the map ({s})\n", .{ if (jd > 0) "lighter" else "darker", if (ask_framed) "framed asked for by eye: on=framed" else "framed chosen only where it agrees better" });
+        note(fit_messages.frame_insert_match ++ "\n", .{ref});
+        note(fit_messages.frame_contrast ++ "\n", .{ P.Word{ .english = if (jd > 0) fit_messages.joints_brighter else fit_messages.joints_darker }, P.Word{ .english = if (ask_framed) fit_messages.frame_user else fit_messages.frame_if_better } });
         var bc = if (ask_framed) @as(f32, -2) else ref + 0.005;
         var bi: f32 = 0;
         for ([_]f32{ 0.2, 0.25, 0.3, 0.33, 0.36, 0.4, 0.45, 0.5 }) |inner| {
             const c = partsFull(g, tilesNodeV(10, nxi, nyi, gm.bond, joint, bevel, @min(tw(g, ti, 7), 2 * joint), 0, sz8, gm.phx, gm.phy, .{ .inner = inner }), N, t, jv);
-            note("  framed, a central square {d:.2} of the tile: {d:.4}\n", .{ inner, c });
+            note(fit_messages.frame_trial_full ++ "\n", .{ inner, c });
             if (c > bc) {
                 bc = c;
                 bi = inner;
@@ -1701,19 +1711,19 @@ fn jointsAtFull(g: *P.Graph, st: *Struct, path: [*:0]const u8, try_framed: bool,
             layout = 10;
             st.layout = 10;
             x.inner = bi;
-            if (ask_framed) note("framed tiles at 1:1: asked for by eye (Daniel: \"one tiny centralized square with surrounding trapezoids\"); the central square's size read\n", .{});
-            note("framed tiles at 1:1: chosen, a central square {d:.2} of the tile and four trapezoids around it (they agree {d:.4}, the inserts layout {d:.4})\n", .{ bi, bc, ref });
-        } else note("framed tiles at 1:1: not chosen (none agrees 0.005 better than the inserts layout)\n", .{});
+            if (ask_framed) note(fit_messages.frame_requested ++ "\n", .{});
+            note(fit_messages.frame_chosen_full ++ "\n", .{ bi, bc, ref });
+        } else note(fit_messages.frame_rejected_full ++ "\n", .{});
     }
     // inserts keep the side the scan read (their visible half side is half the size less half the joint), and a
     // corner is rounded no more than twice the joint is wide (a thin joint between square slabs meets square)
     var size = tw(g, ti, 14);
     if (layout == 8 or layout == 10) {
         size = std.math.clamp(size - (tw(g, ti, 5) - joint), 0.05, 1.5);
-        note("joints at 1:1: the inserts {d:.3} of a piece across (their visible side kept as the scan read it)\n", .{size});
+        note(fit_messages.joint_insert_size ++ "\n", .{size});
     }
     const round = @min(tw(g, ti, 7), 2 * joint);
-    if (round < tw(g, ti, 7)) note("joints at 1:1: the corners rounded {d:.4} of a piece (no more than twice the joint)\n", .{round});
+    if (round < tw(g, ti, 7)) note(fit_messages.joint_round ++ "\n", .{round});
     g.nodes[ti] = tilesNodeV(layout, @intFromFloat(gm.nx), @intFromFloat(gm.ny), gm.bond, joint, bevel, round, tw(g, ti, 9), size, gm.phx, gm.phy, x);
     // milestone 2e (the floor's one-pixel joint "stair-stepped and of uneven width", Daniel: "with a tin adjustment"):
     // the layout's warp moved the joint by up to 3 pixels at 2048, more than the joint is wide; no wider than a
@@ -1723,7 +1733,7 @@ fn jointsAtFull(g: *P.Graph, st: *Struct, path: [*:0]const u8, try_framed: bool,
         const wcur = tw(g, ti, 11);
         if (wcur > wmax) {
             g.nodes[ti].w[11] = @bitCast(wmax);
-            note("joints at 1:1: the layout's warp {d:.4} of the picture is wider than a quarter of the joint; {d:.5} now\n", .{ wcur, wmax });
+            note(fit_messages.joint_warp_limit ++ "\n", .{ wcur, wmax });
         }
         // the pieces' jitter moves each piece's edge inward by its own amount (0.02 of a piece, ten pixels of a
         // slab of 512): two neighbours' edges then stand apart and a one-pixel joint is drawn twice, a face's width
@@ -1732,10 +1742,10 @@ fn jointsAtFull(g: *P.Graph, st: *Struct, path: [*:0]const u8, try_framed: bool,
         const jcur = tw(g, ti, 8);
         if (jcur > jmax) {
             g.nodes[ti].w[8] = @bitCast(jmax);
-            note("joints at 1:1: the pieces' jitter {d:.4} of a piece is wider than a quarter of the joint; {d:.5} now\n", .{ jcur, jmax });
+            note(fit_messages.joint_jitter_limit ++ "\n", .{ jcur, jmax });
         }
         toV4(g, ti);
-        note("joints at 1:1: under 3 pixels: their edges filtered over the pixel they fall in (Tiles version 4)\n", .{});
+        note(fit_messages.joint_filter ++ "\n", .{});
     }
 }
 
@@ -1786,7 +1796,7 @@ fn hueGroups(g: *P.Graph, pic: *const Pic, nb: Built, colour_in: usize, rungs: *
     }
     const cq: f32 = 0.5;
     const mean: f32 = @floatCast(std.math.atan2(sy, sx));
-    note("hue: the coloured pixels' main hue {d:.0} degrees (HSV: red 0, yellow 60, green 120)\n", .{mean * 180.0 / std.math.pi});
+    note(fit_messages.hue_main ++ "\n", .{mean * 180.0 / std.math.pi});
     const sel = alloc.alloc(bool, n * n) catch unreachable;
     defer alloc.free(sel);
     const mask = alloc.alloc(f32, n * n) catch unreachable;
@@ -1802,9 +1812,9 @@ fn hueGroups(g: *P.Graph, pic: *const Pic, nb: Built, colour_in: usize, rungs: *
             if (sel[i]) cnt += 1;
         }
         const share = @as(f32, @floatFromInt(cnt)) / @as(f32, @floatFromInt(n * n));
-        const what = if (side < 0) "warmer" else "cooler";
+        const what = P.Word{ .english = if (side < 0) fit_messages.hue_warmer else fit_messages.hue_cooler };
         if (share < 0.005) {
-            note("hue: {s} pixels {d:.3} of the picture (laid from 0.005): none\n", .{ what, share });
+            note(fit_messages.hue_small ++ "\n", .{ what, share });
             continue;
         }
         const col = meanColour(pic, sel);
@@ -1840,7 +1850,7 @@ fn hueGroups(g: *P.Graph, pic: *const Pic, nb: Built, colour_in: usize, rungs: *
         dn.free();
         const r2 = add(g, mk(K_RAMP, &rw, &.{nb.field}));
         colour = add(g, mk(K_LAYER, &.{ 1, 0, lo, hi, 1, 0, 0 }, &.{ colour, r2, mx }));
-        note("hue: {s} pixels {d:.3} of the picture, mean {x:0>6}, patches about {d:.0} pixels across ({d} cells, warp {d:.2}): laid where its noise is above {d:.3} to {d:.3}\n", .{ what, share, @as(u32, @intFromFloat(colourWord(col))) & 0xffffff, cl, cells, bw, lo, hi });
+        note(fit_messages.hue_patches ++ "\n", .{ what, share, @as(u32, @intFromFloat(colourWord(col))) & 0xffffff, cl, cells, bw, lo, hi });
         rungs.append(alloc, .{ .root = colour, .label = if (side < 0) fit_messages.step_warm else fit_messages.step_cool }) catch unreachable;
     }
     return colour;
@@ -1869,7 +1879,7 @@ fn bevelAndLight(g: *P.Graph, pic: *const Pic, st: *Struct, colour_in: usize, sh
         const lr = slopeLight(pic.t, dc.h, n);
         dc.free();
         P.cacheClear();
-        note("  bevel {d:.3} of a piece: the picture brightens {d:.3} across, {d:.3} down with its slopes (fit share {d:.3})\n", .{ bv, lr[0], lr[1], lr[2] });
+        note(fit_messages.bevel_trial ++ "\n", .{ bv, lr[0], lr[1], lr[2] });
         if (lr[2] > best_sh) {
             best_sh = lr[2];
             best_bv = bv;
@@ -1879,15 +1889,15 @@ fn bevelAndLight(g: *P.Graph, pic: *const Pic, st: *Struct, colour_in: usize, sh
     var rn = g.nodes[ti];
     rn.w[6] = @bitCast(best_bv);
     const relief = add(g, rn);
-    note("bevel: asked for by eye ({s}); {d:.3} of a piece, where the picture's light agrees best with the slopes (fit share {d:.3}; it was {d:.3})\n", .{ if (shadow) "on=shadow" else "on=bevel", best_bv, best_sh, old_bv });
+    note(fit_messages.bevel_chosen ++ "\n", .{ if (shadow) "on=shadow" else "on=bevel", best_bv, best_sh, old_bv });
     const len = @sqrt(best_lr[0] * best_lr[0] + best_lr[1] * best_lr[1]);
     var lx: f32 = -0.42;
     var ly: f32 = -0.42;
     if (len > 1e-4) {
         lx = -best_lr[0] / len * 0.6;
         ly = -best_lr[1] / len * 0.6;
-        if (best_sh < 0.01) note("light: under the reading's threshold (fit share {d:.3}, laid from 0.010), laid because the eye asked for the bevel\n", .{best_sh});
-    } else note("light: no direction read on the bevel; from the top left (-0.42, -0.42), said\n", .{});
+        if (best_sh < 0.01) note(fit_messages.bevel_light_threshold ++ "\n", .{best_sh});
+    } else note(fit_messages.bevel_light_corner ++ "\n", .{});
     var best_d: f32 = 0.004;
     var bd: f32 = 1e9;
     for ([_]f32{ 0.001, 0.002, 0.004, 0.008, 0.016 }) |dp| {
@@ -1912,7 +1922,7 @@ fn bevelAndLight(g: *P.Graph, pic: *const Pic, st: *Struct, colour_in: usize, sh
         return c;
     }
     const c = add(g, mk(K_SHADE, &.{ 2, lx, ly, 0.8, best_d, 0.8, 0, 0, 1 }, &.{ colour_in, relief }));
-    note("light: from {d:.2}, {d:.2} (across, down; up 0.8), depth {d:.3} (Shade version 2 reading the structure's own relief, on the widened bevel; no shadow)\n", .{ lx, ly, best_d });
+    note(fit_messages.bevel_light_final ++ "\n", .{ lx, ly, best_d });
     rungs.append(alloc, .{ .root = c, .label = fit_messages.step_bevel }) catch unreachable;
     return c;
 }
@@ -1945,7 +1955,7 @@ fn castShadow(g: *P.Graph, pic: *const Pic, colour: usize, relief: usize, lx: f3
             alloc.free(db);
             ds.free();
             P.cacheClear();
-            note("  shadow {d:.3} of the picture long, strength {d:.1}: detail differs {d:.5}\n", .{ sl, if (sl == 0) 0 else sk, d / @as(f64, @floatFromInt(n * n)) });
+            note(fit_messages.shadow_trial ++ "\n", .{ sl, if (sl == 0) 0 else sk, d / @as(f64, @floatFromInt(n * n)) });
             if (d < bd) {
                 bd = d;
                 best_l = sl;
@@ -1953,7 +1963,7 @@ fn castShadow(g: *P.Graph, pic: *const Pic, colour: usize, relief: usize, lx: f3
             }
         }
     }
-    note("light: from {d:.2}, {d:.2} (across, down; up 0.8), depth {d:.3}, its cast shadow {d:.3} of the picture long, strength {d:.1} (Shade version 2, asked for by eye: on=shadow)\n", .{ lx, ly, depth, best_l, best_k });
+    note(fit_messages.shadow_final ++ "\n", .{ lx, ly, depth, best_l, best_k });
     return add(g, mk(K_SHADE, &.{ 2, lx, ly, 0.8, depth, 0.8, best_k, best_l, 16 }, &.{ colour, relief }));
 }
 
@@ -1988,13 +1998,13 @@ fn structFrom(g: *P.Graph, path: [*:0]const u8, opt: MOpt) Struct {
             break;
         }
     }
-    const k = ti orelse P.die("struct={s}: the procedure holds no Tiles", .{path});
+    const k = ti orelse P.die(fit_messages.structure_no_tiles, .{path});
     var nd = w.nodes[k];
     nd.nin = 0;
     const s: i32 = @intCast(@min(opt.struct_cols, opt.struct_rows));
     const nx: i32 = @bitCast(nd.w[2]);
     const ny: i32 = @bitCast(nd.w[3]);
-    if (@mod(nx, s) != 0 or @mod(ny, s) != 0) P.die("struct={s}: {d} by {d} pieces do not divide by the tile's scale {d}", .{ path, nx, ny, s });
+    if (@mod(nx, s) != 0 or @mod(ny, s) != 0) P.die(fit_messages.structure_scale, .{ path, nx, ny, s });
     const fc: f32 = @floatFromInt(opt.struct_cols);
     const fr: f32 = @floatFromInt(opt.struct_rows);
     const phx = @as(f32, @bitCast(nd.w[15])) - @as(f32, @floatFromInt(opt.struct_col)) * @as(f32, @floatFromInt(nx)) / fc;
@@ -2012,8 +2022,8 @@ fn structFrom(g: *P.Graph, path: [*:0]const u8, opt: MOpt) Struct {
             break;
         }
     }
-    note("structure: the whole picture's ({s}), {d} by {d} pieces here (the tile at column {d}, row {d} of {d} by {d}), phase {d:.3}, {d:.3}\n", .{ path, @divExact(nx, s), @divExact(ny, s), opt.struct_col, opt.struct_row, opt.struct_cols, opt.struct_rows, phx, phy });
-    if (jc) |c| note("structure: the joints' colour {x:0>6}, the whole's\n", .{@as(u32, @intFromFloat(colourWord(c))) & 0xffffff});
+    note(fit_messages.structure_inherited ++ "\n", .{ path, @divExact(nx, s), @divExact(ny, s), opt.struct_col, opt.struct_row, opt.struct_cols, opt.struct_rows, phx, phy });
+    if (jc) |c| note(fit_messages.structure_inherited_colour ++ "\n", .{@as(u32, @intFromFloat(colourWord(c))) & 0xffffff});
     return .{ .tiles = ix, .layout = nd.w[1], .nx = @divExact(nx, s), .ny = @divExact(ny, s), .floor = 0.3, .ok = true, .jc = jc };
 }
 

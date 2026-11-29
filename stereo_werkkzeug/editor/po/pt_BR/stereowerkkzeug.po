@@ -6405,3 +6405,369 @@ msgstr "  Bloco %1,%2: brilho %3, saturação %4. Procedimento da imagem inteira
 
 msgid "tiles: %1 of %2 take a Tint of their own"
 msgstr "Blocos: %1 de %2 recebem Tint próprio"
+
+msgid "joints at 1:1: not read for this layout (its joints are not straight lines between pieces)"
+msgstr "Juntas em 1:1: não medidas neste arranjo, pois as juntas entre as peças não são retas"
+
+msgid "joints at 1:1: no joint stands out of the faces across the drawn joint lines (depth %1 and %2); the scan's width kept"
+msgstr "Juntas em 1:1: nenhuma junta se destaca das faces ao longo dos perfis transversais das juntas desenhadas (profundidade %1 e %2). Mantida a largura da leitura inicial."
+
+msgid "joints at 1:1: %1 pixels wide at half depth, %2 at a quarter (horizontal %3, upright %4; centres moved %5 and %6 pixels); the joint %7 of a piece, the bevel %8 (the scan at 512 read %9 and %10)"
+msgstr "Juntas em 1:1: largura %1 pixels a meia profundidade e %2 a um quarto (horizontal %3, vertical %4, centros deslocados %5 e %6 pixels). Junta %7 da peça e chanfro %8 (leitura em 512: %9 e %10)."
+
+msgid "joints at 1:1: their colour %1, the darkest line of the profile (%2 and %3 pixels from the drawn lines; asked for by eye, on=darkjoint)"
+msgstr "Juntas em 1:1: cor %1 da linha mais escura do perfil (%2 e %3 pixels das linhas desenhadas, solicitado por inspeção visual, on=darkjoint)"
+
+msgid "  hollow %1, light at 0, %2: the joint's profile agrees %3 with the picture's"
+msgstr "  Sulco %1, luz em 0, %2: perfil da junta com semelhança %3 em relação à imagem"
+
+msgid "joints at 1:1: flat (no hollow agrees 0.05 better than the flat joint: %1 against %2)"
+msgstr "Juntas em 1:1: planas (nenhum sulco melhora a semelhança em 0,05 em relação à junta plana: %1 contra %2)"
+
+msgid "joints at 1:1: the hollow not read (joints under 6 pixels at full size, or no horizontal joint)"
+msgstr "Juntas em 1:1: sulco não medido (juntas com menos de 6 pixels em tamanho real ou sem junta horizontal)"
+
+msgid "framed tiles at 1:1: the inserts layout as a map of its parts agrees %1 with the picture"
+msgstr "Blocos com moldura em 1:1: a disposição de insertos em um mapa das peças coincide %1 com a imagem"
+
+msgid "  framed, a central square %1 of the tile: %2"
+msgstr "  Moldura, quadrado central de %1 do bloco: %2"
+
+msgid "framed tiles at 1:1: chosen, a central square %1 of the tile and four trapezoids around it (they agree %2, the inserts layout %3)"
+msgstr "Blocos com moldura em 1:1: quadrado central de %1 do bloco com quatro trapézios ao redor (semelhança %2, disposição com insertos %3)"
+
+msgid "framed tiles at 1:1: not chosen (none agrees 0.005 better than the inserts layout)"
+msgstr "Blocos com moldura em 1:1: descartados (nenhum melhora a semelhança em 0,005 sobre a disposição com insertos)"
+
+msgid "joints at 1:1: a hollow asked for by eye (on=hollow; Daniel: \"mortar usually has a \"u\" shape to it in a depression\"): %1, the one whose profile agrees best (%2, flat %3), with a light at 0, %4 unless one is read on the relief"
+msgstr "Juntas em 1:1: sulco solicitado (on=hollow, Daniel: a argamassa em uma depressão geralmente tem forma de U). Escolhido %1 pelo melhor perfil (semelhança %2, plano %3), com luz em 0, %4 se nenhuma luz for medida no relevo."
+
+msgid "joints at 1:1: a hollow %1 (a u in a depression; with a light at 0, %2 it agrees %3, flat %4; the light itself is read later on the whole relief)"
+msgstr "Juntas em 1:1: sulco %1 em U (com luz em 0, %2, semelhança %3, plano %4). A luz é medida depois no relevo inteiro."
+
+msgid "framed tiles at 1:1: asked for by eye (Daniel: \"one tiny centralized square with surrounding trapezoids\"); the central square's size read"
+msgstr "Blocos com moldura em 1:1: solicitados por inspeção visual (Daniel: um pequeno quadrado central rodeado de trapézios). Medido o tamanho do quadrado central."
+
+msgid "joints at 1:1: the inserts %1 of a piece across (their visible side kept as the scan read it)"
+msgstr "Juntas em 1:1: insertos com largura de %1 da peça (face visível conforme a leitura inicial)"
+
+msgid "joints at 1:1: the corners rounded %1 of a piece (no more than twice the joint)"
+msgstr "Juntas em 1:1: cantos arredondados em %1 da peça (no máximo o dobro da junta)"
+
+msgid "joints at 1:1: the layout's warp %1 of the picture is wider than a quarter of the joint; %2 now"
+msgstr "Juntas em 1:1: a deformação do arranjo (%1 da imagem) supera um quarto da junta. Reduzida para %2."
+
+msgid "joints at 1:1: the pieces' jitter %1 of a piece is wider than a quarter of the joint; %2 now"
+msgstr "Juntas em 1:1: o deslocamento aleatório das peças (%1 da peça) supera um quarto da junta. Reduzido para %2."
+
+msgid "joints at 1:1: under 3 pixels: their edges filtered over the pixel they fall in (Tiles version 4)"
+msgstr "Juntas em 1:1: abaixo de 3 pixels, as bordas são filtradas no pixel onde caem (Tiles versão 4)"
+
+msgid "hue: the coloured pixels' main hue %1 degrees (HSV: red 0, yellow 60, green 120)"
+msgstr "Matiz: o matiz principal dos pixels coloridos é %1° (HSV: vermelho 0, amarelo 60, verde 120)"
+
+msgid "joints at 1:1: their colour %1 (the picture's mean in their core, %2 pixels, %3)"
+msgstr "Juntas em 1:1: cor %1 (média da imagem no centro das juntas, %2 pixels, %3)"
+
+msgid "framed tiles at 1:1: the joints %1 than the faces in the map (%2)"
+msgstr "Blocos com moldura em 1:1: no mapa, as juntas são %1 que as faces (%2)"
+
+msgid "hue: %1 pixels %2 of the picture (laid from 0.005): none"
+msgstr "Matiz: pixels %1 ocupam %2 da imagem (limiar 0,005). Sem camada."
+
+msgid "hue: %1 pixels %2 of the picture, mean %3, patches about %4 pixels across (%5 cells, warp %6): laid where its noise is above %7 to %8"
+msgstr "Matiz: pixels %1 ocupam %2 da imagem, cor média %3. Manchas de cerca de %4 pixels (%5 células, deformação %6). Limiares de ruído %7 e %8."
+
+msgid "  bevel %1 of a piece: the picture brightens %2 across, %3 down with its slopes (fit share %4)"
+msgstr "  Chanfro de %1 da peça: a inclinação clareia a imagem %2 na horizontal, %3 na vertical (fração explicada %4)"
+
+msgid "bevel: asked for by eye (%1); %2 of a piece, where the picture's light agrees best with the slopes (fit share %3; it was %4)"
+msgstr "Chanfro: solicitado por inspeção visual (%1), %2 da peça, onde a luz da imagem melhor coincide com as inclinações (fração explicada %3, antes %4)"
+
+msgid "light: under the reading's threshold (fit share %1, laid from 0.010), laid because the eye asked for the bevel"
+msgstr "Luz: abaixo do limiar medido (fração explicada %1, limiar 0,010). Aplicada porque o chanfro foi solicitado."
+
+msgid "light: no direction read on the bevel; from the top left (-0.42, -0.42), said"
+msgstr "Luz: nenhuma direção medida no chanfro. Usado o canto superior esquerdo (-0,42, -0,42)."
+
+msgid "light: from %1, %2 (across, down; up 0.8), depth %3 (Shade version 2 reading the structure's own relief, on the widened bevel; no shadow)"
+msgstr "Luz: direção %1, %2 (horizontal, para baixo, para cima 0,8), profundidade %3. Shade versão 2 lê o relevo próprio da estrutura no chanfro ampliado. Sem sombra."
+
+msgid "  shadow %1 of the picture long, strength %2: detail differs %3"
+msgstr "  Sombra de comprimento %1 da imagem, intensidade %2: o detalhe difere em %3"
+
+msgid "light: from %1, %2 (across, down; up 0.8), depth %3, its cast shadow %4 of the picture long, strength %5 (Shade version 2, asked for by eye: on=shadow)"
+msgstr "Luz: direção %1, %2 (horizontal, para baixo, para cima 0,8), profundidade %3. Sombra projetada com comprimento %4 da imagem e intensidade %5 (Shade versão 2, solicitado por inspeção visual, on=shadow)."
+
+msgid "structure: the whole picture's (%1), %2 by %3 pieces here (the tile at column %4, row %5 of %6 by %7), phase %8, %9"
+msgstr "Estrutura da imagem inteira (%1): %2 × %3 peças aqui (bloco na coluna %4, linha %5 de %6 × %7), fase %8, %9"
+
+msgid "structure: the joints' colour %1, the whole's"
+msgstr "Estrutura: cor das juntas %1, da imagem inteira"
+
+msgid "both directions"
+msgstr "ambas as direções"
+
+msgid "the horizontal joints, whose place was read"
+msgstr "juntas horizontais com posição medida"
+
+msgid "the upright joints, whose place was read"
+msgstr "juntas verticais com posição medida"
+
+msgid "lighter"
+msgstr "mais claras"
+
+msgid "darker"
+msgstr "mais escuras"
+
+msgid "framed asked for by eye: on=framed"
+msgstr "moldura solicitada: on=framed"
+
+msgid "framed chosen only where it agrees better"
+msgstr "moldura escolhida apenas com semelhança maior"
+
+msgid "warmer"
+msgstr "mais quentes"
+
+msgid "cooler"
+msgstr "mais frios"
+
+msgid "%1 version %2: %3 values given, %4 needed"
+msgstr "%1 versão %2: foram dados %3 valores, são necessários %4"
+
+msgid "a Ramp has too few pixels to read its colours from (%1 drawn, %2 in the picture)"
+msgstr "Poucos pixels para ler as cores de Ramp (%1 no desenho, %2 na imagem)"
+
+msgid "struct=%1: the procedure holds no Tiles"
+msgstr "struct=%1: o procedimento não contém Tiles"
+
+msgid "struct=%1: %2 by %3 pieces do not divide by the tile's scale %4"
+msgstr "struct=%1: %2 × %3 peças não são divisíveis pela escala do bloco %4"
+
+msgid "close up: the picture is %1 pixels; the close-up readings need 1024 or more, so none is read"
+msgstr "Detalhe ampliado: a imagem tem %1 pixels, mas a leitura exige pelo menos 1024. Nenhuma leitura feita."
+
+msgid "close up: C, the central half at %1 pixels (%2), and H, the whole at %3 pixels"
+msgstr "Detalhe ampliado: C é a metade central em %1 pixels (%2), H é a imagem inteira em %3 pixels"
+
+msgid "close up: a figure on a ground; the marks are not read (the motif's edges would count)"
+msgstr "Detalhe ampliado: figura sobre fundo. Marcas ignoradas para não contar as bordas do motivo."
+
+msgid "close up: %1 s"
+msgstr "Detalhe ampliado: %1 s"
+
+msgid "grain: left off by eye (off=grain)"
+msgstr "Grão: excluído por inspeção visual (off=grain)"
+
+msgid "grain: a figure on a ground; the ground's detail at 1:1 is %1, drawn %2 (grain from 1.4 times)"
+msgstr "Grão: figura sobre fundo. Detalhe do fundo em 1:1 %1, desenhado %2 (grão a partir de 1,4 vezes)."
+
+msgid "grain: none on the ground"
+msgstr "Grão: nenhum no fundo"
+
+msgid "grain: at 1:1 the picture's 2, 4 and 8 pixel bands are %1, %2, %3 stronger (log variance) than the drawing's (grain is laid from 0.70)"
+msgstr "Grão: em 1:1, a variância logarítmica das bandas de 2, 4 e 8 pixels excede a do desenho em %1, %2 e %3 (limiar do grão 0,70)"
+
+msgid "grain: none"
+msgstr "Grão: nenhum"
+
+msgid "  the surface's noise %1 octave(s) finer: bands %2 %3 %4 (the picture's %5 %6 %7), across against down %8 (the picture's %9)"
+msgstr "  Ruído da superfície %1 oitavas mais fino: bandas %2 %3 %4 (imagem %5 %6 %7), proporção horizontal para vertical %8 (imagem %9)"
+
+msgid "  grain %1, fall %2: bands %3 %4 %5 (the picture's %6 %7 %8)"
+msgstr "  Grão %1, queda %2: bandas %3 %4 %5 (imagem %6 %7 %8)"
+
+msgid "grain: the surface's own noise continued %1 octave(s) finer (it matches the picture's bands and grain better than a grain of its own: %2 against %3)"
+msgstr "Grão: ruído da superfície estendido em %1 oitavas mais finas. Corresponde às bandas e ao grão melhor que um grão separado (%2 contra %3)."
+
+msgid "grain: a Noise of 128 cells, 4 octaves, each %1 of the last, laid at a strength of %2 into the field before its Ramp (grainat=field; the Ramp read again on the whole)"
+msgstr "Grão: Noise de 128 células e 4 oitavas, cada uma %1 da anterior, aplicado com intensidade %2 no campo antes de Ramp (grainat=field, Ramp medido de novo na imagem inteira)"
+
+msgid "grain: a Noise of 128 cells, 4 octaves, each %1 of the last, laid at a strength of %2 over the surface's colours (Layer, detail)"
+msgstr "Grão: Noise de 128 células e 4 oitavas, cada uma %1 da anterior, aplicado com intensidade %2 sobre as cores da superfície (Layer, detalhe)"
+
+msgid "1:1"
+msgstr "1:1"
+
+msgid "reduced"
+msgstr "reduzida"
+
+msgid "%1: left off by eye (off=%2)"
+msgstr "%1: exclusão por inspeção visual (off=%2)"
+
+msgid "chips"
+msgstr "lascas"
+
+msgid "mortar"
+msgstr "argamassa"
+
+msgid "patches"
+msgstr "manchas"
+
+msgid "spots"
+msgstr "pintas"
+
+msgid "furrows"
+msgstr "sulcos"
+
+msgid "knots"
+msgstr "nós"
+
+msgid "stones"
+msgstr "pedras"
+
+msgid "pits"
+msgstr "cavidades"
+
+msgid "  chip %1 of %2 cells: the joints' outline %3 per pixel inside (the picture's %4)"
+msgstr "  Lasca %1 com %2 células: contorno das juntas %3 por pixel interno (imagem %4)"
+
+msgid "chips: none (the picture's joints are not more ragged than drawn: %1 against %2; chips from 1.2 times)"
+msgstr "Lascas: nenhuma. As juntas da imagem não são mais irregulares que no desenho (%1 contra %2, limiar 1,2 vezes)."
+
+msgid "chips: %1 of a piece's side, %2 noise cells across"
+msgstr "Lascas: %1 da lateral da peça, %2 células de ruído na horizontal"
+
+msgid "grain: the finest grains only, asked for by eye (on=finegrain): 1024 and 2048 cells"
+msgstr "Grão: por inspeção visual, apenas o grão mais fino, 1024 e 2048 células (on=finegrain)"
+
+msgid "  grain %1 of %2 cells, stain %3: the faces' detail %4 %5 %6 (the picture's %7 %8 %9)%10"
+msgstr "  Grão %1 de %2 células, mancha %3: detalhe das faces %4 %5 %6 (imagem %7 %8 %9)%10"
+
+msgid "grain: none in the faces (the picture's faces %1, drawn %2)"
+msgstr "Grão: nenhum nas faces (imagem %1, desenho %2)"
+
+msgid "grain: each piece's own grain %1 of %2 cells and stain %3 (Tiles version 2)"
+msgstr "Grão: grão próprio %1 de %2 células e mancha %3 para cada peça (Tiles versão 2)"
+
+msgid "mortar: the joints hold %1 of the picture at 1:1, their colour %2 from the faces' (the faces spread %3; a mortar of its own from 0.03 of the picture and half a spread apart)"
+msgstr "Argamassa: juntas ocupam %1 da imagem em 1:1, cor difere %2 das faces (dispersão das faces %3). Argamassa própria a partir de 0,03 da imagem e meia dispersão de diferença."
+
+msgid "mortar: the joints' colours spread %1 in the picture, %2 drawn (noise in the mortar from twice the drawn and 0.01 more)"
+msgstr "Argamassa: dispersão das cores das juntas %1 na imagem, %2 no desenho. Ruído a partir do dobro do valor desenhado mais 0,01."
+
+msgid "  mortar colours %1: the joints spread %2 along their own colour axis, the middle half's spread (the picture's %3)"
+msgstr "  Cores da argamassa %1: dispersão da metade central das juntas no seu eixo de cor %2 (imagem %3)"
+
+msgid "mortar: its own colours (a Ramp along the joints' colour axis %1 %2 %3) laid %4 into the joints"
+msgstr "Argamassa: cores próprias (Ramp no eixo de cor das juntas %1 %2 %3), aplicadas com intensidade %4 às juntas"
+
+msgid "  mortar noise %1: the joints spread %2 (the picture's %3)"
+msgstr "  Ruído da argamassa %1: dispersão das juntas %2 (imagem %3)"
+
+msgid "mortar: a Noise of 96 cells laid %1 into the joints (Layer version 2, the joints as a falling mask)"
+msgstr "Argamassa: Noise de 96 células aplicado às juntas com intensidade %1 (Layer versão 2, juntas como máscara decrescente)"
+
+msgid "mortar: its colours as drawn"
+msgstr "Argamassa: mantidas as cores do desenho"
+
+msgid ": raises a band above the picture's, not taken"
+msgstr ": descartado por elevar uma banda acima da imagem"
+
+msgid "mortar specks: %1 light marks of about %2 pixels in the joints at 1:1 (specks: 6 or more, 10 pixels or more each)"
+msgstr "Pintas na argamassa: %1 marcas claras de cerca de %2 pixels nas juntas em 1:1 (pelo menos 6 marcas de pelo menos 10 pixels)"
+
+msgid "mortar specks: Scatter version 2, %1 cells across, light, laid in the joints only"
+msgstr "Pintas na argamassa: Scatter versão 2, %1 células na horizontal, claras, aplicadas apenas às juntas"
+
+msgid "patches: milestone 2b's second material is laid already"
+msgstr "Manchas: o segundo material da etapa 2b já foi aplicado"
+
+msgid "patches: colours leaning one way (%1): %2 of the whole, in patches about %3 pixels across at %4"
+msgstr "Manchas: cores deslocadas em uma direção (%1) em %2 da imagem, manchas de cerca de %3 pixels em %4"
+
+msgid "  patches warped %1: edge %2 per pixel inside (the picture's %3)"
+msgstr "  Deformação das manchas %1: borda %2 por pixel interno (imagem %3)"
+
+msgid "patches: a second colour %1 (%2 of the whole) in ragged patches of %3 cells (warp %4), laid where the noise is above %5 to %6"
+msgstr "Manchas: segunda cor %1 em %2 da imagem, manchas irregulares de %3 células (deformação %4), limiares de ruído %5 e %6"
+
+msgid "wet: over blocks of %1 pixels the brightness and the detail agree %2 (dark and smooth patches from 0.50)"
+msgstr "Umidade: em blocos de %1 pixels, brilho e detalhe concordam %2 (manchas escuras e lisas a partir de 0,50)"
+
+msgid "wet: %1 of the whole in dark smooth patches of %2 cells, the surface multiplied there by %3 %4 %5"
+msgstr "Umidade: manchas escuras e lisas de %2 células cobrem %1 da imagem. A superfície ali é multiplicada por %3 %4 %5."
+
+msgid "spots: the second colour is laid as patches already"
+msgstr "Pintas: a segunda cor já foi aplicada em manchas"
+
+msgid "spots: the darkest fifth of the whole at %1, its granules joined, lies %2 in %3 compact marks of about %4 pixels, gathered %5, %6 spreads darker than the rest (spots: 0.45 in 30 or more, 5 pixels, 2.2 spreads)"
+msgstr "Pintas: com os grãos ligados no quinto mais escuro da imagem em %1, %2 está em %3 marcas compactas de cerca de %4 pixels. Agrupamento %5, %6 dispersões mais escuras (limiar 0,45 em pelo menos 30 marcas, 5 pixels, 2,2 dispersões)."
+
+msgid "spots: asked for by eye (on=spots) below the reading's thresholds; every value below is still read from the pixels"
+msgstr "Pintas: solicitadas abaixo dos limiares medidos (on=spots). Todos os valores a seguir vêm dos pixels."
+
+msgid "spots: milestone 2b's second material (a Layer through a noise) is taken out; the spots carry it"
+msgstr "Pintas: retirado o segundo material da etapa 2b (Layer através do ruído). As pintas o substituem."
+
+msgid "spots: the surface's Ramp read again on the first material alone (%1 of the whole)"
+msgstr "Pintas: Ramp da superfície medido novamente apenas no primeiro material (%1 da imagem)"
+
+msgid "spots: %1 cells across, size %2 of a cell, %3 times as long down, gathered %4; the spot %5, the stain %6"
+msgstr "Pintas: %1 células na horizontal, tamanho %2 da célula, %3 vezes mais longas na vertical, agrupamento %4. Cor da pinta %5, mancha %6."
+
+msgid "halo: beside the spots %1 of the pixels are stained, far from them %2 (a halo from 1.5 times)"
+msgstr "Halo: perto das pintas, %1 dos pixels têm mancha, longe delas %2 (halo a partir de 1,5 vezes)"
+
+msgid "halo: Wear grow over %1 of the picture in the stain's colour"
+msgstr "Halo: Wear se espalha por %1 da imagem na cor da mancha"
+
+msgid "drips: at 1:1 the darkest fifth stays alike %1 pixels down, %2 across (runs from 1.3 times)"
+msgstr "Escorrimentos: em 1:1, o quinto mais escuro se mantém semelhante por %1 pixels na vertical e %2 na horizontal (escorrimentos a partir de 1,3 vezes)"
+
+msgid "drips: Wear drips %1 of the picture long from the spots"
+msgstr "Escorrimentos: Wear gera a partir das pintas escorrimentos de comprimento %1 da imagem"
+
+msgid "  spots softness %1, laid %2: edges %3, contrast %4 (the picture's %5, %6)"
+msgstr "  Suavidade das pintas %1, aplicação %2: bordas %3, contraste %4 (imagem %5, %6)"
+
+msgid "spots: softness %1, laid %2 (read: the darkest fifth's edges and contrast)"
+msgstr "Pintas: suavidade %1, aplicação %2 (bordas e contraste do quinto mais escuro)"
+
+msgid "furrows: at 1:1 the dark lines run %1 pixels down and %2 across (%3 times longer one way; drawn %4), %5 of them across a row (furrows from 1.5 times, and 1.2 times the drawn)"
+msgstr "Sulcos: em 1:1, linhas escuras de %1 pixels na vertical e %2 na horizontal (%3 vezes mais longas em uma direção, desenho %4), %5 linhas por fileira (limiares 1,5 vezes e 1,2 vezes o desenho)"
+
+msgid "furrows: none"
+msgstr "Sulcos: nenhum"
+
+msgid "  furrow width %1: %2 of the picture in dark lines, runs %3 pixels long (the picture's %4, %5)"
+msgstr "  Largura dos sulcos %1: linhas escuras em %2 da imagem, comprimento %3 pixels (imagem %4, %5)"
+
+msgid "furrows: Cells version 2 cracks, %1 across by %2 down, width %3 wandering 0.8, darkened to the picture's darkest"
+msgstr "Sulcos: rachaduras Cells versão 2, %1 na horizontal e %2 na vertical, largura %3, desvio 0,8. Escurecidos até a cor mais escura da imagem."
+
+msgid "knots: the dark marks are the spots already"
+msgstr "Nós: as marcas escuras já são tratadas como pintas"
+
+msgid "knots: %1 large dark compact marks of about %2 pixels in the whole at %3 (knots: 3 to 40, of 300 pixels or more each)"
+msgstr "Nós: %1 marcas grandes, escuras e compactas de cerca de %2 pixels na imagem inteira em %3 (de 3 a 40, com pelo menos 300 pixels cada)"
+
+msgid "knots: Scatter version 2, %1 cells across at a density of 0.3, rough dark ellipses %2 times as long down"
+msgstr "Nós: Scatter versão 2, %1 células na horizontal com densidade 0,3, elipses escuras irregulares %2 vezes mais longas na vertical"
+
+msgid "  light on them: none read (the sides differ by %1)"
+msgstr "  Luz nas marcas: nenhuma detectada (diferença entre os lados %1)"
+
+msgid "  light depth %1: the drawn marks' sides differ by %2 (the picture's %3)"
+msgstr "  Profundidade da luz %1: os lados das marcas desenhadas diferem %2 (imagem %3)"
+
+msgid "  light on them: from %1, %2, depth %3 (Shade)"
+msgstr "  Luz nas marcas: direção %1, %2, profundidade %3 (Shade)"
+
+msgid "stones: the lightest fifth of the whole at %1, joined, lies %2 in %3 compact marks of about %4 pixels, %5 spreads lighter than the rest (stones: 0.45 in 8 or more, 5 pixels, 2.2 spreads)"
+msgstr "Pedras: ligado o quinto mais claro da imagem em %1, %2 está em %3 marcas compactas de cerca de %4 pixels, %5 dispersões mais claras (limiar 0,45 em pelo menos 8 marcas, 5 pixels, 2,2 dispersões)."
+
+msgid "stones: Scatter version 2, %1 cells across, rough light raised discs in %2"
+msgstr "Pedras: Scatter versão 2, %1 células na horizontal, discos claros, rugosos e elevados na cor %2"
+
+msgid "pits: in the whole at %1 %2 dark compact marks of about %3 pixels, drawn %4 (pits: 3 or more, of 40 pixels or more each, twice the drawn)"
+msgstr "Cavidades: na imagem inteira em %1, %2 marcas escuras compactas de cerca de %3 pixels, desenho %4 (pelo menos 3 de 40 pixels ou mais e o dobro do desenho)"
+
+msgid "pits: Scatter version 2, %1 cells across, rough sunk discs"
+msgstr "Cavidades: Scatter versão 2, %1 células na horizontal, discos rugosos rebaixados"
+
+msgid "  light on them: not laid on a structure whose joints were read at 1:1 (the pieces' narrow edges went black)"
+msgstr "  Luz nas marcas: não aplicada à estrutura com juntas medidas em 1:1 (as bordas estreitas das peças ficaram pretas)"
+
+msgid "close up: the faces' Ramp does not follow the structure"
+msgstr "Detalhe ampliado: o Ramp das faces não vem após a estrutura"
