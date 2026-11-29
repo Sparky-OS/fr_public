@@ -1,4 +1,4 @@
-// Grid (version 1): the WGSL twin of grid.zig. WebGPU lets a shader stage bind eight storage buffers by default, and
+// Grid (versions 1 and 2; 2 adds the overlap word, which only the tile windows read): the WGSL twin of grid.zig. WebGPU lets a shader stage bind eight storage buffers by default, and
 // a Grid has up to sixteen procedures, so the page runs one pass per tile (u.pas = the tile), each adding that tile's
 // share into a picture of 32-bit sums (binding 3), in the native loop's order; a last pass (u.pas = the tile count)
 // adds the means' field (smooth) or scales (keep) and quantises to the output (binding 1). Binding 2 is the tile's

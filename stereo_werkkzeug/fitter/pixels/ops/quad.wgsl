@@ -1,4 +1,4 @@
-// Quad (version 1): the WGSL twin of quad.zig. Bindings: 1 the output, 2 to 5 the four procedures (top left, top
+// Quad (versions 1 and 2; 2 adds the overlap word, which only the tile windows read): the WGSL twin of quad.zig. Bindings: 1 the output, 2 to 5 the four procedures (top left, top
 // right, bottom left, bottom right), each already drawn on its own canvas of the output's side and margin.
 @group(0) @binding(1) var<storage, read_write> outp: array<vec2<u32>>;
 @group(0) @binding(2) var<storage, read> in0: array<vec2<u32>>;

@@ -10,6 +10,11 @@ struct U {
     wx: f32, wy: f32, ws: f32, nin: u32,      // the window of the whole picture its inner pixels show; inputs given
     sw: u32, sh: u32, pas: u32, nw: u32,      // a Scatter's stamp size; which pass of a two-pass operator; words
     words: array<vec4<u32>, 8>,               // the operator's parameter words, as the script stores them
+    // row 508 milestone 4, a tile's procedure of a Quad or Grid of version 2 (common.zig's Canvas): the window is then
+    // the picture's, a pixel at the picture's place X is at (X ts + tbx) / tk, wrapped by wp around (wcx, wcy);
+    // 1, 0, 0, 1 and wp 0 on every other canvas
+    ts: f32, tbx: f32, tby: f32, tk: f32,
+    wp: f32, wcx: f32, wcy: f32, pad0: f32,
 };
 
 @group(0) @binding(0) var<uniform> u: U;
@@ -19,9 +24,18 @@ fn wf(k: u32) -> f32 { return bitcast<f32>(word(k)); }
 fn wi(k: u32) -> i32 { return bitcast<i32>(word(k)); }
 
 fn inner() -> f32 { return f32(u.w - 2u * u.m); }
-fn pxs() -> f32 { return u.ws / inner(); }
-fn cu(i: u32) -> f32 { return u.wx + (f32(i) - f32(u.m) + 0.5) * pxs(); }
-fn cv(j: u32) -> f32 { return u.wy + (f32(j) - f32(u.m) + 0.5) * pxs(); }
+fn pxs() -> f32 { return u.ws / inner() * u.ts / u.tk; }
+fn wrapp(p: f32, c: f32, w: f32) -> f32 { return p - w * floor((p - c) / w + 0.5); }
+fn cu(i: u32) -> f32 {
+    let p = ((u.wx + (f32(i) - f32(u.m) + 0.5) * (u.ws / inner())) * u.ts + u.tbx) / u.tk;
+    if (u.wp > 0.0) { return wrapp(p, u.wcx, u.wp); }
+    return p;
+}
+fn cv(j: u32) -> f32 {
+    let p = ((u.wy + (f32(j) - f32(u.m) + 0.5) * (u.ws / inner())) * u.ts + u.tby) / u.tk;
+    if (u.wp > 0.0) { return wrapp(p, u.wcy, u.wp); }
+    return p;
+}
 
 fn clamp01(x: f32) -> f32 { return min(1.0, max(0.0, x)); }
 fn lerp(a: f32, b: f32, t: f32) -> f32 { return a + (b - a) * t; }
