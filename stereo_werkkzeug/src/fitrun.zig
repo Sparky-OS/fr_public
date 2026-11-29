@@ -757,9 +757,11 @@ fn fitTiles(su: *const Setup, c: Count, why: *Sentence) ?[]const u8 {
             var ok = j.add(su.program) and j.add("mfit") and j.add(fit_path) and j.add(base);
             if (fsq.w > 512) ok = ok and j.add(std.fmt.allocPrint(gpa, "full={s}", .{full_path}) catch "");
             // the fitter's own recipe for tiles: simple procedures, each with seeds of its own; a tile laid beside its
-            // mirror image would read the mirror as a repeat, so no structure is read there
+            // mirror image would read the mirror as a repeat, so no structure is read there; nor on a tile with its
+            // margin, whose square holds its neighbours' pixels (rust_coarse_01's first quarter read a 1 by 2 repeat
+            // there that the tile alone does not have, and drew it as a dark block with straight joints)
             ok = ok and j.add("close=0") and j.add(std.fmt.allocPrint(gpa, "seed={d}", .{1000 * q}) catch "");
-            if (!quad) ok = ok and j.add("struct=none");
+            if (!quad or mpx > 0) ok = ok and j.add("struct=none");
             for (su.options) |o| ok = ok and j.add(o);
             if (!ok) {
                 why.* = Sentence.make(fit_messages.child_options, .{});
@@ -775,7 +777,7 @@ fn fitTiles(su: *const Setup, c: Count, why: *Sentence) ?[]const u8 {
                     gj.add(std.fmt.allocPrint(gpa, "region={d:.6},{d:.6}", .{ rx, ry }) catch "");
                 if (fsq.w > 512) gok = gok and gj.add(std.fmt.allocPrint(gpa, "full={s}", .{full_path}) catch "");
                 gok = gok and gj.add("close=0") and gj.add(std.fmt.allocPrint(gpa, "seed={d}", .{1000 * q}) catch "");
-                if (!quad) gok = gok and gj.add("struct=none");
+                if (!quad or mpx > 0) gok = gok and gj.add("struct=none");
                 for (su.options) |o| gok = gok and gj.add(o);
                 if (!gok) {
                     why.* = Sentence.make(fit_messages.child_options, .{});
