@@ -96,6 +96,11 @@ Other targets: `SWZ_TARGET=x86_64-linux-musl ./build.sh DIR` makes static progra
 
 `swz-mcp` is a Model Context Protocol server on standard input and output, for any assistant that can start one.
 `swz-mcp --attach SOCKET` works on the project open in the editor (the usual way); `swz-mcp --project FILE.k` holds a project itself, without a window.
+For a stand-alone `draw_texture` call, set `params._meta["sparkylinux.org/noteLanguage"]` to one of `en`, `pl`, `pt_BR`, `fr`, `de`, `es`, `ja`, `ko`, `zh_CN` or `zh_TW`.
+The choice applies to that call's drawing notes in either protocol revision.
+Omit it for English.
+`notes_catalogue` carries the same note numbers and values for every language.
+The attached editor says its notes in the language of its window.
 It speaks the revisions 2025-11-25 (with `initialize`) and 2026-07-28 (every request carries its version), and offers tools only.
 
 - **A partner starts the fitter through the same tool** (`fit_picture`): on the picture the person chose in the Fit panel, or on the project's stereo photograph, never on a file it names. The fit runs in the person's editor, where the person sees it and can stop it, and its procedure is one step under the partner's name, taken the way the person chose. Without a window the tool is refused and says so.

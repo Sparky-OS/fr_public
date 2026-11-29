@@ -71,6 +71,10 @@ case "$TARGET" in
   *) echo "build.sh: $TARGET is not a target this build knows (x86_64-linux-gnu, x86_64-linux-musl, wasm32-wasi)" >&2; exit 1 ;;
 esac
 
+case "$TARGET" in
+  x86_64-*) python3 "$HERE/editor/tools/gen-note-translations.py" "$HERE/editor/po" > "$OUT/gen/note-translations.zig" ;;
+esac
+
 # 2b. the font libraries, once for this target, as one archive every program links: FreeType with every font
 #     driver, HarfBuzz with its raster library, SheenBidi, plutovg and plutosvg, libpng, zlib and Brotli, and the
 #     edition's Text renderer on them (fitter/pixels/wzfont.c, wztext2.c and wzfontindex.c, not one byte changed;
@@ -144,7 +148,8 @@ cp "$HERE/include/stereo_werkkzeug.h" "$OUT/"
   -target "$TARGET" -lc++ -o "$OUT/capi_test"
 
 # 6. the partners' server, over the C interface only
-"$ZIG" build-exe -target "$TARGET" -O "$MODE" -lc -lc++ -I "$HERE/include" "$HERE/src/mcp.zig" "$OUT/libstereo_werkkzeug.a" "$FONTS" -femit-bin="$OUT/swz-mcp"
+"$ZIG" build-exe "$OUT/libstereo_werkkzeug.a" "$FONTS" -target "$TARGET" -O "$MODE" -lc -lc++ -I "$HERE/include" \
+  --dep note_translations -Mroot="$HERE/src/mcp.zig" -Mnote_translations="$OUT/gen/note-translations.zig" -femit-bin="$OUT/swz-mcp"
 
 # 7. the front library: the panel and the partners' tools for a front end with a window, over the C interface only
 "$ZIG" build-lib -target "$TARGET" -O "$MODE" -lc -fPIC -fcompiler-rt -I "$HERE/include" "$HERE/src/front.zig" -femit-bin="$OUT/libswz_front.a"

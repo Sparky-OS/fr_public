@@ -45,6 +45,7 @@
 //! Licence: BSD 2-clause, see LICENSE.txt. The operators are Farbrausch's.
 const std = @import("std");
 const partners = @import("partners.zig");
+const note_locale = @import("note_locale.zig");
 const c = partners.c;
 const Out = partners.Out;
 const Ctx = partners.Ctx;
@@ -67,6 +68,7 @@ const meta_version = "io.modelcontextprotocol/protocolVersion";
 const meta_caps = "io.modelcontextprotocol/clientCapabilities";
 const meta_client = "io.modelcontextprotocol/clientInfo";
 const meta_server = "io.modelcontextprotocol/serverInfo";
+const meta_note_language = "sparkylinux.org/noteLanguage";
 const instructions = "One werkkzeug3 project is open. Read it with project_info, list_pages, list_operators, read_operator and list_textures; draw with draw_texture. Every change is a step in the project's journal under your name, and the person who owns the project chose how your steps are taken: applied and shown, kept as a suggestion, or asked about each time. Until the person has chosen, changes are refused. You cannot save, and you cannot answer your own suggestion.";
 
 // ---- libc ----------------------------------------------------------------------------------------------------------
@@ -822,6 +824,16 @@ fn handleLine(a: Alloc, line: []const u8) void {
         } else if (st.attach_path.len != 0) {
             answer = relay(a, who, tool.name, args_obj);
         } else {
+            partners.st.note_language = 0;
+            if (is(name, "draw_texture")) {
+                if (meta) |mo| {
+                    if (mo.get(meta_note_language)) |v| {
+                        if (v != .string) return sendError(a, id, -32602, "Invalid params: " ++ meta_note_language ++ " must be a language code.", null);
+                        partners.st.note_language = note_locale.language(v.string) orelse
+                            return sendError(a, id, -32602, "Invalid params: " ++ meta_note_language ++ " accepts en, pl, pt_BR, fr, de, es, ja, ko, zh_CN or zh_TW.", null);
+                    }
+                }
+            }
             answer = partners.call(a, who, tool, args_obj);
         }
         const refused = answer.refused;
@@ -965,7 +977,7 @@ pub fn main(init: std.process.Init.Minimal) u8 {
         return 1;
     };
     st = .{ .project_path = path, .settings_path = settings_path, .ask_seconds = ask_seconds, .calls_per_10s = calls };
-    partners.st = .{ .doc = doc, .project_name = std.fs.path.basename(path), .limits = limits, .how_to_choose = how_to_choose, .read_mode = readMode, .ask = askThePerson, .suggestion_waits = suggestionWaits };
+    partners.st = .{ .doc = doc, .project_name = std.fs.path.basename(path), .limits = limits, .how_to_choose = how_to_choose, .read_mode = readMode, .ask = askThePerson, .suggestion_waits = suggestionWaits, .format_notes = note_locale.format };
     if (person_socket) |ps| {
         if (!openPersonSocket(ps)) return 1;
     }

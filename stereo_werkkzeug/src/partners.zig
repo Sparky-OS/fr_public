@@ -48,6 +48,9 @@ pub const Session = struct {
     /// A holder with a window draws a partner's picture outside its own thread: draw_texture then runs in two
     /// halves around the holder's own drawing (see front.zig, swz_partner_draw_begin).
     split: ?*Split = null,
+    /// The stand-alone server can format numbered notes in its caller's requested language.
+    note_language: usize = 0,
+    format_notes: ?*const fn (Alloc, usize, []const u8) ?[]const u8 = null,
 };
 
 /// draw_texture in two halves. `prepare` only finds the texture and says which it is; `finish` is handed the
@@ -1304,11 +1307,16 @@ fn toolDrawTexture(cx: *Ctx, g: Args) Refusal!void {
     var notes_len: u32 = 0;
     const notes = c.swz_draw_notes(&notes_len);
     if (notes_len != 0 and st.split == null) {
-        o.raw(",\"notes\":");
-        o.str(std.mem.trimEnd(u8, notes[0..notes_len], "\n"));
-        // the same notes without a language, for a client that has the catalogue (wz messages)
+        // The same notes without a language, for a client that has the catalogue (wz messages).
         var recs_len: u32 = 0;
         const recs = c.swz_draw_note_records(&recs_len);
+        const said = if (st.note_language != 0)
+            st.format_notes.?(cx.a, st.note_language, recs[0..recs_len]) orelse
+                return cx.fail("The drawing's note records could not be read in the requested language. Install a matching build of the server and its catalogue, then draw the texture again.", .{})
+        else
+            std.mem.trimEnd(u8, notes[0..notes_len], "\n");
+        o.raw(",\"notes\":");
+        o.str(said);
         o.raw(",\"notes_catalogue\":[");
         var lines = std.mem.tokenizeScalar(u8, recs[0..recs_len], '\n');
         var first = true;
