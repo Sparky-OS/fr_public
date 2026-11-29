@@ -7,6 +7,7 @@
 
 #include <QByteArray>
 #include <QImage>
+#include <QJsonObject>
 #include <QList>
 #include <QObject>
 #include <QString>
@@ -60,7 +61,7 @@ public:
 
 Q_SIGNALS:
     /// What the fitter says while it reads the picture, in its own words.
-    void note(const QString &line);
+    void note(const QString &line, const QJsonObject &record);
     void step(const FitStep &step);
     /// A fit with glyph seeds: the glyphs' shapes of `fonts` fonts are being read first (once, minutes).
     void glyphIndexBeingMade(int fonts);

@@ -18,6 +18,7 @@
 //! verdict is the eye's, on the sheets.
 const std = @import("std");
 const P = @import("p2p.zig");
+const fit_messages = @import("fit_messages");
 const R = @import("readings.zig");
 const M = @import("modern.zig");
 const CL = @import("close.zig");
@@ -39,7 +40,8 @@ var logbuf: std.ArrayList(u8) = .empty;
 pub fn note(comptime fmt: []const u8, args: anytype) void {
     var b: [1024]u8 = undefined;
     const s = std.fmt.bufPrint(&b, fmt, args) catch return;
-    P.say("{s}", .{s});
+    P.recordNote(fmt, args);
+    P.sayRaw(s);
     logbuf.appendSlice(alloc, s) catch {};
 }
 
@@ -75,7 +77,7 @@ pub fn mk(k: usize, v: []const f64, ins: []const usize) P.Node {
 }
 
 pub fn add(g: *P.Graph, nd: P.Node) usize {
-    if (g.n >= P.MAXN) P.die("graph too large", .{});
+    if (g.n >= P.MAXN) P.die(fit_messages.fit_large_graph, .{});
     g.nodes[g.n] = nd;
     g.n += 1;
     g.root = g.n - 1;
@@ -101,7 +103,7 @@ pub fn drawWin(g: *P.Graph, root: usize, n: usize, win: P.Win) Drawn {
     const keep = g.root;
     g.root = root;
     defer g.root = keep;
-    const bm = P.drawCanvas(g, n, win, 99) orelse P.die("a step of the procedure does not draw", .{});
+    const bm = P.drawCanvas(g, n, win, 99) orelse P.die(fit_messages.fit_stage_draw, .{});
     const cv = M.c.cv;
     const d = wzb_data(bm);
     var o = Drawn{
@@ -253,13 +255,13 @@ fn readNoise(g: *P.Graph, pic: *const Pic, rd: *const P.Reading) Built {
     var fbm_d: f32 = 1e9;
     // a ridged or billowed kind (lines) is tried only where the picture's own lines run clearly
     const lines_ok = co_pic >= 0.65;
-    note("noise: the picture's lines run {d:.3} clearly (ridged and billowed kinds are tried from 0.65)\n", .{co_pic});
+    note(fit_messages.noise_lines ++ "\n", .{co_pic});
     for (kinds, 0..) |kd, i| {
         if (i > 0 and !lines_ok) break;
         const sk = readNoiseCand(g, pic, kd.k, kd.rev, 8, 8, 8, 0.55, 0, 2, .skew);
         const co = readNoiseCand(g, pic, kd.k, kd.rev, 8, 8, 8, 0.55, 0, 2, .coherence);
         const d = absDiff(sk, sk_pic) + 4.0 * absDiff(co, co_pic);
-        note("  kind {s}: detail skew {d:.2} (the picture's {d:.2}), lines {d:.3} (the picture's {d:.3})\n", .{ kd.name, sk, sk_pic, co, co_pic });
+        note(fit_messages.noise_kind_detail ++ "\n", .{ kd.name, sk, sk_pic, co, co_pic });
         if (i == 0) fbm_d = d;
         if (d < best_d) {
             best_d = d;
@@ -269,17 +271,17 @@ fn readNoise(g: *P.Graph, pic: *const Pic, rd: *const P.Reading) Built {
     if (best_k != 0 and fbm_d - best_d < 0.15) best_k = 0;
     kind = kinds[best_k].k;
     rev = kinds[best_k].rev;
-    note("noise kind: {s}\n", .{kinds[best_k].name});
+    note(fit_messages.noise_kind_chosen ++ "\n", .{kinds[best_k].name});
     // the frequency of the first octave and the fall: the drawing's strength per octave made to agree with the
     // picture's (the whole row of octaves, as a Laplacian pyramid measures it)
     const op = R.octaves(pic.t, n);
     const opa = R.octavesAll(pic.t, n);
-    if (bands_all) note("noise: every band read, down to the picture's two by two means (bands=7 reads the seven finest, as before)\n", .{});
+    if (bands_all) note(fit_messages.noise_bands ++ "\n", .{});
     var bd: f32 = 1e9;
     for ([_]i32{ 1, 2, 4, 8, 16 }) |f| {
         for ([_]f32{ 0.4, 0.5, 0.6, 0.7, 0.8, 0.9 }) |gv| {
             const d = if (bands_all) R.octDistAll(readNoiseOctAll(g, pic, kind, rev, f, f, octFor(n, f), gv), opa) else R.octDist(readNoiseOct(g, pic, kind, rev, f, f, octFor(n, f), gv), op);
-            note("  {d} cells, gain {d:.1}: octaves differ {d:.3}\n", .{ f, gv, d });
+            note(fit_messages.noise_octave_detail ++ "\n", .{ f, gv, d });
             if (d < bd) {
                 bd = d;
                 fx = f;
@@ -288,7 +290,7 @@ fn readNoise(g: *P.Graph, pic: *const Pic, rd: *const P.Reading) Built {
             }
         }
     }
-    note("frequency: {d} cells across the picture for the first octave, each octave {d:.1} of the last\n", .{ fx, gain });
+    note(fit_messages.noise_frequency ++ "\n", .{ fx, gain });
     // grain: the change across against down
     const an_pic = R.aniso(pic.t, n, 2);
     if (an_pic >= 1.2 or an_pic <= 1.0 / 1.2) {
@@ -299,7 +301,7 @@ fn readNoise(g: *P.Graph, pic: *const Pic, rd: *const P.Reading) Built {
             const a = if (an_pic > 1) f0 * r else f0;
             const b = if (an_pic > 1) f0 else f0 * r;
             const an = readNoiseCand(g, pic, kind, rev, a, b, octFor(n, @max(a, b)), gain, 0, 2, .aniso);
-            note("  stretch {d}: across against down {d:.2} (the picture's {d:.2})\n", .{ r, an, an_pic });
+            note(fit_messages.noise_stretch ++ "\n", .{ r, an, an_pic });
             const d = @abs(@log(an) - @log(an_pic));
             if (d < bd) {
                 bd = d;
@@ -307,10 +309,10 @@ fn readNoise(g: *P.Graph, pic: *const Pic, rd: *const P.Reading) Built {
             }
         }
         if (an_pic > 1) fx = f0 * br else fy = f0 * br;
-        note("grain: {d} cells across, {d} down\n", .{ fx, fy });
-    } else note("grain: none (across against down {d:.2})\n", .{an_pic});
+        note(fit_messages.noise_grain ++ "\n", .{ fx, fy });
+    } else note(fit_messages.noise_no_grain ++ "\n", .{an_pic});
     oct = octFor(n, @max(fx, fy));
-    note("octaves: {d} (to two pixels at {d})\n", .{ oct, n });
+    note(fit_messages.noise_octaves ++ "\n", .{ oct, n });
     // warp: the bending of the lines, where there are lines (a grain or ridges)
     var warp: f32 = 0;
     var wf: i32 = @max(2, @min(fx, fy) * 2);
@@ -319,13 +321,13 @@ fn readNoise(g: *P.Graph, pic: *const Pic, rd: *const P.Reading) Built {
         bd = 1e9;
         for ([_]f32{ 0, 0.01, 0.025, 0.05, 0.1 }) |wv| {
             const wg = readNoiseCand(g, pic, kind, rev, fx, fy, oct, gain, wv, wf, .wiggle);
-            note("  warp {d:.3}: the lines bend {d:.3} (the picture's {d:.3})\n", .{ wv, wg, wg_pic });
+            note(fit_messages.noise_warp_trial ++ "\n", .{ wv, wg, wg_pic });
             if (absDiff(wg, wg_pic) < bd) {
                 bd = absDiff(wg, wg_pic);
                 warp = wv;
             }
         }
-        note("warp: {d:.3} over {d} cells\n", .{ warp, wf });
+        note(fit_messages.noise_warp ++ "\n", .{ warp, wf });
     } else wf = 2;
     const ix = add(g, noiseNode(kind, fx, fy, oct, gain, warp, wf, 1));
     return .{ .field = ix, .reversed = rev, .fx = fx, .fy = fy, .oct = oct, .gain = gain, .kind = kind, .warp = warp, .wf = wf };
@@ -416,14 +418,14 @@ fn readStructure(g: *P.Graph, pic: *const Pic, rd: *const P.Reading, opt: MOpt) 
     const n = pic.n;
     var out = Struct{};
     if (rd.nrect == 0 or rd.share < 0.02) {
-        note("structure: none read (no repeat with a shape)\n", .{});
+        note(fit_messages.structure_absent ++ "\n", .{});
         return out;
     }
     var cw: usize = 0;
     var ch: usize = 0;
     const pc = R.meanCell(pic.t, n, rd.nx, rd.ny, &cw, &ch);
     defer alloc.free(pc);
-    note("structure: the picture repeats {d} by {d} (a cell of {d} by {d} pixels at {d})\n", .{ rd.nx, rd.ny, cw, ch, n });
+    note(fit_messages.structure_repeat ++ "\n", .{ rd.nx, rd.ny, cw, ch, n });
     const Cand = struct { layout: u32, ax: i32, ay: i32, bond: f32, size: f32, round: f32 };
     var cands: std.ArrayList(Cand) = .empty;
     defer cands.deinit(alloc);
@@ -436,7 +438,7 @@ fn readStructure(g: *P.Graph, pic: *const Pic, rd: *const P.Reading, opt: MOpt) 
     // lozenges only where the cell's edges run on the diagonals (their own reading); upright shapes never take them
     const diag = R.diagonal(pc, cw, ch);
     const lozenges_ok = diag >= 0.12;
-    note("structure: the cell's edges run on the diagonals {d:.3} (lozenges are tried from 0.12)\n", .{diag});
+    note(fit_messages.structure_diagonals ++ "\n", .{diag});
     for ([_]f32{ 0.5, 0.7, 0.9 }) |sz| {
         if (lozenges_ok) {
             cands.append(alloc, .{ .layout = 4, .ax = 1, .ay = 1, .bond = 0, .size = sz, .round = 0.3 }) catch unreachable;
@@ -477,7 +479,7 @@ fn readStructure(g: *P.Graph, pic: *const Pic, rd: *const P.Reading, opt: MOpt) 
         }
         dr.free();
         const key = if (signed) a.corr else @abs(a.corr);
-        note("  {s} {d} by {d} pieces a cell{s}: the cells agree {d:.3} at a shift of {d}, {d} pixels\n", .{ names[cd.layout], cd.ax, cd.ay, if (cd.layout == 4 or cd.layout == 6 or cd.layout == 8) " (sized)" else "", a.corr, a.sx, a.sy });
+        note(fit_messages.structure_layout ++ "\n", .{ names[cd.layout], cd.ax, cd.ay, if (cd.layout == 4 or cd.layout == 6 or cd.layout == 8) " (sized)" else "", a.corr, a.sx, a.sy });
         if (key > best_key + 0.005) {
             best_key = key;
             best = cd;
@@ -485,7 +487,7 @@ fn readStructure(g: *P.Graph, pic: *const Pic, rd: *const P.Reading, opt: MOpt) 
         }
     }
     if (best_key < 0.25) {
-        note("structure: refused, no layout's cell agrees with the picture's by 0.25 or more (best {d:.3})\n", .{best_key});
+        note(fit_messages.structure_disagrees ++ "\n", .{best_key});
         return out;
     }
     // milestone 2d: framed tiles (Daniel on the terracotta: "one tiny centralized square with surrounding trapezoids,
@@ -494,16 +496,16 @@ fn readStructure(g: *P.Graph, pic: *const Pic, rd: *const P.Reading, opt: MOpt) 
     var x3 = V3{};
     var layout_v: u32 = best.layout;
     if (best.layout == 8) {
-        if (!opt.framed) note("framed tiles: not tried (framed=0)\n", .{}) else {
+        if (!opt.framed) note(fit_messages.framed_off ++ "\n", .{}) else {
             const nx8 = @as(i32, @intCast(rd.nx)) * best.ax;
             const ny8 = @as(i32, @intCast(rd.ny)) * best.ay;
             const ref = partsAgree(g, pic, rd, pc, cw, ch, tilesNodeV(8, nx8, ny8, 0, 0.015, 0.03, best.round, 0, best.size, 0, 0, .{}));
-            note("framed tiles: the inserts layout laid as a map of its parts agrees {d:.3}\n", .{ref.corr});
+            note(fit_messages.framed_inserts ++ "\n", .{ref.corr});
             var bf: f32 = ref.corr + 0.01;
             var bin: f32 = 0;
             for ([_]f32{ 0.2, 0.27, 0.33, 0.4, 0.5 }) |inner| {
                 const a = partsAgree(g, pic, rd, pc, cw, ch, tilesNodeV(10, nx8, ny8, 0, 0.015, 0.03, best.round, 0, best.size, 0, 0, .{ .inner = inner }));
-                note("  framed, a central square {d:.2} of the tile: the cells agree {d:.3} at a shift of {d}, {d} pixels\n", .{ inner, a.corr, a.sx, a.sy });
+                note(fit_messages.framed_trial ++ "\n", .{ inner, a.corr, a.sx, a.sy });
                 if (a.corr > bf) {
                     bf = a.corr;
                     bin = inner;
@@ -513,8 +515,8 @@ fn readStructure(g: *P.Graph, pic: *const Pic, rd: *const P.Reading, opt: MOpt) 
             if (bin > 0) {
                 layout_v = 10;
                 x3.inner = bin;
-                note("framed tiles: chosen, a central square {d:.2} of the tile with four trapezoids around it\n", .{bin});
-            } else note("framed tiles: not chosen (none agrees 0.01 better than the inserts layout)\n", .{});
+                note(fit_messages.framed_chosen ++ "\n", .{bin});
+            } else note(fit_messages.framed_rejected ++ "\n", .{});
         }
     }
     // milestone 2d: the lozenges' two seeds apart (Daniel on the metal plate: "we need a way to shift the two seeds in
@@ -522,7 +524,7 @@ fn readStructure(g: *P.Graph, pic: *const Pic, rd: *const P.Reading, opt: MOpt) 
     // over the picture's cell of one pair (each row of the repeat holding one of the two)
     var pairs_ny: i32 = 0;
     if (best.layout == 4 and lozenges_ok) {
-        if (!opt.pairs) note("pairs: not tried (pairs=0)\n", .{}) else if (rd.ny >= 4) {
+        if (!opt.pairs) note(fit_messages.pairs_off ++ "\n", .{}) else if (rd.ny >= 4) {
             const nxp: i32 = @intCast(rd.nx);
             const keep_a = best_a;
             const keep_size = best.size;
@@ -539,7 +541,7 @@ fn readStructure(g: *P.Graph, pic: *const Pic, rd: *const P.Reading, opt: MOpt) 
                 const pc2 = R.meanCell(pic.t, n, @intCast(nxp), @intCast(nyp), &pcw, &pch);
                 defer alloc.free(pc2);
                 const ra = lozAgree(g, n, pc2, @intCast(nxp), @intCast(nyp), pcw, pch, ref_node);
-                note("  pairs over a cell of 1 by {d} of the picture: the checker of lozenges agrees {d:.3}\n", .{ nyp, ra.corr });
+                note(fit_messages.pairs_trial ++ "\n", .{ nyp, ra.corr });
                 for ([_]f32{ 0.5, 0.7, 0.9 }) |sz| {
                     for ([_]f32{ 0.3, 0.4, 0.5, 0.6, 0.7 }) |soy| {
                         const a = lozAgree(g, n, pc2, @intCast(nxp), @intCast(nyp), pcw, pch, tilesNodeV(9, nxp, nyp, 0, 0.015, 0.03, best.round, 0, sz, 0, 0, .{ .sox = 0.5, .soy = soy }));
@@ -559,9 +561,9 @@ fn readStructure(g: *P.Graph, pic: *const Pic, rd: *const P.Reading, opt: MOpt) 
             }
             if (bkp > 0.005) {
                 layout_v = 9;
-                note("pairs: chosen, {d} by {d} cells over the picture, the second lozenge moved {d:.2} across and {d:.2} down a cell, size {d:.2} (they agree {d:.3}, the checker {d:.3})\n", .{ rd.nx, pairs_ny, x3.sox, x3.soy, best.size, bref + bkp, bref });
+                note(fit_messages.pairs_chosen ++ "\n", .{ rd.nx, pairs_ny, x3.sox, x3.soy, best.size, bref + bkp, bref });
             } else {
-                note("pairs: not chosen (no pair agrees 0.005 better than the checker)\n", .{});
+                note(fit_messages.pairs_rejected ++ "\n", .{});
                 pairs_ny = 0;
                 best_a = keep_a;
                 best.size = keep_size;
@@ -583,7 +585,7 @@ fn readStructure(g: *P.Graph, pic: *const Pic, rd: *const P.Reading, opt: MOpt) 
     const pery: f32 = if (layout_v == 1 or layout_v == 2 or layout_v == 4) 2 else 1;
     const phx = phx0 - perx * @floor(phx0 / perx);
     const phy = phy0 - pery * @floor(phy0 / pery);
-    note("structure: {s}, {d} by {d} pieces over the picture, the joints moved {d:.3}, {d:.3} pieces\n", .{ names[layout_v], nx, ny, phx, phy });
+    note(fit_messages.structure_chosen ++ "\n", .{ names[layout_v], nx, ny, phx, phy });
     // the joint's width and the bevel, by laying the cells over each other at that place
     var bj: f32 = 0.06;
     var bb: f32 = 0.04;
@@ -633,8 +635,8 @@ fn readStructure(g: *P.Graph, pic: *const Pic, rd: *const P.Reading, opt: MOpt) 
             }
         }
     }
-    if (bk < -0.5) note("joints: no width agreed at the joints' place; the starting width {d:.2} and bevel {d:.2} are kept (said, not chosen)\n", .{ bj, bb }) else note("joints: {d:.2} of a piece wide, bevel {d:.2}{s} (the cells agree {d:.3})\n", .{ bj, bb, if (ins) ", inserts read with them" else "", bk });
-    if (ins) note("inserts: {d:.2} of a piece across\n", .{bsz});
+    if (bk < -0.5) note(fit_messages.joints_inconclusive ++ "\n", .{ bj, bb }) else note(fit_messages.joints_width ++ "\n", .{ bj, bb, if (ins) ", inserts read with them" else "", bk });
+    if (ins) note(fit_messages.inserts_width ++ "\n", .{bsz});
     const ix = add(g, tilesNodeV(layout_v, nx, ny, best.bond, bj, bb, best.round, 0.6, bsz, phx, phy, x3));
     out = .{ .tiles = ix, .layout = layout_v, .nx = nx, .ny = ny, .floor = 0.3, .ok = true };
     return out;
@@ -737,10 +739,10 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
     P.say_refusals = true;
     seed_base = opt.seed;
     bands_all = opt.bands_all;
-    if (opt.seed != 0) note("seeds: every seed word moved by {d} (seed={d})\n", .{ opt.seed, opt.seed });
+    if (opt.seed != 0) note(fit_messages.seed_offset ++ "\n", .{ opt.seed, opt.seed });
     const img = P.readPpm(path);
     const n = img.w;
-    if (img.h != n) P.die("the picture must be square ({d}x{d})", .{ img.w, img.h });
+    if (img.h != n) P.die(fit_messages.not_square, .{ img.w, img.h });
     var full: u32 = 0;
     while ((@as(usize, 1) << @intCast(full)) < n) full += 1;
     var tread = P.makeTarget(img, full);
@@ -750,7 +752,7 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
     const pic = Pic{ .n = n, .rgb = img.rgb, .t = rd.t, .tsort = tsort };
     var g = P.Graph{};
     var rungs: std.ArrayList(Rung) = .empty;
-    note("the picture: {d} by {d}; milestone 1's readings above\n", .{ n, n });
+    note(fit_messages.picture_read ++ "\n", .{ n, n });
 
     // 1. the surface's noise
     const nb = readNoise(&g, &pic, &rd);
@@ -765,7 +767,7 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
             var sn: [1024]u8 = undefined;
             const ns = P.seedAuto(&rd, img.rgb, .{ .rx = opt.region_x, .ry = opt.region_y, .turn = opt.seed_turn }, std.fmt.bufPrint(&sn, "{s}.seed", .{prefix}) catch unreachable);
             if (ns == 0) {
-                note("glyph seeds: none for this picture; no procedure is written by this run\n", .{});
+                note(fit_messages.no_seed_procedure ++ "\n", .{});
                 P.writeFile(std.fmt.bufPrint(&sn, "{s}.log", .{prefix}) catch unreachable, logbuf.items);
                 return;
             }
@@ -773,20 +775,20 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
             motif = true;
         } else {
             P.loadSeed(sp);
-            if (P.nseeds == 1) motif = true else note("motif: the seed file holds {d} seeds, one per piece: the eye refused them in milestone 2, so the motif stays with the image\n", .{P.nseeds});
+            if (P.nseeds == 1) motif = true else note(fit_messages.motif_multiple_seeds ++ "\n", .{P.nseeds});
         }
     }
-    if (opt.struct_none) note("structure: not read (struct=none: the whole picture has none)\n", .{});
+    if (opt.struct_none) note(fit_messages.structure_disabled ++ "\n", .{});
     var st = if (motif or opt.seeds != null or opt.struct_none) Struct{} else if (opt.struct_from) |sf| structFrom(&g, sf, opt) else readStructure(&g, &pic, &rd, opt);
     if (st.ok and opt.full != null and opt.struct_from != null) {
         st.full = true;
-        note("joints at 1:1: the whole picture's, kept (their place, width and colour: the tiles must meet where the whole lays its joints)\n", .{});
+        note(fit_messages.joints_whole ++ "\n", .{});
     } else if (st.ok and opt.full != null) {
         joint_wobble = opt.joint_wobble;
         joint_dark = CL.refused(opt.on, "darkjoint");
-        if (opt.joints_full) jointsAtFull(&g, &st, opt.full.?, opt.framed, CL.refused(opt.on, "framed"), CL.refused(opt.on, "hollow")) else note("joints at 1:1: not read (joints=scan: the scan's width at 512 kept)\n", .{});
+        if (opt.joints_full) jointsAtFull(&g, &st, opt.full.?, opt.framed, CL.refused(opt.on, "framed"), CL.refused(opt.on, "hollow")) else note(fit_messages.joints_scan ++ "\n", .{});
     }
-    if (opt.seeds != null and !motif) note("structure: not read (a figure on a ground: its motif is the seed's)\n", .{});
+    if (opt.seeds != null and !motif) note(fit_messages.structure_motif ++ "\n", .{});
     var colour: usize = 0;
     var main_ramp: usize = 0;
     var face_layer: usize = 0;
@@ -894,7 +896,7 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
             g.n = keep;
             const bs = betweenShare(dl.grey, dt.grey, face, n);
             dl.free();
-            note("  texture {d:.2} in the faces: {d:.2} of the faces' variation between pieces (the picture's {d:.2})\n", .{ k, bs, between_pic });
+            note(fit_messages.faces_grain ++ "\n", .{ k, bs, between_pic });
             if (absDiff(bs, between_pic) < bd) {
                 bd = absDiff(bs, between_pic);
                 bk = k;
@@ -916,7 +918,7 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
             defer alloc.free(isel);
             for (0..n * n) |i| isel[i] = dt.grey[i] > 0.93;
             const ic = colourWord(meanColour(&pic, isel));
-            note("insert colour {x:0>6} (the picture's mean where the drawing has its inserts)\n", .{@as(u32, @intFromFloat(ic)) & 0xffffff});
+            note(fit_messages.inserts_colour ++ "\n", .{@as(u32, @intFromFloat(ic)) & 0xffffff});
             const ir = add(&g, mk(K_RAMP, &.{ 1, 2, 0, ic, 1, ic, 1, ic, 1, ic, 1, ic, 1, ic, 1, ic, 1, ic }, &.{st.tiles}));
             colour = add(&g, mk(K_LAYER, &.{ 1, 0, 0.87, 0.93, 1, 0, 0 }, &.{ colour, ir, st.tiles }));
         }
@@ -935,7 +937,7 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
     var second_layer: usize = 0;
     var second_col = [3]f32{ 0, 0, 0 };
     const second_asked = CL.refused(opt.on, "second") and rd.off >= 0.003 and rd.off_coh >= 0.5 and !(rd.off >= 0.01 and rd.off_coh >= 0.8);
-    if (second_asked) note("second material: asked for by eye (on=second) below the reading's threshold: {d:.3} of the pixels off the axis, alike {d:.2} (laid from 0.010 and 0.80)\n", .{ rd.off, rd.off_coh });
+    if (second_asked) note(fit_messages.second_threshold ++ "\n", .{ rd.off, rd.off_coh });
     if ((rd.off >= 0.01 and rd.off_coh >= 0.8) or second_asked) {
         second_col = rgbOfWord(rd.off_col);
         const sel = alloc.alloc(bool, n * n) catch unreachable;
@@ -949,7 +951,7 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
         const cl = @max(R.corrLength(mask, n, false), 1.0);
         const cells: i32 = @max(1, @as(i32, @intFromFloat(@as(f32, @floatFromInt(n)) / (2.5 * cl))));
         const epa_pic = R.edgePerArea(mask, n, 0.5);
-        note("second material {x:0>6}: {d:.3} of the pixels, patches about {d:.0} pixels across ({d} cells), edge {d:.3} per pixel inside\n", .{ rd.off_col & 0xffffff, share, cl, cells, epa_pic });
+        note(fit_messages.second_material ++ "\n", .{ rd.off_col & 0xffffff, share, cl, cells, epa_pic });
         var bw: f32 = 0;
         var bdd: f32 = 1e9;
         var lo: f32 = 0.5;
@@ -964,7 +966,7 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
             for (dm.grey, 0..) |v, i| bin[i] = if (v > thr) 1 else 0;
             const epa = R.edgePerArea(bin, n, 0.5);
             alloc.free(bin);
-            note("  patches warped {d:.2}: edge {d:.3} per pixel inside\n", .{ wv, epa });
+            note(fit_messages.patches_warp ++ "\n", .{ wv, epa });
             if (absDiff(epa, epa_pic) < bdd) {
                 bdd = absDiff(epa, epa_pic);
                 bw = wv;
@@ -1024,8 +1026,8 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
             colour = add(&g, mk(K_WEAR, &.{ 1, 2, 0.01, len, 0.15, 0.6, 0.6, colourWord(second_col), 64, 0.5, 9, 1.0 }, &.{ colour, mx }));
             note("drips: the patches run {d:.0} pixels down against {d:.0} across: Wear drips {d:.3} of the picture long\n", .{ ld, cl, len });
             rungs.append(alloc, .{ .root = colour, .label = "+ drips (Wear)" }) catch unreachable;
-        } else note("drips: none (the patches run {d:.0} pixels down, {d:.0} across)\n", .{ ld, cl });
-    } else note("second material: none (milestone 1's reading: {d:.3} of the pixels off the axis, alike {d:.2})\n", .{ rd.off, rd.off_coh });
+        } else note(fit_messages.drips_absent ++ "\n", .{ ld, cl });
+    } else note(fit_messages.second_absent ++ "\n", .{ rd.off, rd.off_coh });
 
     // 3b. milestone 2e (Daniel on the metal plate: "since this is a green rusted "paint", it's green an brownish to
     // bronze right?"): colours apart by their hue, where the eye asks for them (on=hue)
@@ -1033,7 +1035,7 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
 
     // 4. cracks: long thin dark pieces (not on a figure on a ground: the motif's own edges would count)
     const ground_only = opt.seeds != null;
-    if (ground_only) note("cracks, stones, pits and specks: not read on a figure on a ground (the motif's edges would count as them)\n", .{});
+    if (ground_only) note(fit_messages.marks_skip ++ "\n", .{});
     const bl = R.blobs(pic.t, n, 4, 2.0, true, 300);
     if (!ground_only and !st.ok and bl.lines >= 0.015 and bl.line_spacing > 4) {
         const cells: i32 = @max(2, @as(i32, @intFromFloat(@as(f32, @floatFromInt(n)) / bl.line_spacing)));
@@ -1047,7 +1049,7 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
         colour = add(&g, mk(K_LAYER, &.{ 1, 1, -1, -0.5, 1, 4, 0.7 }, &.{ colour, kr, kx }));
         note("cracks: {d:.3} of the picture in long thin dark pieces, {d:.1} pixels apart, {d:.1} wide: Cells cracks {d} across\n", .{ bl.lines, bl.line_spacing, bl.line_width, cells });
         rungs.append(alloc, .{ .root = colour, .label = "+ cracks (Cells, Ramp, Layer)" }) catch unreachable;
-    } else note("cracks: none ({d:.3} of the picture in long thin dark pieces)\n", .{bl.lines});
+    } else note(fit_messages.cracks_absent ++ "\n", .{bl.lines});
 
     // 5. pits, specks and stones: compact blobs darker or lighter than the surface around them
     var lit_reading: ?[2]f32 = null;
@@ -1077,25 +1079,25 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
         facesel = fsl;
         tb = t2;
         tb_own = true;
-        note("pits and specks: read on the structure's faces only\n", .{});
+        note(fit_messages.marks_faces ++ "\n", .{});
     }
     defer if (tb_own) alloc.free(tb);
     const pits = R.blobs(tb, n, 6, 2.5, true, 300);
     if (!ground_only and pits.count >= 8 and pits.radius >= 2.5) {
         colour = addScatterSel(&g, &pic, colour, pits, -0.35, n, 0.03, facesel);
-        note("pits: {d} dark blobs of about {d:.1} pixels: Scatter, sunk\n", .{ pits.count, pits.radius });
+        note(fit_messages.pits_mark ++ "\n", .{ pits.count, pits.radius });
         rungs.append(alloc, .{ .root = colour, .label = "+ pits (Scatter)" }) catch unreachable;
         if (lit_reading == null and pits.radius >= 3) {
             lit_reading = .{ -pits.left_light, -pits.up_light };
             lit_src = .pits;
         }
-    } else note("pits: {d} dark blobs of about {d:.1} pixels (8 or more of 2.5 pixels or more are pits)\n", .{ pits.count, pits.radius });
+    } else note(fit_messages.pits_threshold ++ "\n", .{ pits.count, pits.radius });
     const specks = R.blobs(tb, n, 6, 2.5, false, 300);
     if (!ground_only and specks.count >= 8 and specks.radius >= 2.5) {
         colour = addScatterSel(&g, &pic, colour, specks, 0.1, n, 0.97, facesel);
-        note("specks: {d} light blobs of about {d:.1} pixels: Scatter\n", .{ specks.count, specks.radius });
+        note(fit_messages.specks_mark ++ "\n", .{ specks.count, specks.radius });
         rungs.append(alloc, .{ .root = colour, .label = "+ specks (Scatter)" }) catch unreachable;
-    } else note("specks: {d} light blobs of about {d:.1} pixels (8 or more of 2.5 pixels or more are specks)\n", .{ specks.count, specks.radius });
+    } else note(fit_messages.specks_threshold ++ "\n", .{ specks.count, specks.radius });
 
     // 6a. milestone 2e: the bevel and its light (on=bevel, on=shadow) are laid after the close-up layers (a wider
     // bevel leaves too few faces for their readings), with the light read on the widened bevel there
@@ -1152,8 +1154,8 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
             colour = add(&g, mk(K_SHADE, &.{ 1, lx, ly, 0.8, best_d, 0.8 }, &.{colour}));
             note("light: from {d:.2}, {d:.2} (across, down; up 0.8), depth {d:.3}\n", .{ lx, ly, best_d });
             rungs.append(alloc, .{ .root = colour, .label = "+ light (Shade)" }) catch unreachable;
-        } else note("light: none read (the sides differ by {d:.3})\n", .{len});
-    } else note("light: none read\n", .{});
+        } else note(fit_messages.light_sides ++ "\n", .{len});
+    } else note(fit_messages.light_absent ++ "\n", .{});
 
     // 7. close up (milestone 2c): what the eye misses at 1:1, each layer by its own reading of the full-size picture
     if (opt.close and opt.full != null) {
@@ -1161,7 +1163,7 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
         var cx = CL.Ctx{ .g = &g, .rd = &rd, .st = st, .nb = nb, .root = colour, .main_ramp = main_ramp, .face_layer = face_layer, .second = second_mask != null, .second_layer = second_layer, .motif = opt.seeds != null, .rungs = &rungs, .off = opt.off, .on = opt.on, .joints_full = st.full, .marks_soft = opt.marks_soft, .grain_cap = opt.grain_cap, .full = fimg0.rgb, .N = fimg0.w, .grain_in_field = opt.grain_in_field };
         colour = CL.run(&cx);
         st = cx.st;
-    } else if (!opt.close) note("close up: left out (close=0: milestone 2b's procedure)\n", .{});
+    } else if (!opt.close) note(fit_messages.close_disabled ++ "\n", .{});
     if (want_bevel) {
         colour = bevelAndLight(&g, &pic, &st, colour, CL.refused(opt.on, "shadow"), &rungs);
         // the readings drew many candidates at full size: the memory of drawn pictures is emptied
@@ -1255,7 +1257,7 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
     wg.root = whole_root;
     wg.prune();
     P.writeFile(std.fmt.bufPrint(&name, "{s}.whole.script", .{prefix}) catch unreachable, P.scriptText(&wg, &buf));
-    note("done: the whole picture's procedure {d} operators, {d} bytes; with the tiles' Tints {d} operators, {d} bytes; {d:.1} s\n", .{ wg.n, wg.bytes(), fin.n, fin.bytes(), P.seconds() - t0 });
+    note(fit_messages.final_fit ++ "\n", .{ wg.n, wg.bytes(), fin.n, fin.bytes(), P.seconds() - t0 });
     P.writeFile(std.fmt.bufPrint(&name, "{s}.log", .{prefix}) catch unreachable, logbuf.items);
 }
 

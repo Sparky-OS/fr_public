@@ -8,6 +8,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonArray>
 #include <QProcess>
 #include <QProcessEnvironment>
 #include <QTemporaryDir>
@@ -75,9 +76,15 @@ QImage FitRun::readable(const QImage &picture, QString *said)
 
 namespace
 {
-QString recordText(const QByteArray &record)
+QString recordText(const QByteArray &record, QJsonObject *data = nullptr, int depth = 0)
 {
-    const QList<QByteArray> parts = record.split('\t');
+    if (depth > 3) {
+        return {};
+    }
+    const qsizetype detail = record.indexOf('\x1d');
+    const QByteArray outer = detail >= 0 ? record.left(detail) : record;
+    const qsizetype context = outer.indexOf('\x1e');
+    const QList<QByteArray> parts = outer.left(context >= 0 ? context : outer.size()).split('\t');
     bool valid = false;
     const quint32 number = parts.first().toUInt(&valid);
     if (!valid) {
@@ -87,7 +94,34 @@ QString recordText(const QByteArray &record)
     for (qsizetype i = 1; i < parts.size(); ++i) {
         values << QString::fromUtf8(parts[i]);
     }
-    return Core::sentence(number, values, QString());
+    if (data) {
+        data->insert(QStringLiteral("number"), qint64(number));
+        data->insert(QStringLiteral("values"), QJsonArray::fromStringList(values));
+    }
+    if (detail >= 0) {
+        QJsonObject inner;
+        const QString child = recordText(record.mid(detail + 1), data ? &inner : nullptr, depth + 1);
+        if (child.isEmpty() || values.isEmpty()) {
+            return {};
+        }
+        if (data) {
+            QJsonArray args = data->value(QStringLiteral("values")).toArray();
+            args.replace(args.size() - 1, QJsonValue());
+            data->insert(QStringLiteral("values"), args);
+            data->insert(QStringLiteral("detail"), inner);
+        }
+        values.last() = child;
+    }
+    const QString sentence = Core::sentence(number, values, QString());
+    if (context >= 0 && !sentence.isEmpty()) {
+        QJsonObject prefix;
+        const QString tag = recordText(outer.mid(context + 1), data ? &prefix : nullptr, depth + 1);
+        if (data) {
+            data->insert(QStringLiteral("context"), prefix);
+        }
+        return tag.isEmpty() ? QString() : tag + QStringLiteral(": ") + sentence;
+    }
+    return sentence;
 }
 
 bool writePpm(const QString &path, const QImage &rgb888)
@@ -207,12 +241,13 @@ void FitRun::line(const QByteArray &l)
         return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
     };
     if (l.startsWith("note-record ")) {
-        const QString said = recordText(l.mid(12));
+        QJsonObject record;
+        const QString said = recordText(l.mid(12), &record);
         if (!said.isEmpty()) {
-            Q_EMIT note(said);
+            Q_EMIT note(said, record);
         }
     } else if (l.startsWith("note ")) {
-        Q_EMIT note(QString::fromUtf8(l.mid(5)));
+        Q_EMIT note(QString::fromUtf8(l.mid(5)), {});
     } else if (l.startsWith("step ")) {
         // step P K OPERATORS BYTES FILE LABEL
         const QList<QByteArray> w = l.split(' ');

@@ -5438,3 +5438,255 @@ msgstr "已要求字形種子，但索引 %1 中沒有字型，無法找到用�
 
 msgid "glyph seeds were asked for, and the glyph index could not be written as %1. Nothing was fitted."
 msgstr "已要求字形種子，但無法將字形索引寫入 %1。未執行擬合"
+
+msgid "noise: the picture's lines run %1 clearly (ridged and billowed kinds are tried from 0.65)"
+msgstr "雜訊：影像線條的清晰程度為 %1。達到 0.65 時嘗試 ridged 和 billowed 類型"
+
+msgid "  kind %1: detail skew %2 (the picture's %3), lines %4 (the picture's %5)"
+msgstr "類型 %1：細節偏度 %2（影像為 %3），線條 %4（影像為 %5）"
+
+msgid "noise kind: %1"
+msgstr "雜訊類型：%1"
+
+msgid "noise: every band read, down to the picture's two by two means (bands=7 reads the seven finest, as before)"
+msgstr "雜訊：已讀取所有頻帶，直至影像的 2 × 2 平均值。bands=7 與之前一樣，只讀取最細的七個頻帶"
+
+msgid "  %1 cells, gain %2: octaves differ %3"
+msgstr "%1 個單元，增益 %2：八度頻帶差為 %3"
+
+msgid "frequency: %1 cells across the picture for the first octave, each octave %2 of the last"
+msgstr "頻率：第一個八度頻帶橫跨影像 %1 個單元。每個八度頻帶是前一個的 %2 倍"
+
+msgid "  stretch %1: across against down %2 (the picture's %3)"
+msgstr "拉伸 %1：橫縱比 %2（影像為 %3）"
+
+msgid "grain: %1 cells across, %2 down"
+msgstr "顆粒：橫向 %1 個單元，縱向 %2 個單元"
+
+msgid "grain: none (across against down %1)"
+msgstr "顆粒：無（橫縱比為 %1）"
+
+msgid "octaves: %1 (to two pixels at %2)"
+msgstr "八度頻帶：%1（在 %2 處細至兩個畫素）"
+
+msgid "  warp %1: the lines bend %2 (the picture's %3)"
+msgstr "扭曲 %1：線條彎曲程度 %2（影像為 %3）"
+
+msgid "warp: %1 over %2 cells"
+msgstr "扭曲：跨 %2 個單元，幅度為 %1"
+
+msgid "structure: none read (no repeat with a shape)"
+msgstr "結構：未偵測到（沒有重複形狀）"
+
+msgid "structure: the picture repeats %1 by %2 (a cell of %3 by %4 pixels at %5)"
+msgstr "結構：影像重複 %1 × %2 次（在 %5 時，單元為 %3 × %4 畫素）"
+
+msgid "structure: the cell's edges run on the diagonals %1 (lozenges are tried from 0.12)"
+msgstr "結構：單元邊緣沿對角線的程度為 %1。達到 0.12 時嘗試菱形"
+
+msgid "  %1 %2 by %3 pieces a cell%4: the cells agree %5 at a shift of %6, %7 pixels"
+msgstr "%1：每個單元有 %2 × %3 個部件%4。偏移 %6、%7 畫素時，單元吻合度為 %5"
+
+msgid "structure: refused, no layout's cell agrees with the picture's by 0.25 or more (best %1)"
+msgstr "結構：已拒絕。沒有任何版面配置單元與影像的吻合度達到 0.25（最佳為 %1）"
+
+msgid "framed tiles: not tried (framed=0)"
+msgstr "帶框圖塊：未嘗試（framed=0）"
+
+msgid "framed tiles: the inserts layout laid as a map of its parts agrees %1"
+msgstr "帶框圖塊：嵌入塊版面配置的部件圖吻合度為 %1"
+
+msgid "  framed, a central square %1 of the tile: the cells agree %2 at a shift of %3, %4 pixels"
+msgstr "帶框版面配置，中央正方形占圖塊的 %1：偏移 %3、%4 畫素時，單元吻合度為 %2"
+
+msgid "framed tiles: chosen, a central square %1 of the tile with four trapezoids around it"
+msgstr "帶框圖塊：採用中央正方形，占圖塊的 %1，四周有四個梯形"
+
+msgid "framed tiles: not chosen (none agrees 0.01 better than the inserts layout)"
+msgstr "帶框圖塊：未採用。沒有版面配置的吻合度比嵌入塊版面配置高 0.01"
+
+msgid "pairs: not tried (pairs=0)"
+msgstr "成對版面配置：未嘗試（pairs=0）"
+
+msgid "  pairs over a cell of 1 by %1 of the picture: the checker of lozenges agrees %2"
+msgstr "影像的 1 × %1 單元上的配對：菱形棋盤的吻合度為 %2"
+
+msgid "pairs: chosen, %1 by %2 cells over the picture, the second lozenge moved %3 across and %4 down a cell, size %5 (they agree %6, the checker %7)"
+msgstr "採用配對：影像有 %1 × %2 個單元。第二個菱形在單元內橫移 %3、縱移 %4，大小為 %5（吻合度 %6，棋盤為 %7）"
+
+msgid "pairs: not chosen (no pair agrees 0.005 better than the checker)"
+msgstr "成對版面配置：未採用。沒有配對的吻合度比棋盤高 0.005"
+
+msgid "structure: %1, %2 by %3 pieces over the picture, the joints moved %4, %5 pieces"
+msgstr "結構：%1，影像有 %2 × %3 個部件。接縫偏移 %4、%5 個部件"
+
+msgid "joints: no width agreed at the joints' place; the starting width %1 and bevel %2 are kept (said, not chosen)"
+msgstr "接縫：沒有寬度在接縫位置吻合。保留初始寬度 %1 和倒角 %2"
+
+msgid "joints: %1 of a piece wide, bevel %2%3 (the cells agree %4)"
+msgstr "接縫：寬度為部件的 %1，倒角 %2%3（單元吻合度 %4）"
+
+msgid "inserts: %1 of a piece across"
+msgstr "嵌入塊：寬度為部件的 %1"
+
+msgid "seeds: every seed word moved by %1 (seed=%2)"
+msgstr "種子：每個種子值偏移 %1（seed=%2）"
+
+msgid "the picture: %1 by %2; milestone 1's readings above"
+msgstr "影像：%1 × %2。上方是第 1 階段的測量結果"
+
+msgid "glyph seeds: none for this picture; no procedure is written by this run"
+msgstr "字形種子：此影像沒有字形種子。本次執行不會寫入程序"
+
+msgid "motif: the seed file holds %1 seeds, one per piece: the eye refused them in milestone 2, so the motif stays with the image"
+msgstr "圖案：檔案含 %1 個種子，每個部件一個。第 2 階段的目視檢查未採用它們，因此圖案保留在影像中"
+
+msgid "structure: not read (struct=none: the whole picture has none)"
+msgstr "結構：未讀取（struct=none：整個影像沒有結構）"
+
+msgid "joints at 1:1: the whole picture's, kept (their place, width and colour: the tiles must meet where the whole lays its joints)"
+msgstr "1:1 接縫：保留整個影像的接縫位置、寬度和顏色，使圖塊的接縫對齊"
+
+msgid "joints at 1:1: not read (joints=scan: the scan's width at 512 kept)"
+msgstr "1:1 接縫：未讀取（joints=scan：保留在 512 解析度下測得的寬度）"
+
+msgid "structure: not read (a figure on a ground: its motif is the seed's)"
+msgstr "結構：未讀取。影像是在背景上的圖形，其圖案由種子提供"
+
+msgid "the fitter could not be started (no pipe or no process)"
+msgstr "無法啟動擬合器（無法建立管線或程序）"
+
+msgid "the fitter ended on its own fault (signal %1); nothing was placed"
+msgstr "擬合器因自身故障結束（訊號 %1）。未放置任何內容。"
+
+msgid "the fitter program %1 could not be started"
+msgstr "無法啟動擬合程式 %1"
+
+msgid "the fitter could not fit this picture: %1"
+msgstr "擬合器無法擬合這張圖片：%1"
+
+msgid "too many options for the fitter's command"
+msgstr "擬合器命令的選項過多"
+
+msgid "the picture %1 could not be read as a binary PPM (P6, 255)"
+msgstr "無法將圖片 %1 讀為二進位 PPM（P6，255）"
+
+msgid "%1 by %2 procedures need a square picture whose side is a power of two and at least %3 pixels; this one is %4 by %5"
+msgstr "%1 × %2 個程序需要邊長為 2 的冪且至少 %3 像素的正方形圖片。這張圖片為 %4 × %5。"
+
+msgid "the tiles could not be written into %1"
+msgstr "無法將圖塊寫入 %1"
+
+msgid "the fitter ended without a procedure for tile %1 of %2"
+msgstr "擬合器已結束，未為第 %1 個圖塊產生程序（共 %2 個）"
+
+msgid "too many tiles for the fitter's command"
+msgstr "擬合器命令的圖塊過多"
+
+msgid "the fitter joined the tiles' procedures and wrote no procedure"
+msgstr "擬合器已合併各圖塊的程序，但未寫入合併後的程序"
+
+msgid "glyph seeds were asked for, and the glyph index could not be made from the font index %1: %2. Nothing was fitted."
+msgstr "已要求字形種子，但無法從字型索引 %1 建立字形索引：%2。未執行擬合。"
+
+msgid "tile %1 of %2 (row %3, column %4)"
+msgstr "第 %1 個圖塊，共 %2 個（第 %3 列，第 %4 欄）"
+
+msgid "tile %1 of %2 (row %3, column %4), with glyph seeds"
+msgstr "第 %1 個圖塊，共 %2 個（第 %3 列，第 %4 欄），使用字形種子"
+
+msgid "with glyph seeds"
+msgstr "使用字形種子"
+
+msgid "glyph index"
+msgstr "字形索引"
+
+msgid "the picture must be square (%1x%2)"
+msgstr "圖片必須是正方形（%1 × %2）"
+
+msgid "cannot open %1"
+msgstr "無法開啟 %1"
+
+msgid "cannot write %1"
+msgstr "無法寫入 %1"
+
+msgid "short write to %1"
+msgstr "未能完整寫入 %1"
+
+msgid "path too long"
+msgstr "路徑過長"
+
+msgid "%1: not a PPM"
+msgstr "%1：並非 PPM 檔案"
+
+msgid "%1: not a binary PPM (P6)"
+msgstr "%1：並非二進位 PPM（P6）"
+
+msgid "%1: bad PPM header"
+msgstr "%1：PPM 檔頭無效"
+
+msgid "%1: only 8-bit PPM"
+msgstr "%1：僅支援 8 位元 PPM"
+
+msgid "%1: PPM is cut short"
+msgstr "%1：PPM 檔案不完整"
+
+msgid "graph too large"
+msgstr "圖結構過大"
+
+msgid "a step of the procedure does not draw"
+msgstr "無法繪製程序的一個步驟"
+
+msgid "  texture %1 in the faces: %2 of the faces' variation between pieces (the picture's %3)"
+msgstr "  表面紋理 %1：%2 的表面變化來自部件之間（原圖為 %3）"
+
+msgid "insert colour %1 (the picture's mean where the drawing has its inserts)"
+msgstr "嵌件顏色 %1（繪圖中嵌件所在位置在原圖中的平均顏色）"
+
+msgid "second material: asked for by eye (on=second) below the reading's threshold: %1 of the pixels off the axis, alike %2 (laid from 0.010 and 0.80)"
+msgstr "第二種材質：低於測量閾值，但依目視要求加入（on=second）。軸外像素占 %1，相似度 %2（閾值為 0.010 和 0.80）。"
+
+msgid "second material %1: %2 of the pixels, patches about %3 pixels across (%4 cells), edge %5 per pixel inside"
+msgstr "第二種材質 %1：占 %2 的像素，斑塊寬約 %3 像素（%4 個儲存格），邊緣值為每內部像素 %5"
+
+msgid "  patches warped %1: edge %2 per pixel inside"
+msgstr "  斑塊變形 %1：邊緣值為每內部像素 %2"
+
+msgid "second material: none (milestone 1's reading: %1 of the pixels off the axis, alike %2)"
+msgstr "第二種材質：無（里程碑 1 的測量結果：軸外像素占 %1，相似度 %2）"
+
+msgid "drips: none (the patches run %1 pixels down, %2 across)"
+msgstr "流痕：無（斑塊沿縱向延伸 %1 像素，橫向延伸 %2 像素）"
+
+msgid "cracks, stones, pits and specks: not read on a figure on a ground (the motif's edges would count as them)"
+msgstr "裂縫、石粒、凹坑和斑點：圖案位於底色上時不測量，以免將圖案邊緣算作痕跡。"
+
+msgid "cracks: none (%1 of the picture in long thin dark pieces)"
+msgstr "裂縫：無（細長的暗色區域占圖片的 %1）"
+
+msgid "pits and specks: read on the structure's faces only"
+msgstr "凹坑和斑點：只在結構表面測量"
+
+msgid "pits: %1 dark blobs of about %2 pixels: Scatter, sunk"
+msgstr "凹坑：%1 個約 %2 像素大的暗斑（Scatter，凹陷）"
+
+msgid "pits: %1 dark blobs of about %2 pixels (8 or more of 2.5 pixels or more are pits)"
+msgstr "凹坑：%1 個約 %2 像素大的暗斑（至少 8 個且每個不小於 2.5 像素時計作凹坑）"
+
+msgid "specks: %1 light blobs of about %2 pixels: Scatter"
+msgstr "斑點：%1 個約 %2 像素大的亮斑（Scatter）"
+
+msgid "specks: %1 light blobs of about %2 pixels (8 or more of 2.5 pixels or more are specks)"
+msgstr "斑點：%1 個約 %2 像素大的亮斑（至少 8 個且每個不小於 2.5 像素時計作斑點）"
+
+msgid "light: none read"
+msgstr "光照：未偵測到"
+
+msgid "light: none read (the sides differ by %1)"
+msgstr "光照：未偵測到（各側相差 %1）"
+
+msgid "close up: left out (close=0: milestone 2b's procedure)"
+msgstr "近景：已略過（close=0：里程碑 2b 的程序）"
+
+msgid "done: the whole picture's procedure %1 operators, %2 bytes; with the tiles' Tints %3 operators, %4 bytes; %5 s"
+msgstr "已完成：整張圖片的程序有 %1 個運算子、%2 位元組。含圖塊的 Tint 運算子時為 %3 個運算子、%4 位元組。耗時 %5 秒。"

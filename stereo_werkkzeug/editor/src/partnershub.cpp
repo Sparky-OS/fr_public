@@ -676,7 +676,13 @@ void PartnersHub::handleFit(QLocalSocket *socket, const QString &partner, const 
             if (rc2 != 0) {
                 answer(socket, true, "The editor ran out of memory for the answer.", QByteArray());
             } else {
-                const QByteArray text(out.text, qsizetype(out.text_len));
+                QByteArray text(out.text, qsizetype(out.text_len));
+                if (!out.refused && !m_fitTool->notesCatalogue().isEmpty()) {
+                    QJsonObject withNotes = QJsonDocument::fromJson(text).object();
+                    withNotes.insert(QStringLiteral("notes"), m_fitTool->notesText());
+                    withNotes.insert(QStringLiteral("notes_catalogue"), m_fitTool->notesCatalogue());
+                    text = QJsonDocument(withNotes).toJson(QJsonDocument::Compact);
+                }
                 answer(socket, out.refused != 0, text, QByteArray());
                 swz_free(out.text);
                 swz_free(out.png_base64);

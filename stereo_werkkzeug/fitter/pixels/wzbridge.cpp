@@ -89,6 +89,8 @@ extern "C" int wzb_font_spacing(const char *key, float *space, float *avg) { ret
 // What the font renderer has to say about the texts drawn so far: one sentence per line (the font that
 // stood in for each name, every character the font had no glyph for).
 extern "C" const char *wzb_notes(void) { return hf_notes(); }
+extern "C" const char *hf_note_recs(void);
+extern "C" const char *wzb_note_recs(void) { return hf_note_recs(); }
 extern "C" void wzb_notes_clear(void) { hf_notes_clear(); }
 // One glyph's ink stretched to a square and its measures, for the fitter's reading of shapes (see wzfont.c).
 extern "C" int wzb_glyph_mask(const char *font, int c, int side, uint8_t *out, float *v)

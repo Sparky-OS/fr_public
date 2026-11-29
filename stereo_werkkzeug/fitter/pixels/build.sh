@@ -139,9 +139,11 @@ case "$TARGET" in
   wasm32-*) CPUF="-I $FB/shim/portable"; TOPT="-mcpu=mvp+simd128 --stack 16777216 -lwasi-emulated-mman -lwasi-emulated-process-clocks -lwasi-emulated-signal"; BIN="$OUT/p2p.wasm"; ROOT=p2p_wasm.zig ;;
   *) CPUF="-msse2"; TOPT=""; BIN="$OUT/p2p"; ROOT=p2p.zig ;;
 esac
-"$ZIG" build-exe "$ROOT" -cflags -fno-exceptions -fno-rtti -w -fpermissive -fno-strict-aliasing -O2 $CPUF -DSTEREOTEX_WASM -I "$GEN" -I "$FB/shim" -- wzbridge.cpp \
+"$ZIG" build-exe -cflags -fno-exceptions -fno-rtti -w -fpermissive -fno-strict-aliasing -O2 $CPUF -DSTEREOTEX_WASM -I "$GEN" -I "$FB/shim" -- wzbridge.cpp \
   -cflags $HBC -- "$HB/src/harfbuzz.cc" "$HB/src/hb-raster-image.cc" "$HB/src/hb-raster-draw.cc" "$HB/src/hb-raster-paint.cc" \
   -cflags $FTC -- wzfont.c wztext2.c wzfontindex.c $FTSRC \
   -cflags $CC -I "$SB/Source" -- "$SB/Source/SheenBidi.c" \
   -cflags $CC -- $PVGSRC "$PSVG/source/plutosvg.c" $ZLSRC $PNGSRC $BRSRC \
-  -target "$TARGET" $TOPT -O "${OPTMODE:-ReleaseFast}" -lc -lc++ -j4 -femit-bin="$BIN"
+  -target "$TARGET" $TOPT -O "${OPTMODE:-ReleaseFast}" -lc -lc++ -j4 -femit-bin="$BIN" \
+  --dep swz_msg --dep fit_messages -Mroot="$ROOT" -Mswz_msg="$HERE/../../src/msg.zig" \
+  -Mfit_messages="$HERE/../../src/fit_messages.zig"

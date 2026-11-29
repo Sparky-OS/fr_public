@@ -122,7 +122,7 @@ pub fn recordText(a: std.mem.Allocator, comptime fmt: []const u8, args: anytype)
         const start = out.items.len;
         try out.print(a, "{" ++ sp[i] ++ "}", .{@field(args, field.name)});
         for (out.items[start..]) |*byte| {
-            if (byte.* == '\t' or byte.* == '\r' or byte.* == '\n') byte.* = ' ';
+            if (byte.* == '\t' or byte.* == '\r' or byte.* == '\n' or byte.* == 0x1d or byte.* == 0x1e) byte.* = ' ';
         }
     }
     return out.toOwnedSlice(a);

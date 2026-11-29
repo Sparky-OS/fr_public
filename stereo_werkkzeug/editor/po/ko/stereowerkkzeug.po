@@ -5696,3 +5696,255 @@ msgstr "글리프 시드를 요청했지만 색인 %1에 글꼴이 없어 맞춤
 
 msgid "glyph seeds were asked for, and the glyph index could not be written as %1. Nothing was fitted."
 msgstr "글리프 시드를 요청했지만 글리프 색인을 %1에 기록할 수 없었습니다. 맞춤은 실행되지 않았습니다"
+
+msgid "noise: the picture's lines run %1 clearly (ridged and billowed kinds are tried from 0.65)"
+msgstr "노이즈: 그림 선의 선명도는 %1입니다. 0.65부터 ridged와 billowed를 시험합니다"
+
+msgid "  kind %1: detail skew %2 (the picture's %3), lines %4 (the picture's %5)"
+msgstr "유형 %1: 세부의 왜도 %2(그림 %3), 선 %4(그림 %5)"
+
+msgid "noise kind: %1"
+msgstr "노이즈 유형: %1"
+
+msgid "noise: every band read, down to the picture's two by two means (bands=7 reads the seven finest, as before)"
+msgstr "노이즈: 그림의 2 × 2 평균까지 모든 대역을 읽었습니다. bands=7은 이전과 같이 가장 미세한 7개 대역을 읽습니다"
+
+msgid "  %1 cells, gain %2: octaves differ %3"
+msgstr "셀 %1개, 게인 %2: 옥타브 차이 %3"
+
+msgid "frequency: %1 cells across the picture for the first octave, each octave %2 of the last"
+msgstr "주파수: 첫 옥타브는 그림 너비에 셀 %1개입니다. 각 옥타브는 이전 값의 %2배입니다"
+
+msgid "  stretch %1: across against down %2 (the picture's %3)"
+msgstr "늘임 %1: 가로와 세로 비율 %2(그림 %3)"
+
+msgid "grain: %1 cells across, %2 down"
+msgstr "입자: 가로 셀 %1개, 세로 %2개"
+
+msgid "grain: none (across against down %1)"
+msgstr "입자: 없음(가로와 세로 비율 %1)"
+
+msgid "octaves: %1 (to two pixels at %2)"
+msgstr "옥타브: %1(%2에서 두 픽셀까지)"
+
+msgid "  warp %1: the lines bend %2 (the picture's %3)"
+msgstr "왜곡 %1: 선 굽음 %2(그림 %3)"
+
+msgid "warp: %1 over %2 cells"
+msgstr "왜곡: 셀 %2개에 걸쳐 %1"
+
+msgid "structure: none read (no repeat with a shape)"
+msgstr "구조: 감지되지 않음(모양 반복 없음)"
+
+msgid "structure: the picture repeats %1 by %2 (a cell of %3 by %4 pixels at %5)"
+msgstr "구조: 그림은 %1 × %2번 반복됩니다(%5에서 셀 크기는 %3 × %4픽셀)"
+
+msgid "structure: the cell's edges run on the diagonals %1 (lozenges are tried from 0.12)"
+msgstr "구조: 셀 가장자리의 대각선 방향 강도는 %1입니다. 0.12부터 마름모를 시험합니다"
+
+msgid "  %1 %2 by %3 pieces a cell%4: the cells agree %5 at a shift of %6, %7 pixels"
+msgstr "%1: 셀당 조각 %2 × %3개%4. %6, %7픽셀 이동 시 셀 일치도는 %5"
+
+msgid "structure: refused, no layout's cell agrees with the picture's by 0.25 or more (best %1)"
+msgstr "구조: 제외했습니다. 그림과 일치도가 0.25 이상인 배치 셀이 없습니다(최고 %1)"
+
+msgid "framed tiles: not tried (framed=0)"
+msgstr "테두리 타일: 시험하지 않음(framed=0)"
+
+msgid "framed tiles: the inserts layout laid as a map of its parts agrees %1"
+msgstr "테두리 타일: 삽입물 배치의 부품 지도 일치도는 %1입니다"
+
+msgid "  framed, a central square %1 of the tile: the cells agree %2 at a shift of %3, %4 pixels"
+msgstr "테두리형, 가운데 사각형은 타일의 %1: %3, %4픽셀 이동 시 일치도 %2"
+
+msgid "framed tiles: chosen, a central square %1 of the tile with four trapezoids around it"
+msgstr "테두리 타일: 타일의 %1 크기인 가운데 사각형과 주변 사다리꼴 4개를 선택했습니다"
+
+msgid "framed tiles: not chosen (none agrees 0.01 better than the inserts layout)"
+msgstr "테두리 타일: 선택하지 않음. 삽입물 배치보다 일치도가 0.01 높은 배치가 없습니다"
+
+msgid "pairs: not tried (pairs=0)"
+msgstr "쌍: 시험하지 않음(pairs=0)"
+
+msgid "  pairs over a cell of 1 by %1 of the picture: the checker of lozenges agrees %2"
+msgstr "그림의 1 × %1 셀 위의 쌍: 마름모 격자 일치도는 %2"
+
+msgid "pairs: chosen, %1 by %2 cells over the picture, the second lozenge moved %3 across and %4 down a cell, size %5 (they agree %6, the checker %7)"
+msgstr "쌍을 선택: 그림에 %1 × %2 셀. 두 번째 마름모는 셀에서 가로 %3, 세로 %4만큼 이동하고 크기는 %5입니다(일치도 %6, 격자 %7)"
+
+msgid "pairs: not chosen (no pair agrees 0.005 better than the checker)"
+msgstr "쌍: 선택하지 않음. 격자보다 일치도가 0.005 높은 쌍이 없습니다"
+
+msgid "structure: %1, %2 by %3 pieces over the picture, the joints moved %4, %5 pieces"
+msgstr "구조: %1, 그림에 %2 × %3 조각. 이음새를 조각 %4, %5개만큼 이동"
+
+msgid "joints: no width agreed at the joints' place; the starting width %1 and bevel %2 are kept (said, not chosen)"
+msgstr "이음새: 위치에 맞는 너비가 없어 초기 너비 %1과 모따기 %2를 유지했습니다"
+
+msgid "joints: %1 of a piece wide, bevel %2%3 (the cells agree %4)"
+msgstr "이음새: 너비는 조각의 %1, 모따기 %2%3(셀 일치도 %4)"
+
+msgid "inserts: %1 of a piece across"
+msgstr "삽입물: 너비는 조각의 %1"
+
+msgid "seeds: every seed word moved by %1 (seed=%2)"
+msgstr "시드: 각 시드 값을 %1씩 이동했습니다(seed=%2)"
+
+msgid "the picture: %1 by %2; milestone 1's readings above"
+msgstr "그림: %1 × %2. 위에는 마일스톤 1의 측정값이 있습니다"
+
+msgid "glyph seeds: none for this picture; no procedure is written by this run"
+msgstr "글리프 시드: 이 그림에는 없음. 이번 실행에서는 절차를 기록하지 않습니다"
+
+msgid "motif: the seed file holds %1 seeds, one per piece: the eye refused them in milestone 2, so the motif stays with the image"
+msgstr "무늬: 파일에는 조각당 하나씩 시드 %1개가 있습니다. 마일스톤 2의 육안 검사에서 제외하여 무늬는 그림에 남깁니다"
+
+msgid "structure: not read (struct=none: the whole picture has none)"
+msgstr "구조: 읽지 않음(struct=none: 전체 그림에 구조가 없음)"
+
+msgid "joints at 1:1: the whole picture's, kept (their place, width and colour: the tiles must meet where the whole lays its joints)"
+msgstr "1:1 이음새: 타일 이음새가 맞도록 전체 그림의 위치, 너비, 색을 유지했습니다"
+
+msgid "joints at 1:1: not read (joints=scan: the scan's width at 512 kept)"
+msgstr "1:1 이음새: 읽지 않음(joints=scan: 512에서 읽은 너비 유지)"
+
+msgid "structure: not read (a figure on a ground: its motif is the seed's)"
+msgstr "구조: 읽지 않음. 배경 위 도형의 무늬는 시드에서 가져옵니다"
+
+msgid "the fitter could not be started (no pipe or no process)"
+msgstr "맞춤 프로그램을 시작할 수 없습니다(파이프 또는 프로세스를 만들 수 없음)"
+
+msgid "the fitter ended on its own fault (signal %1); nothing was placed"
+msgstr "맞춤 프로그램이 오류로 종료되었습니다(시그널 %1). 아무것도 배치하지 않았습니다."
+
+msgid "the fitter program %1 could not be started"
+msgstr "맞춤 프로그램 %1을(를) 시작할 수 없습니다"
+
+msgid "the fitter could not fit this picture: %1"
+msgstr "맞춤 프로그램이 이 이미지에 맞출 수 없습니다: %1"
+
+msgid "too many options for the fitter's command"
+msgstr "맞춤 명령에 옵션이 너무 많습니다"
+
+msgid "the picture %1 could not be read as a binary PPM (P6, 255)"
+msgstr "이미지 %1을(를) 바이너리 PPM(P6, 255)으로 읽을 수 없습니다"
+
+msgid "%1 by %2 procedures need a square picture whose side is a power of two and at least %3 pixels; this one is %4 by %5"
+msgstr "%1 × %2 절차에는 한 변이 2의 거듭제곱이며 최소 %3픽셀인 정사각형 이미지가 필요합니다. 이 이미지는 %4 × %5입니다."
+
+msgid "the tiles could not be written into %1"
+msgstr "타일을 %1에 기록할 수 없습니다"
+
+msgid "the fitter ended without a procedure for tile %1 of %2"
+msgstr "맞춤 프로그램이 전체 %2개 타일 중 %1번째 타일의 절차를 만들지 않고 종료되었습니다"
+
+msgid "too many tiles for the fitter's command"
+msgstr "맞춤 명령에 타일이 너무 많습니다"
+
+msgid "the fitter joined the tiles' procedures and wrote no procedure"
+msgstr "맞춤 프로그램이 타일 절차를 합쳤지만 결과 절차를 기록하지 않았습니다"
+
+msgid "glyph seeds were asked for, and the glyph index could not be made from the font index %1: %2. Nothing was fitted."
+msgstr "글리프 시드를 요청했지만 글꼴 색인 %1에서 글리프 색인을 만들 수 없습니다: %2. 맞춤을 수행하지 않았습니다."
+
+msgid "tile %1 of %2 (row %3, column %4)"
+msgstr "타일 %2개 중 %1번째(%3행, %4열)"
+
+msgid "tile %1 of %2 (row %3, column %4), with glyph seeds"
+msgstr "타일 %2개 중 %1번째(%3행, %4열), 글리프 시드 사용"
+
+msgid "with glyph seeds"
+msgstr "글리프 시드 사용"
+
+msgid "glyph index"
+msgstr "글리프 색인"
+
+msgid "the picture must be square (%1x%2)"
+msgstr "이미지는 정사각형이어야 합니다(%1 × %2)"
+
+msgid "cannot open %1"
+msgstr "%1을(를) 열 수 없습니다"
+
+msgid "cannot write %1"
+msgstr "%1에 기록할 수 없습니다"
+
+msgid "short write to %1"
+msgstr "%1에 일부만 기록되었습니다"
+
+msgid "path too long"
+msgstr "경로가 너무 깁니다"
+
+msgid "%1: not a PPM"
+msgstr "%1: PPM 파일이 아닙니다"
+
+msgid "%1: not a binary PPM (P6)"
+msgstr "%1: 바이너리 PPM(P6)이 아닙니다"
+
+msgid "%1: bad PPM header"
+msgstr "%1: 잘못된 PPM 헤더"
+
+msgid "%1: only 8-bit PPM"
+msgstr "%1: 8비트 PPM만 지원합니다"
+
+msgid "%1: PPM is cut short"
+msgstr "%1: PPM 파일이 잘렸습니다"
+
+msgid "graph too large"
+msgstr "그래프가 너무 큽니다"
+
+msgid "a step of the procedure does not draw"
+msgstr "절차의 한 단계를 그릴 수 없습니다"
+
+msgid "  texture %1 in the faces: %2 of the faces' variation between pieces (the picture's %3)"
+msgstr "  표면 텍스처 %1: 표면 편차 중 조각 사이의 비율은 %2(이미지는 %3)"
+
+msgid "insert colour %1 (the picture's mean where the drawing has its inserts)"
+msgstr "삽입부 색상 %1(그림의 삽입부에 해당하는 이미지의 평균)"
+
+msgid "second material: asked for by eye (on=second) below the reading's threshold: %1 of the pixels off the axis, alike %2 (laid from 0.010 and 0.80)"
+msgstr "두 번째 재질: 측정 임계값보다 낮지만 육안으로 지정하여 추가함(on=second). 축 밖 픽셀 비율 %1, 유사도 %2(임계값 0.010과 0.80)."
+
+msgid "second material %1: %2 of the pixels, patches about %3 pixels across (%4 cells), edge %5 per pixel inside"
+msgstr "두 번째 재질 %1: 픽셀 비율 %2, 얼룩 너비 약 %3픽셀(%4셀), 내부 픽셀당 경계 값 %5"
+
+msgid "  patches warped %1: edge %2 per pixel inside"
+msgstr "  얼룩 변형 %1: 내부 픽셀당 경계 값 %2"
+
+msgid "second material: none (milestone 1's reading: %1 of the pixels off the axis, alike %2)"
+msgstr "두 번째 재질: 없음(마일스톤 1의 측정에서 축 밖 픽셀 비율 %1, 유사도 %2)"
+
+msgid "drips: none (the patches run %1 pixels down, %2 across)"
+msgstr "흘러내린 자국: 없음(얼룩 길이는 세로 %1픽셀, 가로 %2픽셀)"
+
+msgid "cracks, stones, pits and specks: not read on a figure on a ground (the motif's edges would count as them)"
+msgstr "균열, 돌, 움푹한 자국, 반점: 바탕 위 도형에서는 측정하지 않습니다. 모티프의 가장자리가 이런 자국에 포함되기 때문입니다."
+
+msgid "cracks: none (%1 of the picture in long thin dark pieces)"
+msgstr "균열: 없음(길고 가느다란 어두운 부분은 이미지의 %1)"
+
+msgid "pits and specks: read on the structure's faces only"
+msgstr "움푹한 자국과 반점: 구조물 표면에서만 측정"
+
+msgid "pits: %1 dark blobs of about %2 pixels: Scatter, sunk"
+msgstr "움푹한 자국: 약 %2픽셀 크기의 어두운 반점 %1개(Scatter, 함몰)"
+
+msgid "pits: %1 dark blobs of about %2 pixels (8 or more of 2.5 pixels or more are pits)"
+msgstr "움푹한 자국: 약 %2픽셀 크기의 어두운 반점 %1개(2.5픽셀 이상인 것이 8개 이상이면 움푹한 자국으로 봄)"
+
+msgid "specks: %1 light blobs of about %2 pixels: Scatter"
+msgstr "반점: 약 %2픽셀 크기의 밝은 반점 %1개(Scatter)"
+
+msgid "specks: %1 light blobs of about %2 pixels (8 or more of 2.5 pixels or more are specks)"
+msgstr "반점: 약 %2픽셀 크기의 밝은 반점 %1개(2.5픽셀 이상인 것이 8개 이상이면 반점으로 봄)"
+
+msgid "light: none read"
+msgstr "빛: 감지되지 않음"
+
+msgid "light: none read (the sides differ by %1)"
+msgstr "빛: 감지되지 않음(양쪽 면의 차이 %1)"
+
+msgid "close up: left out (close=0: milestone 2b's procedure)"
+msgstr "확대 측정: 생략됨(close=0: 마일스톤 2b의 절차)"
+
+msgid "done: the whole picture's procedure %1 operators, %2 bytes; with the tiles' Tints %3 operators, %4 bytes; %5 s"
+msgstr "완료: 전체 이미지 절차는 연산자 %1개, %2바이트. 타일의 Tint 포함 시 연산자 %3개, %4바이트. 소요 시간 %5초."

@@ -5913,3 +5913,255 @@ msgstr "Se solicitaron semillas de glifos, pero el índice %1 no contiene fuente
 
 msgid "glyph seeds were asked for, and the glyph index could not be written as %1. Nothing was fitted."
 msgstr "Se solicitaron semillas de glifos, pero no se pudo guardar el índice de glifos en %1. No se ejecutó el ajuste"
+
+msgid "noise: the picture's lines run %1 clearly (ridged and billowed kinds are tried from 0.65)"
+msgstr "Ruido: la definición de las líneas de la imagen es %1. A partir de 0,65 se prueban ridged y billowed"
+
+msgid "  kind %1: detail skew %2 (the picture's %3), lines %4 (the picture's %5)"
+msgstr "Tipo %1: asimetría del detalle %2 (imagen %3), líneas %4 (imagen %5)"
+
+msgid "noise kind: %1"
+msgstr "Tipo de ruido: %1"
+
+msgid "noise: every band read, down to the picture's two by two means (bands=7 reads the seven finest, as before)"
+msgstr "Ruido: se analizaron todas las bandas hasta las medias 2 × 2 de la imagen. bands=7 lee las siete bandas más finas, como antes"
+
+msgid "  %1 cells, gain %2: octaves differ %3"
+msgstr "%1 celdas, ganancia %2: diferencia entre octavas %3"
+
+msgid "frequency: %1 cells across the picture for the first octave, each octave %2 of the last"
+msgstr "Frecuencia: %1 celdas en el ancho de la imagen para la primera octava. Cada octava vale %2 de la anterior"
+
+msgid "  stretch %1: across against down %2 (the picture's %3)"
+msgstr "Estiramiento %1: relación horizontal/vertical %2 (imagen %3)"
+
+msgid "grain: %1 cells across, %2 down"
+msgstr "Grano: %1 celdas en horizontal, %2 en vertical"
+
+msgid "grain: none (across against down %1)"
+msgstr "Grano: ninguno (relación horizontal/vertical %1)"
+
+msgid "octaves: %1 (to two pixels at %2)"
+msgstr "Octavas: %1 (hasta dos píxeles en %2)"
+
+msgid "  warp %1: the lines bend %2 (the picture's %3)"
+msgstr "Deformación %1: curvatura de las líneas %2 (imagen %3)"
+
+msgid "warp: %1 over %2 cells"
+msgstr "Deformación: %1 en %2 celdas"
+
+msgid "structure: none read (no repeat with a shape)"
+msgstr "Estructura: no se detectó ninguna (no se repite una forma)"
+
+msgid "structure: the picture repeats %1 by %2 (a cell of %3 by %4 pixels at %5)"
+msgstr "Estructura: la imagen se repite %1 × %2 veces (celda de %3 × %4 píxeles en %5)"
+
+msgid "structure: the cell's edges run on the diagonals %1 (lozenges are tried from 0.12)"
+msgstr "Estructura: la medida de los bordes diagonales es %1. A partir de 0,12 se prueban rombos"
+
+msgid "  %1 %2 by %3 pieces a cell%4: the cells agree %5 at a shift of %6, %7 pixels"
+msgstr "%1: %2 × %3 piezas por celda%4. La coincidencia de las celdas es %5 con un desplazamiento de %6, %7 píxeles"
+
+msgid "structure: refused, no layout's cell agrees with the picture's by 0.25 or more (best %1)"
+msgstr "Estructura: rechazada. Ninguna celda alcanza una coincidencia de 0,25 con la imagen (mejor valor %1)"
+
+msgid "framed tiles: not tried (framed=0)"
+msgstr "Mosaicos enmarcados: no se probaron (framed=0)"
+
+msgid "framed tiles: the inserts layout laid as a map of its parts agrees %1"
+msgstr "Mosaicos enmarcados: la coincidencia del mapa de piezas del patrón con insertos es %1"
+
+msgid "  framed, a central square %1 of the tile: the cells agree %2 at a shift of %3, %4 pixels"
+msgstr "Marco con cuadrado central de %1 del mosaico: coincidencia %2 al desplazar %3, %4 píxeles"
+
+msgid "framed tiles: chosen, a central square %1 of the tile with four trapezoids around it"
+msgstr "Mosaicos enmarcados: se eligió un cuadrado central de %1 del mosaico rodeado de cuatro trapecios"
+
+msgid "framed tiles: not chosen (none agrees 0.01 better than the inserts layout)"
+msgstr "Mosaicos enmarcados: descartados. Ninguno mejora en 0,01 la coincidencia del patrón con insertos"
+
+msgid "pairs: not tried (pairs=0)"
+msgstr "Pares: no se probaron (pairs=0)"
+
+msgid "  pairs over a cell of 1 by %1 of the picture: the checker of lozenges agrees %2"
+msgstr "Pares en una celda de 1 × %1 de la imagen: coincidencia del damero de rombos %2"
+
+msgid "pairs: chosen, %1 by %2 cells over the picture, the second lozenge moved %3 across and %4 down a cell, size %5 (they agree %6, the checker %7)"
+msgstr "Pares elegidos: %1 × %2 celdas en la imagen. El segundo rombo se desplaza %3 en horizontal y %4 en vertical en la celda, tamaño %5 (coincidencia %6, damero %7)"
+
+msgid "pairs: not chosen (no pair agrees 0.005 better than the checker)"
+msgstr "Pares: descartados. Ninguno mejora en 0,005 la coincidencia del damero"
+
+msgid "structure: %1, %2 by %3 pieces over the picture, the joints moved %4, %5 pieces"
+msgstr "Estructura: %1, %2 × %3 piezas en la imagen. Juntas desplazadas %4, %5 piezas"
+
+msgid "joints: no width agreed at the joints' place; the starting width %1 and bevel %2 are kept (said, not chosen)"
+msgstr "Juntas: ningún ancho coincide en la posición de las juntas. Se mantienen el ancho inicial %1 y el bisel %2"
+
+msgid "joints: %1 of a piece wide, bevel %2%3 (the cells agree %4)"
+msgstr "Juntas: ancho %1 de la pieza, bisel %2%3 (coincidencia de celdas %4)"
+
+msgid "inserts: %1 of a piece across"
+msgstr "Insertos: ancho %1 de la pieza"
+
+msgid "seeds: every seed word moved by %1 (seed=%2)"
+msgstr "Semillas: cada valor de semilla se desplazó %1 (seed=%2)"
+
+msgid "the picture: %1 by %2; milestone 1's readings above"
+msgstr "Imagen: %1 × %2. Arriba están las lecturas de la etapa 1"
+
+msgid "glyph seeds: none for this picture; no procedure is written by this run"
+msgstr "Semillas de glifos: ninguna para esta imagen. Esta ejecución no escribe procedimientos"
+
+msgid "motif: the seed file holds %1 seeds, one per piece: the eye refused them in milestone 2, so the motif stays with the image"
+msgstr "Motivo: el archivo contiene %1 semillas, una por pieza. La revisión visual de la etapa 2 las descartó, así que el motivo se conserva en la imagen"
+
+msgid "structure: not read (struct=none: the whole picture has none)"
+msgstr "Estructura: no se analizó (struct=none: la imagen completa no tiene estructura)"
+
+msgid "joints at 1:1: the whole picture's, kept (their place, width and colour: the tiles must meet where the whole lays its joints)"
+msgstr "Juntas a 1:1: se conservaron la posición, el ancho y el color de la imagen completa para que coincidan las juntas de los mosaicos"
+
+msgid "joints at 1:1: not read (joints=scan: the scan's width at 512 kept)"
+msgstr "Juntas a 1:1: no se analizaron (joints=scan: se conservó el ancho de la lectura a 512)"
+
+msgid "structure: not read (a figure on a ground: its motif is the seed's)"
+msgstr "Estructura: no se analizó. La imagen tiene una figura sobre fondo y su motivo procede de la semilla"
+
+msgid "the fitter could not be started (no pipe or no process)"
+msgstr "No se pudo iniciar el ajustador (falló la creación del canal o del proceso)"
+
+msgid "the fitter ended on its own fault (signal %1); nothing was placed"
+msgstr "El ajustador terminó debido a un fallo (señal %1). No se colocó nada."
+
+msgid "the fitter program %1 could not be started"
+msgstr "No se pudo iniciar el programa de ajuste %1"
+
+msgid "the fitter could not fit this picture: %1"
+msgstr "El ajustador no pudo ajustar esta imagen: %1"
+
+msgid "too many options for the fitter's command"
+msgstr "Demasiadas opciones en el comando del ajustador"
+
+msgid "the picture %1 could not be read as a binary PPM (P6, 255)"
+msgstr "No se pudo leer la imagen %1 como PPM binario (P6, 255)"
+
+msgid "%1 by %2 procedures need a square picture whose side is a power of two and at least %3 pixels; this one is %4 by %5"
+msgstr "Una cuadrícula de %1 × %2 procedimientos necesita una imagen cuadrada cuyo lado sea una potencia de dos y tenga al menos %3 píxeles. Esta imagen mide %4 × %5."
+
+msgid "the tiles could not be written into %1"
+msgstr "No se pudieron escribir las teselas en %1"
+
+msgid "the fitter ended without a procedure for tile %1 of %2"
+msgstr "El ajustador terminó sin generar un procedimiento para la tesela %1 de %2"
+
+msgid "too many tiles for the fitter's command"
+msgstr "Demasiadas teselas en el comando del ajustador"
+
+msgid "the fitter joined the tiles' procedures and wrote no procedure"
+msgstr "El ajustador juntó los procedimientos de las teselas sin escribir un procedimiento resultante"
+
+msgid "glyph seeds were asked for, and the glyph index could not be made from the font index %1: %2. Nothing was fitted."
+msgstr "Se pidieron semillas de glifos, pero no se pudo crear su índice a partir del índice de fuentes %1: %2. No se ajustó nada."
+
+msgid "tile %1 of %2 (row %3, column %4)"
+msgstr "tesela %1 de %2 (fila %3, columna %4)"
+
+msgid "tile %1 of %2 (row %3, column %4), with glyph seeds"
+msgstr "tesela %1 de %2 (fila %3, columna %4), con semillas de glifos"
+
+msgid "with glyph seeds"
+msgstr "con semillas de glifos"
+
+msgid "glyph index"
+msgstr "índice de glifos"
+
+msgid "the picture must be square (%1x%2)"
+msgstr "La imagen debe ser cuadrada (%1 × %2)"
+
+msgid "cannot open %1"
+msgstr "No se pudo abrir %1"
+
+msgid "cannot write %1"
+msgstr "No se pudo escribir %1"
+
+msgid "short write to %1"
+msgstr "La escritura en %1 quedó incompleta"
+
+msgid "path too long"
+msgstr "La ruta es demasiado larga"
+
+msgid "%1: not a PPM"
+msgstr "%1: no es un archivo PPM"
+
+msgid "%1: not a binary PPM (P6)"
+msgstr "%1: no es un PPM binario (P6)"
+
+msgid "%1: bad PPM header"
+msgstr "%1: cabecera PPM no válida"
+
+msgid "%1: only 8-bit PPM"
+msgstr "%1: solo se admite PPM de 8 bits"
+
+msgid "%1: PPM is cut short"
+msgstr "%1: el archivo PPM está truncado"
+
+msgid "graph too large"
+msgstr "El grafo es demasiado grande"
+
+msgid "a step of the procedure does not draw"
+msgstr "No se puede dibujar un paso del procedimiento"
+
+msgid "  texture %1 in the faces: %2 of the faces' variation between pieces (the picture's %3)"
+msgstr "  textura %1 de las caras: %2 de la variación de las caras se da entre piezas (%3 en la imagen)"
+
+msgid "insert colour %1 (the picture's mean where the drawing has its inserts)"
+msgstr "Color de las inserciones %1 (media de la imagen donde el dibujo tiene inserciones)"
+
+msgid "second material: asked for by eye (on=second) below the reading's threshold: %1 of the pixels off the axis, alike %2 (laid from 0.010 and 0.80)"
+msgstr "Segundo material: solicitado a ojo (on=second) por debajo del umbral medido. %1 de los píxeles fuera del eje, similitud %2 (umbrales 0,010 y 0,80)."
+
+msgid "second material %1: %2 of the pixels, patches about %3 pixels across (%4 cells), edge %5 per pixel inside"
+msgstr "Segundo material %1: %2 de los píxeles, manchas de unos %3 píxeles de ancho (%4 celdas), borde %5 por píxel interior"
+
+msgid "  patches warped %1: edge %2 per pixel inside"
+msgstr "  deformación de las manchas %1: borde %2 por píxel interior"
+
+msgid "second material: none (milestone 1's reading: %1 of the pixels off the axis, alike %2)"
+msgstr "Segundo material: ninguno (medición de la etapa 1: %1 de los píxeles fuera del eje, similitud %2)"
+
+msgid "drips: none (the patches run %1 pixels down, %2 across)"
+msgstr "Chorretones: ninguno (las manchas se extienden %1 píxeles hacia abajo y %2 a lo ancho)"
+
+msgid "cracks, stones, pits and specks: not read on a figure on a ground (the motif's edges would count as them)"
+msgstr "Grietas, piedras, hoyos y motas: se omiten en una figura sobre un fondo, porque se contarían los bordes del motivo"
+
+msgid "cracks: none (%1 of the picture in long thin dark pieces)"
+msgstr "Grietas: ninguna (%1 de la imagen en fragmentos oscuros, largos y finos)"
+
+msgid "pits and specks: read on the structure's faces only"
+msgstr "Hoyos y motas: medidos solo en las caras de la estructura"
+
+msgid "pits: %1 dark blobs of about %2 pixels: Scatter, sunk"
+msgstr "Hoyos: %1 manchas oscuras de unos %2 píxeles (Scatter, hundidas)"
+
+msgid "pits: %1 dark blobs of about %2 pixels (8 or more of 2.5 pixels or more are pits)"
+msgstr "Hoyos: %1 manchas oscuras de unos %2 píxeles (8 o más de al menos 2,5 píxeles cuentan como hoyos)"
+
+msgid "specks: %1 light blobs of about %2 pixels: Scatter"
+msgstr "Motas: %1 manchas claras de unos %2 píxeles (Scatter)"
+
+msgid "specks: %1 light blobs of about %2 pixels (8 or more of 2.5 pixels or more are specks)"
+msgstr "Motas: %1 manchas claras de unos %2 píxeles (8 o más de al menos 2,5 píxeles cuentan como motas)"
+
+msgid "light: none read"
+msgstr "Luz: no se detectó"
+
+msgid "light: none read (the sides differ by %1)"
+msgstr "Luz: no se detectó (los lados difieren en %1)"
+
+msgid "close up: left out (close=0: milestone 2b's procedure)"
+msgstr "Detalle ampliado: omitido (close=0: procedimiento de la etapa 2b)"
+
+msgid "done: the whole picture's procedure %1 operators, %2 bytes; with the tiles' Tints %3 operators, %4 bytes; %5 s"
+msgstr "Terminado: procedimiento de la imagen completa, %1 operadores, %2 bytes. Con los operadores Tint de las teselas: %3 operadores, %4 bytes. Tiempo: %5 s."

@@ -182,9 +182,13 @@ FitTool::FitTool(Document *doc, QWidget *parent)
         m_showNotes->setArrowType(on ? Qt::DownArrow : Qt::RightArrow);
         m_notes->setVisible(on);
     });
-    connect(&m_run, &FitRun::note, this, [this](const QString &line) {
+    connect(&m_run, &FitRun::note, this, [this](const QString &line, const QJsonObject &record) {
         ++m_noteCount;
         m_notes->appendPlainText(line);
+        m_notesCatalogue.append(record.isEmpty() ? QJsonValue() : QJsonValue(record));
+        if (m_notesCatalogue.size() > m_notes->maximumBlockCount()) {
+            m_notesCatalogue.removeFirst();
+        }
     });
     connect(&m_run, &FitRun::glyphIndexBeingMade, this, [this](int fonts) {
         m_glyphsSaid = i18ncp("@info", "First the shapes of the glyphs of %1 font are read, once; this takes a few minutes.", "First the shapes of the glyphs of %1 fonts are read, once; this takes a few minutes.", fonts);
@@ -455,6 +459,7 @@ void FitTool::begin(const QList<QImage> &pictures)
     m_steps->clear();
     m_notes->clear();
     m_noteCount = 0;
+    m_notesCatalogue = {};
     m_fitSeconds = 0;
     m_name = freeName(m_wish);
     m_fitGeneration = m_doc->generation();
@@ -492,6 +497,11 @@ void FitTool::stopFit()
         done(false, QStringLiteral("The person stopped the fit; nothing was placed."), QString(), {});
     }
     Q_EMIT settled();
+}
+
+QString FitTool::notesText() const
+{
+    return m_notes->toPlainText();
 }
 
 void FitTool::runFinished(bool ok, const QString &refusal, const QString &partnerRefusal)

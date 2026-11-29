@@ -12,6 +12,8 @@
 #include "fitoptions.h"
 #include "fitrun.h"
 
+#include <QJsonArray>
+
 #include <QElapsedTimer>
 #include <QImage>
 #include <QTimer>
@@ -68,6 +70,8 @@ public:
     QPushButton *stopButton() const { return m_stop; }
     QListWidget *stepList() const { return m_steps; }
     QPlainTextEdit *notes() const { return m_notes; }
+    QString notesText() const;
+    const QJsonArray &notesCatalogue() const { return m_notesCatalogue; }
     QLabel *stateLabel() const { return m_state; }
     PictureView *pictureView() const { return m_pictureView; }
     PictureView *procedureView() const { return m_procedureView; }
@@ -132,6 +136,7 @@ private:
     quint32 m_fitGeneration = 0; // the project the running fit was started for
     QList<QImage> m_shownTargets; // the squares of the last finished fit, for the comparison
     int m_noteCount = 0;
+    QJsonArray m_notesCatalogue;
     double m_fitSeconds = 0;
     int m_memoryMb = 256;
     double m_seconds = 30;

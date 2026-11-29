@@ -28,6 +28,9 @@
 //!
 //! The operators are Farbrausch's own code (wzbridge.cpp over werkkzeug4's wz3_bitmap_code.cpp).
 const std = @import("std");
+const msg = @import("swz_msg");
+const fit_messages = @import("fit_messages");
+const builtin = @import("builtin");
 const modern = @import("modern.zig");
 const mfit = @import("mfit.zig");
 
@@ -37,6 +40,7 @@ extern "c" fn wzb_apply(name: [*:0]const u8, w: [*]const u32, nin: c_int, inp: [
 extern "c" fn wzb_strings(text: [*:0]const u8, font: [*:0]const u8) void;
 extern "c" fn wzb_strings3(text: [*:0]const u8, font: [*:0]const u8, axes: [*:0]const u8) void;
 extern "c" fn wzb_notes() [*:0]const u8;
+extern "c" fn wzb_note_recs() [*:0]const u8;
 extern "c" fn wzb_glyph_mask(font: [*:0]const u8, c: c_int, side: c_int, out: [*]u8, v: [*]f32) c_int;
 extern "c" fn wzb_free(p: ?*anyopaque) void;
 extern "c" fn fi_index(nsrc: c_int, srcs: [*]const [*:0]const u8) c_int;
@@ -54,21 +58,82 @@ extern "c" fn exit(code: c_int) noreturn;
 
 pub const alloc = std.heap.c_allocator;
 
+pub fn sayRaw(line: []const u8) void {
+    var done: usize = 0;
+    while (done < line.len) {
+        const n = write(2, line[done..].ptr, line.len - done);
+        if (n <= 0) return;
+        done += @intCast(n);
+    }
+}
+
+fn record(comptime kind: []const u8, comptime fmt: []const u8, args: anytype) void {
+    if (comptime builtin.object_format != .elf) return;
+    const template = comptime std.mem.trimEnd(u8, fmt, "\n");
+    if (comptime std.mem.eql(u8, template, "{s}") or std.mem.indexOfScalar(u8, template, '\n') != null) return;
+    if (comptime !fit_messages.contains(template)) return;
+    if (getenv("SWZ_RECORDED_FITTER_NOTES") == null) return;
+    const data = msg.recordText(alloc, template, args) catch {
+        const memory = comptime std.fmt.comptimePrint("{d}\n", .{msg.number(fit_messages.memory)});
+        sayRaw(kind ++ " " ++ memory);
+        return;
+    };
+    defer alloc.free(data);
+    sayRaw(kind ++ " ");
+    sayRaw(data);
+    sayRaw("\n");
+}
+
+pub fn recordNote(comptime fmt: []const u8, args: anytype) void {
+    record("p2p-note-record", fmt, args);
+}
+
 pub fn say(comptime fmt: []const u8, args: anytype) void {
     var buf: [4096]u8 = undefined;
     const s = std.fmt.bufPrint(&buf, fmt, args) catch return;
-    _ = write(2, s.ptr, s.len);
+    recordNote(fmt, args);
+    sayRaw(s);
 }
 
 pub fn die(comptime fmt: []const u8, args: anytype) noreturn {
-    say(fmt ++ "\n", args);
+    record("p2p-refused-record", fmt, args);
+    var buf: [4096]u8 = undefined;
+    const line = std.fmt.bufPrint(&buf, fmt ++ "\n", args) catch "";
+    sayRaw(line);
     exit(1);
 }
 
 /// what the font renderer noted about the texts drawn: the font that stood in, characters without a glyph
 fn sayNotes() void {
     var it = std.mem.tokenizeScalar(u8, std.mem.span(wzb_notes()), '\n');
-    while (it.next()) |line| say("text: {s}\n", .{line});
+    var recs = std.mem.tokenizeScalar(u8, std.mem.span(wzb_note_recs()), '\n');
+    const numbered = builtin.object_format == .elf and getenv("SWZ_RECORDED_FITTER_NOTES") != null;
+    while (it.next()) |line| {
+        if (recs.next()) |rec| {
+            var fields = std.mem.splitScalar(u8, rec, 0x1f);
+            if (fields.next()) |template| {
+                if (numbered and !std.mem.eql(u8, template, "{s}")) {
+                    var text: std.ArrayList(u8) = .empty;
+                    defer text.deinit(alloc);
+                    text.print(alloc, "{d}", .{msg.numberOf(template)}) catch return;
+                    while (fields.next()) |field| {
+                        text.append(alloc, '\t') catch return;
+                        const start = text.items.len;
+                        text.appendSlice(alloc, field) catch return;
+                        for (text.items[start..]) |*byte| {
+                            if (byte.* == '\t' or byte.* == '\r' or byte.* == 0x1e) byte.* = ' ';
+                        }
+                    }
+                    sayRaw("p2p-note-record ");
+                    sayRaw(text.items);
+                    sayRaw("\n");
+                }
+            }
+        }
+        sayRaw("text: ");
+        sayRaw(line);
+        sayRaw("\n");
+    }
 }
 
 pub fn seconds() f64 {
@@ -230,7 +295,7 @@ pub const Graph = struct {
 
     /// put a node at position pos; the nodes from pos on move up by one
     pub fn insert(g: *Graph, pos: usize, nd: Node) void {
-        if (g.n >= MAXN) die("graph too large", .{});
+        if (g.n >= MAXN) die(fit_messages.fit_large_graph, .{});
         var i = g.n;
         while (i > pos) : (i -= 1) g.nodes[i] = g.nodes[i - 1];
         g.nodes[pos] = nd;
@@ -282,7 +347,7 @@ pub const Graph = struct {
 // ---------------------------------------------------------------- files
 
 pub fn readFile(path: [*:0]const u8) []u8 {
-    const f = fopen(path, "rb") orelse die("cannot open {s}", .{path});
+    const f = fopen(path, "rb") orelse die(fit_messages.file_open, .{path});
     var list: std.ArrayList(u8) = .empty;
     var buf: [65536]u8 = undefined;
     while (true) {
@@ -296,9 +361,9 @@ pub fn readFile(path: [*:0]const u8) []u8 {
 
 pub fn writeFile(path: []const u8, data: []const u8) void {
     var pz: [1024]u8 = undefined;
-    const p = std.fmt.bufPrintZ(&pz, "{s}", .{path}) catch die("path too long", .{});
-    const f = fopen(p.ptr, "wb") orelse die("cannot write {s}", .{path});
-    if (fwrite(data.ptr, 1, data.len, f) != data.len) die("short write to {s}", .{path});
+    const p = std.fmt.bufPrintZ(&pz, "{s}", .{path}) catch die(fit_messages.path_too_long, .{});
+    const f = fopen(p.ptr, "wb") orelse die(fit_messages.file_write, .{path});
+    if (fwrite(data.ptr, 1, data.len, f) != data.len) die(fit_messages.short_write, .{path});
     _ = fclose(f);
 }
 
@@ -307,14 +372,14 @@ pub const Image = struct { w: usize, h: usize, rgb: []f32 };
 pub fn readPpm(path: [*:0]const u8) Image {
     const d = readFile(path);
     var it = std.mem.tokenizeAny(u8, d[0..@min(d.len, 64)], " \t\r\n");
-    const magic = it.next() orelse die("{s}: not a PPM", .{path});
-    if (!std.mem.eql(u8, magic, "P6")) die("{s}: not a binary PPM (P6)", .{path});
-    const w = std.fmt.parseInt(usize, it.next() orelse "", 10) catch die("{s}: bad PPM header", .{path});
-    const h = std.fmt.parseInt(usize, it.next() orelse "", 10) catch die("{s}: bad PPM header", .{path});
-    const mx = it.next() orelse die("{s}: bad PPM header", .{path});
-    if (!std.mem.eql(u8, mx, "255")) die("{s}: only 8-bit PPM", .{path});
+    const magic = it.next() orelse die(fit_messages.not_ppm, .{path});
+    if (!std.mem.eql(u8, magic, "P6")) die(fit_messages.not_p6, .{path});
+    const w = std.fmt.parseInt(usize, it.next() orelse "", 10) catch die(fit_messages.bad_ppm, .{path});
+    const h = std.fmt.parseInt(usize, it.next() orelse "", 10) catch die(fit_messages.bad_ppm, .{path});
+    const mx = it.next() orelse die(fit_messages.bad_ppm, .{path});
+    if (!std.mem.eql(u8, mx, "255")) die(fit_messages.ppm_8bit, .{path});
     const start = (@intFromPtr(mx.ptr) - @intFromPtr(d.ptr)) + mx.len + 1;
-    if (d.len < start + w * h * 3) die("{s}: PPM is cut short", .{path});
+    if (d.len < start + w * h * 3) die(fit_messages.ppm_truncated, .{path});
     const rgb = alloc.alloc(f32, w * h * 3) catch die("out of memory", .{});
     for (rgb, 0..) |*v, i| v.* = @as(f32, @floatFromInt(d[start + i])) / 255.0;
     return .{ .w = w, .h = h, .rgb = rgb };
@@ -6075,7 +6140,7 @@ fn seedAutoRead(rd: *const Reading, rgb: []const f32, opt: AutoOpt, force_whole:
 fn errOf(script: [*:0]const u8, picture: [*:0]const u8, rx: f32, ry: f32) f32 {
     const img = readPpm(picture);
     const n = img.w;
-    if (img.h != n) die("the picture must be square ({d}x{d})", .{ img.w, img.h });
+    if (img.h != n) die(fit_messages.not_square, .{ img.w, img.h });
     const g = parseScript(readFile(script));
     const rgba = alloc.alloc(u8, n * n * 4) catch die("out of memory", .{});
     if (hasModern(&g)) {
@@ -6249,7 +6314,7 @@ fn tryRelief(g: *Graph, t: *Target, cur: *f32, opt: Options) bool {
 fn saveRung(prefix: []const u8, rung: usize, g: *const Graph, t: *Target, s: f32, log: *std.ArrayList(u8), tsec: f64) void {
     var name: [1024]u8 = undefined;
     var buf: [1 << 16]u8 = undefined;
-    const p = std.fmt.bufPrint(&name, "{s}.r{d:0>2}.script", .{ prefix, rung }) catch die("path too long", .{});
+    const p = std.fmt.bufPrint(&name, "{s}.r{d:0>2}.script", .{ prefix, rung }) catch die(fit_messages.path_too_long, .{});
     writeFile(p, scriptText(g, &buf));
     var line: [200]u8 = undefined;
     const l = std.fmt.bufPrint(&line, "{d} {d} {d} {d:.6} {d:.1}\n", .{ rung, g.n, g.bytes(), s, tsec }) catch unreachable;
