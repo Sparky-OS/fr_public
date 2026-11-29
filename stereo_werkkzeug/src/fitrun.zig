@@ -1,7 +1,7 @@
 //! swz-fit: the fitter as one component with a narrow interface.
 //!
 //!   swz-fit [--fitter PROGRAM] [--full FULL.ppm] [--procedures COUNT] [--layers COUNT,COUNT...]
-//!           [--seam cut|mix|keep|smooth] [--band PARTS] [--mask alpha|height|dark|light] [--amount A] [--lo L] [--hi H]
+//!           [--seam cut|mix|keep|smooth] [--band PARTS] [--overlap PARTS] [--mask alpha|height|dark|light] [--amount A] [--lo L] [--hi H]
 //!           [--jobs N] [--glyphs none|fitter] [--font-index FILE] [--glyph-index FILE] [--option NAME=VALUE]...
 //!           PICTURE.ppm OUTDIR
 //!
@@ -13,6 +13,11 @@
 //! down), 16 or 4x4 (laid together by a Grid). A tile that is not square is fitted with its own mirror image
 //! beside or below it, as the fitter's own recipe does (fitter/pixels/m2e_tiles.py's rule), so the procedure sees
 //! only the tile's pixels. --seam and --band are the Quad's and the Grid's (smooth and 0.03 when not given).
+//! --overlap (row 508, milestone 4; 0.125 when not given): each tile is fitted together with a margin of its
+//! neighbours' own pixels on every side (that part of a tile's longer side; the picture repeats at its edges), so
+//! the procedures that the band mixes where two tiles meet were both fitted to the band's pixels (Daniel: a tile's
+//! procedure from its own pixels "and its neighbours for the seams"); the Quad or Grid (version 2) draws each tile's
+//! procedure with the tile at its inner part. --overlap 0 fits each tile on its own pixels alone, as before.
 //! --layers lays whole results over each other, the bottom one first, by a Stack: each is a COUNT, and 1@K takes
 //! kept step K of the one-procedure fit (--layers 1,4 lays the four procedures over the one). --mask, --amount,
 //! --lo and --hi say how every upper layer is laid (alpha, 0.5, 0.4 and 0.6 when not given).
@@ -233,7 +238,7 @@ fn rungOf(line: []const u8) ?struct { k: u32, r: Rung } {
     return .{ .k = k, .r = .{ .ops = n, .bytes = b, .label = std.mem.trim(u8, line[colon + 1 .. last], " ") } };
 }
 
-const usage = "swz-fit [--fitter PROGRAM] [--full FULL.ppm] [--procedures 1|4|4x2|2x4|16] [--layers COUNT,COUNT...] [--seam cut|mix|keep|smooth] [--band PARTS] [--mask alpha|height|dark|light] [--amount A] [--lo L] [--hi H] [--jobs N] [--glyphs none|fitter] [--font-index FILE] [--glyph-index FILE] [--option NAME=VALUE]... PICTURE.ppm OUTDIR";
+const usage = "swz-fit [--fitter PROGRAM] [--full FULL.ppm] [--procedures 1|4|4x2|2x4|16] [--layers COUNT,COUNT...] [--seam cut|mix|keep|smooth] [--band PARTS] [--overlap PARTS] [--mask alpha|height|dark|light] [--amount A] [--lo L] [--hi H] [--jobs N] [--glyphs none|fitter] [--font-index FILE] [--glyph-index FILE] [--option NAME=VALUE]... PICTURE.ppm OUTDIR";
 
 /// How many procedures a result holds: cols by rows tiles, and for one procedure the kept step taken (null: the last).
 const Count = struct {
@@ -310,9 +315,14 @@ fn writePpm(path: []const u8, w: usize, h: usize, px: []const u8) bool {
 
 /// One tile of the picture as the square the fitter reads: the tile, with its mirror image beside it (a tall
 /// tile) or below it (a wide one) until the square of its longer side is full.
-fn tileSquare(src: Ppm, cols: usize, rows: usize, col: usize, row: usize) ?Ppm {
-    const tw = src.w / cols;
-    const th = src.h / rows;
+/// Row 508 milestone 4: the tile and a margin of m pixels of its neighbours' own pixels on every side (the picture
+/// repeating at its edges), then, like tileSquare, its mirror image beside or below it until the square of its longer
+/// side is full. With m = 0 this is tileSquare's square, pixel for pixel.
+fn tileSquareWithMargin(src: Ppm, cols: usize, rows: usize, col: usize, row: usize, m: usize) ?Ppm {
+    const tw = src.w / cols + 2 * m;
+    const th = src.h / rows + 2 * m;
+    const x0 = col * (src.w / cols) + src.w - m;
+    const y0 = row * (src.h / rows) + src.h - m;
     const side = @max(tw, th);
     const px = gpa.alloc(u8, side * side * 3) catch return null;
     for (0..side) |y| {
@@ -321,7 +331,7 @@ fn tileSquare(src: Ppm, cols: usize, rows: usize, col: usize, row: usize) ?Ppm {
         for (0..side) |x| {
             const kx = x / tw;
             const tx = if (kx % 2 == 1) tw - 1 - (x % tw) else x % tw;
-            const from = ((row * th + ty) * src.w + col * tw + tx) * 3;
+            const from = (((y0 + ty) % src.h) * src.w + (x0 + tx) % src.w) * 3;
             @memcpy(px[(y * side + x) * 3 ..][0..3], src.px[from..][0..3]);
         }
     }
@@ -342,6 +352,51 @@ fn boxReduce(src: Ppm, side: usize) ?Ppm {
                 }
             }
             inline for (0..3) |c| px[(y * side + x) * 3 + c] = @intCast((sum[c] + (k * k) / 2) / (k * k));
+        }
+    }
+    return .{ .w = side, .h = side, .px = px };
+}
+
+/// The picture at a smaller side when the old side is no whole multiple of it (a tile with its margin): each new
+/// pixel the mean of the old pixels its square covers, a pixel cut by the square's edge counted by the share it lies
+/// inside.
+fn areaReduce(src: Ppm, side: usize) ?Ppm {
+    if (src.w % side == 0) return boxReduce(src, side);
+    const r: f64 = @as(f64, @floatFromInt(src.w)) / @as(f64, @floatFromInt(side));
+    // across first: side by src.h values per channel
+    const mid = gpa.alloc(f64, side * src.h * 3) catch return null;
+    defer gpa.free(mid);
+    for (0..src.h) |y| {
+        for (0..side) |x| {
+            const a = @as(f64, @floatFromInt(x)) * r;
+            const b = a + r;
+            var sum = [3]f64{ 0, 0, 0 };
+            var i: usize = @intFromFloat(@floor(a));
+            while (@as(f64, @floatFromInt(i)) < b and i < src.w) : (i += 1) {
+                const lo = @max(a, @as(f64, @floatFromInt(i)));
+                const hi = @min(b, @as(f64, @floatFromInt(i + 1)));
+                const wgt = hi - lo;
+                if (wgt <= 0) continue;
+                inline for (0..3) |c| sum[c] += wgt * @as(f64, @floatFromInt(src.px[(y * src.w + i) * 3 + c]));
+            }
+            inline for (0..3) |c| mid[(y * side + x) * 3 + c] = sum[c] / r;
+        }
+    }
+    const px = gpa.alloc(u8, side * side * 3) catch return null;
+    for (0..side) |y| {
+        const a = @as(f64, @floatFromInt(y)) * r;
+        const b = a + r;
+        for (0..side) |x| {
+            var sum = [3]f64{ 0, 0, 0 };
+            var j: usize = @intFromFloat(@floor(a));
+            while (@as(f64, @floatFromInt(j)) < b and j < src.h) : (j += 1) {
+                const lo = @max(a, @as(f64, @floatFromInt(j)));
+                const hi = @min(b, @as(f64, @floatFromInt(j + 1)));
+                const wgt = hi - lo;
+                if (wgt <= 0) continue;
+                inline for (0..3) |c| sum[c] += wgt * mid[(j * side + x) * 3 + c];
+            }
+            inline for (0..3) |c| px[(y * side + x) * 3 + c] = @intFromFloat(@min(255.0, @floor(sum[c] / r + 0.5)));
         }
     }
     return .{ .w = side, .h = side, .px = px };
@@ -541,6 +596,8 @@ const Setup = struct {
     options: []const []const u8,
     seam: []const u8 = "smooth",
     band: []const u8 = "0.03",
+    /// the margin of the neighbours' pixels each tile is fitted with, in parts of a tile's longer side
+    overlap: f32 = 0.125,
     par: usize = 4,
     /// the fitter may place glyph seeds by itself
     glyphs: bool = false,
@@ -657,35 +714,48 @@ fn fitTiles(su: *const Setup, c: Count, why: *Sentence) ?[]const u8 {
         why.* = Sentence.make(fit_messages.memory, .{});
         return null;
     };
-    // the tile's own part of the square the fitter reads (the rest is its mirror image)
     const tile_w = src.w / cols;
     const tile_h = src.h / rows;
-    const tile_side: f32 = @floatFromInt(@max(tile_w, tile_h));
-    const rx: f32 = @as(f32, @floatFromInt(tile_w)) / tile_side;
-    const ry: f32 = @as(f32, @floatFromInt(tile_h)) / tile_side;
     const tag: []const u8 = if (quad) "q" else std.fmt.allocPrint(gpa, "t{d}x{d}-", .{ cols, rows }) catch "t";
+    // the margin in whole pixels, and the overlap the Quad or Grid is told: exactly the share those pixels are
+    const long = @max(tile_w, tile_h);
+    const mpx: usize = @intFromFloat(@floor(su.overlap * @as(f32, @floatFromInt(long)) + 0.5));
+    const overlap: f32 = @as(f32, @floatFromInt(mpx)) / @as(f32, @floatFromInt(long));
+    // the tile's own part of the square the fitter reads (the rest is its mirror image); with a margin, the tile
+    // and its margin (glyph seeds are looked for there, and the two procedures compared there)
+    const tile_side: f32 = @floatFromInt(long + 2 * mpx);
+    const rx: f32 = @as(f32, @floatFromInt(tile_w + 2 * mpx)) / tile_side;
+    const ry: f32 = @as(f32, @floatFromInt(tile_h + 2 * mpx)) / tile_side;
     for (0..rows) |r| {
         for (0..cols) |col| {
             const q = r * cols + col;
-            const sq = tileSquare(src, cols, rows, col, r) orelse {
+            const sq = tileSquareWithMargin(src, cols, rows, col, r, mpx) orelse {
                 why.* = Sentence.make(fit_messages.memory, .{});
                 return null;
             };
             const base = std.fmt.allocPrint(gpa, "{s}/{s}{d}-{d}", .{ su.dir, tag, r, col }) catch "";
             const full_path = std.fmt.allocPrint(gpa, "{s}.full.ppm", .{base}) catch "";
             const fit_path = std.fmt.allocPrint(gpa, "{s}.ppm", .{base}) catch "";
-            const small = if (sq.w > 512) (boxReduce(sq, 512) orelse {
+            const small = if (sq.w > 512) (areaReduce(sq, 512) orelse {
                 why.* = Sentence.make(fit_messages.memory, .{});
                 return null;
             }) else sq;
-            if (!writePpm(full_path, sq.w, sq.h, sq.px) or !writePpm(fit_path, small.w, small.h, small.px)) {
+            // the full-size square the fitter reads at 1:1 is a power of two: with a margin, the largest one
+            // below the square's own side
+            var fside: usize = 512;
+            while (fside * 2 <= sq.w) fside *= 2;
+            const fsq = if (fside == sq.w or sq.w <= 512) sq else (areaReduce(sq, fside) orelse {
+                why.* = Sentence.make(fit_messages.memory, .{});
+                return null;
+            });
+            if (!writePpm(full_path, fsq.w, fsq.h, fsq.px) or !writePpm(fit_path, small.w, small.h, small.px)) {
                 why.* = Sentence.make(fit_messages.tile_write, .{su.dir});
                 return null;
             }
             var j: Job = .{};
             j.setTag(fit_messages.tile_tag, .{ q + 1, nt, r + 1, col + 1 });
             var ok = j.add(su.program) and j.add("mfit") and j.add(fit_path) and j.add(base);
-            if (sq.w > 512) ok = ok and j.add(std.fmt.allocPrint(gpa, "full={s}", .{full_path}) catch "");
+            if (fsq.w > 512) ok = ok and j.add(std.fmt.allocPrint(gpa, "full={s}", .{full_path}) catch "");
             // the fitter's own recipe for tiles: simple procedures, each with seeds of its own; a tile laid beside its
             // mirror image would read the mirror as a repeat, so no structure is read there
             ok = ok and j.add("close=0") and j.add(std.fmt.allocPrint(gpa, "seed={d}", .{1000 * q}) catch "");
@@ -703,7 +773,7 @@ fn fitTiles(su: *const Setup, c: Count, why: *Sentence) ?[]const u8 {
                 gj.glyphs = true;
                 var gok = gj.add(su.program) and gj.add("mfit") and gj.add(fit_path) and gj.add(std.fmt.allocPrint(gpa, "{s}g", .{base}) catch "") and gj.add("seeds=auto") and
                     gj.add(std.fmt.allocPrint(gpa, "region={d:.6},{d:.6}", .{ rx, ry }) catch "");
-                if (sq.w > 512) gok = gok and gj.add(std.fmt.allocPrint(gpa, "full={s}", .{full_path}) catch "");
+                if (fsq.w > 512) gok = gok and gj.add(std.fmt.allocPrint(gpa, "full={s}", .{full_path}) catch "");
                 gok = gok and gj.add("close=0") and gj.add(std.fmt.allocPrint(gpa, "seed={d}", .{1000 * q}) catch "");
                 if (!quad) gok = gok and gj.add("struct=none");
                 for (su.options) |o| gok = gok and gj.add(o);
@@ -715,7 +785,7 @@ fn fitTiles(su: *const Setup, c: Count, why: *Sentence) ?[]const u8 {
             }
         }
     }
-    noteWithRecord(fit_messages.tile_progress, .{ nt, cols, rows, @min(su.par, nt) });
+    if (mpx > 0) noteWithRecord(fit_messages.tile_progress_overlap, .{ nt, cols, rows, mpx, @min(su.par, nt) }) else noteWithRecord(fit_messages.tile_progress, .{ nt, cols, rows, @min(su.par, nt) });
     if (runAll(jobs, su.par, su.program)) |bad| {
         why.* = bad;
         return null;
@@ -744,6 +814,7 @@ fn fitTiles(su: *const Setup, c: Count, why: *Sentence) ?[]const u8 {
         }
     }
     ok = ok and jj.add(std.fmt.allocPrint(gpa, "seam={s}", .{su.seam}) catch "") and jj.add(std.fmt.allocPrint(gpa, "band={s}", .{su.band}) catch "");
+    if (mpx > 0) ok = ok and jj.add(std.fmt.allocPrint(gpa, "overlap={d}", .{overlap}) catch "");
     if (!ok) {
         why.* = Sentence.make(fit_messages.tile_options, .{});
         return null;
@@ -883,6 +954,7 @@ pub fn main(init: std.process.Init.Minimal) u8 {
     var count: Count = .{};
     var seam: []const u8 = "smooth";
     var band: []const u8 = "0.03";
+    var overlap: f32 = 0.125;
     var mask: []const u8 = "alpha";
     var amount: []const u8 = "0.5";
     var lo: []const u8 = "0.4";
@@ -892,7 +964,7 @@ pub fn main(init: std.process.Init.Minimal) u8 {
     var glyphs = false;
     var font_index: ?[]const u8 = null;
     var glyph_index: ?[]const u8 = null;
-    const valued = [_][]const u8{ "--fitter", "--full", "--option", "--procedures", "--layers", "--seam", "--band", "--mask", "--amount", "--lo", "--hi", "--jobs", "--glyphs", "--font-index", "--glyph-index" };
+    const valued = [_][]const u8{ "--fitter", "--full", "--option", "--procedures", "--layers", "--seam", "--band", "--mask", "--amount", "--lo", "--hi", "--jobs", "--glyphs", "--font-index", "--glyph-index", "--overlap" };
     while (i < argv.len) : (i += 1) {
         const a = std.mem.sliceTo(argv[i], 0);
         var which: ?usize = null;
@@ -946,7 +1018,12 @@ pub fn main(init: std.process.Init.Minimal) u8 {
                     if (std.mem.eql(u8, v, "fitter")) glyphs = true else if (std.mem.eql(u8, v, "none")) glyphs = false else return refusedWithRecord(fit_messages.glyphs, .{v});
                 },
                 13 => font_index = v,
-                else => glyph_index = v,
+                14 => glyph_index = v,
+                else => {
+                    const o = std.fmt.parseFloat(f32, v) catch return refusedWithRecord(fit_messages.overlap, .{v});
+                    if (!(o >= 0 and o <= 0.5)) return refusedWithRecord(fit_messages.overlap, .{v});
+                    overlap = o;
+                },
             }
         } else if (std.mem.startsWith(u8, a, "--") or nrest == 2) {
             return refusedWithRecord(fit_messages.usage, .{usage});
@@ -985,7 +1062,7 @@ pub fn main(init: std.process.Init.Minimal) u8 {
     _ = signal(15, onSignal);
     _ = signal(2, onSignal);
     const t0 = now();
-    const su: Setup = .{ .program = program, .program_z = program_z, .picture = rest[0], .full = full, .dir = rest[1], .options = options[0..nopt], .seam = seam, .band = band, .par = par, .glyphs = glyphs };
+    const su: Setup = .{ .program = program, .program_z = program_z, .picture = rest[0], .full = full, .dir = rest[1], .options = options[0..nopt], .seam = seam, .band = band, .overlap = overlap, .par = par, .glyphs = glyphs };
     var prefix: []const u8 = std.fmt.allocPrint(gpa, "{s}/fit", .{rest[1]}) catch return refusedWithRecord(fit_messages.memory, .{});
     whole_prefix = prefix;
     if (glyphs) {

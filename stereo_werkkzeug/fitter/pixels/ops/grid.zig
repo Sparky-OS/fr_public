@@ -12,16 +12,23 @@
 //! Where tiles meet, Quad's seams (cut, mix, keep, smooth) with the band in parts of the picture; at a crossing the
 //! two directions multiply. The smooth seam's field of means passes through every tile's centre. The height (alpha)
 //! is always mixed linearly.
+//! Version 2 (row 508, milestone 4) adds the overlap: Daniel's design asks that a tile's procedure come from its own
+//! pixels "and its neighbours for the seams" ("each part can focus on completing the other"). With an overlap o (in
+//! parts of a tile's longer side), each tile's procedure was fitted to the tile and a margin o of its neighbours' own
+//! pixels on every side (the picture repeating), so its canvas shows the tile at its inner part: the tile (col, row)
+//! shows the places (s * (x - col / cols) + o) / (1 + 2 o) of its procedure (tileWindow below; p2p.zig's drawGrid,
+//! the core's render.zig and the page draw through it). Where tiles meet, a band no wider than the overlap mixes two
+//! procedures that were both fitted to those pixels. Version 1 is the same with o = 0, drawn byte for byte as before.
 //! Pure function of the place, no maths library: only + - * /, sqrt and floor.
 const c = @import("common.zig");
 
 pub const name = "Grid";
-pub const version: u32 = 1;
+pub const version: u32 = 2;
 /// the least inputs: a grid of one tile (the inputs are cols * rows, checked when it draws)
 pub const inputs: u8 = 1;
 pub const MAXT = 16;
 pub const params = [_]c.Param{
-    .{ .kind = .int, .label = "version", .offset = 0, .def = 1, .min = 1, .max = 1 },
+    .{ .kind = .int, .label = "version", .offset = 0, .def = 2, .min = 1, .max = 2 },
     .{ .kind = .int, .label = "columns", .offset = 1, .def = 4, .min = 1, .max = 4 },
     .{ .kind = .int, .label = "rows", .offset = 2, .def = 2, .min = 1, .max = 4 },
     .{ .kind = .cycle, .label = "seam", .offset = 3, .def = 3, .min = 0, .max = 3, .choices = "cut|mix|keep|smooth" },
@@ -42,12 +49,32 @@ pub const params = [_]c.Param{
     .{ .kind = .rgba, .label = "mean 14", .offset = 18, .def = 0xff808080, .min = 0, .max = 0xffffffff },
     .{ .kind = .rgba, .label = "mean 15", .offset = 19, .def = 0xff808080, .min = 0, .max = 0xffffffff },
     .{ .kind = .rgba, .label = "mean 16", .offset = 20, .def = 0xff808080, .min = 0, .max = 0xffffffff },
+    .{ .kind = .float, .label = "overlap", .offset = 21, .def = 0.125, .min = 0, .max = 0.5, .step = 0.005 },
 };
 
-/// the words stored: the five and one mean per tile
+/// the words stored: the five and one mean per tile; version 2 adds the overlap
 pub fn wordCount(ver: u32) usize {
-    _ = ver;
-    return params.len;
+    return if (ver <= 1) params.len - 1 else params.len;
+}
+
+/// the overlap a Grid's words hold: 0 for version 1 (a tile's procedure saw its own pixels only)
+pub fn overlapOf(w: []const u32) f32 {
+    if (w.len <= 21 or w[0] < 2) return 0;
+    return c.f32of(w[21]);
+}
+
+/// Where a tile's procedure is drawn: the window (its left, top and side, in parts of the procedure's own canvas)
+/// that shows the tile (col, row) of a picture cut cols by rows, for the window (x, y, side) of the whole picture.
+/// s is scaleOf(cols, rows) (2 for a Quad); o the overlap. With o = 0 this is milestone 2e's s * (x - col / cols).
+pub const TileWin = struct { x: f32, y: f32, s: f32 };
+pub fn tileWindow(x: f32, y: f32, side: f32, col: usize, row: usize, cols: usize, rows: usize, s: f32, o: f32) TileWin {
+    const fc: f32 = @floatFromInt(cols);
+    const fr: f32 = @floatFromInt(rows);
+    const col_f: f32 = @floatFromInt(col);
+    const row_f: f32 = @floatFromInt(row);
+    if (o == 0) return .{ .x = s * (x - col_f / fc), .y = s * (y - row_f / fr), .s = s * side };
+    const k = 1.0 + 2.0 * o;
+    return .{ .x = (s * (x - col_f / fc) + o) / k, .y = (s * (y - row_f / fr) + o) / k, .s = s * side / k };
 }
 
 pub fn margin(w: []const u32) f32 {
@@ -97,7 +124,9 @@ pub fn centres(t: f32, n: usize, wv: *[4]f32) void {
 }
 
 pub fn draw(out: c.Pix, ins: []const c.Pix, w: []const u32) error{Refused}!void {
-    try c.version(name, w, version);
+    const ver = try c.versionUpTo(name, w, version);
+    if (w.len < wordCount(ver)) return c.refuse("Grid version {d} holds {d} words, the graph gives {d}", .{ ver, wordCount(ver), w.len });
+    if (ver >= 2) _ = try c.flt(&params, w, 21);
     const cols: usize = @intCast(try c.int(&params, w, 1));
     const rows: usize = @intCast(try c.int(&params, w, 2));
     const seam = try c.int(&params, w, 3);

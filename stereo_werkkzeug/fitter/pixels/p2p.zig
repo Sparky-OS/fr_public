@@ -6962,7 +6962,9 @@ fn drawQuad(g: *const Graph, side: usize, win: Win, maxoct: u32) ?*anyopaque {
     }
     const subs = alloc.alloc(Graph, 4) catch die("out of memory", .{});
     defer alloc.free(subs);
-    const pxs = 2.0 * win.s / @as(f32, @floatFromInt(side));
+    // row 508 milestone 4: a Quad of version 2 draws each quarter's procedure with its overlap (grid.tileWindow)
+    const ov = modern.quad.overlapOf(rt.w[0..wordsOf(&rt)]);
+    const pxs = modern.grid.tileWindow(win.x, win.y, win.s, 0, 0, 2, 2, 2.0, ov).s / @as(f32, @floatFromInt(side));
     var m: usize = 0;
     for (0..4) |q| {
         subs[q] = quadPart(g, q);
@@ -6988,9 +6990,8 @@ fn drawQuad(g: *const Graph, side: usize, win: Win, maxoct: u32) ?*anyopaque {
         if (p != null) wzb_free(p);
     };
     for (0..4) |q| {
-        const col: f32 = @floatFromInt(q % 2);
-        const row: f32 = @floatFromInt(q / 2);
-        modern.c.cv = .{ .w = cw, .h = cw, .m = m, .wx = 2.0 * win.x - col, .wy = 2.0 * win.y - row, .ws = 2.0 * win.s, .maxoct = maxoct };
+        const tw = modern.grid.tileWindow(win.x, win.y, win.s, q % 2, q / 2, 2, 2, 2.0, ov);
+        modern.c.cv = .{ .w = cw, .h = cw, .m = m, .wx = tw.x, .wy = tw.y, .ws = tw.s, .maxoct = maxoct };
         const bm = draw(&subs[q], 0) orelse {
             say(fit_messages.draw_layer_failed ++ "\n", .{ "Quad", q + 1 });
             return null;
@@ -7053,7 +7054,9 @@ fn drawGrid(g: *const Graph, side: usize, win: Win, maxoct: u32) ?*anyopaque {
     const sc = modern.grid.scaleOf(cols, rows);
     const subs = alloc.alloc(Graph, nt) catch die("out of memory", .{});
     defer alloc.free(subs);
-    const pxs = sc * win.s / @as(f32, @floatFromInt(side));
+    // row 508 milestone 4: a Grid of version 2 draws each tile's procedure with its overlap (grid.tileWindow)
+    const ov = modern.grid.overlapOf(rt.w[0..wordsOf(&rt)]);
+    const pxs = modern.grid.tileWindow(win.x, win.y, win.s, 0, 0, cols, rows, sc, ov).s / @as(f32, @floatFromInt(side));
     var m: usize = 0;
     for (0..nt) |q| {
         subs[q] = quadPart(g, q);
@@ -7072,11 +7075,8 @@ fn drawGrid(g: *const Graph, side: usize, win: Win, maxoct: u32) ?*anyopaque {
         if (p != null) wzb_free(p);
     };
     for (0..nt) |q| {
-        const col: f32 = @floatFromInt(q % cols);
-        const row: f32 = @floatFromInt(q / cols);
-        const fc: f32 = @floatFromInt(cols);
-        const fr: f32 = @floatFromInt(rows);
-        modern.c.cv = .{ .w = cw, .h = cw, .m = m, .wx = sc * (win.x - col / fc), .wy = sc * (win.y - row / fr), .ws = sc * win.s, .maxoct = maxoct };
+        const tw = modern.grid.tileWindow(win.x, win.y, win.s, q % cols, q / cols, cols, rows, sc, ov);
+        modern.c.cv = .{ .w = cw, .h = cw, .m = m, .wx = tw.x, .wy = tw.y, .ws = tw.s, .maxoct = maxoct };
         const bm = draw(&subs[q], 0) orelse {
             say(fit_messages.draw_layer_failed ++ "\n", .{ "Grid", q + 1 });
             return null;
@@ -7179,6 +7179,32 @@ fn meanWord(sub: *const Graph, what: []const u8) u32 {
     return word;
 }
 
+/// Row 508 milestone 4: a tile's mean colour when its procedure was fitted with an overlap o: drawn over the window
+/// that is the tile's own part of its canvas (o / (1 + 2 o) from the top left, a side of 1 / (1 + 2 o)), the mean
+/// taken over the tile's own fx by fy of that window (a rectangular tile is laid beside its mirror image).
+fn meanWordIn(sub: *const Graph, what: []const u8, o: f32, fx: f32, fy: f32) u32 {
+    const side: usize = 256;
+    const rgba = alloc.alloc(u8, side * side * 4) catch die("out of memory", .{});
+    defer alloc.free(rgba);
+    const k = 1.0 + 2.0 * o;
+    const bm = drawCanvas(sub, side, .{ .x = o / k, .y = o / k, .s = 1.0 / k }, 99) orelse die(fit_messages.script_draw_failed, .{what});
+    cropRgba(bm, rgba);
+    const nx: usize = @max(1, @as(usize, @intFromFloat(@floor(fx * @as(f32, @floatFromInt(side)) + 0.5))));
+    const ny: usize = @max(1, @as(usize, @intFromFloat(@floor(fy * @as(f32, @floatFromInt(side)) + 0.5))));
+    var s = [3]f64{ 0, 0, 0 };
+    for (0..ny) |y| {
+        for (0..nx) |x| {
+            inline for (0..3) |ch| s[ch] += @floatFromInt(rgba[4 * (y * side + x) + ch]);
+        }
+    }
+    var word: u32 = 0xff000000;
+    inline for (0..3) |ch| {
+        const v: u32 = @intFromFloat(@floor(s[ch] / @as(f64, @floatFromInt(nx * ny)) + 0.5));
+        word |= @as(u32, @min(v, 255)) << (16 - 8 * ch);
+    }
+    return word;
+}
+
 fn sameNode(a: *const Node, b: *const Node) bool {
     if (a.op != b.op or a.nin != b.nin) return false;
     if (!std.mem.eql(u8, a.in[0..a.nin], b.in[0..b.nin])) return false;
@@ -7215,23 +7241,31 @@ fn appendGraph(g: *Graph, sub: *const Graph, what: []const u8) usize {
 
 /// p2p grid: cols * rows tiles' procedures (row by row from the top left) joined under a Grid, each one's mean
 /// colour measured on its own canvas
-fn gridJoin(out: []const u8, cols: usize, rows: usize, paths: []const [*:0]const u8, seam: u32, band: f32) void {
+fn gridJoin(out: []const u8, cols: usize, rows: usize, paths: []const [*:0]const u8, seam: u32, band: f32, overlap: f32) void {
     const nt = cols * rows;
     if (paths.len != nt) die(fit_messages.grid_tile_count, .{ cols, rows, nt, paths.len });
     var g = alloc.create(Graph) catch die("out of memory", .{});
     g.* = Graph{};
-    var gn = Node{ .op = @intCast(OP_MODERN + modern.K_GRID), .nin = @intCast(nt), .nw = @intCast(modern.grid.params.len) };
-    gn.w[0] = 1;
+    // without an overlap, version 1 as milestone 2e wrote it; with one, version 2 (row 508 milestone 4)
+    const ver: u32 = if (overlap > 0) 2 else 1;
+    const nw = modern.grid.wordCount(ver);
+    var gn = Node{ .op = @intCast(OP_MODERN + modern.K_GRID), .nin = @intCast(nt), .nw = @intCast(nw) };
+    gn.w[0] = ver;
     gn.w[1] = @intCast(cols);
     gn.w[2] = @intCast(rows);
     gn.w[3] = seam;
     gn.w[4] = @bitCast(band);
-    for (5..modern.grid.params.len) |k| gn.w[k] = 0xff808080;
+    for (5..21) |k| gn.w[k] = 0xff808080;
+    if (ver == 2) gn.w[21] = @bitCast(overlap);
+    const short: f32 = @floatFromInt(@min(cols, rows));
     for (0..nt) |q| {
         var sub = parseScript(readFile(paths[q]));
         sub.prune();
         if (isQuad(sub.nodes[sub.root].op) or isGrid(sub.nodes[sub.root].op) or isStack(sub.nodes[sub.root].op)) die(fit_messages.grid_already, .{ paths[q], ops[sub.nodes[sub.root].op].name });
-        gn.w[5 + q] = meanWord(&sub, "grid: a tile's procedure");
+        gn.w[5 + q] = if (ver == 2)
+            meanWordIn(&sub, "grid: a tile's procedure", overlap, short / @as(f32, @floatFromInt(cols)), short / @as(f32, @floatFromInt(rows)))
+        else
+            meanWord(&sub, "grid: a tile's procedure");
         gn.in[q] = @intCast(appendGraph(g, &sub, "grid"));
         say(fit_messages.grid_tile_result ++ "\n", .{ q + 1, q / cols, q % cols, sub.n, sub.bytes(), gn.w[5 + q] & 0xffffff });
     }
@@ -7279,7 +7313,7 @@ fn stackJoin(out: []const u8, paths: []const [*:0]const u8, lay: []const StackLa
 
 /// p2p quad: the four quarters' procedures joined into one graph under a Quad, each input's mean colour measured
 /// on its own canvas (at 256 pixels) for the seam that keeps the contrast
-fn quadJoin(out: []const u8, paths: [4][*:0]const u8, seam: u32, band: f32) void {
+fn quadJoin(out: []const u8, paths: [4][*:0]const u8, seam: u32, band: f32, overlap: f32) void {
     var g = alloc.create(Graph) catch die("out of memory", .{});
     g.* = Graph{};
     var roots: [4]usize = undefined;
@@ -7292,6 +7326,22 @@ fn quadJoin(out: []const u8, paths: [4][*:0]const u8, seam: u32, band: f32) void
         var sub = parseScript(readFile(paths[q]));
         sub.prune();
         if (isQuad(sub.nodes[sub.root].op)) die(fit_messages.quad_already, .{paths[q]});
+        if (overlap > 0) {
+            // row 508 milestone 4: the quarter's mean over its own part of a canvas that holds its neighbours' margin
+            const word = meanWordIn(&sub, "quad: a quarter's procedure", overlap, 1, 1);
+            means[q] = word;
+            const off = g.n;
+            if (off + sub.n + 1 > MAXN) die(fit_messages.quad_ops_limit, .{MAXN - 1});
+            for (sub.nodes[0..sub.n]) |nd0| {
+                var nd = nd0;
+                for (nd.in[0..nd.nin]) |*v| v.* = @intCast(@as(usize, v.*) + off);
+                g.nodes[g.n] = nd;
+                g.n += 1;
+            }
+            roots[q] = off + sub.root;
+            say(fit_messages.quad_part_result ++ "\n", .{ Word{ .english = names[q] }, sub.n, sub.bytes(), word & 0xffffff });
+            continue;
+        }
         const bm = drawCanvas(&sub, side, .{}, 99) orelse die(fit_messages.quad_part_draw, .{ Word{ .english = names[q] }, paths[q] });
         cropRgba(bm, rgba);
         var s = [3]f64{ 0, 0, 0 };
@@ -7315,10 +7365,11 @@ fn quadJoin(out: []const u8, paths: [4][*:0]const u8, seam: u32, band: f32) void
         roots[q] = off + sub.root;
         say(fit_messages.quad_part_result ++ "\n", .{ Word{ .english = names[q] }, sub.n, sub.bytes(), word & 0xffffff });
     }
-    var qn = Node{ .op = @intCast(OP_MODERN + modern.K_QUAD), .nin = 4, .nw = 7 };
-    qn.w[0] = 1;
+    var qn = Node{ .op = @intCast(OP_MODERN + modern.K_QUAD), .nin = 4, .nw = if (overlap > 0) 8 else 7 };
+    qn.w[0] = if (overlap > 0) 2 else 1;
     qn.w[1] = seam;
     qn.w[2] = @bitCast(band);
+    if (overlap > 0) qn.w[7] = @bitCast(overlap);
     for (0..4) |q| {
         qn.w[3 + q] = means[q];
         qn.in[q] = @intCast(roots[q]);
@@ -7483,6 +7534,7 @@ pub fn mainC(argc: c_int, argv: [*]const [*:0]const u8) callconv(.c) c_int {
         // procedures, each fitted to one quarter of the picture as a picture of its own, laid together by a Quad)
         var seam: u32 = 3;
         var band: f32 = 0.03;
+        var overlap: f32 = 0;
         for (7..n) |i| {
             const a = argStr(argv, i);
             if (std.mem.eql(u8, a, "seam=cut")) {
@@ -7495,10 +7547,13 @@ pub fn mainC(argc: c_int, argv: [*]const [*:0]const u8) callconv(.c) c_int {
                 seam = 3;
             } else if (std.mem.startsWith(u8, a, "band=")) {
                 band = std.fmt.parseFloat(f32, a[5..]) catch die(fit_messages.bad_fitter_value, .{a});
-            } else die(fit_messages.fitter_unknown_option, .{ "quad", a, "seam=cut|mix|keep|smooth, band=PARTS-OF-THE-PICTURE" });
+            } else if (std.mem.startsWith(u8, a, "overlap=")) {
+                overlap = std.fmt.parseFloat(f32, a[8..]) catch die(fit_messages.bad_fitter_value, .{a});
+                if (!(overlap >= 0 and overlap <= 0.5)) die(fit_messages.bad_fitter_value, .{a});
+            } else die(fit_messages.fitter_unknown_option, .{ "quad", a, "seam=cut|mix|keep|smooth, band=PARTS-OF-THE-PICTURE, overlap=PARTS-OF-A-TILE" });
         }
         say_refusals = true;
-        quadJoin(argStr(argv, 2), .{ argv[3], argv[4], argv[5], argv[6] }, seam, band);
+        quadJoin(argStr(argv, 2), .{ argv[3], argv[4], argv[5], argv[6] }, seam, band, overlap);
         return 0;
     }
     if (n >= 6 and std.mem.eql(u8, argStr(argv, 1), "grid")) {
@@ -7509,6 +7564,7 @@ pub fn mainC(argc: c_int, argv: [*]const [*:0]const u8) callconv(.c) c_int {
         if (cols < 1 or cols > 4 or rows < 1 or rows > 4) die(fit_messages.grid_size_bounds, .{});
         var seam: u32 = 3;
         var band: f32 = 0.03;
+        var overlap: f32 = 0;
         var paths: [16][*:0]const u8 = undefined;
         var np: usize = 0;
         for (5..n) |i| {
@@ -7523,8 +7579,11 @@ pub fn mainC(argc: c_int, argv: [*]const [*:0]const u8) callconv(.c) c_int {
                 seam = 3;
             } else if (std.mem.startsWith(u8, a, "band=")) {
                 band = std.fmt.parseFloat(f32, a[5..]) catch die(fit_messages.bad_fitter_value, .{a});
+            } else if (std.mem.startsWith(u8, a, "overlap=")) {
+                overlap = std.fmt.parseFloat(f32, a[8..]) catch die(fit_messages.bad_fitter_value, .{a});
+                if (!(overlap >= 0 and overlap <= 0.5)) die(fit_messages.bad_fitter_value, .{a});
             } else if (std.mem.indexOfScalar(u8, a, '=') != null) {
-                die(fit_messages.fitter_unknown_option, .{ "grid", a, "seam=cut|mix|keep|smooth, band=PARTS-OF-THE-PICTURE" });
+                die(fit_messages.fitter_unknown_option, .{ "grid", a, "seam=cut|mix|keep|smooth, band=PARTS-OF-THE-PICTURE, overlap=PARTS-OF-A-TILE" });
             } else {
                 if (np >= 16) die(fit_messages.grid_too_many, .{});
                 paths[np] = argv[i];
@@ -7532,7 +7591,7 @@ pub fn mainC(argc: c_int, argv: [*]const [*:0]const u8) callconv(.c) c_int {
             }
         }
         say_refusals = true;
-        gridJoin(argStr(argv, 2), cols, rows, paths[0..np], seam, band);
+        gridJoin(argStr(argv, 2), cols, rows, paths[0..np], seam, band, overlap);
         return 0;
     }
     if (n >= 5 and std.mem.eql(u8, argStr(argv, 1), "stack")) {

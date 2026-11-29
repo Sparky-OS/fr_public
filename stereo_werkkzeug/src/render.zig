@@ -449,7 +449,9 @@ fn drawWindow(c: *Ctx, top: usize, side: usize, win: Win) Refused!Drawn {
         if (cols < 1 or rows < 1 or cols > 4 or rows > 4 or inputs.len != nt)
             return msg.refuse("operator {d} ({s}): {d} by {d} tiles take {d} procedures, the graph gives {d}", .{ top + 1, className(node.class), cols, rows, nt, inputs.len });
         const sc: f32 = if (quad) 2.0 else modern.ops.grid.scaleOf(cols, rows);
-        const pxs = sc * win.s / fside;
+        // row 508 milestone 4: version 2 draws each tile's procedure with its overlap, through the operator's own rule
+        const ov: f32 = if (quad) modern.ops.quad.overlapOf(node.words) else modern.ops.grid.overlapOf(node.words);
+        const pxs = modern.ops.grid.tileWindow(win.x, win.y, win.s, 0, 0, cols, rows, sc, ov).s / fside;
         var m: usize = 0;
         for (inputs) |x| {
             reachOf(c, x, mark[0 .. x + 1]);
@@ -461,15 +463,8 @@ fn drawWindow(c: *Ctx, top: usize, side: usize, win: Win) Refused!Drawn {
         defer for (parts) |p| if (p != null) swzb_free(p);
         var pins: [modern.most_inputs]modern.Picture = undefined;
         for (inputs, 0..) |x, q| {
-            const col: f32 = @floatFromInt(q % cols);
-            const row: f32 = @floatFromInt(q / cols);
-            if (quad) {
-                modern.ops.c.cv = .{ .w = cw, .h = cw, .m = m, .wx = 2.0 * win.x - col, .wy = 2.0 * win.y - row, .ws = 2.0 * win.s, .maxoct = 99 };
-            } else {
-                const fc: f32 = @floatFromInt(cols);
-                const fr: f32 = @floatFromInt(rows);
-                modern.ops.c.cv = .{ .w = cw, .h = cw, .m = m, .wx = sc * (win.x - col / fc), .wy = sc * (win.y - row / fr), .ws = sc * win.s, .maxoct = 99 };
-            }
+            const tw = modern.ops.grid.tileWindow(win.x, win.y, win.s, q % cols, q / cols, cols, rows, sc, ov);
+            modern.ops.c.cv = .{ .w = cw, .h = cw, .m = m, .wx = tw.x, .wy = tw.y, .ws = tw.s, .maxoct = 99 };
             reachOf(c, x, mark[0 .. x + 1]);
             parts[q] = try runPlain(c, x, mark[0 .. x + 1]);
             pins[q] = .{ .data = swzb_data(parts[q]), .w = @intCast(swzb_width(parts[q])), .h = @intCast(swzb_height(parts[q])) };

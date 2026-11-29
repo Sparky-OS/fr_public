@@ -1,6 +1,7 @@
 //! Fit adapter refusal templates. The core's catalogue reader lists these with the drawing messages.
 
 pub const band = "--band {s}: a part of the picture, 0 to 0.25";
+pub const overlap = "--overlap {s}: the margin of its neighbours' pixels each tile is fitted with, a part of a tile from 0 to 0.5";
 pub const glyphs = "--glyphs {s}: glyph seeds are placed by none (no glyph is looked for) or by fitter (the fitter places them by itself)";
 pub const jobs = "--jobs {s}: 1 to {d} tiles are fitted at a time";
 pub const layer_step = "--layers names kept step {d} of the one-procedure fit, which kept steps 0 to {d}";
@@ -20,6 +21,7 @@ pub const too_many_layers = "too many layers for the fitter's command";
 pub const number_expected = "{s} {s}: a number";
 
 pub const tile_progress = "{d} procedures for this picture ({d} across, {d} down), each fitted to its own tile, {d} at a time";
+pub const tile_progress_overlap = "{d} procedures for this picture ({d} across, {d} down), each fitted to its own tile and {d} pixels of its neighbours' own on every side, {d} at a time";
 pub const glyph_index = "glyph seeds: the glyphs' shapes of {d} fonts are read once and kept in {s}; this takes a few minutes the first time";
 pub const glyph_search = "glyph seeds: the fitter may place glyphs of the {d} fonts of {s} by itself, where one lies over the picture's ink";
 pub const glyph_result = "glyph seeds: {d} of the picture's {d} procedures carry glyph seeds the fitter placed";
@@ -547,6 +549,7 @@ pub const templates = [_][]const u8{
     "U+%04X: its %s form could not be drawn",
     "bold, italics and symbols are werkkzeug4's; werkkzeug3's Text has none and this module does not draw them",
     band,
+    overlap,
     glyphs,
     jobs,
     layer_step,
@@ -565,6 +568,7 @@ pub const templates = [_][]const u8{
     too_many_layers,
     number_expected,
     tile_progress,
+    tile_progress_overlap,
     glyph_index,
     glyph_search,
     glyph_result,

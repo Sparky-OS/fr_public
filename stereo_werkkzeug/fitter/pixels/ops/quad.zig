@@ -17,21 +17,36 @@
 //! whole distance between their centres, not at a line). The weight of a quarter falls from 1, a band away from its border, to
 //! one half on the border along a smoothstep, and its neighbour's rises to match; at a corner the two directions
 //! multiply. The height (alpha) is always mixed linearly.
+//! Version 2 (row 508, milestone 4) adds the overlap, as Grid's version 2 does (its comment says why): each quarter's
+//! procedure was fitted to its quarter and a margin of its neighbours' pixels, and is drawn through grid.tileWindow
+//! with s = 2. Version 1 is the same with no overlap, drawn byte for byte as before.
 //! Pure function of the place, no maths library: only + - * /, sqrt and floor.
 const c = @import("common.zig");
 
 pub const name = "Quad";
-pub const version: u32 = 1;
+pub const version: u32 = 2;
 pub const inputs: u8 = 4;
 pub const params = [_]c.Param{
-    .{ .kind = .int, .label = "version", .offset = 0, .def = 1, .min = 1, .max = 1 },
+    .{ .kind = .int, .label = "version", .offset = 0, .def = 2, .min = 1, .max = 2 },
     .{ .kind = .cycle, .label = "seam", .offset = 1, .def = 3, .min = 0, .max = 3, .choices = "cut|mix|keep|smooth" },
     .{ .kind = .float, .label = "band", .offset = 2, .def = 0.03, .min = 0, .max = 0.25, .step = 0.005 },
     .{ .kind = .rgba, .label = "mean 1", .offset = 3, .def = 0xff808080, .min = 0, .max = 0xffffffff },
     .{ .kind = .rgba, .label = "mean 2", .offset = 4, .def = 0xff808080, .min = 0, .max = 0xffffffff },
     .{ .kind = .rgba, .label = "mean 3", .offset = 5, .def = 0xff808080, .min = 0, .max = 0xffffffff },
     .{ .kind = .rgba, .label = "mean 4", .offset = 6, .def = 0xff808080, .min = 0, .max = 0xffffffff },
+    .{ .kind = .float, .label = "overlap", .offset = 7, .def = 0.125, .min = 0, .max = 0.5, .step = 0.005 },
 };
+
+/// the words stored: version 1 has no overlap
+pub fn wordCount(ver: u32) usize {
+    return if (ver <= 1) params.len - 1 else params.len;
+}
+
+/// the overlap a Quad's words hold: 0 for version 1
+pub fn overlapOf(w: []const u32) f32 {
+    if (w.len <= 7 or w[0] < 2) return 0;
+    return c.f32of(w[7]);
+}
 
 pub fn margin(w: []const u32) f32 {
     _ = w;
@@ -55,7 +70,9 @@ pub fn side(t: f32) usize {
 }
 
 pub fn draw(out: c.Pix, ins: []const c.Pix, w: []const u32) error{Refused}!void {
-    try c.version(name, w, version);
+    const ver = try c.versionUpTo(name, w, version);
+    if (w.len < wordCount(ver)) return c.refuse("Quad version {d} holds {d} words, the graph gives {d}", .{ ver, wordCount(ver), w.len });
+    if (ver >= 2) _ = try c.flt(&params, w, 7);
     const seam = try c.int(&params, w, 1);
     const band = try c.flt(&params, w, 2);
     const mean = [4][3]f32{ c.rgb(w[3]), c.rgb(w[4]), c.rgb(w[5]), c.rgb(w[6]) };
