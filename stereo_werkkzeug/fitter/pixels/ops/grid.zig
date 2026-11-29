@@ -66,7 +66,10 @@ pub fn overlapOf(w: []const u32) f32 {
 /// Where a tile's procedure is drawn: the window (its left, top and side, in parts of the procedure's own canvas)
 /// that shows the tile (col, row) of a picture cut cols by rows, for the window (x, y, side) of the whole picture.
 /// s is scaleOf(cols, rows) (2 for a Quad); o the overlap. With o = 0 this is milestone 2e's s * (x - col / cols).
-pub const TileWin = struct { x: f32, y: f32, s: f32 };
+/// With an overlap the tile is only the inner part of its procedure's canvas, so the period of the procedure's places
+/// (1) is no longer the tile's: wrap is the whole picture's period in the procedure's places (s / (1 + 2 o)), and
+/// cx, cy the tile's centre there, for the canvas to wrap around (common.Canvas wp, wcx, wcy); 0 without an overlap.
+pub const TileWin = struct { x: f32, y: f32, s: f32, wrap: f32 = 0, cx: f32 = 0.5, cy: f32 = 0.5 };
 pub fn tileWindow(x: f32, y: f32, side: f32, col: usize, row: usize, cols: usize, rows: usize, s: f32, o: f32) TileWin {
     const fc: f32 = @floatFromInt(cols);
     const fr: f32 = @floatFromInt(rows);
@@ -74,7 +77,7 @@ pub fn tileWindow(x: f32, y: f32, side: f32, col: usize, row: usize, cols: usize
     const row_f: f32 = @floatFromInt(row);
     if (o == 0) return .{ .x = s * (x - col_f / fc), .y = s * (y - row_f / fr), .s = s * side };
     const k = 1.0 + 2.0 * o;
-    return .{ .x = (s * (x - col_f / fc) + o) / k, .y = (s * (y - row_f / fr) + o) / k, .s = s * side / k };
+    return .{ .x = (s * (x - col_f / fc) + o) / k, .y = (s * (y - row_f / fr) + o) / k, .s = s * side / k, .wrap = s / k, .cx = (s * 0.5 / fc + o) / k, .cy = (s * 0.5 / fr + o) / k };
 }
 
 pub fn margin(w: []const u32) f32 {

@@ -605,6 +605,12 @@ pub fn draw(g: *const Graph, size: u32) ?*anyopaque {
             h = mix(h, @as(u32, @bitCast(cv.wy)));
             h = mix(h, @as(u32, @bitCast(cv.ws)));
             h = mix(h, cv.maxoct);
+            // a tile's procedure drawn with an overlap wraps its places (row 508 milestone 4)
+            if (cv.wp > 0) {
+                h = mix(h, @as(u32, @bitCast(cv.wp)));
+                h = mix(h, @as(u32, @bitCast(cv.wcx)));
+                h = mix(h, @as(u32, @bitCast(cv.wcy)));
+            }
         }
         for (0..nk) |p| h = mix(h, w[p]);
         if (nd.op == OP_TEXT) {
@@ -6991,7 +6997,7 @@ fn drawQuad(g: *const Graph, side: usize, win: Win, maxoct: u32) ?*anyopaque {
     };
     for (0..4) |q| {
         const tw = modern.grid.tileWindow(win.x, win.y, win.s, q % 2, q / 2, 2, 2, 2.0, ov);
-        modern.c.cv = .{ .w = cw, .h = cw, .m = m, .wx = tw.x, .wy = tw.y, .ws = tw.s, .maxoct = maxoct };
+        modern.c.cv = .{ .w = cw, .h = cw, .m = m, .wx = tw.x, .wy = tw.y, .ws = tw.s, .maxoct = maxoct, .wp = tw.wrap, .wcx = tw.cx, .wcy = tw.cy };
         const bm = draw(&subs[q], 0) orelse {
             say(fit_messages.draw_layer_failed ++ "\n", .{ "Quad", q + 1 });
             return null;
@@ -7076,7 +7082,7 @@ fn drawGrid(g: *const Graph, side: usize, win: Win, maxoct: u32) ?*anyopaque {
     };
     for (0..nt) |q| {
         const tw = modern.grid.tileWindow(win.x, win.y, win.s, q % cols, q / cols, cols, rows, sc, ov);
-        modern.c.cv = .{ .w = cw, .h = cw, .m = m, .wx = tw.x, .wy = tw.y, .ws = tw.s, .maxoct = maxoct };
+        modern.c.cv = .{ .w = cw, .h = cw, .m = m, .wx = tw.x, .wy = tw.y, .ws = tw.s, .maxoct = maxoct, .wp = tw.wrap, .wcx = tw.cx, .wcy = tw.cy };
         const bm = draw(&subs[q], 0) orelse {
             say(fit_messages.draw_layer_failed ++ "\n", .{ "Grid", q + 1 });
             return null;

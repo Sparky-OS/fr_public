@@ -464,7 +464,7 @@ fn drawWindow(c: *Ctx, top: usize, side: usize, win: Win) Refused!Drawn {
         var pins: [modern.most_inputs]modern.Picture = undefined;
         for (inputs, 0..) |x, q| {
             const tw = modern.ops.grid.tileWindow(win.x, win.y, win.s, q % cols, q / cols, cols, rows, sc, ov);
-            modern.ops.c.cv = .{ .w = cw, .h = cw, .m = m, .wx = tw.x, .wy = tw.y, .ws = tw.s, .maxoct = 99 };
+            modern.ops.c.cv = .{ .w = cw, .h = cw, .m = m, .wx = tw.x, .wy = tw.y, .ws = tw.s, .maxoct = 99, .wp = tw.wrap, .wcx = tw.cx, .wcy = tw.cy };
             reachOf(c, x, mark[0 .. x + 1]);
             parts[q] = try runPlain(c, x, mark[0 .. x + 1]);
             pins[q] = .{ .data = swzb_data(parts[q]), .w = @intCast(swzb_width(parts[q])), .h = @intCast(swzb_height(parts[q])) };

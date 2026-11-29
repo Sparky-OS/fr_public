@@ -24,6 +24,12 @@ pub const Canvas = struct {
     ws: f32 = 1,
     /// the most octaves any noise draws (the level of detail a coarser rung asks for); 99: all
     maxoct: u32 = 99,
+    /// Row 508 milestone 4: a tile's procedure drawn with an overlap (Quad and Grid version 2) repeats with the
+    /// whole picture's period wp (in its own places) around its own tile's centre (wcx, wcy), so a neighbour across
+    /// the picture's edge is drawn at its own margin, as it was fitted; 0: the places as the window gives them
+    wp: f32 = 0,
+    wcx: f32 = 0.5,
+    wcy: f32 = 0.5,
 
     pub fn inner(c: *const Canvas) f32 {
         return @floatFromInt(c.w - 2 * c.m);
@@ -33,14 +39,21 @@ pub const Canvas = struct {
         return c.ws / c.inner();
     }
     pub fn u(c: *const Canvas, i: usize) f32 {
-        return c.wx + (@as(f32, @floatFromInt(i)) - @as(f32, @floatFromInt(c.m)) + 0.5) * c.px();
+        const p = c.wx + (@as(f32, @floatFromInt(i)) - @as(f32, @floatFromInt(c.m)) + 0.5) * c.px();
+        return if (c.wp > 0) wrapPlace(p, c.wcx, c.wp) else p;
     }
     pub fn v(c: *const Canvas, j: usize) f32 {
-        return c.wy + (@as(f32, @floatFromInt(j)) - @as(f32, @floatFromInt(c.m)) + 0.5) * c.px();
+        const p = c.wy + (@as(f32, @floatFromInt(j)) - @as(f32, @floatFromInt(c.m)) + 0.5) * c.px();
+        return if (c.wp > 0) wrapPlace(p, c.wcy, c.wp) else p;
     }
 };
 
 pub var cv: Canvas = .{};
+
+/// p moved by whole periods w to lie within half a period of the centre
+pub fn wrapPlace(p: f32, centre: f32, w: f32) f32 {
+    return p - w * @floor((p - centre) / w + 0.5);
+}
 
 pub const Pix = struct {
     d: [*]u16,
