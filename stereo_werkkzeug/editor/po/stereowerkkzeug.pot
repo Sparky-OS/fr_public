@@ -5023,6 +5023,9 @@ msgstr ""
 msgid "--band %1: a part of the picture, 0 to 0.25"
 msgstr ""
 
+msgid "--overlap %1: the margin of its neighbours' pixels each tile is fitted with, a part of a tile from 0 to 0.5"
+msgstr ""
+
 msgid "--glyphs %1: glyph seeds are placed by none (no glyph is looked for) or by fitter (the fitter places them by itself)"
 msgstr ""
 
@@ -5075,6 +5078,9 @@ msgid "%1 %2: a number"
 msgstr ""
 
 msgid "%1 procedures for this picture (%2 across, %3 down), each fitted to its own tile, %4 at a time"
+msgstr ""
+
+msgid "%1 procedures for this picture (%2 across, %3 down), each fitted to its own tile and %4 pixels of its neighbours' own on every side, %5 at a time"
 msgstr ""
 
 msgid "glyph seeds: the glyphs' shapes of %1 fonts are read once and kept in %2; this takes a few minutes the first time"

@@ -5823,6 +5823,9 @@ msgstr ""
 msgid "--band %1: a part of the picture, 0 to 0.25"
 msgstr "--band %1: fracción de la imagen, de 0 a 0,25"
 
+msgid "--overlap %1: the margin of its neighbours' pixels each tile is fitted with, a part of a tile from 0 to 0.5"
+msgstr "--overlap %1: margen de píxeles de los vecinos con el que se ajusta cada mosaico, fracción de un mosaico de 0 a 0,5"
+
 msgid "--glyphs %1: glyph seeds are placed by none (no glyph is looked for) or by fitter (the fitter places them by itself)"
 msgstr "--glyphs %1: elija none (sin buscar glifos) o fitter (colocación automática de glifos)"
 
@@ -5876,6 +5879,9 @@ msgstr "%1 %2: indique un número"
 
 msgid "%1 procedures for this picture (%2 across, %3 down), each fitted to its own tile, %4 at a time"
 msgstr "La imagen tendrá %1 procedimientos (%2 en horizontal y %3 en vertical). Cada uno se ajusta a su mosaico, de %4 en %4"
+
+msgid "%1 procedures for this picture (%2 across, %3 down), each fitted to its own tile and %4 pixels of its neighbours' own on every side, %5 at a time"
+msgstr "La imagen tendrá %1 procedimientos (%2 en horizontal y %3 en vertical). Cada uno se ajusta a su mosaico y a %4 píxeles de los vecinos en cada lado, de %5 en %5"
 
 msgid "glyph seeds: the glyphs' shapes of %1 fonts are read once and kept in %2; this takes a few minutes the first time"
 msgstr "Semillas de glifos: las formas de los glifos de %1 fuentes se leen una vez y se guardan en %2. La primera lectura tarda unos minutos"

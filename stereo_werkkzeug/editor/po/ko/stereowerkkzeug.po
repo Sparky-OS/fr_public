@@ -5606,6 +5606,9 @@ msgstr ""
 msgid "--band %1: a part of the picture, 0 to 0.25"
 msgstr "--band %1: 그림의 비율을 0에서 0.25 사이로 지정하세요"
 
+msgid "--overlap %1: the margin of its neighbours' pixels each tile is fitted with, a part of a tile from 0 to 0.5"
+msgstr "--overlap %1: 각 타일을 맞출 때 포함할 이웃 타일 픽셀의 여백을 타일에 대한 비율 0에서 0.5 사이로 지정하세요"
+
 msgid "--glyphs %1: glyph seeds are placed by none (no glyph is looked for) or by fitter (the fitter places them by itself)"
 msgstr "--glyphs %1: none(글리프를 찾지 않음) 또는 fitter(글리프 자동 배치)를 지정하세요"
 
@@ -5659,6 +5662,9 @@ msgstr "%1 %2: 숫자를 지정하세요"
 
 msgid "%1 procedures for this picture (%2 across, %3 down), each fitted to its own tile, %4 at a time"
 msgstr "그림에 절차 %1개(가로 %2, 세로 %3)를 만듭니다. 각 타일을 개별적으로 한 번에 %4개씩 맞춥니다"
+
+msgid "%1 procedures for this picture (%2 across, %3 down), each fitted to its own tile and %4 pixels of its neighbours' own on every side, %5 at a time"
+msgstr "그림에 절차 %1개(가로 %2, 세로 %3)를 만듭니다. 각 타일과 사방의 이웃 타일 %4픽셀에 맞춰 한 번에 %5개씩 맞춥니다"
 
 msgid "glyph seeds: the glyphs' shapes of %1 fonts are read once and kept in %2; this takes a few minutes the first time"
 msgstr "글리프 시드: 글꼴 %1개의 글리프 모양을 한 번 읽어 %2에 저장합니다. 처음에는 몇 분 정도 걸립니다"

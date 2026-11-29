@@ -5346,6 +5346,9 @@ msgstr ""
 msgid "--band %1: a part of the picture, 0 to 0.25"
 msgstr "--band %1：请输入图像比例，范围为 0 到 0.25"
 
+msgid "--overlap %1: the margin of its neighbours' pixels each tile is fitted with, a part of a tile from 0 to 0.5"
+msgstr "--overlap %1：请输入每个图块拟合时包含的相邻图块像素边距，以图块比例表示，范围为 0 到 0.5"
+
 msgid "--glyphs %1: glyph seeds are placed by none (no glyph is looked for) or by fitter (the fitter places them by itself)"
 msgstr "--glyphs %1：请选择 none（不查找字形）或 fitter（自动放置字形）"
 
@@ -5399,6 +5402,9 @@ msgstr "%1 %2：请输入数字"
 
 msgid "%1 procedures for this picture (%2 across, %3 down), each fitted to its own tile, %4 at a time"
 msgstr "为图像生成 %1 个过程（横向 %2 个，纵向 %3 个）。每个过程拟合自己的图块，每次处理 %4 个"
+
+msgid "%1 procedures for this picture (%2 across, %3 down), each fitted to its own tile and %4 pixels of its neighbours' own on every side, %5 at a time"
+msgstr "为图像生成 %1 个过程（横向 %2 个，纵向 %3 个）。每个过程拟合自己的图块及四周相邻图块的 %4 个像素，每次处理 %5 个"
 
 msgid "glyph seeds: the glyphs' shapes of %1 fonts are read once and kept in %2; this takes a few minutes the first time"
 msgstr "字形种子：从 %1 种字体中读取一次字形形状，并保存在 %2 中。首次读取需要几分钟"

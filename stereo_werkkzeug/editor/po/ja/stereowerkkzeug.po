@@ -5751,6 +5751,9 @@ msgstr ""
 msgid "--band %1: a part of the picture, 0 to 0.25"
 msgstr "--band %1: 画像に対する割合を 0〜0.25 で指定してください"
 
+msgid "--overlap %1: the margin of its neighbours' pixels each tile is fitted with, a part of a tile from 0 to 0.5"
+msgstr "--overlap %1: 各タイルの調整に含める隣のタイルのピクセルの余白を、タイルに対する割合 0〜0.5 で指定してください"
+
 msgid "--glyphs %1: glyph seeds are placed by none (no glyph is looked for) or by fitter (the fitter places them by itself)"
 msgstr "--glyphs %1: none（グリフを探さない）または fitter（グリフを自動配置）を指定してください"
 
@@ -5804,6 +5807,9 @@ msgstr "%1 %2: 数値を指定してください"
 
 msgid "%1 procedures for this picture (%2 across, %3 down), each fitted to its own tile, %4 at a time"
 msgstr "画像に %1 個のプロシージャ（横 %2、縦 %3）を作成します。各タイルを個別に、一度に %4 個ずつ調整します"
+
+msgid "%1 procedures for this picture (%2 across, %3 down), each fitted to its own tile and %4 pixels of its neighbours' own on every side, %5 at a time"
+msgstr "画像に %1 個のプロシージャ（横 %2、縦 %3）を作成します。各タイルと四方の隣のタイルの %4 ピクセルに合わせて、一度に %5 個ずつ調整します"
 
 msgid "glyph seeds: the glyphs' shapes of %1 fonts are read once and kept in %2; this takes a few minutes the first time"
 msgstr "グリフのシード: %1 個のフォントからグリフ形状を一度読み取り、%2 に保存します。初回は数分かかります"

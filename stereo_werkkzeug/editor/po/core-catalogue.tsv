@@ -86,6 +86,7 @@
 365742743	+ chipped edges, each piece's grain and stain (Tiles version 2, Ramp read again)
 368144994	the document names %1 fonts; there is no font %2
 374139742	  furrow width %1: %2 of the picture in dark lines, runs %3 pixels long (the picture's %4, %5)
+384597454	%1 procedures for this picture (%2 across, %3 down), each fitted to its own tile and %4 pixels of its neighbours' own on every side, %5 at a time
 391918861	framed tiles: not chosen (none agrees 0.01 better than the inserts layout)
 395076610	seeds: every seed word moved by %1 (seed=%2)
 404705326	the fitter program %1 is not there or cannot be run. It is built by fitter/pixels/build.sh and installed as swz-p2p beside swz-fit; SWZ_FITTER names another place.
@@ -581,6 +582,7 @@
 2453804997	operator %1 of %2 (%3): %4
 2458890041	refused: Grid: %1
 2471123394	the place at column %1, row %2, %3 wide, is taken: %4 stands at column %5, %6 wide
+2474446740	--overlap %1: the margin of its neighbours' pixels each tile is fitted with, a part of a tile from 0 to 0.5
 2475267218	the file is not a whole PNG: a part of it is missing, damaged or out of place
 2480960358	takes %1 input(s), the graph gives %2
 2484099123	%1: the procedures hold more than %2 operators
