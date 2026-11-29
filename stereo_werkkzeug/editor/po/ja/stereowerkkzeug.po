@@ -6750,3 +6750,504 @@ msgstr "  跡の光: 目地を等倍で測定した構造には適用しませ�
 
 msgid "close up: the faces' Ramp does not follow the structure"
 msgstr "拡大測定: 表面の Ramp が構造の後にありません"
+
+msgid "bad shard"
+msgstr "索引の分割番号が無効です"
+
+msgid "bad shard count"
+msgstr "索引の分割数が無効です"
+
+msgid "bad %1"
+msgstr "無効な値: %1"
+
+msgid "region=RX,RY"
+msgstr "region=RX,RY"
+
+msgid "region=RX,RY: two shares of the side, above 0 and at most 1"
+msgstr "region=RX,RY: 辺に対する 2 つの割合は 0 より大きく 1 以下"
+
+msgid "seedlike=L: how well a glyph must lie over the ink for the fitter to take it, 0.5 to 1"
+msgstr "seedlike=L: フィッターが採用するグリフと描線の重なり具合、0.5～1"
+
+msgid "struct=WHOLE.script,COLS,ROWS,COL,ROW"
+msgstr "struct=WHOLE.script,COLS,ROWS,COL,ROW"
+
+msgid "%1: %2 is not known (%3)"
+msgstr "%1: 不明なオプション %2（%3）"
+
+msgid "grid: %1 is a whole number"
+msgstr "grid: %1 は整数で指定してください"
+
+msgid "grid: 1 to 4 columns and rows"
+msgstr "grid: 列と行はそれぞれ 1～4"
+
+msgid "grid: more than 16 procedures"
+msgstr "grid: 手順が 16 個を超えています"
+
+msgid "stack: mask=%1 is not known (alpha, height, dark, light)"
+msgstr "stack: 不明なマスク mask=%1（alpha、height、dark、light）"
+
+msgid "stack: more than four procedures"
+msgstr "stack: 手順が 4 個を超えています"
+
+msgid "stack: the bottom procedure is laid on nothing; give a layer's mask and amount before the layer's own script"
+msgstr "stack: 最下段の手順は土台です。レイヤーのマスクと適用量は、そのレイヤーのスクリプトの前に指定してください。"
+
+msgid "glyph index: %1 glyphs of %2 fonts"
+msgstr "グリフインデックス: %2 フォントの %1 グリフ"
+
+msgid "WZ_GLYPHINDEX is set and WZ_FONTINDEX is not: the glyph index's fonts are named by the font index"
+msgstr "WZ_GLYPHINDEX が設定されていますが WZ_FONTINDEX がありません。WZ_FONTINDEX でグリフインデックスのフォントを指定してください。"
+
+msgid "the glyph index %1 is not a whole number of entries"
+msgstr "グリフインデックス %1 に不完全な項目があります"
+
+msgid "the glyph index names font %1 and the font index has %2"
+msgstr "グリフインデックスはフォント %1 を指しますが、フォントインデックスには %2 個しかありません"
+
+msgid "the glyph index is not sorted by font"
+msgstr "グリフインデックスがフォント順に並んでいません"
+
+msgid "glyph seeds were asked for and there is no glyph index: WZ_GLYPHINDEX and WZ_FONTINDEX name it and the font index it was made from (p2p glyphindex)"
+msgstr "グリフシードが指定されていますがグリフインデックスがありません。WZ_GLYPHINDEX に p2p glyphindex の出力、WZ_FONTINDEX にその元のフォントインデックスを指定してください。"
+
+msgid "seed record line too long"
+msgstr "シードレコードの行が長すぎます"
+
+msgid "glyph seeds: the two shades cover %1 and %2 of the picture; the larger one is read as the ink too"
+msgstr "グリフシード: 2 つの濃淡が画像の %1 と %2 を占めます。面積が大きい方も描線として測定します。"
+
+msgid "glyph seeds: read piece by piece, the picture's ink lies over its glyphs by %1; as the mean cell of a repeat by %2: the pieces are kept"
+msgstr "グリフシード: 部分ごとの描線の重なり %1、繰り返しの平均セルでの重なり %2。部分ごとの結果を保持します。"
+
+msgid "glyph seeds: the repeat's one glyph is kept (%1; read piece by piece: %2)"
+msgstr "グリフシード: 繰り返しのグリフ 1 個を保持（%1、部分ごとに読むと %2）。"
+
+msgid "glyph seeds: over the picture's %1 cells themselves the glyph lies by %2 on average (over their mean cell by %3)"
+msgstr "グリフシード: 実際の %1 セルでグリフの重なりの平均は %2（平均セルでは %3）。"
+
+msgid "glyph seeds: one glyph over all the ink is kept (%1); the pieces read on their own lie over their glyphs by %2 of the ink"
+msgstr "グリフシード: 描線全体を覆うグリフ 1 個を保持（%1）。部分を個別に読むとグリフは描線の %2 を覆います。"
+
+msgid "no glyph seed: no glyph of the index lies over the ink by %1 and better than a box or a disc by 0.05"
+msgstr "グリフシードなし: 描線に %1 重なり、かつ長方形や円盤を 0.05 上回るグリフがインデックスにありません。"
+
+msgid "no glyph seed: the picture is no figure on a ground (separation %1; the fitter looks for glyphs by itself from %2; or no ink)"
+msgstr "グリフシードなし: 背景上の図形がありません（分離度 %1、自動検索のしきい値 %2、または描線なし）。"
+
+msgid "glyph seeds: the picture repeats %1 by %2%3; its mean cell is %4 by %5 pixels; two shades by Otsu: separation %6; the ink is the %7, %8 of the cell"
+msgstr "グリフシード: 画像の繰り返し %1 × %2%3、平均セルは %4 × %5 ピクセル。Otsu 法で 2 つの濃淡の分離度 %6。描線は %7 で、セルの %8。"
+
+msgid "glyph seeds: the picture does not repeat; its own %1 by %2 pixels are read; two shades by Otsu: separation %3; the ink is the %4, %5 of them"
+msgstr "グリフシード: 繰り返しがないため画像の %1 × %2 ピクセルを直接測定。Otsu 法で 2 つの濃淡の分離度 %3。描線は %4 で、画素の %5。"
+
+msgid "glyph seeds: %1 piece(s) have a glyph; they hold %2 of the ink%3"
+msgstr "グリフシード: %1 個の部分にグリフがあり、描線の %2 を覆います%3"
+
+msgid "  all the ink: it reaches the tile's edge, so it is no whole glyph; its pieces are read on their own"
+msgstr "  描線全体: タイルの端まで届くため、完全なグリフではありません。部分ごとに測定します。"
+
+msgid "  all the ink: %1 by %2 pixels, too small to tell glyphs apart (the fitter reads pieces from %3 pixels on their longer side)"
+msgstr "  描線全体: %1 × %2 ピクセルではグリフを区別できません（長辺が %3 ピクセル以上の部分を測定）。"
+
+msgid "  %1: no outline glyph of the index has its proportions"
+msgstr "  %1: インデックスにこの縦横比のアウトライングリフがありません"
+
+msgid "  %1: U+%2 of %3 lies over it by %4 (a box or a disc %5; cell for cell %6 and %7), turned by %8 degrees%9; %10 bytes"
+msgstr "  %1: %3 の U+%2 の重なり %4（長方形や円盤は %5、セルごとでは %6 と %7）。回転 %8°%9。%10 バイト。"
+
+msgid "  %1: no glyph (the best lies over it by %2, a box or a disc by %3; cell for cell %4 and %5; the fitter takes a glyph by itself from %6, turned from %7, and only one that draws the piece better than a box or a disc)"
+msgstr "  %1: グリフなし（最良の重なり %2、長方形や円盤 %3、セルごとでは %4 と %5）。しきい値 %6、回転時 %7、かつ長方形や円盤より一致する必要があります。"
+
+msgid "all the ink"
+msgstr "描線全体"
+
+msgid "piece %1 (%2 by %3 pixels)"
+msgstr "部分 %1（%2 × %3 ピクセル）"
+
+msgid " in a bond"
+msgstr "（れんが積み）"
+
+msgid "lighter shade"
+msgstr "明るい方の濃淡"
+
+msgid "darker shade"
+msgstr "暗い方の濃淡"
+
+msgid " (one glyph over all the ink lay less well)"
+msgstr "（全体を 1 個のグリフで覆う場合の一致度は低い）"
+
+msgid ", a drawing"
+msgstr "、図形"
+
+msgid "  a repeat seen in the means is refused: its cell predicts %1 % of the other repeats"
+msgstr "  平均から検出した繰り返しは不採用。セルは他の繰り返しの %1% を予測します。"
+
+msgid "Perlin does not draw"
+msgstr "Perlin を描画できません"
+
+msgid "character U+%1 cannot be written as UTF-8"
+msgstr "文字 U+%1 は UTF-8 で書き出せません"
+
+msgid "more than %1 different strings"
+msgstr "異なる文字列が %1 個を超えています"
+
+msgid "more than %1 operators"
+msgstr "オペレーターが %1 個を超えています"
+
+msgid "no out line"
+msgstr "out 行がありません"
+
+msgid "out line without a name"
+msgstr "out 行に名前がありません"
+
+msgid "script too long"
+msgstr "スクリプトが長すぎます"
+
+msgid "the picture must be square, a power of two, at least %1 pixels"
+msgstr "一辺が 2 の累乗かつ %1 ピクセル以上の正方形画像が必要です"
+
+msgid "the seed file holds a number that is none"
+msgstr "シードファイルに無効な数値があります"
+
+msgid "the seed file holds more than %1 seeds"
+msgstr "シードファイルに %1 個を超えるシードがあります"
+
+msgid "the seed file is cut short"
+msgstr "シードファイルが途中で切れています"
+
+msgid "the seed file says seed 1 and names no font"
+msgstr "ファイルに seed 1 がありますが、フォントの指定がありません"
+
+msgid "the seed's character is not a number"
+msgstr "シードの文字が数値ではありません"
+
+msgid "the seed's colour is not a number"
+msgstr "シードの色が数値ではありません"
+
+msgid "%1 does not draw"
+msgstr "%1 を描画できません"
+
+msgid "%1: a string longer than %2 bytes"
+msgstr "%1: 文字列が %2 バイトを超えています"
+
+msgid "%1: bad string %2"
+msgstr "%1: 無効な文字列 %2"
+
+msgid "%1: bad word %2"
+msgstr "%1: 無効な語 %2"
+
+msgid "%1: input %2 is not defined above it"
+msgstr "%1: 入力 %2 が前の行で定義されていません"
+
+msgid "%1: more than %2 inputs"
+msgstr "%1: 入力が %2 個を超えています"
+
+msgid "%1: no inputs"
+msgstr "%1: 入力がありません"
+
+msgid "%1: no operator"
+msgstr "%1: オペレーターがありません"
+
+msgid "%1: operator %2 is not known"
+msgstr "%1: 不明なオペレーター %2"
+
+msgid "grid: %1 by %2 tiles take %3 procedures, %4 given"
+msgstr "grid: %1 × %2 枚のタイルに手順が %3 個必要ですが、%4 個指定されました"
+
+msgid "grid: %1 by %2, %3 operators, %4 bytes (seam %5, band %6)"
+msgstr "grid: %1 × %2、オペレーター %3 個、%4 バイト（継ぎ目 %5、帯幅 %6）"
+
+msgid "grid: %1 is already a %2"
+msgstr "grid: %1 はすでに %2 です"
+
+msgid "layer 1 (bottom): %1, %2 operators, %3 bytes"
+msgstr "レイヤー 1（最下段）: %1、オペレーター %2 個、%3 バイト"
+
+msgid "layer %1: %2, %3 operators, %4 bytes; laid by %5, amount %6, from %7 to %8"
+msgstr "レイヤー %1: %2、オペレーター %3 個、%4 バイト。マスク %5、適用量 %6、%7 から %8。"
+
+msgid "quad: the four procedures hold more than %1 operators"
+msgstr "quad: 4 つの手順のオペレーターが %1 個を超えています"
+
+msgid "quad: the %1 procedure (%2) does not draw"
+msgstr "quad: %1 の手順（%2）を描画できません"
+
+msgid "quad: %1 operators, %2 bytes (seam %3, band %4)"
+msgstr "quad: オペレーター %1 個、%2 バイト（継ぎ目 %3、帯幅 %4）"
+
+msgid "quad: %1 is already a Quad"
+msgstr "quad: %1 はすでに Quad です"
+
+msgid "stack: two to four procedures, %1 given"
+msgstr "stack: 手順が 2～4 個必要ですが %1 個指定されました"
+
+msgid "stack: %1 layers, %2 operators, %3 bytes"
+msgstr "stack: レイヤー %1 個、オペレーター %2 個、%3 バイト"
+
+msgid "stack: %1 is already a Stack"
+msgstr "stack: %1 はすでに Stack です"
+
+msgid "tile %1 (row %2, column %3): %4 operators, %5 bytes, mean colour %6"
+msgstr "タイル %1（%2 行、%3 列）: オペレーター %4 個、%5 バイト、平均色 %6"
+
+msgid "%1: the procedures hold more than %2 operators"
+msgstr "%1: 手順のオペレーターが %2 個を超えています"
+
+msgid "%1: %2 operators, %3 bytes, mean colour %4"
+msgstr "%1: オペレーター %2 個、%3 バイト、平均色 %4"
+
+msgid "cut"
+msgstr "切り替え"
+
+msgid "mix"
+msgstr "混合"
+
+msgid "keep"
+msgstr "保持"
+
+msgid "smooth"
+msgstr "平滑化"
+
+msgid "top left"
+msgstr "左上"
+
+msgid "top right"
+msgstr "右上"
+
+msgid "bottom left"
+msgstr "左下"
+
+msgid "bottom right"
+msgstr "右下"
+
+msgid "refused: a Grid of %1 by %2 tiles takes %3 procedures, the graph gives %4"
+msgstr "拒否: %1 × %2 枚の Grid には手順が %3 個必要ですが、グラフには %4 個あります"
+
+msgid "refused: a Grid's inputs hold a %1 (one Grid per procedure, its last operator; a Stack may lay Grids)"
+msgstr "拒否: Grid の入力に %1 があります。各手順の末尾に Grid を 1 個だけ置けます。Stack で Grid の結果を重ねられます。"
+
+msgid "refused: a Quad takes four procedures, the graph gives %1"
+msgstr "拒否: Quad には手順が 4 個必要ですが、グラフには %1 個あります"
+
+msgid "refused: a Quad's inputs hold a %1 (one Quad per procedure, its last operator; a Stack may lay Quads)"
+msgstr "拒否: Quad の入力に %1 があります。各手順の末尾に Quad を 1 個だけ置けます。Stack で Quad の結果を重ねられます。"
+
+msgid "refused: a Stack lays two to four procedures, the graph gives %1"
+msgstr "拒否: Stack は手順を 2～4 個重ねますが、グラフには %1 個あります"
+
+msgid "refused: a Stack's procedure %1 holds another Stack (one Stack per procedure, its last operator)"
+msgstr "拒否: Stack の手順 %1 に別の Stack があります。各手順の末尾に Stack を 1 個だけ置けます。"
+
+msgid "refused: a Stack's procedure %1 is another Stack"
+msgstr "拒否: Stack の手順 %1 が別の Stack です"
+
+msgid "refused: a %1 is the procedure's last operator (it draws whole procedures, each on its own canvas)"
+msgstr "拒否: %1 は手順の最後に置きます。手順全体をそれぞれのキャンバスに描画します。"
+
+msgid "refused: the %1's procedure %2 does not draw"
+msgstr "拒否: %1 の手順 %2 を描画できません"
+
+msgid "FreeType did not start"
+msgstr "FreeType を起動できませんでした"
+
+msgid "glyphindex: %1 glyphs with ink (%2 from colour fonts), %3 fonts not opened"
+msgstr "グリフインデックス: 描線のあるグリフ %1 個（うちカラーフォントから %2 個）、開けなかったフォント %3 個"
+
+msgid "refused: v%1 %2: %3"
+msgstr "拒否：v%1 %2：%3"
+
+msgid "refused: Quad: %1"
+msgstr "Quad の拒否：%1"
+
+msgid "refused: Grid: %1"
+msgstr "Grid の拒否：%1"
+
+msgid "refused: Stack: %1"
+msgstr "Stack の拒否：%1"
+
+msgid "the renderer refused without a diagnostic record; inspect swz-p2p's error output"
+msgstr "レンダラーは診断なしで処理を拒否しました。swz-p2p のエラー出力を確認してください。"
+
+msgid "stack: %1 is not known (mask=alpha|height|dark|light, amount=A, lo=L, hi=H before a layer's script)"
+msgstr "stack：不明なオプション %1。レイヤーのスクリプトの前に mask=alpha|height|dark|light、amount=A、lo=L、hi=H を指定してください。"
+
+msgid "%1: input %2 is %3x%4, the canvas %5x%6"
+msgstr "%1：入力 %2 は %3 × %4、キャンバスは %5 × %6 です"
+
+msgid "%1 takes %2 input(s), the graph gives %3"
+msgstr "%1 には入力が %2 個必要ですが、グラフには %3 個あります"
+
+msgid "%1 has no version word (the first word must say the version)"
+msgstr "%1 のバージョン番号がありません。最初のワードにバージョンを指定してください。"
+
+msgid "%1: no memory for a %2x%3 picture"
+msgstr "%1：%2 × %3 の画像に必要なメモリが不足しています"
+
+msgid "%1 %2 is outside %3..%4"
+msgstr "%1：%2 は %3 から %4 の範囲外です"
+
+msgid "%1 version %2 is not known (this module draws version %3)"
+msgstr "%1 のバージョン %2 は未対応です。バージョン %3 を使用してください。"
+
+msgid "%1 version %2 is not known (this module draws versions 1 to %3)"
+msgstr "%1 のバージョン %2 は未対応です。バージョン 1～%3 を使用してください。"
+
+msgid "Grid: %1 by %2 tiles take %3 procedures, the graph gives %4"
+msgstr "Grid：%1 × %2 タイルには手順が %3 個必要ですが、グラフには %4 個あります"
+
+msgid "Ramp: place %1 is %2, outside 0..1"
+msgstr "Ramp：位置 %1 の値 %2 は 0～1 の範囲外です"
+
+msgid "Ramp: place %1 (%2) lies before place %3 (%4); places must rise"
+msgstr "Ramp：位置 %1（%2）は %3（%4）より前です。位置は昇順で指定してください。"
+
+msgid "Scatter: an instance reaches %1 cells; at most 3 (size times aspect too large for the grid)"
+msgstr "Scatter：インスタンスが %1 セルに達します。サイズまたは縦横比を調整して最大 3 セルに収めてください。"
+
+msgid "Stack lays two to four procedures, the graph gives %1"
+msgstr "Stack は手順を 2～4 個重ねますが、グラフには %1 個あります"
+
+msgid "Tiles: layout %1 needs version 3"
+msgstr "Tiles：レイアウト %1 にはバージョン 3 が必要です"
+
+msgid "Wear: out of memory"
+msgstr "Wear：メモリ不足です"
+
+msgid "Wear: drips %1 pixels long; at most 4096"
+msgstr "Wear：垂れ跡の長さは %1 ピクセルです。上限は 4096 です。"
+
+msgid "Wear: a radius of %1 pixels; at most 2048"
+msgstr "Wear：半径は %1 ピクセルです。上限は 2048 です。"
+
+msgid "the operator code stopped on a check (%1, line %2)"
+msgstr "演算子コードが検査で停止しました（%1、%2 行目）"
+
+msgid "font height %1 of the picture is outside what this module draws"
+msgstr "画像に対するフォントの高さ %1 は描画範囲外です"
+
+msgid "character width %1 of the picture is outside what this module draws"
+msgstr "画像に対する文字幅 %1 は描画範囲外です"
+
+msgid "takes %1 input(s), the graph gives %2"
+msgstr "演算子には入力が %1 個必要ですが、グラフには %2 個あります"
+
+msgid "takes no input, the graph gives %1"
+msgstr "演算子は入力を取らず、グラフには入力が %1 個あります"
+
+msgid "size exponents %1 and %2 are outside 0..12 (a side of 1 to 4096 pixels)"
+msgstr "サイズの指数 %1 と %2 は 0～12 の範囲外です（辺は 1～4096 ピクセル）"
+
+msgid "new size %1, %2 is outside 0..13"
+msgstr "新しいサイズの指数 %1 と %2 は 0～13 の範囲外です"
+
+msgid "a %1x%2 picture needs about %3 MB and the graph already holds %4 MB; the limit is %5 MB"
+msgstr "%1 × %2 の画像には約 %3 MB 必要です。グラフはすでに %4 MB を使用し、上限は %5 MB です。"
+
+msgid "merge of pictures of different sizes"
+msgstr "結合する画像のサイズをそろえてください"
+
+msgid "is not an operator of this module"
+msgstr "このモジュールにその演算子はありません"
+
+msgid "the font map %1 cannot be read"
+msgstr "フォントマップ %1 を読み込めません"
+
+msgid "the font map has a line that is not  name = file | sentence: %1"
+msgstr "フォントマップの行が無効です。name = file | sentence の形式を使ってください：%1"
+
+msgid "the font map has more than %1 names"
+msgstr "フォントマップに %1 件を超える名前があります"
+
+msgid "the font map needs a name, a file and a sentence on every line: %1"
+msgstr "フォントマップの各行には名前、ファイル、文が必要です：%1"
+
+msgid "more than %1 font names in one drawing"
+msgstr "一つの描画で %1 件を超えるフォント名が指定されています"
+
+msgid "no font map is given and the font index %1 cannot be read"
+msgstr "フォントマップが指定されておらず、フォント索引 %1 を読み込めません"
+
+msgid "no font map is given and no font index is given: set WZ_FONTINDEX to the index file (p2p fontindex)"
+msgstr "フォントマップと索引がありません。p2p fontindex で索引を作成し、そのパスを WZ_FONTINDEX に設定してください。"
+
+msgid "the text asks for the font \"%1\": it is not installed on this machine, no font of that family is in the font index, and no free font stands in for it"
+msgstr "テキストにフォント「%1」が必要です。未インストールで、索引に同じファミリーがなく、自由に使える代替もありません。フォントをインストールするか別のフォントを選んでください。"
+
+msgid "the text asks for the font \"%1\" and the font map has no line for it"
+msgstr "テキストに必要なフォント「%1」がマップにありません。フォントをマップに追加してください。"
+
+msgid "the font file for \"%1\" cannot be read as a font: %2"
+msgstr "「%1」のファイルをフォントとして読み込めません：%2"
+
+msgid "the font file for \"%1\" has no outlines (a bitmap font is not drawn): %2"
+msgstr "「%1」のファイルには輪郭がありません。アウトラインフォントを使用してください：%2"
+
+msgid "the text's height is less than one pixel"
+msgstr "テキストの高さが 1 ピクセル未満です。高さを増やしてください。"
+
+msgid "a text page of %1 by %2 is outside what this module draws"
+msgstr "このモジュールでは %1 × %2 のテキストページを描画できません"
+
+msgid "the text sets a character width and the font \"%1\" states no average width (OS/2 xAvgCharWidth)"
+msgstr "テキストに文字幅が指定されていますが、フォント「%1」には平均文字幅（OS/2 xAvgCharWidth）がありません"
+
+msgid "no memory for a text page of %1 by %2"
+msgstr "%1 × %2 のテキストページに必要なメモリが不足しています"
+
+msgid "no font index is given: set WZ_FONTINDEX to the index file (p2p fontindex)"
+msgstr "フォント索引がありません。p2p fontindex で作成し、そのパスを WZ_FONTINDEX に設定してください。"
+
+msgid "the font index %1 cannot be read"
+msgstr "フォント索引 %1 を読み込めません"
+
+msgid "the text asks for the font \"%1\" and the font index has no entry of that name"
+msgstr "テキストに必要なフォント「%1」がフォント索引にありません"
+
+msgid "the font file of \"%1\" cannot be read as a font: %2"
+msgstr "「%1」のファイルをフォントとして読み込めません：%2"
+
+msgid "the axis value \"%1\" is not tag=number"
+msgstr "軸の値「%1」は tag=number 形式ではありません。等号の後に数値を指定してください。"
+
+msgid "the text sets axes and %1 is not a variable font"
+msgstr "テキストに軸が指定されていますが、%1 は可変フォントではありません"
+
+msgid "%1 has no axis %2"
+msgstr "フォント %1 に軸 %2 がありません"
+
+msgid "axis %1 asks %2 and %3 has the range %4 to %5"
+msgstr "軸 %1 に %2 が指定されていますが、%3 での範囲は %4 ～ %5 です"
+
+msgid "FreeType refused the axis values for %1"
+msgstr "FreeType が %1 の軸の値を拒否しました"
+
+msgid "the text sets a character width and %1 states no average width (OS/2 xAvgCharWidth)"
+msgstr "テキストに文字幅が指定されていますが、%1 には平均文字幅（OS/2 xAvgCharWidth）がありません"
+
+msgid "the bidirectional algorithm did not start"
+msgstr "双方向テキストのアルゴリズムを開始できませんでした"
+
+msgid "form %1 is none of auto, outline, COLR, SVG, colour bitmap, bitmap strike (0 to 5)"
+msgstr "形式 %1 は不明です。0～5（自動、アウトライン、COLR、SVG、カラービットマップ、ビットマップサイズ）から選んでください。"
+
+msgid "flags 0x%1: version 2 draws plain text only (1 centre across, 2 centre down)"
+msgstr "フラグ 0x%1：バージョン 2 はプレーンテキストに対応します（1 は横方向中央、2 は縦方向中央）"
+
+msgid "the text of a version 2 Text is not valid UTF-8"
+msgstr "バージョン 2 の Text の内容が正しい UTF-8 ではありません"
+
+msgid "palette %1 is asked and %2 has %3 palette(s)"
+msgstr "パレット %1 が指定されていますが、%2 にはパレットが %3 個あります"
+
+msgid "%1 has no bitmap strike to draw from"
+msgstr "フォント %1 に描画に使えるビットマップサイズがありません"
+
+msgid "U+%1 has no %2 form in %3"
+msgstr "U+%1 の形式 %2 はフォント %3 にありません"
+
+msgid "U+%1: its %2 form could not be drawn"
+msgstr "U+%1 の形式 %2 を描画できませんでした"
+
+msgid "bold, italics and symbols are werkkzeug4's; werkkzeug3's Text has none and this module does not draw them"
+msgstr "太字、斜体、記号は Werkkzeug4 の機能です。werkkzeug3 の Text はこれらに対応していないため、このモジュールでは描画できません。"

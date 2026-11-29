@@ -8,12 +8,58 @@
 // one operator at a time and says what it refuses.
 //
 // Everything is extern "C": Zig calls it, and the same file builds natively next to the Zig CLI.
-#include "wz3_bitmap_code.cpp"
 #include <stdint.h>
 #include <stdio.h>
+#include <stdarg.h>
+#include "wzrefusal.h"
+#include "wz3_bitmap_code.cpp"
 #if !defined(__wasm__)
 #include <setjmp.h>
 #endif
+
+struct wz_refusal wz_last_refusal, wz_index_refusal;
+
+extern "C" void wz_refusal_print(wz_refusal *record, char *dst, size_t size, const char *text, ...)
+{
+  va_list ap, plain;
+  va_start(ap, text);
+  va_copy(plain, ap);
+  vsnprintf(dst, size, text, plain);
+  va_end(plain);
+  record->text = text;
+  record->count = 0;
+  for (const char *p = text; *p && record->count < 8; p++) {
+    if (*p != '%') continue;
+    const char *start = p++;
+    if (*p == '%') continue;
+    int wide = 0;
+    while (*p == '.' || (*p >= '0' && *p <= '9') || *p == 'l') {
+      if (*p == 'l') wide++;
+      p++;
+    }
+    if (!*p || p - start >= 14) break;
+    char spec[16], *value = record->values[record->count];
+    memcpy(spec, start, p - start + 1);
+    spec[p - start + 1] = 0;
+    const size_t cap = sizeof record->values[0];
+    switch (*p) {
+    case 's': snprintf(value, cap, spec, va_arg(ap, const char *)); break;
+    case 'g': snprintf(value, cap, spec, va_arg(ap, double)); break;
+    case 'x': case 'X': case 'u': snprintf(value, cap, spec, va_arg(ap, unsigned int)); break;
+    case 'd':
+      if (wide == 2) snprintf(value, cap, spec, va_arg(ap, long long));
+      else snprintf(value, cap, spec, va_arg(ap, int));
+      break;
+    default: value[0] = 0; break;
+    }
+    record->count++;
+  }
+  va_end(ap);
+}
+
+extern "C" const char *wzb_refusal_template(void) { return wz_last_refusal.text; }
+extern "C" int wzb_refusal_count(void) { return wz_last_refusal.count; }
+extern "C" const char *wzb_refusal_value(int i) { return wz_last_refusal.values[i]; }
 
 static size_t g_live = 0;                    // bytes of bitmaps alive
 static size_t g_limit = (size_t) 192 << 20;  // the most the graph may hold at once
@@ -25,7 +71,7 @@ static int g_jb_on = 0;
 
 extern "C" void wzb_fail(const char *what, int line)
 {
-  snprintf(g_fail, sizeof g_fail, "the operator code stopped on a check (%.100s, line %d)", what, line);
+  WZ_REFUSAL(g_fail, sizeof g_fail, "the operator code stopped on a check (%.100s, line %d)", what, line);
 #if !defined(__wasm__)
   if (g_jb_on) longjmp(g_jb, 1);   // the fitter tries values no artist typed: a failed check refuses the candidate
 #else
@@ -57,7 +103,7 @@ extern "C" int wzb_simd(void)
 #endif
 }
 
-#define SETERR(...) do { snprintf(err, errlen, __VA_ARGS__); return 1; } while (0)
+#define SETERR(...) do { WZ_REFUSAL(err, errlen, __VA_ARGS__); return 1; } while (0)
 
 struct Bm { GenBitmap *g; };
 
@@ -141,7 +187,7 @@ static int text_wz3(GenBitmap *bm, sF32 x, sF32 y, sF32 width, sF32 height, sU32
     for (size_t i = 0; i <= fl; i++) wf[i] = font[i];
     bm->Text(x + (sF32) es / xs, y + (sF32) es / ys, height, width, col, flags & 3, lineskip, wt, wf);
     delete[] wt; delete[] wf;
-    if (g_f2d_err[0]) SETERR("%s", g_f2d_err);
+    if (g_f2d_err[0]) { snprintf(err, errlen, "%s", g_f2d_err); return 1; }
     return 0;
   }
   // font page mode (werkkzeug3 only)
@@ -375,6 +421,8 @@ static int wzb_apply_inner(const char *name, const uint32_t *w32, int nin, void 
 // (the bitmaps of that one call are lost; the fitter counts them) instead of stopping the program.
 extern "C" int wzb_apply(const char *name, const uint32_t *w32, int nin, void **inp, void **out, char *err, int errlen)
 {
+  wz_last_refusal.text = NULL;
+  wz_last_refusal.count = 0;
   g_jb_on = 1;
 #if !defined(__wasm__)
   if (setjmp(g_jb)) { g_jb_on = 0; snprintf(err, errlen, "%s", g_fail); return 2; }

@@ -361,7 +361,191 @@ pub const pits_light_skipped = "  light on them: not laid on a structure whose j
 
 pub const close_ramp_order = "close up: the faces' Ramp does not follow the structure";
 
+pub const bad_shard = "bad shard";
+pub const bad_shard_count = "bad shard count";
+pub const bad_fitter_value = "bad {s}";
+pub const region_syntax = "region=RX,RY";
+pub const region_bounds = "region=RX,RY: two shares of the side, above 0 and at most 1";
+pub const seedlike_bounds = "seedlike=L: how well a glyph must lie over the ink for the fitter to take it, 0.5 to 1";
+pub const structure_syntax = "struct=WHOLE.script,COLS,ROWS,COL,ROW";
+pub const fitter_unknown_option = "{s}: {s} is not known ({s})";
+pub const grid_integer = "grid: {s} is a whole number";
+pub const grid_size_bounds = "grid: 1 to 4 columns and rows";
+pub const grid_too_many = "grid: more than 16 procedures";
+pub const stack_unknown_mask = "stack: mask={s} is not known (alpha, height, dark, light)";
+pub const stack_too_many = "stack: more than four procedures";
+pub const stack_bottom_mask = "stack: the bottom procedure is laid on nothing; give a layer's mask and amount before the layer's own script";
+
+pub const glyph_index_count = "glyph index: {d} glyphs of {d} fonts";
+pub const glyph_index_no_font = "WZ_GLYPHINDEX is set and WZ_FONTINDEX is not: the glyph index's fonts are named by the font index";
+pub const glyph_index_cut = "the glyph index {s} is not a whole number of entries";
+pub const glyph_index_font_count = "the glyph index names font {d} and the font index has {d}";
+pub const glyph_index_sort = "the glyph index is not sorted by font";
+pub const glyph_index_missing = "glyph seeds were asked for and there is no glyph index: WZ_GLYPHINDEX and WZ_FONTINDEX name it and the font index it was made from (p2p glyphindex)";
+pub const seed_line_long = "seed record line too long";
+pub const glyph_shades = "glyph seeds: the two shades cover {d:.2} and {d:.2} of the picture; the larger one is read as the ink too";
+pub const glyph_piece_keep = "glyph seeds: read piece by piece, the picture's ink lies over its glyphs by {d:.3}; as the mean cell of a repeat by {d:.3}: the pieces are kept";
+pub const glyph_repeat_keep = "glyph seeds: the repeat's one glyph is kept ({d:.3}; read piece by piece: {d:.3})";
+pub const glyph_cell_mean = "glyph seeds: over the picture's {d} cells themselves the glyph lies by {d:.3} on average (over their mean cell by {d:.3})";
+pub const glyph_whole_keep = "glyph seeds: one glyph over all the ink is kept ({d:.3}); the pieces read on their own lie over their glyphs by {d:.3} of the ink";
+pub const glyph_not_enough = "no glyph seed: no glyph of the index lies over the ink by {d:.2} and better than a box or a disc by 0.05";
+pub const glyph_figure_absent = "no glyph seed: the picture is no figure on a ground (separation {d:.2}; the fitter looks for glyphs by itself from {d:.2}; or no ink)";
+
+pub const glyph_otsu_repeat = "glyph seeds: the picture repeats {d} by {d}{f}; its mean cell is {d} by {d} pixels; two shades by Otsu: separation {d:.2}; the ink is the {f}, {d:.3} of the cell";
+pub const glyph_otsu_whole = "glyph seeds: the picture does not repeat; its own {d} by {d} pixels are read; two shades by Otsu: separation {d:.2}; the ink is the {f}, {d:.3} of them";
+pub const glyph_piece_count = "glyph seeds: {d} piece(s) have a glyph; they hold {d:.2} of the ink{f}";
+pub const glyph_ink_edge = "  all the ink: it reaches the tile's edge, so it is no whole glyph; its pieces are read on their own";
+pub const glyph_ink_small = "  all the ink: {d} by {d} pixels, too small to tell glyphs apart (the fitter reads pieces from {d} pixels on their longer side)";
+pub const glyph_proportions_none = "  {f}: no outline glyph of the index has its proportions";
+pub const glyph_match_found = "  {f}: U+{X:0>4} of {s} lies over it by {d:.3} (a box or a disc {d:.3}; cell for cell {d:.3} and {d:.3}), turned by {d:.1} degrees{f}; {d} bytes";
+pub const glyph_match_none = "  {f}: no glyph (the best lies over it by {d:.3}, a box or a disc by {d:.3}; cell for cell {d:.3} and {d:.3}; the fitter takes a glyph by itself from {d:.2}, turned from {d:.2}, and only one that draws the piece better than a box or a disc)";
+
+pub const glyph_ink_tag = "all the ink";
+pub const glyph_piece_tag = "piece {d} ({d} by {d} pixels)";
+pub const glyph_pattern_bond = " in a bond";
+pub const glyph_lighter_shade = "lighter shade";
+pub const glyph_darker_shade = "darker shade";
+pub const glyph_whole_worse = " (one glyph over all the ink lay less well)";
+pub const glyph_drawing_tag = ", a drawing";
+
+pub const repeat_refused = "  a repeat seen in the means is refused: its cell predicts {d:.0} % of the other repeats";
+pub const perlin_draw = "Perlin does not draw";
+pub const character_utf8 = "character U+{X} cannot be written as UTF-8";
+pub const strings_overflow = "more than {d} different strings";
+pub const operators_overflow = "more than {d} operators";
+pub const script_no_out = "no out line";
+pub const script_no_out_name = "out line without a name";
+pub const script_too_long = "script too long";
+pub const picture_minimum = "the picture must be square, a power of two, at least {d} pixels";
+pub const seed_bad_number = "the seed file holds a number that is none";
+pub const seed_too_many = "the seed file holds more than {d} seeds";
+pub const seed_truncated = "the seed file is cut short";
+pub const seed_no_font = "the seed file says seed 1 and names no font";
+pub const seed_char_number = "the seed's character is not a number";
+pub const seed_colour_number = "the seed's colour is not a number";
+pub const script_draw_failed = "{s} does not draw";
+pub const script_long_string = "{s}: a string longer than {d} bytes";
+pub const script_bad_string = "{s}: bad string {s}";
+pub const script_bad_word = "{s}: bad word {s}";
+pub const script_unknown_input = "{s}: input {s} is not defined above it";
+pub const script_inputs_overflow = "{s}: more than {d} inputs";
+pub const script_no_inputs = "{s}: no inputs";
+pub const script_no_operator = "{s}: no operator";
+pub const script_unknown_operator = "{s}: operator {s} is not known";
+
+pub const grid_tile_count = "grid: {d} by {d} tiles take {d} procedures, {d} given";
+pub const grid_joined = "grid: {d} by {d}, {d} operators, {d} bytes (seam {f}, band {d:.3})";
+pub const grid_already = "grid: {s} is already a {s}";
+pub const stack_bottom_layer = "layer 1 (bottom): {s}, {d} operators, {d} bytes";
+pub const stack_layer = "layer {d}: {s}, {d} operators, {d} bytes; laid by {f}, amount {d:.2}, from {d:.3} to {d:.3}";
+pub const quad_ops_limit = "quad: the four procedures hold more than {d} operators";
+pub const quad_part_draw = "quad: the {f} procedure ({s}) does not draw";
+pub const quad_joined = "quad: {d} operators, {d} bytes (seam {f}, band {d:.3})";
+pub const quad_already = "quad: {s} is already a Quad";
+pub const stack_layer_count = "stack: two to four procedures, {d} given";
+pub const stack_joined = "stack: {d} layers, {d} operators, {d} bytes";
+pub const stack_already = "stack: {s} is already a Stack";
+pub const grid_tile_result = "tile {d} (row {d}, column {d}): {d} operators, {d} bytes, mean colour {x:0>6}";
+pub const join_ops_limit = "{s}: the procedures hold more than {d} operators";
+pub const quad_part_result = "{f}: {d} operators, {d} bytes, mean colour {x:0>6}";
+
+pub const seam_cut = "cut";
+pub const seam_mix = "mix";
+pub const seam_keep = "keep";
+pub const seam_smooth = "smooth";
+pub const quad_top_left = "top left";
+pub const quad_top_right = "top right";
+pub const quad_bottom_left = "bottom left";
+pub const quad_bottom_right = "bottom right";
+
+pub const draw_grid_count = "refused: a Grid of {d} by {d} tiles takes {d} procedures, the graph gives {d}";
+pub const draw_grid_nested = "refused: a Grid's inputs hold a {s} (one Grid per procedure, its last operator; a Stack may lay Grids)";
+pub const draw_quad_count = "refused: a Quad takes four procedures, the graph gives {d}";
+pub const draw_quad_nested = "refused: a Quad's inputs hold a {s} (one Quad per procedure, its last operator; a Stack may lay Quads)";
+pub const draw_stack_count = "refused: a Stack lays two to four procedures, the graph gives {d}";
+pub const draw_stack_inner = "refused: a Stack's procedure {d} holds another Stack (one Stack per procedure, its last operator)";
+pub const draw_stack_another = "refused: a Stack's procedure {d} is another Stack";
+pub const draw_final_operator = "refused: a {s} is the procedure's last operator (it draws whole procedures, each on its own canvas)";
+pub const draw_layer_failed = "refused: the {s}'s procedure {d} does not draw";
+
+pub const glyph_freetype_start = "FreeType did not start";
+pub const glyph_index_written = "glyphindex: {d} glyphs with ink ({d} from colour fonts), {d} fonts not opened";
+
+pub const render_vertex = "refused: v{d} {s}: {f}";
+pub const render_quad = "refused: Quad: {f}";
+pub const render_grid = "refused: Grid: {f}";
+pub const render_stack = "refused: Stack: {f}";
+pub const render_diagnosis_missing = "the renderer refused without a diagnostic record; inspect swz-p2p's error output";
+pub const stack_unknown_option = "stack: {s} is not known (mask=alpha|height|dark|light, amount=A, lo=L, hi=H before a layer's script)";
+
 pub const templates = [_][]const u8{
+    render_vertex,
+    render_quad,
+    render_grid,
+    render_stack,
+    render_diagnosis_missing,
+    stack_unknown_option,
+    "{s}: input {d} is {d}x{d}, the canvas {d}x{d}",
+    "{s} takes {d} input(s), the graph gives {d}",
+    "{s} has no version word (the first word must say the version)",
+    "{s}: no memory for a {d}x{d} picture",
+    "{s} {d} is outside {d}..{d}",
+    "{s} version {d} is not known (this module draws version {d})",
+    "{s} version {d} is not known (this module draws versions 1 to {d})",
+    "Grid: {d} by {d} tiles take {d} procedures, the graph gives {d}",
+    "Ramp: place {d} is {d}, outside 0..1",
+    "Ramp: place {d} ({d}) lies before place {d} ({d}); places must rise",
+    "Scatter: an instance reaches {d} cells; at most 3 (size times aspect too large for the grid)",
+    "Stack lays two to four procedures, the graph gives {d}",
+    "Tiles: layout {d} needs version 3",
+    "Wear: out of memory",
+    "Wear: drips {d} pixels long; at most 4096",
+    "Wear: a radius of {d} pixels; at most 2048",
+    "the operator code stopped on a check (%.100s, line %d)",
+    "font height %g of the picture is outside what this module draws",
+    "character width %g of the picture is outside what this module draws",
+    "takes %d input(s), the graph gives %d",
+    "takes no input, the graph gives %d",
+    "size exponents %d and %d are outside 0..12 (a side of 1 to 4096 pixels)",
+    "new size %d, %d is outside 0..13",
+    "a %lldx%lld picture needs about %lld MB and the graph already holds %lld MB; the limit is %lld MB",
+    "merge of pictures of different sizes",
+    "Text version %u is not known (1: werkkzeug3's, 2: any font, any character)",
+    "is not an operator of this module",
+    "the font map %.200s cannot be read",
+    "the font map has a line that is not  name = file | sentence: %.150s",
+    "the font map has more than %d names",
+    "the font map needs a name, a file and a sentence on every line: %.120s",
+    "more than %d font names in one drawing",
+    "no font map is given and the font index %.200s cannot be read",
+    "no font map is given and no font index is given: set WZ_FONTINDEX to the index file (p2p fontindex)",
+    "the text asks for the font \"%s\": it is not installed on this machine, no font of that family is in the font index, and no free font stands in for it",
+    "the text asks for the font \"%s\" and the font map has no line for it",
+    "the font file for \"%s\" cannot be read as a font: %.200s",
+    "the font file for \"%s\" has no outlines (a bitmap font is not drawn): %.200s",
+    "the text's height is less than one pixel",
+    "a text page of %d by %d is outside what this module draws",
+    "the text sets a character width and the font \"%s\" states no average width (OS/2 xAvgCharWidth)",
+    "no memory for a text page of %d by %d",
+    "no font index is given: set WZ_FONTINDEX to the index file (p2p fontindex)",
+    "the font index %.200s cannot be read",
+    "the text asks for the font \"%.120s\" and the font index has no entry of that name",
+    "the font file of \"%.120s\" cannot be read as a font: %.200s",
+    "the axis value \"%s\" is not tag=number",
+    "the text sets axes and %s is not a variable font",
+    "%s has no axis %s",
+    "axis %s asks %g and %s has the range %g to %g",
+    "FreeType refused the axis values for %s",
+    "the text sets a character width and %s states no average width (OS/2 xAvgCharWidth)",
+    "the bidirectional algorithm did not start",
+    "form %d is none of auto, outline, COLR, SVG, colour bitmap, bitmap strike (0 to 5)",
+    "flags 0x%x: version 2 draws plain text only (1 centre across, 2 centre down)",
+    "the text of a version 2 Text is not valid UTF-8",
+    "palette %d is asked and %s has %u palette(s)",
+    "%s has no bitmap strike to draw from",
+    "U+%04X has no %s form in %s",
+    "U+%04X: its %s form could not be drawn",
+    "bold, italics and symbols are werkkzeug4's; werkkzeug3's Text has none and this module does not draw them",
     band,
     glyphs,
     jobs,
@@ -663,6 +847,107 @@ pub const templates = [_][]const u8{
     pits_drawn_close,
     pits_light_skipped,
     close_ramp_order,
+    bad_shard,
+    bad_shard_count,
+    bad_fitter_value,
+    region_syntax,
+    region_bounds,
+    seedlike_bounds,
+    structure_syntax,
+    fitter_unknown_option,
+    grid_integer,
+    grid_size_bounds,
+    grid_too_many,
+    stack_unknown_mask,
+    stack_too_many,
+    stack_bottom_mask,
+    glyph_index_count,
+    glyph_index_no_font,
+    glyph_index_cut,
+    glyph_index_font_count,
+    glyph_index_sort,
+    glyph_index_missing,
+    seed_line_long,
+    glyph_shades,
+    glyph_piece_keep,
+    glyph_repeat_keep,
+    glyph_cell_mean,
+    glyph_whole_keep,
+    glyph_not_enough,
+    glyph_figure_absent,
+    glyph_otsu_repeat,
+    glyph_otsu_whole,
+    glyph_piece_count,
+    glyph_ink_edge,
+    glyph_ink_small,
+    glyph_proportions_none,
+    glyph_match_found,
+    glyph_match_none,
+    glyph_ink_tag,
+    glyph_piece_tag,
+    glyph_pattern_bond,
+    glyph_lighter_shade,
+    glyph_darker_shade,
+    glyph_whole_worse,
+    glyph_drawing_tag,
+    repeat_refused,
+    perlin_draw,
+    character_utf8,
+    strings_overflow,
+    operators_overflow,
+    script_no_out,
+    script_no_out_name,
+    script_too_long,
+    picture_minimum,
+    seed_bad_number,
+    seed_too_many,
+    seed_truncated,
+    seed_no_font,
+    seed_char_number,
+    seed_colour_number,
+    script_draw_failed,
+    script_long_string,
+    script_bad_string,
+    script_bad_word,
+    script_unknown_input,
+    script_inputs_overflow,
+    script_no_inputs,
+    script_no_operator,
+    script_unknown_operator,
+    grid_tile_count,
+    grid_joined,
+    grid_already,
+    stack_bottom_layer,
+    stack_layer,
+    quad_ops_limit,
+    quad_part_draw,
+    quad_joined,
+    quad_already,
+    stack_layer_count,
+    stack_joined,
+    stack_already,
+    grid_tile_result,
+    join_ops_limit,
+    quad_part_result,
+    seam_cut,
+    seam_mix,
+    seam_keep,
+    seam_smooth,
+    quad_top_left,
+    quad_top_right,
+    quad_bottom_left,
+    quad_bottom_right,
+    draw_grid_count,
+    draw_grid_nested,
+    draw_quad_count,
+    draw_quad_nested,
+    draw_stack_count,
+    draw_stack_inner,
+    draw_stack_another,
+    draw_final_operator,
+    draw_layer_failed,
+    glyph_freetype_start,
+    glyph_index_written,
 } ++ step_labels ++ [_][]const u8{rung_readout};
 
 pub const step_labels = [_][]const u8{

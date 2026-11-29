@@ -65,9 +65,28 @@ pub const Param = struct {
 
 pub var err_buf: [300]u8 = undefined;
 pub var err_len: usize = 0;
+pub var err_template: []const u8 = "";
+var err_text: [8][128]u8 = undefined;
+pub var err_values: [8][]const u8 = undefined;
+pub var err_count: usize = 0;
+
+pub fn keepRefusal(comptime fmt: []const u8, args: anytype) void {
+    err_template = fmt;
+    const fields = @typeInfo(@TypeOf(args)).@"struct".fields;
+    err_count = fields.len;
+    comptime var after: usize = 0;
+    inline for (fields, 0..) |field, i| {
+        const start = comptime std.mem.indexOfScalarPos(u8, fmt, after, '{').?;
+        const end = comptime std.mem.indexOfScalarPos(u8, fmt, start + 1, '}').?;
+        err_values[i] = std.fmt.bufPrint(&err_text[i], fmt[start .. end + 1], .{@field(args, field.name)}) catch "";
+        after = end + 1;
+    }
+}
+
 pub fn refuse(comptime fmt: []const u8, args: anytype) error{Refused} {
     const s = std.fmt.bufPrint(&err_buf, fmt, args) catch "an operator refused its values";
     err_len = s.len;
+    keepRefusal(fmt, args);
     return error.Refused;
 }
 

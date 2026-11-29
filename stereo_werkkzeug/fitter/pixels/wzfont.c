@@ -30,6 +30,7 @@
 #include <math.h>
 #include <stdarg.h>
 #include <stdio.h>
+#include "wzrefusal.h"
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
@@ -41,6 +42,9 @@ struct entry { char name[64]; char file[512]; char label[300]; FT_Face face; int
 static struct entry g_map[MAXMAP];
 static int g_nmap = 0, g_map_loaded = 0, g_map_given = 0;
 static char g_map_err[300];
+#ifdef SWZ_FITTER_MESSAGES
+static struct wz_refusal map_refusal;
+#endif
 static FT_Library g_lib;
 static char g_notes[NOTES];
 /* Every note once more as a record: the sentence's template, then each value after a unit separator (0x1f), one
@@ -144,7 +148,7 @@ static void map_load(void)
   if (!path || !path[0]) { g_map_given = 0; return; }
   g_map_given = 1;
   FILE *f = fopen(path, "r");
-  if (!f) { snprintf(g_map_err, sizeof g_map_err, "the font map %.200s cannot be read", path); return; }
+  if (!f) { WZ_SAVED_REFUSAL(map_refusal, g_map_err, sizeof g_map_err, "the font map %.200s cannot be read", path); return; }
   char dir[512];
   snprintf(dir, sizeof dir, "%s", path);
   char *sl = strrchr(dir, '/');
@@ -154,9 +158,9 @@ static void map_load(void)
     char *s = trim(line);
     if (!*s || *s == '#') continue;
     char *eq = strchr(s, '='), *bar = eq ? strchr(eq, '|') : 0;
-    if (!eq || !bar) { snprintf(g_map_err, sizeof g_map_err, "the font map has a line that is not  name = file | sentence: %.150s", s); break; }
+    if (!eq || !bar) { WZ_SAVED_REFUSAL(map_refusal, g_map_err, sizeof g_map_err, "the font map has a line that is not  name = file | sentence: %.150s", s); break; }
     *eq = 0; *bar = 0;
-    if (g_nmap >= MAXMAP) { snprintf(g_map_err, sizeof g_map_err, "the font map has more than %d names", MAXMAP); break; }
+    if (g_nmap >= MAXMAP) { WZ_SAVED_REFUSAL(map_refusal, g_map_err, sizeof g_map_err, "the font map has more than %d names", MAXMAP); break; }
     struct entry *e = &g_map[g_nmap];
     memset(e, 0, sizeof *e);
     char *nm = trim(s), *fl = trim(eq + 1), *lb = trim(bar + 1);
@@ -164,7 +168,7 @@ static void map_load(void)
     if (fl[0] == '/') snprintf(e->file, sizeof e->file, "%s", fl);
     else snprintf(e->file, sizeof e->file, "%s%s", dir, fl);
     snprintf(e->label, sizeof e->label, "%s", lb);
-    if (!e->name[0] || !fl[0] || !lb[0]) { snprintf(g_map_err, sizeof g_map_err, "the font map needs a name, a file and a sentence on every line: %.120s", nm); break; }
+    if (!e->name[0] || !fl[0] || !lb[0]) { WZ_SAVED_REFUSAL(map_refusal, g_map_err, sizeof g_map_err, "the font map needs a name, a file and a sentence on every line: %.120s", nm); break; }
     g_nmap++;
   }
   fclose(f);
@@ -189,7 +193,7 @@ static const struct { const char *name, *standin, *how; int compatible; } g_stan
 #define NOTE_DRAWN_WITH "the text is drawn with {s}"
 static struct entry *resolve_installed(const char *want, char *err, int errlen)
 {
-  if (g_nmap >= MAXMAP) { snprintf(err, errlen, "more than %d font names in one drawing", MAXMAP); return 0; }
+  if (g_nmap >= MAXMAP) { WZ_REFUSAL(err, errlen, "more than %d font names in one drawing", MAXMAP); return 0; }
   struct entry *e = &g_map[g_nmap];
   memset(e, 0, sizeof *e);
   snprintf(e->name, sizeof e->name, "%s", want);
@@ -211,8 +215,17 @@ static struct entry *resolve_installed(const char *want, char *err, int errlen)
       return e;
     }
   }
-  if (ix_error()[0]) snprintf(err, errlen, "no font map is given and %s", ix_error());
-  else snprintf(err, errlen, "the text asks for the font \"%s\": it is not installed on this machine, no font of that family is in the font index, and no free font stands in for it", want);
+  if (ix_error()[0]) {
+#ifdef SWZ_FITTER_MESSAGES
+    if (wz_index_refusal.count)
+      WZ_REFUSAL(err, errlen, "no font map is given and the font index %.200s cannot be read", wz_index_refusal.values[0]);
+    else
+      WZ_REFUSAL(err, errlen, "no font map is given and no font index is given: set WZ_FONTINDEX to the index file (p2p fontindex)");
+#else
+    snprintf(err, errlen, "no font map is given and %s", ix_error());
+#endif
+  }
+  else WZ_REFUSAL(err, errlen, "the text asks for the font \"%s\": it is not installed on this machine, no font of that family is in the font index, and no free font stands in for it", want);
   return 0;
 }
 
@@ -222,7 +235,7 @@ static struct entry *resolve_installed(const char *want, char *err, int errlen)
 int hf_begin(int pagex, int pagey, const char *name, int avgw, int emh, char *err, int errlen)
 {
   if (!g_map_loaded) map_load();
-  if (g_map_err[0]) { snprintf(err, errlen, "%s", g_map_err); return -1; }
+  if (g_map_err[0]) { snprintf(err, errlen, "%s", g_map_err); WZ_RESTORE_REFUSAL(map_refusal); return -1; }
   char want[64];
   /* werkkzeug3, _start.cpp, FontBegin: if(name[0]==0) name = "arial"; */
   if (!name || !name[0]) name = "arial";
@@ -231,17 +244,17 @@ int hf_begin(int pagex, int pagey, const char *name, int avgw, int emh, char *er
   want[i] = 0;
   struct entry *e = 0;
   for (int k = 0; k < g_nmap; k++) if (strcmp(g_map[k].name, want) == 0) e = &g_map[k];
-  if (!e && g_map_given) { snprintf(err, errlen, "the text asks for the font \"%s\" and the font map has no line for it", want); return -1; }
+  if (!e && g_map_given) { WZ_REFUSAL(err, errlen, "the text asks for the font \"%s\" and the font map has no line for it", want); return -1; }
   if (!e && !(e = resolve_installed(want, err, errlen))) return -1;
   if (!e->tried) {
     e->tried = 1;
-    if (!g_lib && FT_Init_FreeType(&g_lib)) { snprintf(err, errlen, "FreeType did not start"); return -1; }
+    if (!g_lib && FT_Init_FreeType(&g_lib)) { WZ_REFUSAL(err, errlen, "FreeType did not start"); return -1; }
     if (FT_New_Face(g_lib, e->file, e->index, &e->face)) e->face = 0;
   }
-  if (!e->face) { snprintf(err, errlen, "the font file for \"%s\" cannot be read as a font: %.200s", want, e->file); return -1; }
-  if (!FT_IS_SCALABLE(e->face)) { snprintf(err, errlen, "the font file for \"%s\" has no outlines (a bitmap font is not drawn): %.200s", want, e->file); return -1; }
-  if (emh < 1) { snprintf(err, errlen, "the text's height is less than one pixel"); return -1; }
-  if (pagex < 1 || pagey < 1 || (long long) pagex * pagey > (1LL << 28)) { snprintf(err, errlen, "a text page of %d by %d is outside what this module draws", pagex, pagey); return -1; }
+  if (!e->face) { WZ_REFUSAL(err, errlen, "the font file for \"%s\" cannot be read as a font: %.200s", want, e->file); return -1; }
+  if (!FT_IS_SCALABLE(e->face)) { WZ_REFUSAL(err, errlen, "the font file for \"%s\" has no outlines (a bitmap font is not drawn): %.200s", want, e->file); return -1; }
+  if (emh < 1) { WZ_REFUSAL(err, errlen, "the text's height is less than one pixel"); return -1; }
+  if (pagex < 1 || pagey < 1 || (long long) pagex * pagey > (1LL << 28)) { WZ_REFUSAL(err, errlen, "a text page of %d by %d is outside what this module draws", pagex, pagey); return -1; }
   g_face = e->face;
   g_label = e->label;
   double upem = g_face->units_per_EM;
@@ -273,12 +286,12 @@ int hf_begin(int pagex, int pagey, const char *name, int avgw, int emh, char *er
   g_ascent = (int) floor(asc * g_sy + 0.5);
   g_height = g_ascent + (int) floor(desc * g_sy + 0.5);
   if (avgw > 0) {
-    if (avg <= 0) { snprintf(err, errlen, "the text sets a character width and the font \"%s\" states no average width (OS/2 xAvgCharWidth)", want); return -1; }
+    if (avg <= 0) { WZ_REFUSAL(err, errlen, "the text sets a character width and the font \"%s\" states no average width (OS/2 xAvgCharWidth)", want); return -1; }
     g_sx = avgw / avg;
   }
   free(g_page);
   g_page = (unsigned char *) calloc((size_t) pagex, (size_t) pagey);
-  if (!g_page) { snprintf(err, errlen, "no memory for a text page of %d by %d", pagex, pagey); return -1; }
+  if (!g_page) { WZ_REFUSAL(err, errlen, "no memory for a text page of %d by %d", pagex, pagey); return -1; }
   g_px = pagex; g_py = pagey;
   /* which font drew the text: a font of this machine, a free font standing in for a name, or a font map's caption */
   if (e->note == 1) { const char *v[1] = { e->font }; hf_note_rec(NOTE_DRAWN_WITH, 1, v); }

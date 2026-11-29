@@ -41,7 +41,7 @@ public:
     for (; name && name[i] && i < 63; i++) nm[i] = (char) name[i];
     nm[i] = 0;
     Height = 0;
-    if (flags) { snprintf(g_f2d_err, sizeof g_f2d_err, "bold, italics and symbols are werkkzeug4's; werkkzeug3's Text has none and this module does not draw them"); return; }
+    if (flags) { WZ_REFUSAL(g_f2d_err, sizeof g_f2d_err, "bold, italics and symbols are werkkzeug4's; werkkzeug3's Text has none and this module does not draw them"); return; }
     Height = hf_begin(g_f2d_x, g_f2d_y, nm, width, size, g_f2d_err, sizeof g_f2d_err);
     if (Height < 0) Height = 0;
   }

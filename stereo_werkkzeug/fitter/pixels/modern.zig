@@ -91,6 +91,13 @@ fn pixOf(p: ?*anyopaque) c.Pix {
     return .{ .d = wzb_data(p), .w = @intCast(wzb_width(p)), .h = @intCast(wzb_height(p)) };
 }
 
+fn failed(err: []u8, comptime fmt: []const u8, args: anytype) c_int {
+    const s = std.fmt.bufPrint(err, fmt, args) catch "";
+    if (s.len < err.len) err[s.len] = 0;
+    c.keepRefusal(fmt, args);
+    return 1;
+}
+
 /// Draw modern operator k on the canvas c.cv. 0 and the new bitmap in out, or 1 and a sentence in err.
 pub fn apply(k: usize, w: []const u32, inp: []const ?*anyopaque, out: *?*anyopaque, err: []u8) c_int {
     var pins: [16]c.Pix = undefined;
@@ -99,9 +106,7 @@ pub fn apply(k: usize, w: []const u32, inp: []const ?*anyopaque, out: *?*anyopaq
         // every input is drawn on the canvas, except a Scatter's seed (its second input), which is a small picture
         const is_seed = (k == 6 and i == 1);
         if (!is_seed and (pins[i].w != c.cv.w or pins[i].h != c.cv.h)) {
-            const s = std.fmt.bufPrint(err, "{s}: input {d} is {d}x{d}, the canvas {d}x{d}", .{ nameOf(k), i + 1, pins[i].w, pins[i].h, c.cv.w, c.cv.h }) catch "";
-            if (s.len < err.len) err[s.len] = 0;
-            return 1;
+            return failed(err, "{s}: input {d} is {d}x{d}, the canvas {d}x{d}", .{ nameOf(k), i + 1, pins[i].w, pins[i].h, c.cv.w, c.cv.h });
         }
     }
     var need: usize = 0;
@@ -109,19 +114,13 @@ pub fn apply(k: usize, w: []const u32, inp: []const ?*anyopaque, out: *?*anyopaq
         if (i == k) need = m.inputs;
     }
     if (inp.len < need) {
-        const s = std.fmt.bufPrint(err, "{s} takes {d} input(s), the graph gives {d}", .{ nameOf(k), need, inp.len }) catch "";
-        if (s.len < err.len) err[s.len] = 0;
-        return 1;
+        return failed(err, "{s} takes {d} input(s), the graph gives {d}", .{ nameOf(k), need, inp.len });
     }
     if (w[0] == 0) {
-        const s = std.fmt.bufPrint(err, "{s} has no version word (the first word must say the version)", .{nameOf(k)}) catch "";
-        if (s.len < err.len) err[s.len] = 0;
-        return 1;
+        return failed(err, "{s} has no version word (the first word must say the version)", .{nameOf(k)});
     }
     const o = wzb_new(@intCast(c.cv.w), @intCast(c.cv.h)) orelse {
-        const s = std.fmt.bufPrint(err, "{s}: no memory for a {d}x{d} picture", .{ nameOf(k), c.cv.w, c.cv.h }) catch "";
-        if (s.len < err.len) err[s.len] = 0;
-        return 1;
+        return failed(err, "{s}: no memory for a {d}x{d} picture", .{ nameOf(k), c.cv.w, c.cv.h });
     };
     const po = pixOf(o);
     var r: error{Refused}!void = {};

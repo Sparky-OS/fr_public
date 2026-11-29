@@ -38,6 +38,9 @@ const mfit = @import("mfit.zig");
 extern "c" fn wzb_init() void;
 extern "c" fn wzb_set_limit(bytes: usize) void;
 extern "c" fn wzb_apply(name: [*:0]const u8, w: [*]const u32, nin: c_int, inp: [*]?*anyopaque, out: *?*anyopaque, err: [*]u8, errlen: c_int) c_int;
+extern "c" fn wzb_refusal_template() ?[*:0]const u8;
+extern "c" fn wzb_refusal_count() c_int;
+extern "c" fn wzb_refusal_value(i: c_int) [*:0]const u8;
 extern "c" fn wzb_strings(text: [*:0]const u8, font: [*:0]const u8) void;
 extern "c" fn wzb_strings3(text: [*:0]const u8, font: [*:0]const u8, axes: [*:0]const u8) void;
 extern "c" fn wzb_notes() [*:0]const u8;
@@ -89,6 +92,18 @@ pub fn recordNote(comptime fmt: []const u8, args: anytype) void {
     record("p2p-note-record", fmt, args);
 }
 
+pub export fn p2p_glyphindex_start_failed() void {
+    record("p2p-refused-record", fit_messages.glyph_freetype_start, .{});
+}
+
+pub export fn p2p_glyphindex_write_failed(path: [*:0]const u8) void {
+    record("p2p-refused-record", fit_messages.file_write, .{std.mem.span(path)});
+}
+
+pub export fn p2p_glyphindex_done(total: c_long, colour: c_long, fail: c_long) void {
+    recordNote(fit_messages.glyph_index_written, .{ total, colour, fail });
+}
+
 pub fn say(comptime fmt: []const u8, args: anytype) void {
     var buf: [4096]u8 = undefined;
     const s = std.fmt.bufPrint(&buf, fmt, args) catch return;
@@ -102,6 +117,31 @@ pub fn die(comptime fmt: []const u8, args: anytype) noreturn {
     const line = std.fmt.bufPrint(&buf, fmt ++ "\n", args) catch "";
     sayRaw(line);
     exit(1);
+}
+
+fn renderRefusal(comptime fmt: []const u8, op: []const u8, vertex: usize, modern_op: bool, plain: []const u8) void {
+    var fields: [msg.max_values][]const u8 = undefined;
+    const template = if (modern_op) modern.c.err_template else if (wzb_refusal_template()) |value|
+        std.mem.span(value)
+    else
+        fit_messages.render_diagnosis_missing;
+    const count: usize = if (modern_op) modern.c.err_count else @intCast(wzb_refusal_count());
+    if (modern_op) {
+        @memcpy(fields[0..count], modern.c.err_values[0..count]);
+    } else {
+        for (fields[0..count], 0..) |*field, i| field.* = std.mem.span(wzb_refusal_value(@intCast(i)));
+    }
+    const details = if (builtin.object_format == .elf and getenv("SWZ_RECORDED_FITTER_NOTES") != null)
+        msg.recordFields(alloc, template, fields[0..count]) catch null
+    else
+        null;
+    defer if (details) |value| alloc.free(value);
+    const word = Word{ .english = plain, .record = details };
+    if (comptime std.mem.eql(u8, fmt, fit_messages.render_vertex)) {
+        say(fmt ++ "\n", .{ vertex, op, word });
+    } else {
+        say(fmt ++ "\n", .{word});
+    }
 }
 
 /// what the font renderer noted about the texts drawn: the font that stood in, characters without a glyph
@@ -260,7 +300,7 @@ pub fn intern(bytes: []const u8) u16 {
     for (spool[0..spool_n], 0..) |x, i| {
         if (std.mem.eql(u8, x, bytes)) return @intCast(i);
     }
-    if (spool_n >= spool.len) die("more than {d} different strings", .{spool.len});
+    if (spool_n >= spool.len) die(fit_messages.strings_overflow, .{spool.len});
     const m = alloc.allocSentinel(u8, bytes.len, 0) catch die("out of memory", .{});
     @memcpy(m, bytes);
     spool[spool_n] = m;
@@ -408,7 +448,7 @@ pub fn parseScript(text: []const u8) Graph {
         const id = t.next() orelse continue;
         if (id[0] == '#') continue;
         if (std.mem.eql(u8, id, "out")) {
-            const nm = t.next() orelse die("out line without a name", .{});
+            const nm = t.next() orelse die(fit_messages.script_no_out_name, .{});
             for (names[0..g.n], 0..) |x, i| {
                 if (std.mem.eql(u8, x, nm)) {
                     g.root = i;
@@ -417,24 +457,24 @@ pub fn parseScript(text: []const u8) Graph {
             }
             continue;
         }
-        const opn = t.next() orelse die("{s}: no operator", .{id});
-        const op = opIndex(opn) orelse die("{s}: operator {s} is not known", .{ id, opn });
+        const opn = t.next() orelse die(fit_messages.script_no_operator, .{id});
+        const op = opIndex(opn) orelse die(fit_messages.script_unknown_operator, .{ id, opn });
         var nd = Node{ .op = op };
-        const ins = t.next() orelse die("{s}: no inputs", .{id});
+        const ins = t.next() orelse die(fit_messages.script_no_inputs, .{id});
         if (!std.mem.eql(u8, ins, "-")) {
             var ii = std.mem.tokenizeAny(u8, ins, ",");
             while (ii.next()) |nm| {
                 var found = false;
                 for (names[0..g.n], 0..) |x, i| {
                     if (std.mem.eql(u8, x, nm)) {
-                        if (nd.nin >= MAXIN) die("{s}: more than {d} inputs", .{ id, MAXIN });
+                        if (nd.nin >= MAXIN) die(fit_messages.script_inputs_overflow, .{ id, MAXIN });
                         nd.in[nd.nin] = @intCast(i);
                         nd.nin += 1;
                         found = true;
                         break;
                     }
                 }
-                if (!found) die("{s}: input {s} is not defined above it", .{ id, nm });
+                if (!found) die(fit_messages.script_unknown_input, .{ id, nm });
             }
         }
         var ns: usize = 0;
@@ -442,52 +482,52 @@ pub fn parseScript(text: []const u8) Graph {
             if (std.mem.startsWith(u8, hx, "s=")) {
                 // a string: s= and its bytes as hex digits
                 const hd = hx[2..];
-                if (ns >= 3 or hd.len % 2 != 0) die("{s}: bad string {s}", .{ id, hx });
+                if (ns >= 3 or hd.len % 2 != 0) die(fit_messages.script_bad_string, .{ id, hx });
                 var tmp: [600]u8 = undefined;
-                if (hd.len / 2 > tmp.len) die("{s}: a string longer than {d} bytes", .{ id, tmp.len });
-                for (0..hd.len / 2) |k| tmp[k] = std.fmt.parseInt(u8, hd[2 * k .. 2 * k + 2], 16) catch die("{s}: bad string {s}", .{ id, hx });
+                if (hd.len / 2 > tmp.len) die(fit_messages.script_long_string, .{ id, tmp.len });
+                for (0..hd.len / 2) |k| tmp[k] = std.fmt.parseInt(u8, hd[2 * k .. 2 * k + 2], 16) catch die(fit_messages.script_bad_string, .{ id, hx });
                 nd.s[ns] = intern(tmp[0 .. hd.len / 2]);
                 ns += 1;
                 continue;
             }
             if (nd.nw < NW) {
-                nd.w[nd.nw] = std.fmt.parseInt(u32, hx, 16) catch die("{s}: bad word {s}", .{ id, hx });
+                nd.w[nd.nw] = std.fmt.parseInt(u32, hx, 16) catch die(fit_messages.script_bad_word, .{ id, hx });
                 nd.nw += 1;
             }
         }
-        if (g.n >= MAXN) die("more than {d} operators", .{MAXN});
+        if (g.n >= MAXN) die(fit_messages.operators_overflow, .{MAXN});
         names[g.n] = id;
         g.nodes[g.n] = nd;
         g.n += 1;
     }
-    if (!have_out) die("no out line", .{});
+    if (!have_out) die(fit_messages.script_no_out, .{});
     return g;
 }
 
 pub fn scriptText(g: *const Graph, buf: []u8) []u8 {
     var n: usize = 0;
     for (g.nodes[0..g.n], 0..) |nd, i| {
-        n += (std.fmt.bufPrint(buf[n..], "v{d} {s} ", .{ i, ops[nd.op].name }) catch die("script too long", .{})).len;
+        n += (std.fmt.bufPrint(buf[n..], "v{d} {s} ", .{ i, ops[nd.op].name }) catch die(fit_messages.script_too_long, .{})).len;
         if (nd.nin == 0) {
             buf[n] = '-';
             n += 1;
         }
         for (nd.in[0..nd.nin], 0..) |v, k| {
-            n += (std.fmt.bufPrint(buf[n..], "{s}v{d}", .{ if (k == 0) "" else ",", v }) catch die("script too long", .{})).len;
+            n += (std.fmt.bufPrint(buf[n..], "{s}v{d}", .{ if (k == 0) "" else ",", v }) catch die(fit_messages.script_too_long, .{})).len;
         }
         for (0..wordsOf(&nd)) |p| {
-            n += (std.fmt.bufPrint(buf[n..], " {x}", .{nd.w[p]}) catch die("script too long", .{})).len;
+            n += (std.fmt.bufPrint(buf[n..], " {x}", .{nd.w[p]}) catch die(fit_messages.script_too_long, .{})).len;
         }
         if (nd.op == OP_TEXT) {
             for (nd.s[0..if (isText2(&nd)) 3 else 2]) |si| {
-                n += (std.fmt.bufPrint(buf[n..], " s=", .{}) catch die("script too long", .{})).len;
-                for (strOf(si)) |ch| n += (std.fmt.bufPrint(buf[n..], "{x:0>2}", .{ch}) catch die("script too long", .{})).len;
+                n += (std.fmt.bufPrint(buf[n..], " s=", .{}) catch die(fit_messages.script_too_long, .{})).len;
+                for (strOf(si)) |ch| n += (std.fmt.bufPrint(buf[n..], "{x:0>2}", .{ch}) catch die(fit_messages.script_too_long, .{})).len;
             }
         }
         buf[n] = '\n';
         n += 1;
     }
-    n += (std.fmt.bufPrint(buf[n..], "out v{d}\n", .{g.root}) catch die("script too long", .{})).len;
+    n += (std.fmt.bufPrint(buf[n..], "out v{d}\n", .{g.root}) catch die(fit_messages.script_too_long, .{})).len;
     return buf[0..n];
 }
 
@@ -591,7 +631,7 @@ pub fn draw(g: *const Graph, size: u32) ?*anyopaque {
             wzb_apply(ops[nd.op].name.ptr, &w, nd.nin, &inp, &out, &err, 300);
         n_draw += 1;
         if (r != 0) {
-            if (say_refusals) say("refused: v{d} {s}: {s}\n", .{ i, ops[nd.op].name, std.mem.sliceTo(&err, 0) });
+            if (say_refusals) renderRefusal(fit_messages.render_vertex, ops[nd.op].name, i, isModern(nd.op), std.mem.sliceTo(&err, 0));
             n_refused += 1;
             cachePut(h, null);
             return null;
@@ -862,7 +902,7 @@ pub const Target = struct {
 
 pub fn makeTarget(img: Image, size: u32) Target {
     const side = @as(usize, 1) << @intCast(size);
-    if (img.w != img.h or img.w < side or img.w % side != 0) die("the picture must be square, a power of two, at least {d} pixels", .{side});
+    if (img.w != img.h or img.w < side or img.w % side != 0) die(fit_messages.picture_minimum, .{side});
     var t = Target{ .size = size, .pyr = pyrAlloc(side), .scratch = pyrAlloc(side), .rgba = alloc.alloc(u8, side * side * 4) catch die("out of memory", .{}), .slow = 0.2 * @as(f64, @floatFromInt(side * side)) / 16384.0 };
     const f = img.w / side;
     const inv = 1.0 / @as(f32, @floatFromInt(f * f));
@@ -2146,7 +2186,7 @@ pub fn readPicture(t: *Target) Reading {
         // joints seen in the means are trusted when the cell does not predict the other repeats much worse
         // than no cell at all: thin joints give about zero, a cloud that happens to repeat twice gives far below
         if (best_share < 0 and by_profile and held0 > -0.10) best_share = 0.02;
-        if (best_share < 0 and by_profile) say("  a repeat seen in the means is refused: its cell predicts {d:.0} % of the other repeats\n", .{held0 * 100.0});
+        if (best_share < 0 and by_profile) say(fit_messages.repeat_refused ++ "\n", .{held0 * 100.0});
         r.share = if (best_share < 0) 0 else meanCell(tc, n, r.nx, r.ny, tm, &cell, idx, &cw, &ch, false);
         if (best_share < 0) cell = alloc.alloc(f32, 1) catch die("out of memory", .{});
         if (best_share >= 0) {
@@ -2363,7 +2403,7 @@ pub fn readPicture(t: *Target) Reading {
         var g = Graph{};
         g.nodes[0] = perlinNode(@intCast(k), 1, 1.0, 1, 1.0, 0xff000000, 0xffffffff);
         g.n = 1;
-        const bm = draw(&g, t.size) orelse die("Perlin does not draw", .{});
+        const bm = draw(&g, t.size) orelse die(fit_messages.perlin_draw, .{});
         wzb_rgba(bm, rgba.ptr);
         for (0..n * n) |i| fld[i] = @as(f32, @floatFromInt(rgba[4 * i])) / 255.0;
         _ = scalarBands(fld, n, &basis[k]);
@@ -2661,9 +2701,9 @@ fn giLoad() bool {
     gi_tried = true;
     const p = getenv("WZ_GLYPHINDEX") orelse return false;
     if (p[0] == 0) return false; // set and empty: no glyph index, the reading of milestone 1d
-    const ip = getenv("WZ_FONTINDEX") orelse die("WZ_GLYPHINDEX is set and WZ_FONTINDEX is not: the glyph index's fonts are named by the font index", .{});
+    const ip = getenv("WZ_FONTINDEX") orelse die(fit_messages.glyph_index_no_font, .{});
     const data = readFile(p);
-    if (data.len % @sizeOf(GIEnt) != 0) die("the glyph index {s} is not a whole number of entries", .{std.mem.span(p)});
+    if (data.len % @sizeOf(GIEnt) != 0) die(fit_messages.glyph_index_cut, .{std.mem.span(p)});
     gi = @alignCast(std.mem.bytesAsSlice(GIEnt, data));
     const text = readFile(ip);
     var lines = std.mem.tokenizeScalar(u8, text, '\n');
@@ -2694,16 +2734,16 @@ fn giLoad() bool {
     gi_la = alloc.alloc(f32, gi.len) catch die("out of memory", .{});
     var prev: u32 = std.math.maxInt(u32);
     for (gi, 0..) |e, i| {
-        if (e.font >= nf) die("the glyph index names font {d} and the font index has {d}", .{ e.font, nf });
+        if (e.font >= nf) die(fit_messages.glyph_index_font_count, .{ e.font, nf });
         if (e.font != prev) {
-            if (prev != std.math.maxInt(u32) and e.font < prev) die("the glyph index is not sorted by font", .{});
+            if (prev != std.math.maxInt(u32) and e.font < prev) die(fit_messages.glyph_index_sort, .{});
             fx_lo[e.font] = @intCast(i);
             prev = e.font;
         }
         fx_hi[e.font] = @intCast(i + 1);
         gi_la[i] = @log(@max(e.aspect, 1e-4));
     }
-    say("glyph index: {d} glyphs of {d} fonts\n", .{ gi.len, nf });
+    say(fit_messages.glyph_index_count ++ "\n", .{ gi.len, nf });
     return gi.len > 0;
 }
 
@@ -4735,7 +4775,7 @@ pub fn seedText(sd: *const Seed, cx: f32, cy: f32, hw: f32, hh: f32, side: f32) 
     nd.w[10] = 0;
     nd.w[11] = 1; // the outline form: the seed is a shape, white on black
     var b: [8]u8 = undefined;
-    const l = std.unicode.utf8Encode(@intCast(sd.cp), &b) catch die("character U+{X} cannot be written as UTF-8", .{sd.cp});
+    const l = std.unicode.utf8Encode(@intCast(sd.cp), &b) catch die(fit_messages.character_utf8, .{sd.cp});
     nd.s[0] = intern(b[0..l]);
     nd.s[1] = intern(sd.key);
     nd.s[2] = 0;
@@ -4900,7 +4940,7 @@ fn appendSeed(g: *Graph, sds: []const Seed, w: Win, colour: usize, side: f32) us
 }
 
 fn parseF(tok: ?[]const u8) f32 {
-    return std.fmt.parseFloat(f32, tok orelse die("the seed file is cut short", .{})) catch die("the seed file holds a number that is none", .{});
+    return std.fmt.parseFloat(f32, tok orelse die(fit_messages.seed_truncated, .{})) catch die(fit_messages.seed_bad_number, .{});
 }
 
 /// The seed file `p2p seed` writes: one name and its values per line; `cand` lines are the record of the search.
@@ -4912,7 +4952,7 @@ pub fn loadSeed(path: [*:0]const u8) void {
         const k = it.next() orelse continue;
         if (std.mem.eql(u8, k, "seed")) {
             if (std.mem.eql(u8, it.next() orelse "0", "1")) {
-                if (nseeds >= MAXSEED) die("the seed file holds more than {d} seeds", .{MAXSEED});
+                if (nseeds >= MAXSEED) die(fit_messages.seed_too_many, .{MAXSEED});
                 seeds[nseeds] = .{ .have = true };
                 nseeds += 1;
             }
@@ -4927,7 +4967,7 @@ pub fn loadSeed(path: [*:0]const u8) void {
         } else if (std.mem.eql(u8, k, "label")) {
             the_seed.label = alloc.dupe(u8, std.mem.trim(u8, line[5..], " ")) catch die("out of memory", .{});
         } else if (std.mem.eql(u8, k, "cp")) {
-            the_seed.cp = std.fmt.parseInt(u32, it.next() orelse "0", 16) catch die("the seed's character is not a number", .{});
+            the_seed.cp = std.fmt.parseInt(u32, it.next() orelse "0", 16) catch die(fit_messages.seed_char_number, .{});
         } else if (std.mem.eql(u8, k, "gv")) {
             for (0..6) |i| the_seed.gv[i] = parseF(it.next());
         } else if (std.mem.eql(u8, k, "box")) {
@@ -4940,15 +4980,15 @@ pub fn loadSeed(path: [*:0]const u8) void {
             the_seed.bonded = parseF(it.next()) > 0.5;
             the_seed.bond_shift = parseF(it.next());
         } else if (std.mem.eql(u8, k, "colour")) {
-            the_seed.ink = std.fmt.parseInt(u32, it.next() orelse "0", 16) catch die("the seed's colour is not a number", .{});
-            the_seed.ground = std.fmt.parseInt(u32, it.next() orelse "0", 16) catch die("the seed's colour is not a number", .{});
+            the_seed.ink = std.fmt.parseInt(u32, it.next() orelse "0", 16) catch die(fit_messages.seed_colour_number, .{});
+            the_seed.ground = std.fmt.parseInt(u32, it.next() orelse "0", 16) catch die(fit_messages.seed_colour_number, .{});
         } else if (std.mem.eql(u8, k, "like")) {
             the_seed.like = parseF(it.next());
             the_seed.box_like = parseF(it.next());
         }
     }
     for (seeds[0..nseeds]) |x| {
-        if (x.key.len == 0) die("the seed file says seed 1 and names no font", .{});
+        if (x.key.len == 0) die(fit_messages.seed_no_font, .{});
     }
 }
 
@@ -5072,7 +5112,7 @@ fn seedRead(path: [*:0]const u8, out_path: []const u8) void {
     var line: [600]u8 = undefined;
     const W = struct {
         fn put(r: *std.ArrayList(u8), buf: []u8, comptime fmt: []const u8, args: anytype) void {
-            const l = std.fmt.bufPrint(buf, fmt, args) catch die("seed record line too long", .{});
+            const l = std.fmt.bufPrint(buf, fmt, args) catch die(fit_messages.seed_line_long, .{});
             r.appendSlice(alloc, l) catch die("out of memory", .{});
         }
     };
@@ -5669,7 +5709,7 @@ fn turnedSil(mask: []const bool, w: usize, x0: usize, y0: usize, x1: usize, y1: 
 const AutoFound = struct { ok: bool = false, c: SeedCand = undefined, ang: f32 = 0, bw: f32 = 0, bh: f32 = 0, box_like: f32 = 0, like0: f32 = 0, cl: Closer = .{} };
 
 /// One piece of ink laid over the glyph index, as it lies and turned. bw, bh: the glyph's own box in pixels.
-fn seedPiece(mask: []const bool, w: usize, x0: usize, y0: usize, x1: usize, y1: usize, turn: bool, tag: []const u8) AutoFound {
+fn seedPiece(mask: []const bool, w: usize, x0: usize, y0: usize, x1: usize, y1: usize, turn: bool, tag: Word) AutoFound {
     var f = AutoFound{};
     const s0 = silOf(mask, w, x0, y0, x1, y1);
     var cands: std.ArrayList(SeedCand) = .empty;
@@ -5753,12 +5793,12 @@ fn seedPiece(mask: []const bool, w: usize, x0: usize, y0: usize, x1: usize, y1: 
         }
     }
     if (cands.items.len == 0 and !f.ok) {
-        say("  {s}: no outline glyph of the index has its proportions\n", .{tag});
+        say(fit_messages.glyph_proportions_none ++ "\n", .{tag});
     } else if (f.ok) {
         const e = &gi[f.c.gi];
-        say("  {s}: U+{X:0>4} of {s} lies over it by {d:.3} (a box or a disc {d:.3}; cell for cell {d:.3} and {d:.3}), turned by {d:.1} degrees{s}; {d} bytes\n", .{ tag, e.cp, fx_label.items[e.font], f.c.like, f.box_like, f.cl.hg, f.cl.hb, f.ang * 180.0 / std.math.pi, if (f.c.drawing) ", a drawing" else "", f.c.bytes });
+        say(fit_messages.glyph_match_found ++ "\n", .{ tag, e.cp, fx_label.items[e.font], f.c.like, f.box_like, f.cl.hg, f.cl.hb, f.ang * 180.0 / std.math.pi, Word{ .english = if (f.c.drawing) fit_messages.glyph_drawing_tag else "" }, f.c.bytes });
     } else {
-        say("  {s}: no glyph (the best lies over it by {d:.3}, a box or a disc by {d:.3}; cell for cell {d:.3} and {d:.3}; the fitter takes a glyph by itself from {d:.2}, turned from {d:.2}, and only one that draws the piece better than a box or a disc)\n", .{ tag, f.like0, f.box_like, f.cl.hg, f.cl.hb, auto_t, auto_t + 0.08 });
+        say(fit_messages.glyph_match_none ++ "\n", .{ tag, f.like0, f.box_like, f.cl.hg, f.cl.hb, auto_t, auto_t + 0.08 });
     }
     return f;
 }
@@ -5771,7 +5811,7 @@ pub fn seedAuto(rd: *const Reading, rgb: []const f32, opt: AutoOpt, out_path: []
     // no seed, the other shade is read as the ink.
     var ns = seedAutoShade(rd, rgb, opt, out_path, false);
     if (ns == 0 and auto_share >= 0.35) {
-        say("glyph seeds: the two shades cover {d:.2} and {d:.2} of the picture; the larger one is read as the ink too\n", .{ auto_share, 1.0 - auto_share });
+        say(fit_messages.glyph_shades ++ "\n", .{ auto_share, 1.0 - auto_share });
         ns = seedAutoShade(rd, rgb, opt, out_path, true);
     }
     return ns;
@@ -5794,11 +5834,11 @@ fn seedAutoShade(rd: *const Reading, rgb: []const f32, opt: AutoOpt, out_path: [
         var rec2: std.ArrayList(u8) = .empty;
         const n2 = seedAutoRead(rd, rgb, opt, true, flip, &rec2, &repeated);
         if (n2 > 0 and (cell_n == 0 or auto_worth > cell_worth + 0.05)) {
-            say("glyph seeds: read piece by piece, the picture's ink lies over its glyphs by {d:.3}; as the mean cell of a repeat by {d:.3}: the pieces are kept\n", .{ auto_worth, cell_worth });
+            say(fit_messages.glyph_piece_keep ++ "\n", .{ auto_worth, cell_worth });
             rec = rec2;
             ns = n2;
         } else {
-            if (cell_n > 0) say("glyph seeds: the repeat's one glyph is kept ({d:.3}; read piece by piece: {d:.3})\n", .{ cell_worth, auto_worth });
+            if (cell_n > 0) say(fit_messages.glyph_repeat_keep ++ "\n", .{ cell_worth, auto_worth });
             seeds = cell_seeds;
             nseeds = cell_n;
             ns = cell_n;
@@ -5817,11 +5857,11 @@ fn seedAutoRead(rd: *const Reading, rgb: []const f32, opt: AutoOpt, force_whole:
     var line: [900]u8 = undefined;
     const W = struct {
         fn put(r: *std.ArrayList(u8), buf: []u8, comptime fmt: []const u8, args: anytype) void {
-            const l = std.fmt.bufPrint(buf, fmt, args) catch die("seed record line too long", .{});
+            const l = std.fmt.bufPrint(buf, fmt, args) catch die(fit_messages.seed_line_long, .{});
             r.appendSlice(alloc, l) catch die("out of memory", .{});
         }
     };
-    if (!giLoad()) die("glyph seeds were asked for and there is no glyph index: WZ_GLYPHINDEX and WZ_FONTINDEX name it and the font index it was made from (p2p glyphindex)", .{});
+    if (!giLoad()) die(fit_messages.glyph_index_missing, .{});
     giGrown();
     const n = rd.n;
     const rw: usize = @max(1, @min(n, @as(usize, @intFromFloat(@round(opt.rx * @as(f32, @floatFromInt(n)))))));
@@ -5886,14 +5926,15 @@ fn seedAutoRead(rd: *const Reading, rgb: []const f32, opt: AutoOpt, force_whole:
     }
     const share = @as(f32, @floatFromInt(nink)) / @as(f32, @floatFromInt(cw * ch));
     if (!flip) auto_share = share;
+    const shade = Word{ .english = if (ink_high) fit_messages.glyph_lighter_shade else fit_messages.glyph_darker_shade };
     if (rep_cell) {
-        say("glyph seeds: the picture repeats {d} by {d}{s}; its mean cell is {d} by {d} pixels; two shades by Otsu: separation {d:.2}; the ink is the {s} shade, {d:.3} of the cell\n", .{ rd.nx, rd.ny, if (rd.bonded) " in a bond" else "", cw, ch, eta, if (ink_high) "lighter" else "darker", share });
+        say(fit_messages.glyph_otsu_repeat ++ "\n", .{ rd.nx, rd.ny, Word{ .english = if (rd.bonded) fit_messages.glyph_pattern_bond else "" }, cw, ch, eta, shade, share });
     } else {
-        say("glyph seeds: the picture does not repeat; its own {d} by {d} pixels are read; two shades by Otsu: separation {d:.2}; the ink is the {s} shade, {d:.3} of them\n", .{ cw, ch, eta, if (ink_high) "lighter" else "darker", share });
+        say(fit_messages.glyph_otsu_whole ++ "\n", .{ cw, ch, eta, shade, share });
     }
     W.put(rec, &line, "# glyph seeds chosen from the pixels: {s}; {d} by {d}; Otsu separation {d:.3}; ink the {s} shade, {d:.3}\n", .{ if (rep_cell) "the mean cell of the repeat" else "the tile's own pixels", cw, ch, eta, if (ink_high) "lighter" else "darker", share });
     if (eta < AUTO_ETA or share < 0.005) {
-        say("no glyph seed: the picture is no figure on a ground (separation {d:.2}; the fitter looks for glyphs by itself from {d:.2}; or no ink)\n", .{ eta, AUTO_ETA });
+        say(fit_messages.glyph_figure_absent ++ "\n", .{ eta, AUTO_ETA });
         W.put(rec, &line, "seed 0\nwhy the picture is no figure on a ground (Otsu separation {d:.3}, ink {d:.3})\n", .{ eta, share });
         return 0;
     }
@@ -6046,11 +6087,11 @@ fn seedAutoRead(rd: *const Reading, rgb: []const f32, opt: AutoOpt, force_whole:
     const touches = !rep_cell and (all[0] == 0 or all[1] == 0 or all[2] == cw or all[3] == ch);
     var whole_found = AutoFound{};
     if (!touches and autoSize(all[2] - all[0], all[3] - all[1])) {
-        whole_found = seedPiece(m, cw, all[0], all[1], all[2], all[3], opt.turn, "all the ink");
+        whole_found = seedPiece(m, cw, all[0], all[1], all[2], all[3], opt.turn, .{ .english = fit_messages.glyph_ink_tag });
     } else if (touches) {
-        say("  all the ink: it reaches the tile's edge, so it is no whole glyph; its pieces are read on their own\n", .{});
+        say(fit_messages.glyph_ink_edge ++ "\n", .{});
     } else {
-        say("  all the ink: {d} by {d} pixels, too small to tell glyphs apart (the fitter reads pieces from {d} pixels on their longer side)\n", .{ all[2] - all[0], all[3] - all[1], AUTO_LONG });
+        say(fit_messages.glyph_ink_small ++ "\n", .{ all[2] - all[0], all[3] - all[1], AUTO_LONG });
     }
     // each larger piece on its own too (a tile that holds several glyphs, or one whole glyph beside cut ones),
     // unless one glyph already lies well over all the ink
@@ -6070,7 +6111,11 @@ fn seedAutoRead(rd: *const Reading, rgb: []const f32, opt: AutoOpt, force_whole:
             defer alloc.free(only);
             for (lab, 0..) |l, i| only[i] = l == pc.l;
             var tag: [64]u8 = undefined;
-            const f = seedPiece(only, cw, pc.b[0], pc.b[1], pc.b[2], pc.b[3], opt.turn, std.fmt.bufPrint(&tag, "piece {d} ({d} by {d} pixels)", .{ tried, pc.b[2] - pc.b[0], pc.b[3] - pc.b[1] }) catch "piece");
+            const dimensions = .{ tried, pc.b[2] - pc.b[0], pc.b[3] - pc.b[1] };
+            const english = std.fmt.bufPrint(&tag, fit_messages.glyph_piece_tag, dimensions) catch "piece";
+            const phrase = msg.recordText(alloc, fit_messages.glyph_piece_tag, dimensions) catch die(fit_messages.memory, .{});
+            defer alloc.free(phrase);
+            const f = seedPiece(only, cw, pc.b[0], pc.b[1], pc.b[2], pc.b[3], opt.turn, .{ .english = english, .record = phrase });
             if (!f.ok) continue;
             // the piece's own colour
             var s3 = [3]f64{ 0, 0, 0 };
@@ -6121,16 +6166,16 @@ fn seedAutoRead(rd: *const Reading, rgb: []const f32, opt: AutoOpt, force_whole:
                 }
             }
             auto_worth = sum / @max(cnt, 1);
-            say("glyph seeds: over the picture's {d} cells themselves the glyph lies by {d:.3} on average (over their mean cell by {d:.3})\n", .{ rd.nx * rd.ny, auto_worth, whole_found.c.like });
+            say(fit_messages.glyph_cell_mean ++ "\n", .{ rd.nx * rd.ny, auto_worth, whole_found.c.like });
         }
-        if (ngot > 0) say("glyph seeds: one glyph over all the ink is kept ({d:.3}); the pieces read on their own lie over their glyphs by {d:.3} of the ink\n", .{ whole_found.c.like, pieces_worth });
+        if (ngot > 0) say(fit_messages.glyph_whole_keep ++ "\n", .{ whole_found.c.like, pieces_worth });
     } else if (ngot > 0) {
         for (got[0..ngot]) |*x| Put.one(&x.f, x.b, fw, fh, nxr, nyr, ox, oy, bonded, rd.bond_shift, x.col, cols[1], rec, &line);
         auto_worth = pieces_worth;
-        say("glyph seeds: {d} piece(s) have a glyph; they hold {d:.2} of the ink{s}\n", .{ nseeds, @as(f32, @floatFromInt(explained)) / @as(f32, @floatFromInt(@max(1, nink))), if (whole_found.ok) " (one glyph over all the ink lay less well)" else "" });
+        say(fit_messages.glyph_piece_count ++ "\n", .{ nseeds, @as(f32, @floatFromInt(explained)) / @as(f32, @floatFromInt(@max(1, nink))), Word{ .english = if (whole_found.ok) fit_messages.glyph_whole_worse else "" } });
     }
     if (nseeds == 0) {
-        say("no glyph seed: no glyph of the index lies over the ink by {d:.2} and better than a box or a disc by 0.05\n", .{auto_t});
+        say(fit_messages.glyph_not_enough ++ "\n", .{auto_t});
         W.put(rec, &line, "seed 0\nwhy no glyph of the index lies over the ink by {d:.2} and better than a box or a disc by 0.05 (all the ink: best {d:.3}, box or disc {d:.3})\n", .{ auto_t, whole_found.like0, whole_found.box_like });
     }
     return nseeds;
@@ -6873,7 +6918,7 @@ pub fn drawCanvas(g: *const Graph, side: usize, win: Win, maxoct: u32) ?*anyopaq
     if (isStack(g.nodes[g.root].op)) return drawStack(g, side, win, maxoct);
     for (g.nodes[0..g.root]) |nd| {
         if (isQuad(nd.op) or isGrid(nd.op) or isStack(nd.op)) {
-            say("refused: a {s} is the procedure's last operator (it draws whole procedures, each on its own canvas)\n", .{ops[nd.op].name});
+            say(fit_messages.draw_final_operator ++ "\n", .{ops[nd.op].name});
             return null;
         }
     }
@@ -6912,7 +6957,7 @@ pub fn quadPart(g: *const Graph, q: usize) Graph {
 fn drawQuad(g: *const Graph, side: usize, win: Win, maxoct: u32) ?*anyopaque {
     const rt = g.nodes[g.root];
     if (rt.nin != 4) {
-        say("refused: a Quad takes four procedures, the graph gives {d}\n", .{rt.nin});
+        say(fit_messages.draw_quad_count ++ "\n", .{rt.nin});
         return null;
     }
     const subs = alloc.alloc(Graph, 4) catch die("out of memory", .{});
@@ -6925,7 +6970,7 @@ fn drawQuad(g: *const Graph, side: usize, win: Win, maxoct: u32) ?*anyopaque {
         var any = false;
         for (subs[q].nodes[0 .. subs[q].root + 1]) |nd| {
             if (isQuad(nd.op) or isGrid(nd.op) or isStack(nd.op)) {
-                say("refused: a Quad's inputs hold a {s} (one Quad per procedure, its last operator; a Stack may lay Quads)\n", .{ops[nd.op].name});
+                say(fit_messages.draw_quad_nested ++ "\n", .{ops[nd.op].name});
                 return null;
             }
             if (!isModern(nd.op)) continue;
@@ -6947,7 +6992,7 @@ fn drawQuad(g: *const Graph, side: usize, win: Win, maxoct: u32) ?*anyopaque {
         const row: f32 = @floatFromInt(q / 2);
         modern.c.cv = .{ .w = cw, .h = cw, .m = m, .wx = 2.0 * win.x - col, .wy = 2.0 * win.y - row, .ws = 2.0 * win.s, .maxoct = maxoct };
         const bm = draw(&subs[q], 0) orelse {
-            say("refused: the Quad's procedure {d} does not draw\n", .{q + 1});
+            say(fit_messages.draw_layer_failed ++ "\n", .{ "Quad", q + 1 });
             return null;
         };
         // a copy of its own: the memory of drawn pictures may be cleared by the next procedure's drawing
@@ -6963,7 +7008,7 @@ fn drawQuad(g: *const Graph, side: usize, win: Win, maxoct: u32) ?*anyopaque {
     for (0..nk) |p| w[p] = rt.w[p];
     const r = modern.apply(modern.K_QUAD, w[0..nk], parts[0..4], &out, &err);
     if (r != 0) {
-        say("refused: Quad: {s}\n", .{std.mem.sliceTo(&err, 0)});
+        renderRefusal(fit_messages.render_quad, "", 0, true, std.mem.sliceTo(&err, 0));
         return null;
     }
     // into the memory of drawn pictures, so it is freed with them
@@ -7002,7 +7047,7 @@ fn drawGrid(g: *const Graph, side: usize, win: Win, maxoct: u32) ?*anyopaque {
     const rows: usize = @intCast(rt.w[2]);
     const nt = cols * rows;
     if (cols < 1 or rows < 1 or cols > 4 or rows > 4 or rt.nin != nt) {
-        say("refused: a Grid of {d} by {d} tiles takes {d} procedures, the graph gives {d}\n", .{ cols, rows, nt, rt.nin });
+        say(fit_messages.draw_grid_count ++ "\n", .{ cols, rows, nt, rt.nin });
         return null;
     }
     const sc = modern.grid.scaleOf(cols, rows);
@@ -7014,7 +7059,7 @@ fn drawGrid(g: *const Graph, side: usize, win: Win, maxoct: u32) ?*anyopaque {
         subs[q] = quadPart(g, q);
         for (subs[q].nodes[0 .. subs[q].root + 1]) |nd| {
             if (isQuad(nd.op) or isGrid(nd.op) or isStack(nd.op)) {
-                say("refused: a Grid's inputs hold a {s} (one Grid per procedure, its last operator; a Stack may lay Grids)\n", .{ops[nd.op].name});
+                say(fit_messages.draw_grid_nested ++ "\n", .{ops[nd.op].name});
                 return null;
             }
         }
@@ -7033,7 +7078,7 @@ fn drawGrid(g: *const Graph, side: usize, win: Win, maxoct: u32) ?*anyopaque {
         const fr: f32 = @floatFromInt(rows);
         modern.c.cv = .{ .w = cw, .h = cw, .m = m, .wx = sc * (win.x - col / fc), .wy = sc * (win.y - row / fr), .ws = sc * win.s, .maxoct = maxoct };
         const bm = draw(&subs[q], 0) orelse {
-            say("refused: the Grid's procedure {d} does not draw\n", .{q + 1});
+            say(fit_messages.draw_layer_failed ++ "\n", .{ "Grid", q + 1 });
             return null;
         };
         const cp = wzb_new(@intCast(cw), @intCast(cw)) orelse die("out of memory", .{});
@@ -7051,7 +7096,7 @@ fn drawGrid(g: *const Graph, side: usize, win: Win, maxoct: u32) ?*anyopaque {
     for (0..nk) |p| w[p] = rt.w[p];
     const r = modern.apply(modern.K_GRID, w[0..nk], parts[0..nt], &out, &err);
     if (r != 0) {
-        say("refused: Grid: {s}\n", .{std.mem.sliceTo(&err, 0)});
+        renderRefusal(fit_messages.render_grid, "", 0, true, std.mem.sliceTo(&err, 0));
         return null;
     }
     quad_serial += 1;
@@ -7065,7 +7110,7 @@ fn drawGrid(g: *const Graph, side: usize, win: Win, maxoct: u32) ?*anyopaque {
 fn drawStack(g: *const Graph, side: usize, win: Win, maxoct: u32) ?*anyopaque {
     const rt = g.nodes[g.root];
     if (rt.nin < 2 or rt.nin > modern.stack.MAXL) {
-        say("refused: a Stack lays two to four procedures, the graph gives {d}\n", .{rt.nin});
+        say(fit_messages.draw_stack_count ++ "\n", .{rt.nin});
         return null;
     }
     var parts: [modern.stack.MAXL]?*anyopaque = [_]?*anyopaque{null} ** modern.stack.MAXL;
@@ -7076,16 +7121,16 @@ fn drawStack(g: *const Graph, side: usize, win: Win, maxoct: u32) ?*anyopaque {
         var sub = quadPart(g, q);
         for (sub.nodes[0..sub.root]) |nd| {
             if (isStack(nd.op)) {
-                say("refused: a Stack's procedure {d} holds another Stack (one Stack per procedure, its last operator)\n", .{q + 1});
+                say(fit_messages.draw_stack_inner ++ "\n", .{q + 1});
                 return null;
             }
         }
         if (isStack(sub.nodes[sub.root].op)) {
-            say("refused: a Stack's procedure {d} is another Stack\n", .{q + 1});
+            say(fit_messages.draw_stack_another ++ "\n", .{q + 1});
             return null;
         }
         const bm = drawCanvas(&sub, side, win, maxoct) orelse {
-            say("refused: the Stack's procedure {d} does not draw\n", .{q + 1});
+            say(fit_messages.draw_layer_failed ++ "\n", .{ "Stack", q + 1 });
             return null;
         };
         const cv = modern.c.cv;
@@ -7107,7 +7152,7 @@ fn drawStack(g: *const Graph, side: usize, win: Win, maxoct: u32) ?*anyopaque {
     for (0..nk) |p| w[p] = rt.w[p];
     const r = modern.apply(modern.K_STACK, w[0..nk], parts[0..rt.nin], &out, &err);
     if (r != 0) {
-        say("refused: Stack: {s}\n", .{std.mem.sliceTo(&err, 0)});
+        renderRefusal(fit_messages.render_stack, "", 0, true, std.mem.sliceTo(&err, 0));
         return null;
     }
     quad_serial += 1;
@@ -7120,7 +7165,7 @@ fn meanWord(sub: *const Graph, what: []const u8) u32 {
     const side: usize = 256;
     const rgba = alloc.alloc(u8, side * side * 4) catch die("out of memory", .{});
     defer alloc.free(rgba);
-    const bm = drawCanvas(sub, side, .{}, 99) orelse die("{s} does not draw", .{what});
+    const bm = drawCanvas(sub, side, .{}, 99) orelse die(fit_messages.script_draw_failed, .{what});
     cropRgba(bm, rgba);
     var s = [3]f64{ 0, 0, 0 };
     for (0..side * side) |k| {
@@ -7160,7 +7205,7 @@ fn appendGraph(g: *Graph, sub: *const Graph, what: []const u8) usize {
             map[i] = @intCast(k);
             continue;
         }
-        if (g.n + 2 > MAXN) die("{s}: the procedures hold more than {d} operators", .{ what, MAXN - 1 });
+        if (g.n + 2 > MAXN) die(fit_messages.join_ops_limit, .{ what, MAXN - 1 });
         g.nodes[g.n] = nd;
         map[i] = @intCast(g.n);
         g.n += 1;
@@ -7172,7 +7217,7 @@ fn appendGraph(g: *Graph, sub: *const Graph, what: []const u8) usize {
 /// colour measured on its own canvas
 fn gridJoin(out: []const u8, cols: usize, rows: usize, paths: []const [*:0]const u8, seam: u32, band: f32) void {
     const nt = cols * rows;
-    if (paths.len != nt) die("grid: {d} by {d} tiles take {d} procedures, {d} given", .{ cols, rows, nt, paths.len });
+    if (paths.len != nt) die(fit_messages.grid_tile_count, .{ cols, rows, nt, paths.len });
     var g = alloc.create(Graph) catch die("out of memory", .{});
     g.* = Graph{};
     var gn = Node{ .op = @intCast(OP_MODERN + modern.K_GRID), .nin = @intCast(nt), .nw = @intCast(modern.grid.params.len) };
@@ -7185,24 +7230,24 @@ fn gridJoin(out: []const u8, cols: usize, rows: usize, paths: []const [*:0]const
     for (0..nt) |q| {
         var sub = parseScript(readFile(paths[q]));
         sub.prune();
-        if (isQuad(sub.nodes[sub.root].op) or isGrid(sub.nodes[sub.root].op) or isStack(sub.nodes[sub.root].op)) die("grid: {s} is already a {s}", .{ paths[q], ops[sub.nodes[sub.root].op].name });
+        if (isQuad(sub.nodes[sub.root].op) or isGrid(sub.nodes[sub.root].op) or isStack(sub.nodes[sub.root].op)) die(fit_messages.grid_already, .{ paths[q], ops[sub.nodes[sub.root].op].name });
         gn.w[5 + q] = meanWord(&sub, "grid: a tile's procedure");
         gn.in[q] = @intCast(appendGraph(g, &sub, "grid"));
-        say("tile {d} (row {d}, column {d}): {d} operators, {d} bytes, mean colour {x:0>6}\n", .{ q + 1, q / cols, q % cols, sub.n, sub.bytes(), gn.w[5 + q] & 0xffffff });
+        say(fit_messages.grid_tile_result ++ "\n", .{ q + 1, q / cols, q % cols, sub.n, sub.bytes(), gn.w[5 + q] & 0xffffff });
     }
     g.nodes[g.n] = gn;
     g.root = g.n;
     g.n += 1;
     var buf: [1 << 18]u8 = undefined;
     writeFile(out, scriptText(g, &buf));
-    say("grid: {d} by {d}, {d} operators, {d} bytes (seam {s}, band {d:.3})\n", .{ cols, rows, g.n, g.bytes(), ([_][]const u8{ "cut", "mix", "keep", "smooth" })[seam], band });
+    say(fit_messages.grid_joined ++ "\n", .{ cols, rows, g.n, g.bytes(), Word{ .english = ([_][]const u8{ fit_messages.seam_cut, fit_messages.seam_mix, fit_messages.seam_keep, fit_messages.seam_smooth })[seam] }, band });
 }
 
 pub const StackLayer = struct { mode: u32 = 0, amount: f32 = 0.5, lo: f32 = 0.4, hi: f32 = 0.6 };
 
 /// p2p stack: two to four whole procedures (the bottom one first) joined under a Stack with each upper layer's mask
 fn stackJoin(out: []const u8, paths: []const [*:0]const u8, lay: []const StackLayer) void {
-    if (paths.len < 2 or paths.len > modern.stack.MAXL) die("stack: two to four procedures, {d} given", .{paths.len});
+    if (paths.len < 2 or paths.len > modern.stack.MAXL) die(fit_messages.stack_layer_count, .{paths.len});
     var g = alloc.create(Graph) catch die("out of memory", .{});
     g.* = Graph{};
     var sn = Node{ .op = @intCast(OP_MODERN + modern.K_STACK), .nin = @intCast(paths.len), .nw = @intCast(modern.stack.params.len) };
@@ -7214,22 +7259,22 @@ fn stackJoin(out: []const u8, paths: []const [*:0]const u8, lay: []const StackLa
         sn.w[3 + 4 * (l - 1)] = @bitCast(L.lo);
         sn.w[4 + 4 * (l - 1)] = @bitCast(L.hi);
     }
-    const mn = [_][]const u8{ "alpha", "height", "dark", "light" };
+    const mn = [_][]const u8{ fit_messages.mask_alpha, fit_messages.mask_height, fit_messages.mask_dark, fit_messages.mask_light };
     for (paths, 0..) |p, q| {
         var sub = parseScript(readFile(p));
         sub.prune();
-        if (isStack(sub.nodes[sub.root].op)) die("stack: {s} is already a Stack", .{p});
+        if (isStack(sub.nodes[sub.root].op)) die(fit_messages.stack_already, .{p});
         sn.in[q] = @intCast(appendGraph(g, &sub, "stack"));
         if (q == 0) {
-            say("layer 1 (bottom): {s}, {d} operators, {d} bytes\n", .{ p, sub.n, sub.bytes() });
-        } else say("layer {d}: {s}, {d} operators, {d} bytes; laid by {s}, amount {d:.2}, from {d:.3} to {d:.3}\n", .{ q + 1, p, sub.n, sub.bytes(), mn[lay[q].mode], lay[q].amount, lay[q].lo, lay[q].hi });
+            say(fit_messages.stack_bottom_layer ++ "\n", .{ p, sub.n, sub.bytes() });
+        } else say(fit_messages.stack_layer ++ "\n", .{ q + 1, p, sub.n, sub.bytes(), Word{ .english = mn[lay[q].mode] }, lay[q].amount, lay[q].lo, lay[q].hi });
     }
     g.nodes[g.n] = sn;
     g.root = g.n;
     g.n += 1;
     var buf: [1 << 18]u8 = undefined;
     writeFile(out, scriptText(g, &buf));
-    say("stack: {d} layers, {d} operators, {d} bytes\n", .{ paths.len, g.n, g.bytes() });
+    say(fit_messages.stack_joined ++ "\n", .{ paths.len, g.n, g.bytes() });
 }
 
 /// p2p quad: the four quarters' procedures joined into one graph under a Quad, each input's mean colour measured
@@ -7239,15 +7284,15 @@ fn quadJoin(out: []const u8, paths: [4][*:0]const u8, seam: u32, band: f32) void
     g.* = Graph{};
     var roots: [4]usize = undefined;
     var means: [4]u32 = undefined;
-    const names = [_][]const u8{ "top left", "top right", "bottom left", "bottom right" };
+    const names = [_][]const u8{ fit_messages.quad_top_left, fit_messages.quad_top_right, fit_messages.quad_bottom_left, fit_messages.quad_bottom_right };
     const side: usize = 256;
     const rgba = alloc.alloc(u8, side * side * 4) catch die("out of memory", .{});
     defer alloc.free(rgba);
     for (0..4) |q| {
         var sub = parseScript(readFile(paths[q]));
         sub.prune();
-        if (isQuad(sub.nodes[sub.root].op)) die("quad: {s} is already a Quad", .{paths[q]});
-        const bm = drawCanvas(&sub, side, .{}, 99) orelse die("quad: the {s} procedure ({s}) does not draw", .{ names[q], paths[q] });
+        if (isQuad(sub.nodes[sub.root].op)) die(fit_messages.quad_already, .{paths[q]});
+        const bm = drawCanvas(&sub, side, .{}, 99) orelse die(fit_messages.quad_part_draw, .{ Word{ .english = names[q] }, paths[q] });
         cropRgba(bm, rgba);
         var s = [3]f64{ 0, 0, 0 };
         for (0..side * side) |k| {
@@ -7260,7 +7305,7 @@ fn quadJoin(out: []const u8, paths: [4][*:0]const u8, seam: u32, band: f32) void
         }
         means[q] = word;
         const off = g.n;
-        if (off + sub.n + 1 > MAXN) die("quad: the four procedures hold more than {d} operators", .{MAXN - 1});
+        if (off + sub.n + 1 > MAXN) die(fit_messages.quad_ops_limit, .{MAXN - 1});
         for (sub.nodes[0..sub.n]) |nd0| {
             var nd = nd0;
             for (nd.in[0..nd.nin]) |*v| v.* = @intCast(@as(usize, v.*) + off);
@@ -7268,7 +7313,7 @@ fn quadJoin(out: []const u8, paths: [4][*:0]const u8, seam: u32, band: f32) void
             g.n += 1;
         }
         roots[q] = off + sub.root;
-        say("{s}: {d} operators, {d} bytes, mean colour {x:0>6}\n", .{ names[q], sub.n, sub.bytes(), word & 0xffffff });
+        say(fit_messages.quad_part_result ++ "\n", .{ Word{ .english = names[q] }, sub.n, sub.bytes(), word & 0xffffff });
     }
     var qn = Node{ .op = @intCast(OP_MODERN + modern.K_QUAD), .nin = 4, .nw = 7 };
     qn.w[0] = 1;
@@ -7283,7 +7328,7 @@ fn quadJoin(out: []const u8, paths: [4][*:0]const u8, seam: u32, band: f32) void
     g.n += 1;
     var buf: [1 << 17]u8 = undefined;
     writeFile(out, scriptText(g, &buf));
-    say("quad: {d} operators, {d} bytes (seam {s}, band {d:.3})\n", .{ g.n, g.bytes(), ([_][]const u8{ "cut", "mix", "keep", "smooth" })[seam], band });
+    say(fit_messages.quad_joined ++ "\n", .{ g.n, g.bytes(), Word{ .english = ([_][]const u8{ fit_messages.seam_cut, fit_messages.seam_mix, fit_messages.seam_keep, fit_messages.seam_smooth })[seam] }, band });
 }
 
 pub fn cropRgba(bm: ?*anyopaque, rgba: []u8) void {
@@ -7350,8 +7395,8 @@ pub fn mainC(argc: c_int, argv: [*]const [*:0]const u8) callconv(.c) c_int {
     }
     if (n >= 3 and std.mem.eql(u8, argStr(argv, 1), "glyphindex")) {
         // p2p glyphindex OUT.bin [k n]   (the fonts of WZ_FONTINDEX; with k n, every n-th font from the k-th)
-        const k: c_int = if (n >= 5) std.fmt.parseInt(c_int, argStr(argv, 3), 10) catch die("bad shard", .{}) else 0;
-        const m: c_int = if (n >= 5) std.fmt.parseInt(c_int, argStr(argv, 4), 10) catch die("bad shard count", .{}) else 1;
+        const k: c_int = if (n >= 5) std.fmt.parseInt(c_int, argStr(argv, 3), 10) catch die(fit_messages.bad_shard, .{}) else 0;
+        const m: c_int = if (n >= 5) std.fmt.parseInt(c_int, argStr(argv, 4), 10) catch die(fit_messages.bad_shard_count, .{}) else 1;
         return gi_build(argv[2], k, m);
     }
     if (n >= 4 and std.mem.eql(u8, argStr(argv, 1), "mfit")) {
@@ -7363,20 +7408,20 @@ pub fn mainC(argc: c_int, argv: [*]const [*:0]const u8) callconv(.c) c_int {
             if (std.mem.startsWith(u8, a, "full=")) {
                 mo.full = argv[i] + 5;
             } else if (std.mem.startsWith(u8, a, "tile=")) {
-                mo.tile = std.fmt.parseInt(usize, a[5..], 10) catch die("bad {s}", .{a});
+                mo.tile = std.fmt.parseInt(usize, a[5..], 10) catch die(fit_messages.bad_fitter_value, .{a});
             } else if (std.mem.startsWith(u8, a, "seeds=")) {
                 mo.seeds = argv[i] + 6;
             } else if (std.mem.startsWith(u8, a, "region=")) {
                 // region=RX,RY: the tile's own part of the picture, from its top left corner (seeds=auto reads only there)
                 var it = std.mem.tokenizeScalar(u8, a[7..], ',');
-                mo.region_x = std.fmt.parseFloat(f32, it.next() orelse die("region=RX,RY", .{})) catch die("bad {s}", .{a});
-                mo.region_y = std.fmt.parseFloat(f32, it.next() orelse die("region=RX,RY", .{})) catch die("bad {s}", .{a});
-                if (!(mo.region_x > 0 and mo.region_x <= 1 and mo.region_y > 0 and mo.region_y <= 1)) die("region=RX,RY: two shares of the side, above 0 and at most 1", .{});
+                mo.region_x = std.fmt.parseFloat(f32, it.next() orelse die(fit_messages.region_syntax, .{})) catch die(fit_messages.bad_fitter_value, .{a});
+                mo.region_y = std.fmt.parseFloat(f32, it.next() orelse die(fit_messages.region_syntax, .{})) catch die(fit_messages.bad_fitter_value, .{a});
+                if (!(mo.region_x > 0 and mo.region_x <= 1 and mo.region_y > 0 and mo.region_y <= 1)) die(fit_messages.region_bounds, .{});
             } else if (std.mem.startsWith(u8, a, "turn=")) {
                 mo.seed_turn = a[5] == '1';
             } else if (std.mem.startsWith(u8, a, "seedlike=")) {
-                auto_t = std.fmt.parseFloat(f32, a[9..]) catch die("bad {s}", .{a});
-                if (!(auto_t >= 0.5 and auto_t <= 1)) die("seedlike=L: how well a glyph must lie over the ink for the fitter to take it, 0.5 to 1", .{});
+                auto_t = std.fmt.parseFloat(f32, a[9..]) catch die(fit_messages.bad_fitter_value, .{a});
+                if (!(auto_t >= 0.5 and auto_t <= 1)) die(fit_messages.seedlike_bounds, .{});
             } else if (std.mem.startsWith(u8, a, "light=")) {
                 mo.light = a[6] == '1';
             } else if (std.mem.startsWith(u8, a, "close=")) {
@@ -7388,7 +7433,7 @@ pub fn mainC(argc: c_int, argv: [*]const [*:0]const u8) callconv(.c) c_int {
             } else if (std.mem.eql(u8, a, "grainat=colour")) {
                 mo.grain_in_field = false;
             } else if (std.mem.startsWith(u8, a, "seed=")) {
-                mo.seed = std.fmt.parseInt(i32, a[5..], 10) catch die("bad {s}", .{a});
+                mo.seed = std.fmt.parseInt(i32, a[5..], 10) catch die(fit_messages.bad_fitter_value, .{a});
             } else if (std.mem.eql(u8, a, "joints=scan")) {
                 mo.joints_full = false;
             } else if (std.mem.eql(u8, a, "joints=full")) {
@@ -7410,11 +7455,11 @@ pub fn mainC(argc: c_int, argv: [*]const [*:0]const u8) callconv(.c) c_int {
             } else if (std.mem.startsWith(u8, a, "struct=")) {
                 // struct=WHOLE.script,COLS,ROWS,COL,ROW: the tile's structure is the whole picture's (milestone 2e)
                 var it = std.mem.tokenizeScalar(u8, a[7..], ',');
-                const path = it.next() orelse die("struct=WHOLE.script,COLS,ROWS,COL,ROW", .{});
-                mo.struct_cols = std.fmt.parseInt(usize, it.next() orelse die("struct=WHOLE.script,COLS,ROWS,COL,ROW", .{}), 10) catch die("bad {s}", .{a});
-                mo.struct_rows = std.fmt.parseInt(usize, it.next() orelse die("struct=WHOLE.script,COLS,ROWS,COL,ROW", .{}), 10) catch die("bad {s}", .{a});
-                mo.struct_col = std.fmt.parseInt(usize, it.next() orelse die("struct=WHOLE.script,COLS,ROWS,COL,ROW", .{}), 10) catch die("bad {s}", .{a});
-                mo.struct_row = std.fmt.parseInt(usize, it.next() orelse die("struct=WHOLE.script,COLS,ROWS,COL,ROW", .{}), 10) catch die("bad {s}", .{a});
+                const path = it.next() orelse die(fit_messages.structure_syntax, .{});
+                mo.struct_cols = std.fmt.parseInt(usize, it.next() orelse die(fit_messages.structure_syntax, .{}), 10) catch die(fit_messages.bad_fitter_value, .{a});
+                mo.struct_rows = std.fmt.parseInt(usize, it.next() orelse die(fit_messages.structure_syntax, .{}), 10) catch die(fit_messages.bad_fitter_value, .{a});
+                mo.struct_col = std.fmt.parseInt(usize, it.next() orelse die(fit_messages.structure_syntax, .{}), 10) catch die(fit_messages.bad_fitter_value, .{a});
+                mo.struct_row = std.fmt.parseInt(usize, it.next() orelse die(fit_messages.structure_syntax, .{}), 10) catch die(fit_messages.bad_fitter_value, .{a});
                 const z = alloc.allocSentinel(u8, path.len, 0) catch die("out of memory", .{});
                 @memcpy(z, path);
                 mo.struct_from = z.ptr;
@@ -7428,7 +7473,7 @@ pub fn mainC(argc: c_int, argv: [*]const [*:0]const u8) callconv(.c) c_int {
                 mo.bands_all = true;
             } else if (std.mem.eql(u8, a, "grainfit=cap")) {
                 mo.grain_cap = true;
-            } else die("mfit: {s} is not known (full=FULL.ppm, tile=SIDE, seeds=CHOSEN|auto, region=RX,RY, turn=0|1, seedlike=L, light=0|1, close=0|1, off=LAYER,..., grainat=colour|field, seed=N, joints=full|scan, pairs=0|1, framed=0|1, grainfit=cap|closest, on=LAYER,..., marks=read|fixed, bands=all|7, struct=WHOLE.script,COLS,ROWS,COL,ROW, jointwarp=quarter|keep)", .{a});
+            } else die(fit_messages.fitter_unknown_option, .{ "mfit", a, "full=FULL.ppm, tile=SIDE, seeds=CHOSEN|auto, region=RX,RY, turn=0|1, seedlike=L, light=0|1, close=0|1, off=LAYER,..., grainat=colour|field, seed=N, joints=full|scan, pairs=0|1, framed=0|1, grainfit=cap|closest, on=LAYER,..., marks=read|fixed, bands=all|7, struct=WHOLE.script,COLS,ROWS,COL,ROW, jointwarp=quarter|keep" });
         }
         mfit.run(argv[2], argStr(argv, 3), mo);
         return 0;
@@ -7449,8 +7494,8 @@ pub fn mainC(argc: c_int, argv: [*]const [*:0]const u8) callconv(.c) c_int {
             } else if (std.mem.eql(u8, a, "seam=smooth")) {
                 seam = 3;
             } else if (std.mem.startsWith(u8, a, "band=")) {
-                band = std.fmt.parseFloat(f32, a[5..]) catch die("bad {s}", .{a});
-            } else die("quad: {s} is not known (seam=cut|mix|keep|smooth, band=PARTS-OF-THE-PICTURE)", .{a});
+                band = std.fmt.parseFloat(f32, a[5..]) catch die(fit_messages.bad_fitter_value, .{a});
+            } else die(fit_messages.fitter_unknown_option, .{ "quad", a, "seam=cut|mix|keep|smooth, band=PARTS-OF-THE-PICTURE" });
         }
         say_refusals = true;
         quadJoin(argStr(argv, 2), .{ argv[3], argv[4], argv[5], argv[6] }, seam, band);
@@ -7459,9 +7504,9 @@ pub fn mainC(argc: c_int, argv: [*]const [*:0]const u8) callconv(.c) c_int {
     if (n >= 6 and std.mem.eql(u8, argStr(argv, 1), "grid")) {
         // p2p grid OUT.script COLS ROWS TILE.script... [seam=cut|mix|keep|smooth] [band=B]   (milestone 2e: cols by rows
         // procedures, each fitted to one tile of the picture, row by row from the top left)
-        const cols = std.fmt.parseInt(usize, argStr(argv, 3), 10) catch die("grid: COLS is a whole number", .{});
-        const rows = std.fmt.parseInt(usize, argStr(argv, 4), 10) catch die("grid: ROWS is a whole number", .{});
-        if (cols < 1 or cols > 4 or rows < 1 or rows > 4) die("grid: 1 to 4 columns and rows", .{});
+        const cols = std.fmt.parseInt(usize, argStr(argv, 3), 10) catch die(fit_messages.grid_integer, .{"COLS"});
+        const rows = std.fmt.parseInt(usize, argStr(argv, 4), 10) catch die(fit_messages.grid_integer, .{"ROWS"});
+        if (cols < 1 or cols > 4 or rows < 1 or rows > 4) die(fit_messages.grid_size_bounds, .{});
         var seam: u32 = 3;
         var band: f32 = 0.03;
         var paths: [16][*:0]const u8 = undefined;
@@ -7477,11 +7522,11 @@ pub fn mainC(argc: c_int, argv: [*]const [*:0]const u8) callconv(.c) c_int {
             } else if (std.mem.eql(u8, a, "seam=smooth")) {
                 seam = 3;
             } else if (std.mem.startsWith(u8, a, "band=")) {
-                band = std.fmt.parseFloat(f32, a[5..]) catch die("bad {s}", .{a});
+                band = std.fmt.parseFloat(f32, a[5..]) catch die(fit_messages.bad_fitter_value, .{a});
             } else if (std.mem.indexOfScalar(u8, a, '=') != null) {
-                die("grid: {s} is not known (seam=cut|mix|keep|smooth, band=PARTS-OF-THE-PICTURE)", .{a});
+                die(fit_messages.fitter_unknown_option, .{ "grid", a, "seam=cut|mix|keep|smooth, band=PARTS-OF-THE-PICTURE" });
             } else {
-                if (np >= 16) die("grid: more than 16 procedures", .{});
+                if (np >= 16) die(fit_messages.grid_too_many, .{});
                 paths[np] = argv[i];
                 np += 1;
             }
@@ -7501,18 +7546,18 @@ pub fn mainC(argc: c_int, argv: [*]const [*:0]const u8) callconv(.c) c_int {
             const a = argStr(argv, i);
             if (std.mem.startsWith(u8, a, "mask=")) {
                 const v = a[5..];
-                cur.mode = if (std.mem.eql(u8, v, "alpha")) 0 else if (std.mem.eql(u8, v, "height")) 1 else if (std.mem.eql(u8, v, "dark")) 2 else if (std.mem.eql(u8, v, "light")) 3 else die("stack: mask={s} is not known (alpha, height, dark, light)", .{v});
+                cur.mode = if (std.mem.eql(u8, v, "alpha")) 0 else if (std.mem.eql(u8, v, "height")) 1 else if (std.mem.eql(u8, v, "dark")) 2 else if (std.mem.eql(u8, v, "light")) 3 else die(fit_messages.stack_unknown_mask, .{v});
             } else if (std.mem.startsWith(u8, a, "amount=")) {
-                cur.amount = std.fmt.parseFloat(f32, a[7..]) catch die("bad {s}", .{a});
+                cur.amount = std.fmt.parseFloat(f32, a[7..]) catch die(fit_messages.bad_fitter_value, .{a});
             } else if (std.mem.startsWith(u8, a, "lo=")) {
-                cur.lo = std.fmt.parseFloat(f32, a[3..]) catch die("bad {s}", .{a});
+                cur.lo = std.fmt.parseFloat(f32, a[3..]) catch die(fit_messages.bad_fitter_value, .{a});
             } else if (std.mem.startsWith(u8, a, "hi=")) {
-                cur.hi = std.fmt.parseFloat(f32, a[3..]) catch die("bad {s}", .{a});
+                cur.hi = std.fmt.parseFloat(f32, a[3..]) catch die(fit_messages.bad_fitter_value, .{a});
             } else if (std.mem.indexOfScalar(u8, a, '=') != null) {
-                die("stack: {s} is not known (mask=alpha|height|dark|light, amount=A, lo=L, hi=H before a layer's script)", .{a});
+                die(fit_messages.stack_unknown_option, .{a});
             } else {
-                if (np >= 4) die("stack: more than four procedures", .{});
-                if (np == 0 and (cur.mode != 0 or cur.amount != 0.5)) die("stack: the bottom procedure is laid on nothing; give a layer's mask and amount before the layer's own script", .{});
+                if (np >= 4) die(fit_messages.stack_too_many, .{});
+                if (np == 0 and (cur.mode != 0 or cur.amount != 0.5)) die(fit_messages.stack_bottom_mask, .{});
                 paths[np] = argv[i];
                 lay[np] = cur;
                 cur = StackLayer{};
@@ -7531,9 +7576,9 @@ pub fn mainC(argc: c_int, argv: [*]const [*:0]const u8) callconv(.c) c_int {
             const a = argStr(argv, i);
             if (std.mem.startsWith(u8, a, "region=")) {
                 var it = std.mem.tokenizeScalar(u8, a[7..], ',');
-                rx = std.fmt.parseFloat(f32, it.next() orelse die("region=RX,RY", .{})) catch die("bad {s}", .{a});
-                ry = std.fmt.parseFloat(f32, it.next() orelse die("region=RX,RY", .{})) catch die("bad {s}", .{a});
-            } else die("err: {s} is not known (region=RX,RY)", .{a});
+                rx = std.fmt.parseFloat(f32, it.next() orelse die(fit_messages.region_syntax, .{})) catch die(fit_messages.bad_fitter_value, .{a});
+                ry = std.fmt.parseFloat(f32, it.next() orelse die(fit_messages.region_syntax, .{})) catch die(fit_messages.bad_fitter_value, .{a});
+            } else die(fit_messages.fitter_unknown_option, .{ "err", a, "region=RX,RY" });
         }
         say_refusals = true;
         say("error {d:.4}\n", .{errOf(argv[2], argv[3], rx, ry)});
@@ -7557,11 +7602,11 @@ pub fn mainC(argc: c_int, argv: [*]const [*:0]const u8) callconv(.c) c_int {
                 const a = argStr(argv, i);
                 if (std.mem.startsWith(u8, a, "window=")) {
                     var it = std.mem.tokenizeScalar(u8, a[7..], ',');
-                    win.x = std.fmt.parseFloat(f32, it.next() orelse die("window=X,Y,SIDE", .{})) catch die("bad {s}", .{a});
-                    win.y = std.fmt.parseFloat(f32, it.next() orelse die("window=X,Y,SIDE", .{})) catch die("bad {s}", .{a});
-                    win.s = std.fmt.parseFloat(f32, it.next() orelse die("window=X,Y,SIDE", .{})) catch die("bad {s}", .{a});
+                    win.x = std.fmt.parseFloat(f32, it.next() orelse die("window=X,Y,SIDE", .{})) catch die(fit_messages.bad_fitter_value, .{a});
+                    win.y = std.fmt.parseFloat(f32, it.next() orelse die("window=X,Y,SIDE", .{})) catch die(fit_messages.bad_fitter_value, .{a});
+                    win.s = std.fmt.parseFloat(f32, it.next() orelse die("window=X,Y,SIDE", .{})) catch die(fit_messages.bad_fitter_value, .{a});
                 } else if (std.mem.startsWith(u8, a, "lod=")) {
-                    lod = std.fmt.parseInt(u32, a[4..], 10) catch die("bad {s}", .{a});
+                    lod = std.fmt.parseInt(u32, a[4..], 10) catch die(fit_messages.bad_fitter_value, .{a});
                 } else if (std.mem.startsWith(u8, a, "height=")) {
                     hpath = a[7..];
                 } else die("render: {s} is not known (window=X,Y,SIDE, lod=OCTAVES, height=OUT.pgm)", .{a});
@@ -7596,56 +7641,56 @@ pub fn mainC(argc: c_int, argv: [*]const [*:0]const u8) callconv(.c) c_int {
             const k = a[0..eq];
             const v = a[eq + 1 ..];
             if (std.mem.eql(u8, k, "seed")) {
-                opt.seed = std.fmt.parseInt(u64, v, 10) catch die("bad {s}", .{a});
+                opt.seed = std.fmt.parseInt(u64, v, 10) catch die(fit_messages.bad_fitter_value, .{a});
             } else if (std.mem.eql(u8, k, "work")) {
-                opt.work = std.fmt.parseInt(u32, v, 10) catch die("bad {s}", .{a});
+                opt.work = std.fmt.parseInt(u32, v, 10) catch die(fit_messages.bad_fitter_value, .{a});
             } else if (std.mem.eql(u8, k, "candidates")) {
-                opt.candidates = std.fmt.parseInt(usize, v, 10) catch die("bad {s}", .{a});
+                opt.candidates = std.fmt.parseInt(usize, v, 10) catch die(fit_messages.bad_fitter_value, .{a});
             } else if (std.mem.eql(u8, k, "quick")) {
-                opt.quick = std.fmt.parseInt(i64, v, 10) catch die("bad {s}", .{a});
+                opt.quick = std.fmt.parseInt(i64, v, 10) catch die(fit_messages.bad_fitter_value, .{a});
             } else if (std.mem.eql(u8, k, "deep")) {
-                opt.deep = std.fmt.parseInt(i64, v, 10) catch die("bad {s}", .{a});
+                opt.deep = std.fmt.parseInt(i64, v, 10) catch die(fit_messages.bad_fitter_value, .{a});
             } else if (std.mem.eql(u8, k, "final")) {
-                opt.final = std.fmt.parseInt(i64, v, 10) catch die("bad {s}", .{a});
+                opt.final = std.fmt.parseInt(i64, v, 10) catch die(fit_messages.bad_fitter_value, .{a});
             } else if (std.mem.eql(u8, k, "maxops")) {
-                opt.max_ops = std.fmt.parseInt(usize, v, 10) catch die("bad {s}", .{a});
+                opt.max_ops = std.fmt.parseInt(usize, v, 10) catch die(fit_messages.bad_fitter_value, .{a});
             } else if (std.mem.eql(u8, k, "patience")) {
-                opt.patience = std.fmt.parseInt(usize, v, 10) catch die("bad {s}", .{a});
+                opt.patience = std.fmt.parseInt(usize, v, 10) catch die(fit_messages.bad_fitter_value, .{a});
             } else if (std.mem.eql(u8, k, "gain")) {
-                opt.gain = std.fmt.parseFloat(f32, v) catch die("bad {s}", .{a});
+                opt.gain = std.fmt.parseFloat(f32, v) catch die(fit_messages.bad_fitter_value, .{a});
             } else if (std.mem.eql(u8, k, "placeweight")) {
-                place_weight = std.fmt.parseFloat(f32, v) catch die("bad {s}", .{a});
+                place_weight = std.fmt.parseFloat(f32, v) catch die(fit_messages.bad_fitter_value, .{a});
             } else if (std.mem.eql(u8, k, "texture")) {
-                texture_weight = std.fmt.parseFloat(f32, v) catch die("bad {s}", .{a});
+                texture_weight = std.fmt.parseFloat(f32, v) catch die(fit_messages.bad_fitter_value, .{a});
             } else if (std.mem.eql(u8, k, "spread")) {
-                spread_weight = std.fmt.parseFloat(f32, v) catch die("bad {s}", .{a});
+                spread_weight = std.fmt.parseFloat(f32, v) catch die(fit_messages.bad_fitter_value, .{a});
             } else if (std.mem.eql(u8, k, "place")) {
-                place_side = std.fmt.parseFloat(f32, v) catch die("bad {s}", .{a});
+                place_side = std.fmt.parseFloat(f32, v) catch die(fit_messages.bad_fitter_value, .{a});
             } else if (std.mem.eql(u8, k, "readonly")) {
                 opt.read_only = v[0] == '1';
             } else if (std.mem.eql(u8, k, "grow")) {
-                opt.grow = std.fmt.parseInt(usize, v, 10) catch die("bad {s}", .{a});
+                opt.grow = std.fmt.parseInt(usize, v, 10) catch die(fit_messages.bad_fitter_value, .{a});
             } else if (std.mem.eql(u8, k, "relief")) {
-                opt.relief = std.fmt.parseInt(usize, v, 10) catch die("bad {s}", .{a});
+                opt.relief = std.fmt.parseInt(usize, v, 10) catch die(fit_messages.bad_fitter_value, .{a});
             } else if (std.mem.eql(u8, k, "noises")) {
-                opt.noises = std.fmt.parseInt(usize, v, 10) catch die("bad {s}", .{a});
+                opt.noises = std.fmt.parseInt(usize, v, 10) catch die(fit_messages.bad_fitter_value, .{a});
             } else if (std.mem.eql(u8, k, "structure")) {
                 opt.structure = std.meta.stringToEnum(Structure, v) orelse die("structure {s} is not known (plain, shape, patches, second, grain, rings, mirror, text, seed)", .{v});
             } else if (std.mem.eql(u8, k, "surface2")) {
                 opt.surface2 = v[0] == '1';
             } else if (std.mem.eql(u8, k, "blur")) {
-                opt.blur = std.fmt.parseFloat(f32, v) catch die("bad {s}", .{a});
+                opt.blur = std.fmt.parseFloat(f32, v) catch die(fit_messages.bad_fitter_value, .{a});
             } else if (std.mem.eql(u8, k, "stretch")) {
-                opt.stretch = std.fmt.parseFloat(f32, v) catch die("bad {s}", .{a});
+                opt.stretch = std.fmt.parseFloat(f32, v) catch die(fit_messages.bad_fitter_value, .{a});
             } else if (std.mem.eql(u8, k, "jointw")) {
-                opt.jointw = std.fmt.parseFloat(f32, v) catch die("bad {s}", .{a});
+                opt.jointw = std.fmt.parseFloat(f32, v) catch die(fit_messages.bad_fitter_value, .{a});
             } else if (std.mem.eql(u8, k, "whole")) {
                 opt.whole = argv[i] + eq + 1;
             } else if (std.mem.eql(u8, k, "window")) {
                 var it = std.mem.tokenizeScalar(u8, v, ',');
-                opt.win.x = std.fmt.parseFloat(f32, it.next() orelse die("window=X,Y,SIDE", .{})) catch die("bad {s}", .{a});
-                opt.win.y = std.fmt.parseFloat(f32, it.next() orelse die("window=X,Y,SIDE", .{})) catch die("bad {s}", .{a});
-                opt.win.s = std.fmt.parseFloat(f32, it.next() orelse die("window=X,Y,SIDE", .{})) catch die("bad {s}", .{a});
+                opt.win.x = std.fmt.parseFloat(f32, it.next() orelse die("window=X,Y,SIDE", .{})) catch die(fit_messages.bad_fitter_value, .{a});
+                opt.win.y = std.fmt.parseFloat(f32, it.next() orelse die("window=X,Y,SIDE", .{})) catch die(fit_messages.bad_fitter_value, .{a});
+                opt.win.s = std.fmt.parseFloat(f32, it.next() orelse die("window=X,Y,SIDE", .{})) catch die(fit_messages.bad_fitter_value, .{a});
             } else if (std.mem.eql(u8, k, "fix")) {
                 opt.fix = v[0] == '1';
             } else if (std.mem.eql(u8, k, "fromfree")) {
@@ -7655,9 +7700,9 @@ pub fn mainC(argc: c_int, argv: [*]const [*:0]const u8) callconv(.c) c_int {
             } else if (std.mem.eql(u8, k, "seeds")) {
                 opt.seedfile = argv[i] + eq + 1;
             } else if (std.mem.eql(u8, k, "glyph")) {
-                glyph_t = std.fmt.parseFloat(f32, v) catch die("bad {s}", .{a});
+                glyph_t = std.fmt.parseFloat(f32, v) catch die(fit_messages.bad_fitter_value, .{a});
             } else if (std.mem.eql(u8, k, "bytecost")) {
-                opt.byte_cost = std.fmt.parseFloat(f32, v) catch die("bad {s}", .{a});
+                opt.byte_cost = std.fmt.parseFloat(f32, v) catch die(fit_messages.bad_fitter_value, .{a});
             } else die("option {s} is not known (seed, work, candidates, quick, deep, final, maxops, patience, gain, placeweight, texture, spread, place, bytecost)", .{k});
         }
         fit(argv[2], argv[3], argStr(argv, 4), opt);

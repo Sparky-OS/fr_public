@@ -112,11 +112,32 @@ threadlocal var note_template: [*:0]const u8 = "";
 /// A value that is itself catalogue text. Its formatter keeps the fitter's plain output readable.
 pub const Word = struct {
     english: []const u8,
+    record: ?[]const u8 = null,
 
     pub fn format(word: Word, writer: *std.Io.Writer) std.Io.Writer.Error!void {
         try writer.writeAll(word.english);
     }
 };
+
+fn cleanField(field: []u8) void {
+    for (field) |*byte| {
+        if (byte.* == '\t' or byte.* == '\r' or byte.* == '\n' or (byte.* >= 0x1b and byte.* <= 0x1e)) byte.* = ' ';
+    }
+}
+
+/// Serialize values already formatted by the renderer.
+pub fn recordFields(a: std.mem.Allocator, template: []const u8, values: []const []const u8) error{OutOfMemory}![]u8 {
+    var out: std.ArrayList(u8) = .empty;
+    errdefer out.deinit(a);
+    try out.print(a, "{d}", .{numberOf(template)});
+    for (values) |value| {
+        try out.append(a, '\t');
+        const start = out.items.len;
+        try out.appendSlice(a, value);
+        cleanField(out.items[start..]);
+    }
+    return out.toOwnedSlice(a);
+}
 
 /// Serialize a sentence as the catalogue number followed by tab-delimited values.
 pub fn recordText(a: std.mem.Allocator, comptime fmt: []const u8, args: anytype) error{OutOfMemory}![]u8 {
@@ -130,13 +151,16 @@ pub fn recordText(a: std.mem.Allocator, comptime fmt: []const u8, args: anytype)
         try out.append(a, '\t');
         const value = @field(args, field.name);
         if (field.type == Word) {
-            if (value.english.len != 0) try out.print(a, "\x1c{d}", .{numberOf(value.english)});
+            if (value.record) |nested| {
+                try out.append(a, 0x1c);
+                for (nested) |byte| try out.append(a, if (byte == '\t') 0x1b else byte);
+            } else if (value.english.len != 0) {
+                try out.print(a, "\x1c{d}", .{numberOf(value.english)});
+            }
         } else {
             const start = out.items.len;
             try out.print(a, "{" ++ sp[i] ++ "}", .{value});
-            for (out.items[start..]) |*byte| {
-                if (byte.* == '\t' or byte.* == '\r' or byte.* == '\n' or byte.* == 0x1c or byte.* == 0x1d or byte.* == 0x1e) byte.* = ' ';
-            }
+            cleanField(out.items[start..]);
         }
     }
     return out.toOwnedSlice(a);
@@ -301,7 +325,7 @@ pub fn portable(template: []const u8, out: []u8) []const u8 {
         } else if (ch == '%') {
             var j = i + 1;
             while (j < template.len and (template[j] == '.' or template[j] == 'l' or (template[j] >= '0' and template[j] <= '9'))) j += 1;
-            if (j < template.len and (template[j] == 'd' or template[j] == 's' or template[j] == 'x')) {
+            if (j < template.len and std.mem.indexOfScalar(u8, "dsuxXg", template[j]) != null) {
                 place += 1;
                 var nb: [12]u8 = undefined;
                 put(out, &n, std.fmt.bufPrint(&nb, "%{d}", .{place}) catch "%?");

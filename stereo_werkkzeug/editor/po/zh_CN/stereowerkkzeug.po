@@ -6344,3 +6344,504 @@ msgstr "  痕迹上的光照：未应用于按 1:1 测量接缝的结构（部�
 
 msgid "close up: the faces' Ramp does not follow the structure"
 msgstr "近景：表面的 Ramp 未位于结构之后。"
+
+msgid "bad shard"
+msgstr "索引分片编号无效"
+
+msgid "bad shard count"
+msgstr "索引分片数量无效"
+
+msgid "bad %1"
+msgstr "无效值：%1"
+
+msgid "region=RX,RY"
+msgstr "region=RX,RY"
+
+msgid "region=RX,RY: two shares of the side, above 0 and at most 1"
+msgstr "region=RX,RY：两个边长比例，均大于 0 且不超过 1"
+
+msgid "seedlike=L: how well a glyph must lie over the ink for the fitter to take it, 0.5 to 1"
+msgstr "seedlike=L：拟合器采用字形所需的笔画重合度，0.5 至 1"
+
+msgid "struct=WHOLE.script,COLS,ROWS,COL,ROW"
+msgstr "struct=WHOLE.script,COLS,ROWS,COL,ROW"
+
+msgid "%1: %2 is not known (%3)"
+msgstr "%1：未知选项 %2（%3）"
+
+msgid "grid: %1 is a whole number"
+msgstr "grid：%1 必须是整数"
+
+msgid "grid: 1 to 4 columns and rows"
+msgstr "grid：行数和列数均为 1 至 4"
+
+msgid "grid: more than 16 procedures"
+msgstr "grid：超过 16 个程序"
+
+msgid "stack: mask=%1 is not known (alpha, height, dark, light)"
+msgstr "stack：未知遮罩 mask=%1（alpha、height、dark、light）"
+
+msgid "stack: more than four procedures"
+msgstr "stack：超过四个程序"
+
+msgid "stack: the bottom procedure is laid on nothing; give a layer's mask and amount before the layer's own script"
+msgstr "stack：最底层程序为基底。请在某一层的脚本之前指定该层的遮罩和应用量。"
+
+msgid "glyph index: %1 glyphs of %2 fonts"
+msgstr "字形索引：%2 个字体的 %1 个字形"
+
+msgid "WZ_GLYPHINDEX is set and WZ_FONTINDEX is not: the glyph index's fonts are named by the font index"
+msgstr "已设置 WZ_GLYPHINDEX，但未设置 WZ_FONTINDEX。请用 WZ_FONTINDEX 指定字形索引使用的字体。"
+
+msgid "the glyph index %1 is not a whole number of entries"
+msgstr "字形索引 %1 含有不完整条目"
+
+msgid "the glyph index names font %1 and the font index has %2"
+msgstr "字形索引引用字体 %1，而字体索引中有 %2 个字体"
+
+msgid "the glyph index is not sorted by font"
+msgstr "字形索引未按字体排序"
+
+msgid "glyph seeds were asked for and there is no glyph index: WZ_GLYPHINDEX and WZ_FONTINDEX name it and the font index it was made from (p2p glyphindex)"
+msgstr "已请求字形种子，但缺少字形索引。WZ_GLYPHINDEX 应指向 p2p glyphindex 生成的索引，WZ_FONTINDEX 应指向它所用的字体索引。"
+
+msgid "seed record line too long"
+msgstr "种子记录行过长"
+
+msgid "glyph seeds: the two shades cover %1 and %2 of the picture; the larger one is read as the ink too"
+msgstr "字形种子：两种色调分别覆盖图像的 %1 和 %2，也将较大区域作为笔画读取。"
+
+msgid "glyph seeds: read piece by piece, the picture's ink lies over its glyphs by %1; as the mean cell of a repeat by %2: the pieces are kept"
+msgstr "字形种子：逐块读取时，笔画与字形的重合度为 %1；使用重复图案的平均单元格时为 %2。保留各部件。"
+
+msgid "glyph seeds: the repeat's one glyph is kept (%1; read piece by piece: %2)"
+msgstr "字形种子：保留一个字形用于重复图案（%1，逐块读取为 %2）。"
+
+msgid "glyph seeds: over the picture's %1 cells themselves the glyph lies by %2 on average (over their mean cell by %3)"
+msgstr "字形种子：在图片的 %1 个实际单元格上，字形平均重合度为 %2（平均单元格上为 %3）。"
+
+msgid "glyph seeds: one glyph over all the ink is kept (%1); the pieces read on their own lie over their glyphs by %2 of the ink"
+msgstr "字形种子：保留一个覆盖全部笔画的字形（%1）。单独读取各部件时，其字形与笔画的重合度为 %2。"
+
+msgid "no glyph seed: no glyph of the index lies over the ink by %1 and better than a box or a disc by 0.05"
+msgstr "没有字形种子：索引中没有字形与笔画的重合度达到 %1，且比矩形或圆片高出 0.05。"
+
+msgid "no glyph seed: the picture is no figure on a ground (separation %1; the fitter looks for glyphs by itself from %2; or no ink)"
+msgstr "没有字形种子：底色上没有形成图案（分离度 %1，自动查找阈值 %2，或没有笔画）。"
+
+msgid "glyph seeds: the picture repeats %1 by %2%3; its mean cell is %4 by %5 pixels; two shades by Otsu: separation %6; the ink is the %7, %8 of the cell"
+msgstr "字形种子：图像重复 %1 × %2%3，平均单元格为 %4 × %5 像素。Otsu 两色分离度 %6。笔画采用%7，占单元格的 %8。"
+
+msgid "glyph seeds: the picture does not repeat; its own %1 by %2 pixels are read; two shades by Otsu: separation %3; the ink is the %4, %5 of them"
+msgstr "字形种子：图像不重复，直接读取 %1 × %2 像素。Otsu 两色分离度 %3。笔画采用%4，占像素的 %5。"
+
+msgid "glyph seeds: %1 piece(s) have a glyph; they hold %2 of the ink%3"
+msgstr "字形种子：%1 个部件含字形，覆盖笔画的 %2%3"
+
+msgid "  all the ink: it reaches the tile's edge, so it is no whole glyph; its pieces are read on their own"
+msgstr "  全部笔画：达到瓦片边缘，未形成完整字形。各部件单独读取。"
+
+msgid "  all the ink: %1 by %2 pixels, too small to tell glyphs apart (the fitter reads pieces from %3 pixels on their longer side)"
+msgstr "  全部笔画：%1 × %2 像素，太小而无法区分字形（部件长边至少需 %3 像素）。"
+
+msgid "  %1: no outline glyph of the index has its proportions"
+msgstr "  %1：索引中没有这种比例的轮廓字形"
+
+msgid "  %1: U+%2 of %3 lies over it by %4 (a box or a disc %5; cell for cell %6 and %7), turned by %8 degrees%9; %10 bytes"
+msgstr "  %1：%3 的 U+%2 与笔画的重合度为 %4（矩形或圆片为 %5，逐格比较为 %6 和 %7）。旋转 %8°%9。%10 字节。"
+
+msgid "  %1: no glyph (the best lies over it by %2, a box or a disc by %3; cell for cell %4 and %5; the fitter takes a glyph by itself from %6, turned from %7, and only one that draws the piece better than a box or a disc)"
+msgstr "  %1：没有字形（最高重合度 %2，矩形或圆片 %3，逐格比较 %4 和 %5）。采用阈值为 %6，旋转时为 %7，且必须比矩形或圆片更匹配。"
+
+msgid "all the ink"
+msgstr "全部笔画"
+
+msgid "piece %1 (%2 by %3 pixels)"
+msgstr "部件 %1（%2 × %3 像素）"
+
+msgid " in a bond"
+msgstr "（错缝砌法）"
+
+msgid "lighter shade"
+msgstr "较亮色调"
+
+msgid "darker shade"
+msgstr "较暗色调"
+
+msgid " (one glyph over all the ink lay less well)"
+msgstr "（用单个字形覆盖全部笔画时匹配度较低）"
+
+msgid ", a drawing"
+msgstr "，图形"
+
+msgid "  a repeat seen in the means is refused: its cell predicts %1 % of the other repeats"
+msgstr "  未采用在均值中发现的重复图案：单元格只能预测其他重复图案的 %1%。"
+
+msgid "Perlin does not draw"
+msgstr "无法绘制 Perlin"
+
+msgid "character U+%1 cannot be written as UTF-8"
+msgstr "字符 U+%1 无法写为 UTF-8"
+
+msgid "more than %1 different strings"
+msgstr "不同字符串超过 %1 个"
+
+msgid "more than %1 operators"
+msgstr "算子超过 %1 个"
+
+msgid "no out line"
+msgstr "缺少 out 行"
+
+msgid "out line without a name"
+msgstr "out 行缺少名称"
+
+msgid "script too long"
+msgstr "脚本过长"
+
+msgid "the picture must be square, a power of two, at least %1 pixels"
+msgstr "图片必须为正方形，边长为 2 的幂且至少为 %1 像素"
+
+msgid "the seed file holds a number that is none"
+msgstr "种子文件中的数字无效"
+
+msgid "the seed file holds more than %1 seeds"
+msgstr "文件中的种子超过 %1 个"
+
+msgid "the seed file is cut short"
+msgstr "种子文件已截断"
+
+msgid "the seed file says seed 1 and names no font"
+msgstr "种子文件含 seed 1，但未指定字体"
+
+msgid "the seed's character is not a number"
+msgstr "种子的字符不是数字"
+
+msgid "the seed's colour is not a number"
+msgstr "种子的颜色不是数字"
+
+msgid "%1 does not draw"
+msgstr "无法绘制 %1"
+
+msgid "%1: a string longer than %2 bytes"
+msgstr "%1：字符串长度超过 %2 字节"
+
+msgid "%1: bad string %2"
+msgstr "%1：无效字符串 %2"
+
+msgid "%1: bad word %2"
+msgstr "%1：无效字 %2"
+
+msgid "%1: input %2 is not defined above it"
+msgstr "%1：输入 %2 未在上文定义"
+
+msgid "%1: more than %2 inputs"
+msgstr "%1：输入超过 %2 个"
+
+msgid "%1: no inputs"
+msgstr "%1：没有输入"
+
+msgid "%1: no operator"
+msgstr "%1：没有算子"
+
+msgid "%1: operator %2 is not known"
+msgstr "%1：未知算子 %2"
+
+msgid "grid: %1 by %2 tiles take %3 procedures, %4 given"
+msgstr "grid：%1 × %2 个瓦片需要 %3 个程序，已提供 %4 个"
+
+msgid "grid: %1 by %2, %3 operators, %4 bytes (seam %5, band %6)"
+msgstr "grid：%1 × %2，%3 个算子、%4 字节（拼接方式 %5，带宽 %6）"
+
+msgid "grid: %1 is already a %2"
+msgstr "grid：%1 已经是 %2"
+
+msgid "layer 1 (bottom): %1, %2 operators, %3 bytes"
+msgstr "第 1 层（底层）：%1，%2 个算子、%3 字节"
+
+msgid "layer %1: %2, %3 operators, %4 bytes; laid by %5, amount %6, from %7 to %8"
+msgstr "第 %1 层：%2，%3 个算子、%4 字节。遮罩 %5，应用量 %6，从 %7 到 %8。"
+
+msgid "quad: the four procedures hold more than %1 operators"
+msgstr "quad：四个程序的算子超过 %1 个"
+
+msgid "quad: the %1 procedure (%2) does not draw"
+msgstr "quad：无法绘制%1的程序（%2）"
+
+msgid "quad: %1 operators, %2 bytes (seam %3, band %4)"
+msgstr "quad：%1 个算子、%2 字节（拼接方式 %3，带宽 %4）"
+
+msgid "quad: %1 is already a Quad"
+msgstr "quad：%1 已经是 Quad"
+
+msgid "stack: two to four procedures, %1 given"
+msgstr "stack：需要两到四个程序，已提供 %1 个"
+
+msgid "stack: %1 layers, %2 operators, %3 bytes"
+msgstr "stack：%1 层，%2 个算子、%3 字节"
+
+msgid "stack: %1 is already a Stack"
+msgstr "stack：%1 已经是 Stack"
+
+msgid "tile %1 (row %2, column %3): %4 operators, %5 bytes, mean colour %6"
+msgstr "瓦片 %1（第 %2 行、第 %3 列）：%4 个算子、%5 字节，平均颜色 %6"
+
+msgid "%1: the procedures hold more than %2 operators"
+msgstr "%1：程序的算子超过 %2 个"
+
+msgid "%1: %2 operators, %3 bytes, mean colour %4"
+msgstr "%1：%2 个算子、%3 字节，平均颜色 %4"
+
+msgid "cut"
+msgstr "硬切"
+
+msgid "mix"
+msgstr "混合"
+
+msgid "keep"
+msgstr "保留"
+
+msgid "smooth"
+msgstr "平滑"
+
+msgid "top left"
+msgstr "左上"
+
+msgid "top right"
+msgstr "右上"
+
+msgid "bottom left"
+msgstr "左下"
+
+msgid "bottom right"
+msgstr "右下"
+
+msgid "refused: a Grid of %1 by %2 tiles takes %3 procedures, the graph gives %4"
+msgstr "拒绝：%1 × %2 个瓦片的 Grid 需要 %3 个程序，图结构给出了 %4 个"
+
+msgid "refused: a Grid's inputs hold a %1 (one Grid per procedure, its last operator; a Stack may lay Grids)"
+msgstr "拒绝：Grid 的输入包含 %1。每个程序只能有一个 Grid，且必须是末尾算子。Stack 可以叠加 Grid 结果。"
+
+msgid "refused: a Quad takes four procedures, the graph gives %1"
+msgstr "拒绝：Quad 需要四个程序，图结构给出了 %1 个"
+
+msgid "refused: a Quad's inputs hold a %1 (one Quad per procedure, its last operator; a Stack may lay Quads)"
+msgstr "拒绝：Quad 的输入包含 %1。每个程序只能有一个 Quad，且必须是末尾算子。Stack 可以叠加 Quad 结果。"
+
+msgid "refused: a Stack lays two to four procedures, the graph gives %1"
+msgstr "拒绝：Stack 叠加两到四个程序，图结构给出了 %1 个"
+
+msgid "refused: a Stack's procedure %1 holds another Stack (one Stack per procedure, its last operator)"
+msgstr "拒绝：Stack 的程序 %1 包含另一个 Stack。每个程序只能有一个 Stack，且必须是末尾算子。"
+
+msgid "refused: a Stack's procedure %1 is another Stack"
+msgstr "拒绝：Stack 的程序 %1 是另一个 Stack"
+
+msgid "refused: a %1 is the procedure's last operator (it draws whole procedures, each on its own canvas)"
+msgstr "拒绝：%1 必须是程序的末尾算子。它将完整程序分别绘制到各自画布上。"
+
+msgid "refused: the %1's procedure %2 does not draw"
+msgstr "拒绝：无法绘制 %1 的程序 %2"
+
+msgid "FreeType did not start"
+msgstr "无法启动 FreeType"
+
+msgid "glyphindex: %1 glyphs with ink (%2 from colour fonts), %3 fonts not opened"
+msgstr "字形索引：%1 个有笔画的字形（%2 个来自彩色字体），%3 个字体未能打开"
+
+msgid "refused: v%1 %2: %3"
+msgstr "已拒绝：v%1 %2：%3"
+
+msgid "refused: Quad: %1"
+msgstr "Quad 已拒绝：%1"
+
+msgid "refused: Grid: %1"
+msgstr "Grid 已拒绝：%1"
+
+msgid "refused: Stack: %1"
+msgstr "Stack 已拒绝：%1"
+
+msgid "the renderer refused without a diagnostic record; inspect swz-p2p's error output"
+msgstr "渲染器拒绝了操作且未提供诊断。请检查 swz-p2p 的错误输出。"
+
+msgid "stack: %1 is not known (mask=alpha|height|dark|light, amount=A, lo=L, hi=H before a layer's script)"
+msgstr "stack：未知选项 %1。请在图层脚本之前指定 mask=alpha|height|dark|light、amount=A、lo=L、hi=H。"
+
+msgid "%1: input %2 is %3x%4, the canvas %5x%6"
+msgstr "%1：输入 %2 的尺寸为 %3 × %4，画布为 %5 × %6"
+
+msgid "%1 takes %2 input(s), the graph gives %3"
+msgstr "%1 需要 %2 个输入，图中提供了 %3 个"
+
+msgid "%1 has no version word (the first word must say the version)"
+msgstr "%1 缺少版本号。请在第一个字中指定版本。"
+
+msgid "%1: no memory for a %2x%3 picture"
+msgstr "%1：内存不足，无法创建 %2 × %3 的图像"
+
+msgid "%1 %2 is outside %3..%4"
+msgstr "%1：%2 超出 %3 至 %4 的范围"
+
+msgid "%1 version %2 is not known (this module draws version %3)"
+msgstr "不支持 %1 的版本 %2。请使用版本 %3。"
+
+msgid "%1 version %2 is not known (this module draws versions 1 to %3)"
+msgstr "不支持 %1 的版本 %2。请使用版本 1 至 %3。"
+
+msgid "Grid: %1 by %2 tiles take %3 procedures, the graph gives %4"
+msgstr "Grid：%1 × %2 个图块需要 %3 个过程，图中提供了 %4 个"
+
+msgid "Ramp: place %1 is %2, outside 0..1"
+msgstr "Ramp：位置 %1 的值为 %2，超出 0 至 1 的范围"
+
+msgid "Ramp: place %1 (%2) lies before place %3 (%4); places must rise"
+msgstr "Ramp：位置 %1（%2）在 %3（%4）之前。请按升序指定位置。"
+
+msgid "Scatter: an instance reaches %1 cells; at most 3 (size times aspect too large for the grid)"
+msgstr "Scatter：实例横跨 %1 个单元格。请减小尺寸或宽高比，使其最多跨 3 格。"
+
+msgid "Stack lays two to four procedures, the graph gives %1"
+msgstr "Stack 可叠放 2 至 4 个过程，图中提供了 %1 个"
+
+msgid "Tiles: layout %1 needs version 3"
+msgstr "Tiles：布局 %1 需要版本 3"
+
+msgid "Wear: out of memory"
+msgstr "Wear：内存不足"
+
+msgid "Wear: drips %1 pixels long; at most 4096"
+msgstr "Wear：滴痕长 %1 像素，上限为 4096。"
+
+msgid "Wear: a radius of %1 pixels; at most 2048"
+msgstr "Wear：半径为 %1 像素，上限为 2048。"
+
+msgid "the operator code stopped on a check (%1, line %2)"
+msgstr "运算符代码在检查时停止（%1，第 %2 行）"
+
+msgid "font height %1 of the picture is outside what this module draws"
+msgstr "字体高度为图像的 %1，超出可绘制范围"
+
+msgid "character width %1 of the picture is outside what this module draws"
+msgstr "字符宽度为图像的 %1，超出可绘制范围"
+
+msgid "takes %1 input(s), the graph gives %2"
+msgstr "运算符需要 %1 个输入，图中提供了 %2 个"
+
+msgid "takes no input, the graph gives %1"
+msgstr "运算符不接受输入，图中提供了 %1 个"
+
+msgid "size exponents %1 and %2 are outside 0..12 (a side of 1 to 4096 pixels)"
+msgstr "尺寸指数 %1 和 %2 超出 0 至 12 的范围（边长 1 至 4096 像素）"
+
+msgid "new size %1, %2 is outside 0..13"
+msgstr "新尺寸指数 %1 和 %2 超出 0 至 13 的范围"
+
+msgid "a %1x%2 picture needs about %3 MB and the graph already holds %4 MB; the limit is %5 MB"
+msgstr "%1 × %2 的图像约需 %3 MB，当前图已使用 %4 MB，上限为 %5 MB。"
+
+msgid "merge of pictures of different sizes"
+msgstr "合并要求图像尺寸相同"
+
+msgid "is not an operator of this module"
+msgstr "此模块没有该运算符"
+
+msgid "the font map %1 cannot be read"
+msgstr "无法读取字体映射 %1"
+
+msgid "the font map has a line that is not  name = file | sentence: %1"
+msgstr "字体映射中的一行无效。请使用 name = file | sentence 格式：%1"
+
+msgid "the font map has more than %1 names"
+msgstr "字体映射包含超过 %1 个名称"
+
+msgid "the font map needs a name, a file and a sentence on every line: %1"
+msgstr "字体映射的每行都需要名称、文件和句子：%1"
+
+msgid "more than %1 font names in one drawing"
+msgstr "一张图中使用了超过 %1 个字体名称"
+
+msgid "no font map is given and the font index %1 cannot be read"
+msgstr "未指定字体映射，且无法读取字体索引 %1"
+
+msgid "no font map is given and no font index is given: set WZ_FONTINDEX to the index file (p2p fontindex)"
+msgstr "缺少字体映射和索引。请运行 p2p fontindex 创建索引，并将 WZ_FONTINDEX 设为其路径。"
+
+msgid "the text asks for the font \"%1\": it is not installed on this machine, no font of that family is in the font index, and no free font stands in for it"
+msgstr "文字需要字体“%1”。本机未安装该字体，索引中没有同族字体，也没有自由字体可替代。请安装该字体或选择其他字体。"
+
+msgid "the text asks for the font \"%1\" and the font map has no line for it"
+msgstr "文字需要字体“%1”，但字体映射中没有该条目。请添加。"
+
+msgid "the font file for \"%1\" cannot be read as a font: %2"
+msgstr "无法将“%1”的文件作为字体读取：%2"
+
+msgid "the font file for \"%1\" has no outlines (a bitmap font is not drawn): %2"
+msgstr "“%1”的字体文件不含轮廓。请使用轮廓字体：%2"
+
+msgid "the text's height is less than one pixel"
+msgstr "文字高度不足一像素。请增大高度。"
+
+msgid "a text page of %1 by %2 is outside what this module draws"
+msgstr "此模块无法绘制 %1 × %2 的文字页面"
+
+msgid "the text sets a character width and the font \"%1\" states no average width (OS/2 xAvgCharWidth)"
+msgstr "文字指定了字符宽度，但字体“%1”未声明平均字符宽度（OS/2 xAvgCharWidth）"
+
+msgid "no memory for a text page of %1 by %2"
+msgstr "内存不足，无法创建 %1 × %2 的文字页面"
+
+msgid "no font index is given: set WZ_FONTINDEX to the index file (p2p fontindex)"
+msgstr "未指定字体索引。请运行 p2p fontindex 创建索引，并将 WZ_FONTINDEX 设为其路径。"
+
+msgid "the font index %1 cannot be read"
+msgstr "无法读取字体索引 %1"
+
+msgid "the text asks for the font \"%1\" and the font index has no entry of that name"
+msgstr "文字需要字体“%1”，但字体索引中没有该名称"
+
+msgid "the font file of \"%1\" cannot be read as a font: %2"
+msgstr "无法将“%1”的文件作为字体读取：%2"
+
+msgid "the axis value \"%1\" is not tag=number"
+msgstr "轴值“%1”不符合 tag=number 格式。请在等号后填写数字。"
+
+msgid "the text sets axes and %1 is not a variable font"
+msgstr "文字指定了轴，但 %1 不是可变字体"
+
+msgid "%1 has no axis %2"
+msgstr "字体 %1 没有轴 %2"
+
+msgid "axis %1 asks %2 and %3 has the range %4 to %5"
+msgstr "轴 %1 请求值 %2，而字体 %3 的范围为 %4 至 %5"
+
+msgid "FreeType refused the axis values for %1"
+msgstr "FreeType 拒绝了 %1 的轴值"
+
+msgid "the text sets a character width and %1 states no average width (OS/2 xAvgCharWidth)"
+msgstr "文字指定了字符宽度，但 %1 未声明平均字符宽度（OS/2 xAvgCharWidth）"
+
+msgid "the bidirectional algorithm did not start"
+msgstr "未能启动双向文本算法"
+
+msgid "form %1 is none of auto, outline, COLR, SVG, colour bitmap, bitmap strike (0 to 5)"
+msgstr "未知形式 %1。请选择 0 至 5：自动、轮廓、COLR、SVG、彩色位图、位图尺寸。"
+
+msgid "flags 0x%1: version 2 draws plain text only (1 centre across, 2 centre down)"
+msgstr "标志 0x%1：版本 2 仅绘制纯文本（1 水平居中，2 垂直居中）"
+
+msgid "the text of a version 2 Text is not valid UTF-8"
+msgstr "版本 2 的 Text 内容不是有效的 UTF-8"
+
+msgid "palette %1 is asked and %2 has %3 palette(s)"
+msgstr "请求了调色板 %1，而 %2 有 %3 个调色板"
+
+msgid "%1 has no bitmap strike to draw from"
+msgstr "字体 %1 没有可用于绘制的位图尺寸"
+
+msgid "U+%1 has no %2 form in %3"
+msgstr "U+%1 在字体 %3 中没有 %2 形式"
+
+msgid "U+%1: its %2 form could not be drawn"
+msgstr "U+%1：无法绘制其 %2 形式"
+
+msgid "bold, italics and symbols are werkkzeug4's; werkkzeug3's Text has none and this module does not draw them"
+msgstr "粗体、斜体和符号是 Werkkzeug4 的功能。werkkzeug3 的 Text 不支持这些功能，此模块也不会绘制它们。"

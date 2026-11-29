@@ -322,11 +322,29 @@ static int outline_bits(FT_Face f, unsigned gid, uint8_t *bits, float *aspect)
 
 /* p2p glyphindex OUT.bin [k n]: every font of the index (WZ_FONTINDEX), every character of its cmap; with k n,
  * only the fonts whose place in the index is k modulo n (several builds side by side, joined afterwards) */
+#ifdef SWZ_FITTER_MESSAGES
+extern void p2p_glyphindex_start_failed(void);
+extern void p2p_glyphindex_write_failed(const char *path);
+extern void p2p_glyphindex_done(long total, long colour, long fail);
+#endif
+
 int gi_build(const char *outpath, int shard, int nshard)
 {
-  if (!g_lib3 && FT_Init_FreeType(&g_lib3)) { fprintf(stderr, "FreeType did not start\n"); return 1; }
+  if (!g_lib3 && FT_Init_FreeType(&g_lib3)) {
+#ifdef SWZ_FITTER_MESSAGES
+    p2p_glyphindex_start_failed();
+#endif
+    fprintf(stderr, "FreeType did not start\n");
+    return 1;
+  }
   FILE *out = fopen(outpath, "wb");
-  if (!out) { fprintf(stderr, "cannot write %s\n", outpath); return 1; }
+  if (!out) {
+#ifdef SWZ_FITTER_MESSAGES
+    p2p_glyphindex_write_failed(outpath);
+#endif
+    fprintf(stderr, "cannot write %s\n", outpath);
+    return 1;
+  }
   int n = ix_count();
   long total = 0, colour = 0, fail = 0;
   const char *ixp = getenv("WZ_FONTINDEX");
@@ -377,6 +395,9 @@ int gi_build(const char *outpath, int shard, int nshard)
   }
   fclose(ix);
   fclose(out);
+#ifdef SWZ_FITTER_MESSAGES
+  p2p_glyphindex_done(total, colour, fail);
+#endif
   fprintf(stderr, "glyphindex: %ld glyphs with ink (%ld from colour fonts), %ld fonts not opened\n", total, colour, fail);
   return 0;
 }

@@ -95,7 +95,7 @@ QString recordText(const QByteArray &record, QJsonObject *data = nullptr, int de
     for (qsizetype i = 1; i < parts.size(); ++i) {
         if (parts[i].startsWith('\x1c')) {
             QJsonObject word;
-            const QString said = recordText(parts[i].mid(1), data ? &word : nullptr, depth + 1);
+            const QString said = recordText(parts[i].mid(1).replace('\x1b', '\t'), data ? &word : nullptr, depth + 1);
             if (said.isEmpty()) {
                 return {};
             }

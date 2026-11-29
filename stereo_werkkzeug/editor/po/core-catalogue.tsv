@@ -1,9 +1,14 @@
 199438	operator %1 is on the scratch list of page %2, which has none
 5236610	class 0x%1 is not a texture operator of werkkzeug3
+6431470	, a drawing
+6904372	character width %1 of the picture is outside what this module draws
 8443254	motif: the seed file holds %1 seeds, one per piece: the eye refused them in milestone 2, so the motif stays with the image
+11472539	the seed's character is not a number
 11996766	short write to %1
 12385685	line %1: "%2" is not a finite number (write the word as 0x...)
+17510089	stack: %1 layers, %2 operators, %3 bytes
 24282801	the fitter's answer, line %1: out names no operator
+24442543	smooth
 28851114	the file ends inside the header (at byte %1)
 31376316	the picture must be square (%1x%2)
 33620024	the time limit is %1 seconds; it must be above 0 and at most a day
@@ -27,23 +32,28 @@
 95567819	%1 keeps its text in the form of files older than version 6, which this program does not draw
 100007016	VectorPath is not built yet
 108132219	+ second material (Noise, Ramp, Layer)
+109198038	grid: 1 to 4 columns and rows
 117105653	the graph's result is operator %1; it has %2
+125506395	quad: %1 operators, %2 bytes (seam %3, band %4)
 131961516	ridged, ridges dark
 138825683	an operator's name has at most %1 bytes in werkkzeug3; "%2" has %3
 142935718	a step is open; commit or cancel it before the document is written
 143323374	the second result alone
 146977489	%1: a picture of %2 megapixels does not fit the memory limit
 147509450	line %1: operator on page %2; the text has %3 pages
+151928713	bad %1
 159638218	the fitter's answer, line %1: %2 has %3 parameter words, more than a placed procedure holds
 160958967	halo: beside the spots %1 of the pixels are stained, far from them %2 (a halo from 1.5 times)
 165329805	noise kind: %1
 168879842	  pairs over a cell of 1 by %1 of the picture: the checker of lozenges agrees %2
 174261979	the fitter was not named (--fitter, or SWZ_FITTER), and this program cannot find its own place to look beside it
+176568867	no memory for a text page of %1 by %2
 183599871	+ the cooler hue's patches (Noise, Ramp, Layer)
 184678339	line %1: the name %2 is longer than %3 letters
 187393824	line %1: stereo names operator %2; the text has %3
 198168037	, inserts read with them
 217946197	structure: none read (no repeat with a shape)
+220890047	seed record line too long
 224819275	line %1: %2: "%3" does not fit 32 bits
 237445682	+ pits (Scatter, Shade)
 237819483	the graph's result was not drawn
@@ -52,6 +62,8 @@
 243642689	inserts
 252364806	+ wet patches (Noise, Ramp, Layer)
 255800229	glyph index
+263681796	U+%1 has no %2 form in %3
+264505222	the bidirectional algorithm did not start
 266565275	furrows: none
 268337468	joints at 1:1: a hollow asked for by eye (on=hollow; Daniel: "mortar usually has a "u" shape to it in a depression"): %1, the one whose profile agrees best (%2, flat %3), with a light at 0, %4 unless one is read on the relief
 274029941	the packed graph has no operator
@@ -60,19 +72,26 @@
 284986491	+ the glyph seeds (Text, Scatter)
 287341573	a picture is handed out with 8 or 16 bits a channel, not %1
 288519464	  ring at %1, %2, radius %3: %4
+289125030	the glyph index %1 is not a whole number of entries
+291048141	%1: no operator
 310434779	a step needs a label that says what it does
 311150213	line %1: a tail line holds one run of hexadecimal digits
 314366702	joints at 1:1: the corners rounded %1 of a piece (no more than twice the joint)
+324687514	Ramp: place %1 (%2) lies before place %3 (%4); places must rise
 335477248	%1 stands in for %2 (not metric-compatible: its letters are a different width): %3 is not installed on this machine
 336399955	+ spots that gather, their halo and runs (Ramp on the first material, Scatter, Wear)
+340448318	glyph seeds were asked for and there is no glyph index: WZ_GLYPHINDEX and WZ_FONTINDEX name it and the font index it was made from (p2p glyphindex)
+341777573	the seed file is cut short
 347182251	the file's stereo values are damaged
 365742743	+ chipped edges, each piece's grain and stain (Tiles version 2, Ramp read again)
+367263722	Text version %1 is not known (1: werkkzeug3's, 2: any font, any character)
 368144994	the document names %1 fonts; there is no font %2
 374139742	  furrow width %1: %2 of the picture in dark lines, runs %3 pixels long (the picture's %4, %5)
 391918861	framed tiles: not chosen (none agrees 0.01 better than the inserts layout)
 395076610	seeds: every seed word moved by %1 (seed=%2)
 404705326	the fitter program %1 is not there or cannot be run. It is built by fitter/pixels/build.sh and installed as swz-p2p beside swz-fit; SWZ_FITTER names another place.
 410914384	this operator draws a 3D scene into the texture, which is not built yet
+413703245	  all the ink: it reaches the tile's edge, so it is no whole glyph; its pieces are read on their own
 415636778	the fitter's answer, line %1: the texts of %2 are not what a Text holds: at most %3, each as whole bytes in hexadecimal, %4 bytes in all
 430866264	the file's fonts part is damaged: its values do not fill it as its length says
 431467153	joints at 1:1: the whole picture's, kept (their place, width and colour: the tiles must meet where the whole lays its joints)
@@ -80,6 +99,7 @@
 435181244	light: under the reading's threshold (fit share %1, laid from 0.010), laid because the eye asked for the bevel
 437834991	there is no class number %1; the table has %2
 443368687	merge mode %1 is outside 0..10
+446191570	the text asks for the font "%1" and the font index has no entry of that name
 446338464	these bytes are a packed graph of another version (%1); this reads STG2
 449227334	mortar: its own colours (a Ramp along the joints' colour axis %1 %2 %3) laid %4 into the joints
 453578377	spots: the second colour is laid as patches already
@@ -89,33 +109,40 @@
 500349893	the heights of the deepest point, the surface and the highest point are whole numbers 0 to 255, not %1
 500900729	the file ends inside the old animations (at byte %1, %2 words wanted)
 505787268	the file ends inside an operator's string (at byte %1, %2 words wanted)
+511109616	%1: %2 operators, %3 bytes, mean colour %4
 514915846	Altona's image class is not built into this version
 519320692	out of memory for the document
 529785042	line %1: more than %2 words in "%3"
 530936943	the material view's relief is read 0 (by the rule), 1 (from the picture's brightness) or 2 (from its alpha), not %1
 532067371	  framed, a central square %1 of the tile: %2
 539325619	the file ends inside the document header (at byte %1)
+545735982	top right
 555259808	the upright joints, whose place was read
 556871622	the packed graph's lit operator %1 does not exist
 568394259	line %1: %2 line without head=
 572147933	  %1 %2 by %3 pieces a cell%4: the cells agree %5 at a shift of %6, %7 pixels
 574710306	the picture's mean where the drawing has its joints
+577810503	  a repeat seen in the means is refused: its cell predicts %1 % of the other repeats
 578176362	line %1: a %2 line holds one string in quotes
 583266950	the picture
 597266119	  grain %1, fall %2: bands %3 %4 %5 (the picture's %6 %7 %8)
 601419190	operator %1: version %2 has no anim lines
 602190113	line %1: a font line holds %2 values in quotes, each of at most %3 bytes, and a text has at most %4 font lines
 611001447	knots: Scatter version 2, %1 cells across at a density of 0.3, rough dark ellipses %2 times as long down
+611703455	 (one glyph over all the ink lay less well)
 617870302	+ stones (Scatter, Shade)
 621886377	out of memory for the picture
 632579325	page %1: version %2 has no splines
 633011836	mortar
 640883376	the file ends inside a page (at byte %1)
+660153460	bottom right
 673568292	grain: %1 cells across, %2 down
 681319130	the document is version %1; werkkzeug3 reads %2 to %3
 684969331	line %1: %2 line without nova=
 690143179	line %1: %2: "%3" is not a colour (#aarrggbb)
+692352977	glyph seeds: read piece by piece, the picture's ink lies over its glyphs by %1; as the mean cell of a repeat by %2: the pieces are kept
 694296072	a step is already open; commit or cancel it first
+703661569	grid: %1 by %2, %3 operators, %4 bytes (seam %5, band %6)
 706437061	grain: a Noise of 128 cells, 4 octaves, each %1 of the last, laid at a strength of %2 into the field before its Ramp (grainat=field; the Ramp read again on the whole)
 710115623	the file ends inside an operator's strings (at byte %1)
 713600062	graph too large
@@ -126,20 +153,24 @@
 728243642	the file ends inside the binary objects (at byte %1)
 729645832	line %1: an operator line is NAME OPERATOR INPUTS VALUES...
 730595940	%1: %2 glyph(s) not drawn; the first is U+%3, whose COLR colour layers could not be drawn
+738520395	tile %1 (row %2, column %3): %4 operators, %5 bytes, mean colour %6
 745799476	the file ends inside an operator's links (at byte %1)
 746594823	too many options for the fitter's command
 746925392	line %1: a quote is never closed
 750585868	line %1: an oldstring line holds 32 words
 756007066	line %1: %2 line without spline=
+756287925	the font map needs a name, a file and a sentence on every line: %1
 762554907	stones: %1 light blobs of about %2 pixels: Scatter, raised
 765470887	the fitter's answer, line %1: there is no operator %2 in this program
 767282757	no suggestion is waiting
 769305750	line %1: %2: the input %3 is not defined above it
 770351273	the fitter's answer has more than %1 operators
+777854214	the glyph index names font %1 and the font index has %2
 780882571	line %1: %2 %3: only a Text has strings in quotes
 784077050	a Ramp has too few pixels to read its colours from (%1 drawn, %2 in the picture)
 787302879	framed chosen only where it agrees better
 792186440	patches: milestone 2b's second material is laid already
+792359239	the operator code stopped on a check (%1, line %2)
 793902615	line %1: %2 line without b=
 800025182	frequency: %1 cells across the picture for the first octave, each octave %2 of the last
 800860024	%1 names nothing to load
@@ -148,6 +179,7 @@
 807299498	operator %1: version %2 has no string lines
 811751434	spots
 818659064	the wavelet needs even sides, the picture is %1x%2
+819007638	the seed file says seed 1 and names no font
 823690581	the fitter's answer has no out line: it does not say which operator is the picture
 825439233	%1: %2 glyph(s) not drawn; the first is U+%3, which has no form this renderer draws
 829733290	out of memory for the operators
@@ -157,6 +189,7 @@
 845274439	  rings %1 and %2 do not lie level: no mirror pair
 846706646	line %1: text after the end line
 847430636	grain: none in the faces (the picture's faces %1, drawn %2)
+852761239	%1: input %2 is not defined above it
 855922621	a step is open; commit or cancel it before redoing
 856779548	checker
 861160186	line %1: %2 line without c=
@@ -166,19 +199,27 @@
 874878302	the file ends inside an operator's links: a string of %1 bytes starts at byte %2
 879088605	operator %1 counts %2 strings, more than the file can hold
 883553458	the file says its pictures have %1 bits a channel; this program gives 8 or 16
+886545352	refused: Quad: %1
 896330026	pairs: not chosen (no pair agrees 0.005 better than the checker)
 897895837	furrows: at 1:1 the dark lines run %1 pixels down and %2 across (%3 times longer one way; drawn %4), %5 of them across a row (furrows from 1.5 times, and 1.2 times the drawn)
+903763765	%1: bad string %2
+905521204	Tiles: layout %1 needs version 3
+905787115	bottom left
 908244840	structure: the cell's edges run on the diagonals %1 (lozenges are tried from 0.12)
 915839616	the fitter ended on its own fault (signal %1); nothing was placed
+928673933	size exponents %1 and %2 are outside 0..12 (a side of 1 to 4096 pixels)
 932231961	%1: no glyph drawn
 932868588	joints at 1:1: no joint stands out of the faces across the drawn joint lines (depth %1 and %2); the scan's width kept
+948030784	bad shard
 948376854	line %1: event for operator %2; the text has %3 (write raw:%4 to keep such a number)
 952197599	the material view is %1 by %2 pixels an eye; it is drawn at 16 to 8192
 959869978	line %1: \%2 is not an escape this text has
 962788043	too many layers for the fitter's command
 974892109	the fitter's answer, line %1: %2 has %3 inputs; %4 takes %5 to %6
+977599988	  %1: U+%2 of %3 lies over it by %4 (a box or a disc %5; cell for cell %6 and %7), turned by %8 degrees%9; %10 bytes
 979236165	glyph seeds were asked for (--glyphs fitter) and no place for the glyph index was named: --glyph-index names the file the glyphs' shapes are kept in (it is made when it is not there). Nothing was fitted.
 979884647	the packed graph has flags this version does not know (0x%1)
+980959483	%1: input %2 is %3x%4, the canvas %5x%6
 988905397	out of memory for the fitter's answer
 993138405	out of memory for the drawing
 995854422	bevel: asked for by eye (%1); %2 of a piece, where the picture's light agrees best with the slopes (fit share %3; it was %4)
@@ -187,6 +228,7 @@
 1010428893	operator %1 (%2) hands on one input and has %3
 1023467831	stones: the lightest fifth of the whole at %1, joined, lies %2 in %3 compact marks of about %4 pixels, %5 spreads lighter than the rest (stones: 0.45 in 8 or more, 5 pixels, 2.2 spreads)
 1026671991	line %1: a second line of parameter words
+1042775197	refused: a Grid's inputs hold a %1 (one Grid per procedure, its last operator; a Stack may lay Grids)
 1059755813	line %1: %2 line without owners=
 1061826949	a Text is drawn with a font of this machine, and %1
 1063011060	%1 %2: this machine's font is another version (%3) than the one the document was made with (%4); it is drawn, and the text may differ. The document's record can take this machine's font
@@ -196,8 +238,11 @@
 1086406871	%1 procedures, %2 across and %3 down
 1089069455	glyph seeds were asked for, and the font index %1 names no font, so the fitter has no glyph to lay over the picture. Nothing was fitted; fit without glyph seeds, or make the index again where fonts are installed (wz fontindex).
 1091744479	%1: only 8-bit PPM
+1092677149	stack: %1 is not known (mask=alpha|height|dark|light, amount=A, lo=L, hi=H before a layer's script)
 1092945123	operator %1: %2 links, its convention 0x%3 says %4
+1096526432	refused: a Stack's procedure %1 is another Stack
 1104775526	a Text is drawn with a font of this machine, and no font index was named: make one with "wz fontindex" and name it with --fonts or SWZ_FONTINDEX (the editor makes its own)
+1106638443	the font map %1 cannot be read
 1110637783	+ furrows (Cells, Ramp, Layer)
 1113436993	%1: bad PPM header
 1115569542	the fitter's answer, line %1: %2 does not make a picture
@@ -217,21 +262,26 @@
 1176812895	an author is a person (0) or a partner (1), not %1
 1178224619	billowed
 1182413501	the deepest height (%1) must be below the surface's (%2) when something lies behind
+1183668585	seedlike=L: how well a glyph must lie over the ink for the fitter to take it, 0.5 to 1
 1185874074	the font "%1" has no glyph for U+%2
 1186086919	cracks: none (%1 of the picture in long thin dark pieces)
 1187591356	line %1: %2 numbers wanted in "%3"
 1192121130	+ cracks (Cells, Ramp, Layer)
 1197505373	the string holds a zero byte, which would end it in werkkzeug3
 1200136983	cracks: %1 of the picture in long thin dark pieces, %2 pixels apart, %3 wide: Cells cracks %4 across
+1204436479	the seed file holds more than %1 seeds
 1205601140	second material %1: %2 of the pixels, patches about %3 pixels across (%4 cells), edge %5 per pixel inside
 1213151932	an operator is at least one cell wide, not %1
 1222166396	there is no operator %1
 1222595179	tile %1 of %2 (row %3, column %4), with glyph seeds
+1227358404	Wear: out of memory
 1230526445	the file ends inside an operator's strings: a string of %1 bytes starts at byte %2
 1244539257	out of memory for the parameters
+1245575569	%1 %2 is outside %3..%4
 1248296975	the file ends inside an operator's parameters (at byte %1)
 1250501762	loading an image file is not built into this version
 1252415230	operator %1 (%2): %3
+1254186267	region=RX,RY
 1265138990	the fitter's answer, line %1: out names %2, which no line before it makes
 1269576888	  light on them: from %1, %2, depth %3 (Shade)
 1278961950	the mark before the operators' binary objects is missing (at byte %1)
@@ -241,11 +291,13 @@
 1301694902	noise: the picture's lines run %1 clearly (ridged and billowed kinds are tried from 0.65)
 1309630370	out of memory for the typed text
 1313187170	hue: the coloured pixels' main hue %1 degrees (HSV: red 0, yellow 60, green 120)
+1316484045	the font index %1 cannot be read
 1317408497	a page counts %1 splines, more than the file can hold
 1319056784	yes
 1321659984	grain: each piece's own grain %1 of %2 cells and stain %3 (Tiles version 2)
 1323077173	line %1: %2: more than %3 inputs
 1324396019	--band %1: a part of the picture, 0 to 0.25
+1328150981	region=RX,RY: two shares of the side, above 0 and at most 1
 1328462846	+ the surface's noise continued finer (Noise)
 1330526407	motif: U+%1 of %2 (chosen from the pixels: it lies over the ink by %3), %4 by %5 over the picture, %6 by %7 of the picture at %8, %9: Scatter of its glyph
 1336346983	the relief's depth %1 is outside 0..0.5 of the object's radius
@@ -259,8 +311,10 @@
 1364977139	line %1: version %2; werkkzeug3 has %3 to %4
 1369266627	the file ends inside the outer header (at byte %1)
 1373724787	spots: asked for by eye (on=spots) below the reading's thresholds; every value below is still read from the pixels
+1377474676	glyph seeds: one glyph over all the ink is kept (%1); the pieces read on their own lie over their glyphs by %2 of the ink
 1385786473	%1 has %2 parameter words; this operator reads %3
 1390256359	close up: the faces' Ramp does not follow the structure
+1392778281	the font map has a line that is not  name = file | sentence: %1
 1393693076	line %1: a string is longer than %2 bytes
 1423112871	the PNG's stereo mark (sTER) or its width is not as the specification asks
 1427725494	the operator code crashed while drawing (signal %1); it ran in a process of its own, so nothing else was harmed
@@ -269,6 +323,7 @@
 1435116314	+ mortar's own variation (Noise, Layer)
 1439045524	out of memory for an operator's string
 1440543813	framed tiles at 1:1: the inserts layout as a map of its parts agrees %1 with the picture
+1442500725	Grid: %1 by %2 tiles take %3 procedures, the graph gives %4
 1443762182	line %1: %2 line without id=
 1451378209	out of memory for the packed graph
 1459338649	gave nothing
@@ -277,12 +332,16 @@
 1469044707	out of memory for the file
 1479340804	out of memory for a spline
 1480430069	line %1: \x wants two hexadecimal digits
+1481759126	more than %1 font names in one drawing
 1488375014	the graph names no height picture, so there is no relief to give each eye
+1491150989	%1: operator %2 is not known
 1491581037	+ stones (Scatter)
 1491998128	the canvas is %1 pixels; operators without a size of their own are drawn at %2 to %3
 1494838322	light on the relief: the picture brightens %1 with the slope across, %2 down (fit share %3)
 1498922250	the picture was asked for with values that do not fit
 1500548455	mortar: the joints hold %1 of the picture at 1:1, their colour %2 from the faces' (the faces spread %3; a mortar of its own from 0.03 of the picture and half a spread apart)
+1510180499	out line without a name
+1530635447	refused: Stack: %1
 1531785587	line %1: %2: "%3" is not a whole number
 1532989228	framed tiles at 1:1: not chosen (none agrees 0.005 better than the inserts layout)
 1534533775	the stereo picture is not complete: no operator of the document is named as the relief
@@ -302,17 +361,21 @@
 1574968312	: raises a band above the picture's, not taken
 1578080768	a document keeps at least one page
 1578146068	no step is open
+1586250928	the font map has more than %1 names
 1591163515	line %1: one stereo line
 1593489916	line %1: %2 words wanted, %3 given
 1601106431	a document's pictures have 8 or 16 bits a channel, not %1
 1605134938	line %1: more than %2 words
+1610570795	Wear: drips %1 pixels long; at most 4096
 1612413826	line %1: the operator before this line says blobsize=%2 and has %3 blob bytes (%4 wanted, padded to whole words)
 1616419468	line %1: "%2" is not a decimal number
+1616686482	Wear: a radius of %1 pixels; at most 2048
 1620967210	line %1: a blob line holds one run of hexadecimal digits
 1621546930	--layers %1: each layer is 1, 1@STEP, 4, 4x2, 2x4 or 16
 1634594709	line %1: an animation operator has at most 4 extra words
 1635938761	line %1: %2 line without tree=
 1637539686	pairs
+1646892158	glyph seeds: the picture does not repeat; its own %1 by %2 pixels are read; two shades by Otsu: separation %3; the ink is the %4, %5 of them
 1647734778	no
 1657223337	the project already has an operator named %1; choose another name for the procedure
 1660072479	struct=%1: %2 by %3 pieces do not divide by the tile's scale %4
@@ -331,15 +394,18 @@
 1720768048	out of memory for a string
 1721011215	has %1 parameter words; this operator reads %2
 1721613793	  light on them: not laid on a structure whose joints were read at 1:1 (the pieces' narrow edges went black)
+1722694159	refused: a Stack's procedure %1 holds another Stack (one Stack per procedure, its last operator)
 1728862384	hue: %1 pixels %2 of the picture, mean %3, patches about %4 pixels across (%5 cells, warp %6): laid where its noise is above %7 to %8
 1730756369	operator %1: version %2 has no binary objects
 1732390207	done: the whole picture's procedure %1 operators, %2 bytes; with the tiles' Tints %3 operators, %4 bytes; %5 s
+1734954423	stack: two to four procedures, %1 given
 1738261420	operator %1 (%2) has %3 inputs; an operator takes at most %4
 1741523226	there is no step to compare with: the journal has no applied step and no suggestion waits
 1744375995	light: none read (the sides differ by %1)
 1748081271	the mark after the operators' binary objects is missing (at byte %1)
 1748690028	line %1: %2 line without name=
 1752241254	framed
+1763935611	%1 has no axis %2
 1776001688	line %1: %2 %3: takes %4 input(s), the graph gives %5
 1787547358	out of memory for the text
 1790799992	the graph has %1 operators; the portable forms hold %2
@@ -351,8 +417,10 @@
 1805463098	the file ends inside a spline's keys (at byte %1, %2 words wanted)
 1808421791	framed tiles at 1:1: the joints %1 than the faces in the map (%2)
 1810072960	spots: the darkest fifth of the whole at %1, its granules joined, lies %2 in %3 compact marks of about %4 pixels, gathered %5, %6 spreads darker than the rest (spots: 0.45 in 30 or more, 5 pixels, 2.2 spreads)
+1813234607	stack: the bottom procedure is laid on nothing; give a layer's mask and amount before the layer's own script
 1816674461	%1: no glyph for %2, the font's missing glyph is drawn
 1817266575	the stereo kind is 0 (none), 1 (relief), 2 (pair) or 3 (photograph), not %1
+1822019024	the seed file holds a number that is none
 1822429427	the object's turn is not a number
 1824890982	line %1: %2 line without oldanims=
 1828966428	the fitter's answer, line %1: %2 has more than %3 inputs
@@ -363,28 +431,39 @@
 1863146637	the file ends inside an animation operator (at byte %1)
 1872691726	line %1: %2 line without at=
 1884428985	operator %1 (%2): value %3 does not read back as the same number
+1886398913	%1: a string longer than %2 bytes
 1887479546	joints at 1:1: a hollow %1 (a u in a depression; with a light at 0, %2 it agrees %3, flat %4; the light itself is read later on the whole relief)
 1891848868	+ knots (Scatter)
+1894173583	  %1: no glyph (the best lies over it by %2, a box or a disc by %3; cell for cell %4 and %5; the fitter takes a glyph by itself from %6, turned from %7, and only one that draws the piece better than a box or a disc)
 1897412057	light: none read
 1898074547	the drawing was stopped after %1 seconds, before operator %2 of %3 (%4); the limit is %5 seconds
+1900549237	palette %1 is asked and %2 has %3 palette(s)
 1902501321	line %1: a page line wants the page's name in quotes
 1902925377	furrows: Cells version 2 cracks, %1 across by %2 down, width %3 wandering 0.8, darkened to the picture's darkest
+1905207688	layer 1 (bottom): %1, %2 operators, %3 bytes
 1905324170	line %1: %2: Text version %3 is not known (the tenth value is 2 for any font, any character; werkkzeug3's own Text has nine values)
+1912352290	the glyph index is not sorted by font
+1914001578	layer %1: %2, %3 operators, %4 bytes; laid by %5, amount %6, from %7 to %8
 1919351782	out of memory for the remarks
+1927821278	axis %1 asks %2 and %3 has the range %4 to %5
 1934059798	the page already holds operators; a procedure is placed on an empty page
 1936850460	the text rule is 0 (draw) or 1 (hand on), not %1
+1942852868	%1: bad word %2
 1944587679	line %1: %2 line without scratch=
 1950618755	line %1: the outer form has version 1 only, not %2
 1954534735	warp: %1 over %2 cells
 1956057514	the bytes are not a packed graph (STG2)
 1957746654	the drawing was stopped after %1 seconds, inside an operator; the limit is %2 seconds
+1960510988	 in a bond
 1962083005	line %1: depth: sunk %2 and pop %3 are distances: each must be 0 or more, and a number
 1970083132	%1 stands in for %2 (metric-compatible): %3 is not installed on this machine
+1971871217	grid: %1 by %2 tiles take %3 procedures, %4 given
 1975599161	swz-fit is started as: %1
 1981718473	grain: none on the ground
 1995640512	a page's name holds a zero byte, which would end it in werkkzeug3
 1999999957	the map is %1x%2 and the picture %3x%4; they must be the same size
 2002598526	the material view's shape is 0 (a sphere), 1 (a plane) or 2 (a cube), not %1
+2004755196	no out line
 2008721732	line %1: pages come before the operators
 2013176070	grain: the finest grains only, asked for by eye (on=finegrain): 1024 and 2048 cells
 2014043770	mortar specks: Scatter version 2, %1 cells across, light, laid in the joints only
@@ -394,9 +473,11 @@
 2021361835	light: read, and left off by eye (light=0: the sheet of the rungs shows it with and without)
 2027001392	a step is open; commit or cancel it before trying a place
 2027678452	inserts: %1 of a piece across
+2030270208	glyph seeds: the repeat's one glyph is kept (%1; read piece by piece: %2)
 2030798282	line %1: %2 line without fake=
 2033061121	the font's name is too long: %1
 2033736319	there is no operator at place %1; the document has %2
+2033896517	bold, italics and symbols are werkkzeug4's; werkkzeug3's Text has none and this module does not draw them
 2050739783	operator %1 (%2) lays whole procedures, each on its own canvas, and stands %3; it is a procedure's last operator (a Stack may lay Quads and Grids)
 2051418476	knots
 2052503302	%1: %2 glyph(s) drawn from colour bitmaps (CBDT or sbix)
@@ -411,15 +492,20 @@
 2141478418	out of memory for the list of textures
 2143479321	operator %1 (Stack) lays two to %2 procedures, the graph gives %3
 2147165887	the picture: %1 by %2; milestone 1's readings above
+2162974631	font height %1 of the picture is outside what this module draws
 2164450386	tile %1 of %2
 2168294674	the file ends inside a page: a string of %1 bytes starts at byte %2
 2169318907	%1 samples reached an HSCB above the range its table covers (a Bump's strongest highlight wraps); they read the table's top
+2172381729	glyphindex: %1 glyphs with ink (%2 from colour fonts), %3 fonts not opened
 2172563962	the fourth result alone
+2174778080	the font file for "%1" cannot be read as a font: %2
 2180381042	+ mortar's own colours (Noise, Ramp, Layer)
 2198592637	out of memory for an operator's parameters
+2200958271	glyph index: %1 glyphs of %2 fonts
 2200978051	out of memory
 2201771556	out of memory for the events
 2205366786	%1: %2 glyph(s) drawn from outlines
+2206335242	no glyph seed: no glyph of the index lies over the ink by %1 and better than a box or a disc by 0.05
 2206735413	the graph has no operator
 2210828130	read: grain %1; colours %2 to %3; repeats %4 by %5 (cell explains %6 % of the contrast, %7 shapes); noise octaves %8 to %9, fall %10, strength %11
 2211447305	the operator code stopped on its own check (%1, wz3_bitmap_code.cpp line %2)
@@ -428,6 +514,8 @@
 2226580207	the file ends inside the demo's settings (at byte %1)
 2231009804	line %1: %2: there is no operator %3
 2234204533	line %1: edge is wrap or cut, not %2
+2234521533	the text sets a character width and %1 states no average width (OS/2 xAvgCharWidth)
+2235915108	refused: a Grid of %1 by %2 tiles takes %3 procedures, the graph gives %4
 2242658557	operator %1: version %2 wants an oldstring line exactly when the convention has a string
 2245523558	the fitter's answer, line %1: the name %2 is used twice
 2246836729	the edge cut of %1 columns on each side leaves nothing of a %2 pixel wide texture
@@ -439,12 +527,17 @@
 2265211214	  patches warped %1: edge %2 per pixel inside (the picture's %3)
 2267973514	Werkkzeug4's vector rasteriser is not built into this version
 2268319326	+ specks (Scatter)
+2270521218	no glyph seed: the picture is no figure on a ground (separation %1; the fitter looks for glyphs by itself from %2; or no ink)
 2274347651	spots: %1 cells across, size %2 of a cell, %3 times as long down, gathered %4; the spot %5, the stain %6
+2279918311	%1 takes %2 input(s), the graph gives %3
 2280427594	joints at 1:1: not read for this layout (its joints are not straight lines between pieces)
+2283165199	  all the ink: %1 by %2 pixels, too small to tell glyphs apart (the fitter reads pieces from %3 pixels on their longer side)
 2287119535	%1 has nothing above it
 2289920249	  patches warped %1: edge %2 per pixel inside
 2295190404	framed asked for by eye: on=framed
 2296799147	stones
+2300876875	%1 version %2 is not known (this module draws versions 1 to %3)
+2304514369	the font file of "%1" cannot be read as a font: %2
 2306167658	the header counts %1 pages, %2 operators and %3 events, more than the file can hold
 2318385106	the deepest level %1 must lie below the surface level %2, both within 0..255
 2322089878	Tiles, Noise in the faces, Ramp
@@ -453,10 +546,14 @@
 2339901144	the stereo picture is not complete: no operator of the document is named as the relief or as the right eye
 2345875985	octagons
 2346057198	the picture %1 could not be read as a binary PPM (P6, 255)
+2350508297	form %1 is none of auto, outline, COLR, SVG, colour bitmap, bitmap strike (0 to 5)
+2351435987	a %1x%2 picture needs about %3 MB and the graph already holds %4 MB; the limit is %5 MB
 2354137050	a %1x%2 picture needs about %3 MB while it is made and the drawing already holds %4 MB; the limit is %5 MB
 2360741089	takes at least one input
+2361113836	quad: the %1 procedure (%2) does not draw
 2363620108	%1 by %2 procedures need a square picture whose side is a power of two and at least %3 pixels; this one is %4 by %5
 2367100153	second material: asked for by eye (on=second) below the reading's threshold: %1 of the pixels off the axis, alike %2 (laid from 0.010 and 0.80)
+2369458387	FreeType did not start
 2373079476	--glyphs %1: glyph seeds are placed by none (no glyph is looked for) or by fitter (the fitter places them by itself)
 2375203723	  warp %1: the lines bend %2 (the picture's %3)
 2387279112	struct=%1: the procedure holds no Tiles
@@ -465,12 +562,16 @@
 2402989351	the operator its link names is marked as an error
 2406095369	tiles: %1 by %2 of %3 pixels at full size (%4)
 2409041576	the bytes are neither typed text nor a packed graph (STG2)
+2410844650	%1 has no bitmap strike to draw from
 2412165937	  kind %1: detail skew %2 (the picture's %3), lines %4 (the picture's %5)
 2419858914	%1: input %2 is %3 by %4 pixels and input 1 is %5 by %6; its inputs are pictures of one size
 2422179500	%1 bytes follow the packed graph
+2424614284	Scatter: an instance reaches %1 cells; at most 3 (size times aspect too large for the grid)
 2424908690	line %1: the stereo line lacks %2=
 2429801856	the fitter named its step %1 and did not write %2
+2430029073	Perlin does not draw
 2430418529	operator #%1 (%2): bad input list
+2432009751	all the ink
 2432712029	+ the bevel, its light and its cast shadow (Shade version 2)
 2434816380	  depth %1: the drawing brightens %2 with the slope (the picture %3)
 2438168658	  light on them: none read (the sides differ by %1)
@@ -479,9 +580,14 @@
 2449461412	operator %1 (Stack): its procedure %2 holds another Stack (operator %3); one Stack per procedure, its last operator
 2450279312	line %1: list=%2 on a page without a scratch list
 2453804997	operator %1 of %2 (%3): %4
+2458890041	refused: Grid: %1
 2471123394	the place at column %1, row %2, %3 wide, is taken: %4 stands at column %5, %6 wide
 2475267218	the file is not a whole PNG: a part of it is missing, damaged or out of place
+2480960358	takes %1 input(s), the graph gives %2
+2484099123	%1: the procedures hold more than %2 operators
+2485133984	Ramp: place %1 is %2, outside 0..1
 2488403318	%1: %2 glyph(s) not drawn; the first is U+%3, whose colour bitmap (CBDT or sbix) could not be drawn
+2489784055	merge of pictures of different sizes
 2491326347	line %1: after the string, ~ and its %2 padding bytes are wanted, not "%3"
 2507355725	%1: the font has no OS/2 table, the line height is taken from hhea
 2508465341	out of memory for the splines
@@ -505,19 +611,23 @@
 2580467874	pits: %1 dark blobs of about %2 pixels: Scatter, sunk
 2580971930	there is no font %1; the font index holds %2
 2584752812	an operator above it is itself marked as an error
+2586299974	the seed's colour is not a number
 2593837892	the packed graph's depth is not a number
 2597522406	line %1: depth: "%2" is not a number
 2599169763	spots: softness %1, laid %2 (read: the darkest fifth's edges and contrast)
 2601365582	joint colour %1 (%2)
 2620974981	joints at 1:1: the layout's warp %1 of the picture is wider than a quarter of the joint; %2 now
 2625640423	more than 256 operators sit above it
+2630056102	%1 version %2 is not known (this module draws version %3)
 2636600036	  framed, a central square %1 of the tile: the cells agree %2 at a shift of %3, %4 pixels
+2637328558	refused: the %1's procedure %2 does not draw
 2643524230	the string has %1 bytes; werkkzeug3 reads at most %2
 2647015672	the file ends inside a spline's keys (at byte %1)
 2649880470	close up: a figure on a ground; the marks are not read (the motif's edges would count)
 2655614362	operator %1 counts %2 animation operators, more than the file can hold
 2662577298	bevel: asked for by eye; laid after the close-up layers, with its light
 2675946622	operator %1: version %2 has no oldstring line
+2676449715	no font index is given: set WZ_FONTINDEX to the index file (p2p fontindex)
 2677925672	0x%1 is not a class of werkkzeug3
 2678116679	framed tiles: not tried (framed=0)
 2680642303	there is nothing to undo
@@ -528,6 +638,7 @@
 2719330095	second material laid where its noise is above %1 to %2
 2722519881	operator #%1 (%2): takes %3 input(s), the graph gives %4
 2725756239	Text version %1 is not known (1: werkkzeug3's, 2: any font, any character)
+2726457953	  %1: no outline glyph of the index has its proportions
 2727615091	joints at 1:1: their colour %1 (the picture's mean in their core, %2 pixels, %3)
 2731765181	no glyph seed (no glyph of the fonts lies over its ink); its procedure is the one fitted without seeds
 2743579076	%1: %2 %3 is outside %4..%5
@@ -539,13 +650,17 @@
 2756182061	a step needs its author's name
 2763846043	  spots softness %1, laid %2: edges %3, contrast %4 (the picture's %5, %6)
 2765978983	a step of the procedure does not draw
+2791458786	more than %1 different strings
+2800765973	the axis value "%1" is not tag=number
 2807132934	  tile %1,%2: brightness %3, saturation %4: the whole's procedure as it is
 2815373799	a seed fills %1 of the picture's side; it must be above 0.01 and at most 4
 2818590628	fbm
 2821116112	there is nothing to do again
+2826977046	refused: a Quad's inputs hold a %1 (one Quad per procedure, its last operator; a Stack may lay Quads)
 2828066820	ridged, ridges light
 2829201015	a step is open; commit or cancel it before undoing
 2832751702	the fitter ended without a procedure for tile %1 of %2
+2834274991	bad shard count
 2835166435	second material: none (milestone 1's reading: %1 of the pixels off the axis, alike %2)
 2837659635	operator %1 (%2) has %3 inputs; the portable forms hold %4
 2839210406	noise: every band read, down to the picture's two by two means (bands=7 reads the seven finest, as before)
@@ -553,10 +668,13 @@
 2863191113	%1: %2 glyph(s) not drawn; the first is U+%3, whose bitmap strike could not be drawn
 2865116656	the file ends inside a page's splines (at byte %1)
 2867682900	+ patches of a second colour (Noise, Ramp, Layer)
+2872037905	WZ_GLYPHINDEX is set and WZ_FONTINDEX is not: the glyph index's fonts are named by the font index
 2880193398	a page's name has at most %1 bytes in werkkzeug3; "%2" has %3
+2882137406	is not an operator of this module
 2887150719	the PNG has no stereo mark (sTER): it is one picture, not a pair
 2888978414	the depth behind (%1) and in front (%2) are distances: each must be 0 or more, and a number
 2893415624	%1: right-to-left runs ordered by UAX #9
+2904887270	FreeType refused the axis values for %1
 2923868415	the path to the fitter is too long
 2925665482	line %1: a second file line
 2934593278	the operator code reported no fatal error where one was expected: the operator file changed
@@ -570,14 +688,19 @@
 2970303343	line %1: bad padding
 2971826042	the quality is 1 or 2, not %1
 2972597630	the fitter joined the tiles' procedures and wrote no procedure
+2973287081	%1: %2 is not known (%3)
 2980699253	Import reads an image file, which is not built yet
+2984804102	Stack lays two to four procedures, the graph gives %1
 2987430793	%1: %2 glyph(s) not drawn; the first is U+%3, whose SVG glyph document could not be drawn
 2991386772	operator %1 has %2 links; link %3 does not exist
+2993718619	%1: more than %2 inputs
 2997084711	joints at 1:1: under 3 pixels: their edges filtered over the pixel they fall in (Tiles version 4)
+3011146847	refused: a Stack lays two to four procedures, the graph gives %1
 3012039325	light: no direction read on the bevel; from the top left (-0.42, -0.42), said
 3017146998	line %1: %2 line without next=
 3018851545	the file ends inside an operator's splines: a string of %1 bytes starts at byte %2
 3020581189	%1: not a binary PPM (P6)
+3021756153	no font map is given and the font index %1 cannot be read
 3025582566	lit %1: no operator has that name
 3026888576	takes no input and has %1
 3030831248	structure: not read (struct=none: the whole picture has none)
@@ -586,6 +709,8 @@
 3038987106	too many tiles for the fitter's command
 3044290730	line %1: an odd number of hexadecimal digits
 3045223355	a change needs an open step, so that it has an author and can be undone
+3048657226	script too long
+3058013460	%1 has no version word (the first word must say the version)
 3061533407	out of memory for the rest of the file
 3064461888	the document says it is %1 words long, and no ">>>>" stands there
 3066097369	  second material softened %1 times, laid %2: edges %3, contrast %4 (the picture's %5, %6)
@@ -595,6 +720,7 @@
 3095275302	the file ends inside an operator's string (at byte %1)
 3095733127	a partner's suggestion waits for the person's answer; take it or drop it first
 3099381628	close up: C, the central half at %1 pixels (%2), and H, the whole at %3 pixels
+3100997110	glyph seeds: the two shades cover %1 and %2 of the picture; the larger one is read as the ink too
 3106993851	%1 gave nothing for these values
 3107964303	the text's size is outside what this program draws: a font height above 0 and at most 64 pictures, a character width of 0 to 64 pictures
 3111391643	a spline counts %1 channels, more than the file can hold
@@ -602,7 +728,9 @@
 3119401490	light: from %1, %2 (across, down; up 0.8), depth %3 (Shade version 2 reading the structure's own relief, on the widened bevel; no shadow)
 3145576034	operator %1 of %2 (%3): a picture of %4 by %5 pixels does not fit the memory limit of %6 MB
 3146150284	line %1: an empty value in "%2"
+3146911689	new size %1, %2 is outside 0..13
 3149000531	line %1: the file line must come first
+3153370247	the text sets a character width and the font "%1" states no average width (OS/2 xAvgCharWidth)
 3159777980	grain: the surface's own noise continued %1 octave(s) finer (it matches the picture's bands and grain better than a grain of its own: %2 against %3)
 3163689308	new size %1, %2 is outside 0..14
 3177484003	a spline counts %1 keys, more than the file can hold
@@ -613,6 +741,7 @@
 3212478969	operator %1 has %2 parameter words; words %3 to %4 do not exist
 3217422937	%1: %2 glyph(s) drawn from the font's %3 px bitmap strike laid at %4 px
 3222799292	+ the motif (Text, Scatter)
+3224276446	a text page of %1 by %2 is outside what this module draws
 3235509402	U+%1 is not a character
 3236079313	operator %1 (Stack): its procedure %2 makes a picture of %3 by %4 pixels and the canvas is %5; an operator of werkkzeug3 under a Stack must make a picture of the canvas's size
 3249576745	operator #%1 (%2): a whole number is cut short
@@ -626,13 +755,16 @@
 3299554104	line %1: "%2" is not a colour (#aarrggbb)
 3305560019	the file's picture depth is written in form %1; this program reads form %2
 3306038250	the fitter laid the results over each other and wrote no procedure
+3310681833	struct=WHOLE.script,COLS,ROWS,COL,ROW
 3312377082	pairs: not tried (pairs=0)
 3316845402	pits: in the whole at %1 %2 dark compact marks of about %3 pixels, drawn %4 (pits: 3 or more, of 40 pixels or more each, twice the drawn)
 3330425865	operators with a binary object cannot be added yet
+3331764076	refused: a Quad takes four procedures, the graph gives %1
 3332061757	step %1: %2 operators, %3 bytes — %4
 3339078581	the fitter's answer, line %1: %2 gives more than the %3 parameter words %4 has
 3349168944	a picture is written with 8 or 16 bits a channel, not %1
 3352169452	light: none read on the relief; the hollow's light (0, %1) laid, so its u shows
+3364800973	grid: %1 is a whole number
 3366582352	the stereo picture is not complete: no operator of the document is named as the picture or as the left eye
 3372394326	it is bypassed and has a name
 3372528823	the file ends inside an event: a string of %1 bytes starts at byte %2
@@ -649,6 +781,8 @@
 3427248237	GeloetTex is not built yet
 3429988253	two sentences of this build share one number; one of them must be worded differently
 3430218979	the file ends inside the file's first word (at byte %1)
+3437782401	stack: %1 is already a Stack
+3438824712	more than %1 operators
 3448112671	the fitter's answer, line %1: "%2" is not a word in hexadecimal
 3461802715	an operator's name holds a zero byte, which would end it in werkkzeug3
 3469529163	the convention 0x%1 has %2 parameter words, %3 were given
@@ -657,19 +791,26 @@
 3480538480	mortar specks: %1 light marks of about %2 pixels in the joints at 1:1 (specks: 6 or more, 10 pixels or more each)
 3482194123	the packed graph counts %1 operators; the form holds %2
 3492119584	operator %1 (Grid) has no columns and rows
+3494350625	stack: more than four procedures
 3503969206	takes at least one input and has none
+3511915380	glyph seeds: the picture repeats %1 by %2%3; its mean cell is %4 by %5 pixels; two shades by Otsu: separation %6; the ink is the %7, %8 of the cell
 3513239902	operator %1 says it is on page %2; the file has %3 pages
+3517720186	grid: more than 16 procedures
 3521564487	chips: %1 of a piece's side, %2 noise cells across
 3524653902	close up: %1 s
 3533848344	operator #%1 (%2): a value is cut short
+3538617054	grid: %1 is already a %2
 3539684409	joints at 1:1: the inserts %1 of a piece across (their visible side kept as the scan read it)
 3539887654	the file ends inside an operator's name: a string of %1 bytes starts at byte %2
 3542997689	line %1: %2 line without keys=
 3547191582	  bevel %1 of a piece: the picture brightens %2 across, %3 down with its slopes (fit share %4)
+3550755278	piece %1 (%2 by %3 pixels)
 3551049287	--mask %1: a layer is laid by alpha, height, dark or light
 3552808969	Noise, Ramp
+3552934579	the text of a version 2 Text is not valid UTF-8
 3568899003	%1: variable axes set to %2
 3569623729	light: from %1, %2 (across, down; up 0.8), depth %3
+3576438317	lighter shade
 3577056034	nothing is wrong with it
 3584972557	tiles: %1 of %2 take a Tint of their own
 3585981250	height
@@ -679,6 +820,7 @@
 3606822708	the fitter ended without a procedure
 3609204469	  hollow %1, light at 0, %2: the joint's profile agrees %3 with the picture's
 3610166565	mortar: the joints' colours spread %1 in the picture, %2 drawn (noise in the mortar from twice the drawn and 0.01 more)
+3616496481	mix
 3619473922	the fitter's answer, line %1: an operator line is NAME OPERATOR INPUTS WORDS
 3621321132	operator %1 (Stack): a picture of %2 by %3 pixels does not fit the memory limit of %4 MB
 3626537522	the eye width %1 is outside 8..16384
@@ -689,6 +831,7 @@
 3659358310	%1 takes %2 to %3 input(s) and has %4
 3663140179	the bottom result alone
 3666927612	bond
+3678558920	flags 0x%1: version 2 draws plain text only (1 centre across, 2 centre down)
 3681168613	a placed procedure needs a name
 3683035742	chips: none (the picture's joints are not more ragged than drawn: %1 against %2; chips from 1.2 times)
 3686729368	line %1: %2 does not fit 32 bits
@@ -704,6 +847,7 @@
 3722937391	  texture %1 in the faces: %2 of the faces' variation between pieces (the picture's %3)
 3732367685	dark
 3733910466	%1: %2 glyph(s) not drawn; the first is U+%3, whose outline could not be drawn
+3737914893	glyph seeds: over the picture's %1 cells themselves the glyph lies by %2 on average (over their mean cell by %3)
 3738813844	the font file %1 cannot be read
 3750147175	out of memory for the graph
 3760038942	grain: at 1:1 the picture's 2, 4 and 8 pixel bands are %1, %2, %3 stronger (log variance) than the drawing's (grain is laid from 0.70)
@@ -714,12 +858,17 @@
 3785353226	specks: %1 light blobs of about %2 pixels: Scatter
 3789102207	line %1: depth: black (%2) must be below surface (%3) when something sinks
 3790476582	the operator code reported a fatal error (%1)
+3792450662	the text asks for the font "%1" and the font map has no line for it
+3799242104	%1: no memory for a %2x%3 picture
 3801704832	operator %1 has list number %2; a page has its own list (0) and a scratch list (1)
 3801947695	light
 3804476050	pairs: chosen, %1 by %2 cells over the picture, the second lozenge moved %3 across and %4 down a cell, size %5 (they agree %6, the checker %7)
 3812578935	the name %1.%2 is longer than the %3 bytes werkkzeug3 gives a name; choose a shorter name for the procedure
 3817252851	out of memory for the trial
+3820640697	the font file for "%1" has no outlines (a bitmap font is not drawn): %2
+3823877308	the text asks for the font "%1": it is not installed on this machine, no font of that family is in the font index, and no free font stands in for it
 3826133575	cannot open %1
+3827627231	character U+%1 cannot be written as UTF-8
 3830052400	studs
 3835302098	a version %1 document keeps strings in an old form that cannot be added to
 3845446881	+ grain (Noise into the field, Ramp read again)
@@ -733,21 +882,30 @@
 3882143224	the text is empty
 3883280473	the font %1 %2 is not on this machine. The document was made with it: PostScript name %3, file %4 (SHA-256 %5), by %6; its licence class: %7. Nothing is fetched and no other font is drawn in its place: choose another font for the text, or install this font and look for fonts again
 3890299590	out of memory for a spline's keys
+3893390167	quad: %1 is already a Quad
 3901394843	  shadow %1 of the picture long, strength %2: detail differs %3
 3910391505	%1: no glyph for character 0x%2, the font's missing-glyph shape (.notdef) is drawn as Windows does
 3912048450	lozenges
 3917797398	the file ends inside a spline (at byte %1)
 3919908739	the procedure needs more than the %1 rows of a page
 3920643883	an operator above it makes another kind of thing than it takes
+3920802140	%1 does not draw
+3947993702	refused: v%1 %2: %3
+3950319199	the renderer refused without a diagnostic record; inspect swz-p2p's error output
 3953157627	  the surface's noise %1 octave(s) finer: bands %2 %3 %4 (the picture's %5 %6 %7), across against down %8 (the picture's %9)
+3953445367	no font map is given and no font index is given: set WZ_FONTINDEX to the index file (p2p fontindex)
+3954544663	refused: a %1 is the procedure's last operator (it draws whole procedures, each on its own canvas)
 3954924351	size exponents %1 and %2 are outside 0..13 (a side of 1 to 8192 pixels)
 3956239281	a text of %1 bytes is longer than the packed graph holds (65535)
 3958637947	%1: left off by eye (off=%2)
 3979726095	warmer
 3982511155	operator %1 (%2): value %3 is too long to type
+3983088827	darker shade
 3983578715	operator %1 (%2): a picture of %3 by %4 pixels does not fit the memory limit of %5 MB
 3991504554	height %1: no operator has that name
 3993062401	hue: %1 pixels %2 of the picture (laid from 0.005): none
+3996039340	takes no input, the graph gives %1
+4001076296	keep
 4003856403	out of memory for the text's bytes
 4005001683	specks: %1 light blobs of about %2 pixels (8 or more of 2.5 pixels or more are specks)
 4007237199	more than %1 options
@@ -763,11 +921,14 @@
 4035824615	grain: none (across against down %1)
 4036497265	line %1: a string ends in a backslash
 4043353568	drips: none (the patches run %1 pixels down, %2 across)
+4050746261	top left
 4052304404	operator %1 is of class 0x%2, which the portable forms do not have
 4053611068	a page needs a name
 4054524652	a %1x%2 picture is too small for the operators (they work four pixels at a time)
 4059770580	a text's edges are drawn with 256 levels of coverage and a colour glyph with 8 bits a channel, as the font renderer gives them; the picture under the text keeps its 16 bits
+4061363671	U+%1: its %2 form could not be drawn
 4069866700	structure: the picture repeats %1 by %2 (a cell of %3 by %4 pixels at %5)
+4072245135	stack: mask=%1 is not known (alpha, height, dark, light)
 4072589603	tile %1 of %2 (row %3, column %4)
 4085669141	framed tiles: chosen, a central square %1 of the tile with four trapezoids around it
 4088496531	the packed graph ends inside its strings or its fonts
@@ -777,7 +938,12 @@
 4092939685	the font "%1" is not on this machine
 4103367463	%1: %2 glyph(s) drawn from COLR colour layers, %3 of them version 1 paint graphs
 4107554712	out of memory for the journal
+4116580720	the text's height is less than one pixel
+4124847251	the text sets axes and %1 is not a variable font
+4128089448	%1: no inputs
+4132842947	cut
 4137090697	the partner mode is 1 (apply and show), 2 (suggest only) or 3 (ask each time), not %1
+4137266729	quad: the four procedures hold more than %1 operators
 4139667508	chips
 4143883756	the journal has %1 steps; step %2 does not exist
 4146022639	%1: PPM is cut short
@@ -786,12 +952,14 @@
 4163281398	readings: flat patches %1, hard edges %2; off-axis colour %3 of the pixels, alike %4, %5; rings best %6, %7 kept; mirror %8 at %9; rows %10, bricks %11, bond %12 at %13 of a brick
 4165973331	joints at 1:1: not read (joints=scan: the scan's width at 512 kept)
 4174837213	wavelet steps %1 are outside 0..16
+4176095170	glyph seeds: %1 piece(s) have a glyph; they hold %2 of the ink%3
 4176471183	flags 0x%1 hold bits werkkzeug3's Text does not have
 4187143464	the packed graph's height operator %1 does not exist
 4190157913	the glyph form is 0 (the richest the font holds) to 5, not %1
 4195132817	line %1: werkkzeug3's own Text holds 8-bit text, and U+%2 is not one byte; give the Text twelve values (version 2) for any character
 4214227361	the fitter's answer, line %1: %2 takes %3, which no line before it makes
 4216641412	line %1: "%2" is not a word
+4222289825	the picture must be square, a power of two, at least %1 pixels
 4224452388	%1: SVG glyphs are drawn by plutosvg through FreeType's hooks, which pass no foreground colour: currentColor is black
 4227029674	operator #%1 is a Text and the packed graph carries no strings
 4227729113	line %1: %2 line without version=

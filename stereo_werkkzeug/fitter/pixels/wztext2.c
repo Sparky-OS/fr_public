@@ -35,6 +35,7 @@
 #include <stdarg.h>
 #include <stdint.h>
 #include <stdio.h>
+#include "wzrefusal.h"
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
@@ -79,9 +80,9 @@ static void ix_load(void)
 {
   g_ix_loaded = 1;
   const char *path = getenv("WZ_FONTINDEX");
-  if (!path || !path[0]) { snprintf(g_ix_err, sizeof g_ix_err, "no font index is given: set WZ_FONTINDEX to the index file (p2p fontindex)"); return; }
+  if (!path || !path[0]) { WZ_SAVED_REFUSAL(wz_index_refusal, g_ix_err, sizeof g_ix_err, "no font index is given: set WZ_FONTINDEX to the index file (p2p fontindex)"); return; }
   FILE *f = fopen(path, "r");
-  if (!f) { snprintf(g_ix_err, sizeof g_ix_err, "the font index %.200s cannot be read", path); return; }
+  if (!f) { WZ_SAVED_REFUSAL(wz_index_refusal, g_ix_err, sizeof g_ix_err, "the font index %.200s cannot be read", path); return; }
   char *line = malloc(1 << 16);
   int cap = 0, first = 1;
   while (fgets(line, 1 << 16, f)) {
@@ -159,7 +160,7 @@ static unsigned long g_tick;
 static int lib2(char *err, int errlen)
 {
   if (g_lib2) return 0;
-  if (FT_Init_FreeType(&g_lib2)) { snprintf(err, errlen, "FreeType did not start"); return 1; }
+  if (FT_Init_FreeType(&g_lib2)) { WZ_REFUSAL(err, errlen, "FreeType did not start"); return 1; }
   FT_Property_Set(g_lib2, "ot-svg", "svg-hooks", plutosvg_ft_svg_hooks());
   return 0;
 }
@@ -178,8 +179,8 @@ static struct face2 *face_open(const char *key, char *err, int errlen)
   if (lib2(err, errlen)) return 0;
   struct ixent *e = ix_find(key);
   if (!e) {
-    if (g_ix_err[0]) snprintf(err, errlen, "%s", g_ix_err);
-    else snprintf(err, errlen, "the text asks for the font \"%.120s\" and the font index has no entry of that name", key);
+    if (g_ix_err[0]) { snprintf(err, errlen, "%s", g_ix_err); WZ_RESTORE_REFUSAL(wz_index_refusal); }
+    else WZ_REFUSAL(err, errlen, "the text asks for the font \"%.120s\" and the font index has no entry of that name", key);
     return 0;
   }
   g_tick++;
@@ -188,7 +189,7 @@ static struct face2 *face_open(const char *key, char *err, int errlen)
   for (int i = 1; i < NFACE; i++) if (g_faces[i].last < g_faces[v].last) v = i;
   struct face2 *f = &g_faces[v];
   face_close(f);
-  if (FT_New_Face(g_lib2, e->file, e->face, &f->ft)) { f->ft = 0; snprintf(err, errlen, "the font file of \"%.120s\" cannot be read as a font: %.200s", key, e->file); return 0; }
+  if (FT_New_Face(g_lib2, e->file, e->face, &f->ft)) { f->ft = 0; WZ_REFUSAL(err, errlen, "the font file of \"%.120s\" cannot be read as a font: %.200s", key, e->file); return 0; }
   f->ix = e;
   f->last = g_tick;
   f->sfnt = FT_IS_SFNT(f->ft);
@@ -227,11 +228,11 @@ static int set_axes(struct face2 *f, const char *axes, char *err, int errlen)
     size_t n = (size_t) (q - p);
     if (n >= sizeof tok) n = sizeof tok - 1;
     memcpy(tok, p, n); tok[n] = 0;
-    if (nv >= 16 || !hb_variation_from_string(tok, -1, &vars[nv])) { snprintf(err, errlen, "the axis value \"%s\" is not tag=number", tok); return 1; }
+    if (nv >= 16 || !hb_variation_from_string(tok, -1, &vars[nv])) { WZ_REFUSAL(err, errlen, "the axis value \"%s\" is not tag=number", tok); return 1; }
     nv++;
     p = q;
   }
-  if (nv && !f->mm) { snprintf(err, errlen, "the text sets axes and %s is not a variable font", f->ix->label); return 1; }
+  if (nv && !f->mm) { WZ_REFUSAL(err, errlen, "the text sets axes and %s is not a variable font", f->ix->label); return 1; }
   if (f->mm) {
     FT_Fixed coords[64];
     unsigned na = f->mm->num_axis;
@@ -241,12 +242,12 @@ static int set_axes(struct face2 *f, const char *axes, char *err, int errlen)
       unsigned a = 0;
       for (; a < na; a++) if (f->mm->axis[a].tag == vars[k].tag) break;
       char tg[5]; hb_tag_to_string(vars[k].tag, tg); tg[4] = 0;
-      if (a == na) { snprintf(err, errlen, "%s has no axis %s", f->ix->label, tg); return 1; }
+      if (a == na) { WZ_REFUSAL(err, errlen, "%s has no axis %s", f->ix->label, tg); return 1; }
       double v = vars[k].value, lo = f->mm->axis[a].minimum / 65536.0, hi = f->mm->axis[a].maximum / 65536.0;
-      if (v < lo - 1e-6 || v > hi + 1e-6) { snprintf(err, errlen, "axis %s asks %g and %s has the range %g to %g", tg, v, f->ix->label, lo, hi); return 1; }
+      if (v < lo - 1e-6 || v > hi + 1e-6) { WZ_REFUSAL(err, errlen, "axis %s asks %g and %s has the range %g to %g", tg, v, f->ix->label, lo, hi); return 1; }
       coords[a] = (FT_Fixed) floor(v * 65536.0 + 0.5);
     }
-    if (FT_Set_Var_Design_Coordinates(f->ft, na, coords)) { snprintf(err, errlen, "FreeType refused the axis values for %s", f->ix->label); return 1; }
+    if (FT_Set_Var_Design_Coordinates(f->ft, na, coords)) { WZ_REFUSAL(err, errlen, "FreeType refused the axis values for %s", f->ix->label); return 1; }
   }
   hb_font_set_variations(f->hb, vars, (unsigned) nv);
   return 0;
@@ -392,7 +393,7 @@ static int metrics_of(struct face2 *f, int emh, int avgw, struct metrics *m, cha
   m->ascent = (int) floor(asc * m->sy + 0.5);
   m->height = m->ascent + (int) floor(desc * m->sy + 0.5);
   if (avgw > 0) {
-    if (avg <= 0) { snprintf(err, errlen, "the text sets a character width and %s states no average width (OS/2 xAvgCharWidth)", f->ix->label); return 1; }
+    if (avg <= 0) { WZ_REFUSAL(err, errlen, "the text sets a character width and %s states no average width (OS/2 xAvgCharWidth)", f->ix->label); return 1; }
     m->sx = avgw / avg;
   }
   return 0;
@@ -437,7 +438,7 @@ static int shape_line(struct face2 *f, const char *s, int len, double sx, double
   if (len == 0) return 0;
   SBCodepointSequence seq = { SBStringEncodingUTF8, s, (SBUInteger) len };
   SBAlgorithmRef alg = SBAlgorithmCreate(&seq);
-  if (!alg) { snprintf(err, errlen, "the bidirectional algorithm did not start"); return 1; }
+  if (!alg) { WZ_REFUSAL(err, errlen, "the bidirectional algorithm did not start"); return 1; }
   SBParagraphRef para = SBAlgorithmCreateParagraph(alg, 0, (SBUInteger) len, SBLevelDefaultLTR);
   SBLineRef line = SBParagraphCreateLine(para, 0, (SBUInteger) len);
   SBUInteger nr = SBLineGetRunCount(line);
@@ -644,30 +645,30 @@ int ht2_draw(int XS, int YS, float x, float y, float emh, float avgw, unsigned f
 {
   const int alias = 4;
   int xs = XS * alias, ys = YS * alias;
-  if (form < 0 || form > 5) { snprintf(err, errlen, "form %d is none of auto, outline, COLR, SVG, colour bitmap, bitmap strike (0 to 5)", form); return 1; }
-  if (flags & ~0x3u) { snprintf(err, errlen, "flags 0x%x: version 2 draws plain text only (1 centre across, 2 centre down)", flags); return 1; }
-  if (!(emh > 0) || emh > 64) { snprintf(err, errlen, "font height %g of the picture is outside what this module draws", emh); return 1; }
-  if (avgw < 0 || avgw > 64) { snprintf(err, errlen, "character width %g of the picture is outside what this module draws", avgw); return 1; }
-  if (extspace < 0 || extspace > 1024) { snprintf(err, errlen, "space %d around letters is outside 0..1024", extspace); return 1; }
-  if ((long long) xs * ys > (1LL << 28)) { snprintf(err, errlen, "a text page of %d by %d is outside what this module draws", xs, ys); return 1; }
+  if (form < 0 || form > 5) { WZ_REFUSAL(err, errlen, "form %d is none of auto, outline, COLR, SVG, colour bitmap, bitmap strike (0 to 5)", form); return 1; }
+  if (flags & ~0x3u) { WZ_REFUSAL(err, errlen, "flags 0x%x: version 2 draws plain text only (1 centre across, 2 centre down)", flags); return 1; }
+  if (!(emh > 0) || emh > 64) { WZ_REFUSAL(err, errlen, "font height %g of the picture is outside what this module draws", emh); return 1; }
+  if (avgw < 0 || avgw > 64) { WZ_REFUSAL(err, errlen, "character width %g of the picture is outside what this module draws", avgw); return 1; }
+  if (extspace < 0 || extspace > 1024) { WZ_REFUSAL(err, errlen, "space %d around letters is outside 0..1024", extspace); return 1; }
+  if ((long long) xs * ys > (1LL << 28)) { WZ_REFUSAL(err, errlen, "a text page of %d by %d is outside what this module draws", xs, ys); return 1; }
   int tl = (int) strlen(text);
-  if (!utf8_valid(text, tl)) { snprintf(err, errlen, "the text of a version 2 Text is not valid UTF-8"); return 1; }
+  if (!utf8_valid(text, tl)) { WZ_REFUSAL(err, errlen, "the text of a version 2 Text is not valid UTF-8"); return 1; }
   struct face2 *f = face_open(key, err, errlen);
   if (!f) return 1;
   if (set_axes(f, axes, err, errlen)) return 1;
   /* CPAL: palette 0 is the default; another must exist in the font ("The first palette, palette index 0, is the
    * default palette"; the application chooses among the others) */
   if (palette < 0 || (palette > 0 && (unsigned) palette >= hb_ot_color_palette_get_count(f->hbf))) {
-    snprintf(err, errlen, "palette %d is asked and %s has %u palette(s)", palette, f->ix->label, hb_ot_color_palette_get_count(f->hbf));
+    WZ_REFUSAL(err, errlen, "palette %d is asked and %s has %u palette(s)", palette, f->ix->label, hb_ot_color_palette_get_count(f->hbf));
     return 1;
   }
   int es = extspace * alias + 2 * alias;
   int em_px = (int) (ys * emh), avg_px = (int) (xs * avgw);
-  if (em_px < 1) { snprintf(err, errlen, "the text's height is less than one pixel"); return 1; }
+  if (em_px < 1) { WZ_REFUSAL(err, errlen, "the text's height is less than one pixel"); return 1; }
   struct metrics m;
   if (metrics_of(f, em_px, avg_px, &m, err, errlen)) return 1;
   struct page pg = { xs, ys, calloc((size_t) xs, (size_t) ys), calloc((size_t) xs * ys, 4) };
-  if (!pg.cov || !pg.bgra) { free(pg.cov); free(pg.bgra); snprintf(err, errlen, "no memory for a text page of %d by %d", xs, ys); return 1; }
+  if (!pg.cov || !pg.bgra) { free(pg.cov); free(pg.bgra); WZ_REFUSAL(err, errlen, "no memory for a text page of %d by %d", xs, ys); return 1; }
   int xp = (int) ((x + (float) es / xs) * xs), yp = (int) ((y + (float) es / ys) * ys);
   int lsk = (int) (lineskip * m.height);
   int lf = 0;
@@ -682,12 +683,15 @@ int ht2_draw(int XS, int YS, float x, float y, float emh, float avgw, unsigned f
     k64 = 1;
     if (!f->scalable) {
       strike_sel = pick_strike(f, m.em, &strike_ppem);
-      if (strike_sel < 0) { free(pg.cov); free(pg.bgra); snprintf(err, errlen, "%s has no bitmap strike to draw from", f->ix->label); return 1; }
+      if (strike_sel < 0) { free(pg.cov); free(pg.bgra); WZ_REFUSAL(err, errlen, "%s has no bitmap strike to draw from", f->ix->label); return 1; }
       ksx = (double) m.em / strike_ppem * m.sx / m.sy; ksy = (double) m.em / strike_ppem;
     }
   }
   int counts[6] = { 0 }, colr_v1n = 0, missing = 0, refused = 0, rtl_runs = 0, strike_px = 0;
   char miss[300] = "", why[300] = "";
+#ifdef SWZ_FITTER_MESSAGES
+  struct wz_refusal glyph_refusal;
+#endif
   unsigned why_cp = 0; int why_form = -1;   /* the first glyph not drawn, for the note: its character, the form that failed (-1: it has none) */
   const char *p = text;
   while (*p || p == text) {
@@ -711,7 +715,7 @@ int ht2_draw(int XS, int YS, float x, float y, float emh, float avgw, unsigned f
         }
         if (fm < 0) {
           refused++;
-          if (!why[0]) { snprintf(why, sizeof why, "U+%04X has no %s form in %s", g[k].cp, form_name[form], f->ix->label); why_cp = g[k].cp; why_form = -1; }
+          if (!why[0]) { WZ_SAVED_REFUSAL(glyph_refusal, why, sizeof why, "U+%04X has no %s form in %s", g[k].cp, form_name[form], f->ix->label); why_cp = g[k].cp; why_form = -1; }
           continue;
         }
         double gx = x0 + g[k].x, gyd = base_down - g[k].y;
@@ -720,7 +724,7 @@ int ht2_draw(int XS, int YS, float x, float y, float emh, float avgw, unsigned f
         else if (fm == FORM_COLR) bad = draw_paint(f, &pg, g[k].gid, &m, gx, gyd, col, palette);
         else if (fm == FORM_SVG) bad = draw_svg(f, &pg, g[k].gid, &m, gx, gyd);
         else bad = draw_strike(f, &pg, g[k].gid, &m, gx, gyd, &strike_px);   /* CBDT and sbix pictures too: FreeType decodes them (libpng) per strike */
-        if (bad) { refused++; if (!why[0]) { snprintf(why, sizeof why, "U+%04X: its %s form could not be drawn", g[k].cp, form_name[fm]); why_cp = g[k].cp; why_form = fm; } continue; }
+        if (bad) { refused++; if (!why[0]) { WZ_SAVED_REFUSAL(glyph_refusal, why, sizeof why, "U+%04X: its %s form could not be drawn", g[k].cp, form_name[fm]); why_cp = g[k].cp; why_form = fm; } continue; }
         counts[fm]++;
         if (fm == FORM_COLR && v1) colr_v1n++;
       }
@@ -733,6 +737,7 @@ int ht2_draw(int XS, int YS, float x, float y, float emh, float avgw, unsigned f
   if (refused && form != FORM_AUTO) {
     free(pg.cov); free(pg.bgra);
     snprintf(err, errlen, "%s", why);
+    WZ_RESTORE_REFUSAL(glyph_refusal);
     return 1;
   }
   /* the notes: the font, the forms drawn, what was missing. Each fact is a sentence of its own, said through

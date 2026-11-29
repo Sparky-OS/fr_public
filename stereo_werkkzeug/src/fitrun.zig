@@ -48,6 +48,7 @@
 //!
 //! Front ends requesting `SWZ_FIT_RECORDS` also get `note-record NUMBER[\tVALUE...]` and
 //! `step-label K NUMBER[\tVALUE...]`. Within a record, a value beginning with 0x1C names a catalogue word.
+//! Its arguments, if any, use 0x1B in place of tabs so they stay within that value.
 //! A record may carry its context after 0x1E and the record for its last value after 0x1D.
 //!
 //! The fitter runs as a child; ending this program (SIGTERM, SIGINT) ends the fitter with it.
@@ -162,9 +163,11 @@ const Sentence = struct {
 
     fn withDetail(f: Sentence, detail: []const u8) Sentence {
         if (detail.len == 0) return f;
+        const boundary = std.mem.indexOfScalar(u8, f.record, 0x1e) orelse f.record.len;
+        const last = std.mem.lastIndexOfScalar(u8, f.record[0..boundary], '\t') orelse return f;
         return .{
             .english = f.english,
-            .record = std.mem.concat(gpa, u8, &.{ f.record, "\x1d", detail }) catch f.record,
+            .record = std.mem.concat(gpa, u8, &.{ f.record[0 .. last + 1], f.record[boundary..], "\x1d", detail }) catch f.record,
         };
     }
 

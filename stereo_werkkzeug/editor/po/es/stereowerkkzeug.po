@@ -6822,3 +6822,504 @@ msgstr "  Luz en las marcas: no se aplica en una estructura con juntas medidas a
 
 msgid "close up: the faces' Ramp does not follow the structure"
 msgstr "Detalle ampliado: el Ramp de las caras no va después de la estructura"
+
+msgid "bad shard"
+msgstr "Número de fragmento del índice no válido"
+
+msgid "bad shard count"
+msgstr "Número de fragmentos del índice no válido"
+
+msgid "bad %1"
+msgstr "Valor no válido: %1"
+
+msgid "region=RX,RY"
+msgstr "region=RX,RY"
+
+msgid "region=RX,RY: two shares of the side, above 0 and at most 1"
+msgstr "region=RX,RY: dos fracciones del lado, mayores que 0 y como máximo 1"
+
+msgid "seedlike=L: how well a glyph must lie over the ink for the fitter to take it, 0.5 to 1"
+msgstr "seedlike=L: superposición exigida del glifo con el trazo, de 0,5 a 1"
+
+msgid "struct=WHOLE.script,COLS,ROWS,COL,ROW"
+msgstr "struct=WHOLE.script,COLS,ROWS,COL,ROW"
+
+msgid "%1: %2 is not known (%3)"
+msgstr "%1: opción desconocida %2 (%3)"
+
+msgid "grid: %1 is a whole number"
+msgstr "grid: %1 debe ser un número entero"
+
+msgid "grid: 1 to 4 columns and rows"
+msgstr "grid: de 1 a 4 columnas y filas"
+
+msgid "grid: more than 16 procedures"
+msgstr "grid: más de 16 procedimientos"
+
+msgid "stack: mask=%1 is not known (alpha, height, dark, light)"
+msgstr "stack: máscara desconocida mask=%1 (alpha, height, dark, light)"
+
+msgid "stack: more than four procedures"
+msgstr "stack: más de cuatro procedimientos"
+
+msgid "stack: the bottom procedure is laid on nothing; give a layer's mask and amount before the layer's own script"
+msgstr "stack: el procedimiento inferior es la base. Indique la máscara y la cantidad de una capa antes de su script."
+
+msgid "glyph index: %1 glyphs of %2 fonts"
+msgstr "Índice de glifos: %1 glifos de %2 fuentes"
+
+msgid "WZ_GLYPHINDEX is set and WZ_FONTINDEX is not: the glyph index's fonts are named by the font index"
+msgstr "Se definió WZ_GLYPHINDEX sin WZ_FONTINDEX. WZ_FONTINDEX indica las fuentes del índice de glifos."
+
+msgid "the glyph index %1 is not a whole number of entries"
+msgstr "El índice de glifos %1 contiene una entrada incompleta"
+
+msgid "the glyph index names font %1 and the font index has %2"
+msgstr "El índice de glifos indica la fuente %1 y el índice de fuentes contiene %2"
+
+msgid "the glyph index is not sorted by font"
+msgstr "El índice de glifos no está ordenado por fuente"
+
+msgid "glyph seeds were asked for and there is no glyph index: WZ_GLYPHINDEX and WZ_FONTINDEX name it and the font index it was made from (p2p glyphindex)"
+msgstr "Se pidieron semillas de glifos y falta el índice de glifos. En WZ_GLYPHINDEX indique el índice creado por p2p glyphindex y en WZ_FONTINDEX el índice de fuentes usado."
+
+msgid "seed record line too long"
+msgstr "La línea del registro de semilla es demasiado larga"
+
+msgid "glyph seeds: the two shades cover %1 and %2 of the picture; the larger one is read as the ink too"
+msgstr "Semillas de glifos: los dos tonos cubren %1 y %2 de la imagen. La región mayor se lee también como trazo."
+
+msgid "glyph seeds: read piece by piece, the picture's ink lies over its glyphs by %1; as the mean cell of a repeat by %2: the pieces are kept"
+msgstr "Semillas de glifos: superposición del trazo por piezas %1, mediante la celda media de la repetición %2. Se conservan las piezas."
+
+msgid "glyph seeds: the repeat's one glyph is kept (%1; read piece by piece: %2)"
+msgstr "Semillas de glifos: se conserva un glifo para la repetición (%1, por piezas %2)"
+
+msgid "glyph seeds: over the picture's %1 cells themselves the glyph lies by %2 on average (over their mean cell by %3)"
+msgstr "Semillas de glifos: superposición media en las %1 celdas reales %2 (en su celda media %3)"
+
+msgid "glyph seeds: one glyph over all the ink is kept (%1); the pieces read on their own lie over their glyphs by %2 of the ink"
+msgstr "Semillas de glifos: se conserva un glifo sobre todo el trazo (%1). Al leer cada pieza, sus glifos cubren %2 del trazo."
+
+msgid "no glyph seed: no glyph of the index lies over the ink by %1 and better than a box or a disc by 0.05"
+msgstr "Sin semilla de glifo: ningún glifo alcanza %1 de superposición con el trazo y supera en 0,05 a un rectángulo o un disco"
+
+msgid "no glyph seed: the picture is no figure on a ground (separation %1; the fitter looks for glyphs by itself from %2; or no ink)"
+msgstr "Sin semilla de glifo: no hay figura sobre fondo (separación %1, umbral de búsqueda automática %2 o sin trazo)"
+
+msgid "glyph seeds: the picture repeats %1 by %2%3; its mean cell is %4 by %5 pixels; two shades by Otsu: separation %6; the ink is the %7, %8 of the cell"
+msgstr "Semillas de glifos: repetición %1 × %2%3, celda media de %4 × %5 píxeles. Separación de dos tonos por Otsu %6. El trazo es %7 y ocupa %8 de la celda."
+
+msgid "glyph seeds: the picture does not repeat; its own %1 by %2 pixels are read; two shades by Otsu: separation %3; the ink is the %4, %5 of them"
+msgstr "Semillas de glifos: sin repetición, se leen los %1 × %2 píxeles de la imagen. Separación de dos tonos por Otsu %3. El trazo es %4 y ocupa %5 de los píxeles."
+
+msgid "glyph seeds: %1 piece(s) have a glyph; they hold %2 of the ink%3"
+msgstr "Semillas de glifos: %1 piezas tienen glifo y cubren %2 del trazo%3"
+
+msgid "  all the ink: it reaches the tile's edge, so it is no whole glyph; its pieces are read on their own"
+msgstr "  Trazo entero: llega al borde de la tesela y no forma un glifo entero. Se leen las piezas por separado."
+
+msgid "  all the ink: %1 by %2 pixels, too small to tell glyphs apart (the fitter reads pieces from %3 pixels on their longer side)"
+msgstr "  Trazo entero: %1 × %2 píxeles, demasiado pequeño para distinguir glifos (el lado más largo debe tener al menos %3 píxeles)"
+
+msgid "  %1: no outline glyph of the index has its proportions"
+msgstr "  %1: ningún glifo de contorno del índice tiene esas proporciones"
+
+msgid "  %1: U+%2 of %3 lies over it by %4 (a box or a disc %5; cell for cell %6 and %7), turned by %8 degrees%9; %10 bytes"
+msgstr "  %1: U+%2 de %3 coincide %4 con el trazo (rectángulo o disco %5, celda por celda %6 y %7). Giro %8°%9. %10 bytes."
+
+msgid "  %1: no glyph (the best lies over it by %2, a box or a disc by %3; cell for cell %4 and %5; the fitter takes a glyph by itself from %6, turned from %7, and only one that draws the piece better than a box or a disc)"
+msgstr "  %1: sin glifo (mejor superposición %2, rectángulo o disco %3, celda por celda %4 y %5). Umbral %6 o %7 con giro, y debe superar al rectángulo o disco."
+
+msgid "all the ink"
+msgstr "trazo entero"
+
+msgid "piece %1 (%2 by %3 pixels)"
+msgstr "pieza %1 (%2 × %3 píxeles)"
+
+msgid " in a bond"
+msgstr " en aparejo"
+
+msgid "lighter shade"
+msgstr "el tono más claro"
+
+msgid "darker shade"
+msgstr "el tono más oscuro"
+
+msgid " (one glyph over all the ink lay less well)"
+msgstr " (un glifo sobre todo el trazo encajaba peor)"
+
+msgid ", a drawing"
+msgstr ", un dibujo"
+
+msgid "  a repeat seen in the means is refused: its cell predicts %1 % of the other repeats"
+msgstr "  Repetición vista en las medias descartada: su celda predice el %1 % de las demás repeticiones"
+
+msgid "Perlin does not draw"
+msgstr "No se puede dibujar Perlin"
+
+msgid "character U+%1 cannot be written as UTF-8"
+msgstr "No se puede escribir el carácter U+%1 en UTF-8"
+
+msgid "more than %1 different strings"
+msgstr "Más de %1 cadenas distintas"
+
+msgid "more than %1 operators"
+msgstr "Más de %1 operadores"
+
+msgid "no out line"
+msgstr "Falta una línea out"
+
+msgid "out line without a name"
+msgstr "Falta un nombre en la línea out"
+
+msgid "script too long"
+msgstr "El script es demasiado largo"
+
+msgid "the picture must be square, a power of two, at least %1 pixels"
+msgstr "La imagen debe ser cuadrada y su lado una potencia de dos de al menos %1 píxeles"
+
+msgid "the seed file holds a number that is none"
+msgstr "El archivo de semillas contiene un número no válido"
+
+msgid "the seed file holds more than %1 seeds"
+msgstr "El archivo contiene más de %1 semillas"
+
+msgid "the seed file is cut short"
+msgstr "El archivo de semillas está truncado"
+
+msgid "the seed file says seed 1 and names no font"
+msgstr "El archivo tiene seed 1 sin indicar una fuente"
+
+msgid "the seed's character is not a number"
+msgstr "El carácter de la semilla no es un número"
+
+msgid "the seed's colour is not a number"
+msgstr "El color de la semilla no es un número"
+
+msgid "%1 does not draw"
+msgstr "No se puede dibujar %1"
+
+msgid "%1: a string longer than %2 bytes"
+msgstr "%1: cadena de más de %2 bytes"
+
+msgid "%1: bad string %2"
+msgstr "%1: cadena no válida %2"
+
+msgid "%1: bad word %2"
+msgstr "%1: palabra no válida %2"
+
+msgid "%1: input %2 is not defined above it"
+msgstr "%1: la entrada %2 no está definida arriba"
+
+msgid "%1: more than %2 inputs"
+msgstr "%1: más de %2 entradas"
+
+msgid "%1: no inputs"
+msgstr "%1: sin entradas"
+
+msgid "%1: no operator"
+msgstr "%1: sin operador"
+
+msgid "%1: operator %2 is not known"
+msgstr "%1: operador desconocido %2"
+
+msgid "grid: %1 by %2 tiles take %3 procedures, %4 given"
+msgstr "grid: %1 × %2 teselas requieren %3 procedimientos, se dieron %4"
+
+msgid "grid: %1 by %2, %3 operators, %4 bytes (seam %5, band %6)"
+msgstr "grid: %1 × %2, %3 operadores, %4 bytes (unión %5, banda %6)"
+
+msgid "grid: %1 is already a %2"
+msgstr "grid: %1 ya es de tipo %2"
+
+msgid "layer 1 (bottom): %1, %2 operators, %3 bytes"
+msgstr "Capa 1 (inferior): %1, %2 operadores, %3 bytes"
+
+msgid "layer %1: %2, %3 operators, %4 bytes; laid by %5, amount %6, from %7 to %8"
+msgstr "Capa %1: %2, %3 operadores, %4 bytes. Máscara %5, cantidad %6, de %7 a %8."
+
+msgid "quad: the four procedures hold more than %1 operators"
+msgstr "quad: los cuatro procedimientos tienen más de %1 operadores"
+
+msgid "quad: the %1 procedure (%2) does not draw"
+msgstr "quad: no se puede dibujar el procedimiento %1 (%2)"
+
+msgid "quad: %1 operators, %2 bytes (seam %3, band %4)"
+msgstr "quad: %1 operadores, %2 bytes (unión %3, banda %4)"
+
+msgid "quad: %1 is already a Quad"
+msgstr "quad: %1 ya es un Quad"
+
+msgid "stack: two to four procedures, %1 given"
+msgstr "stack: de dos a cuatro procedimientos, se dieron %1"
+
+msgid "stack: %1 layers, %2 operators, %3 bytes"
+msgstr "stack: %1 capas, %2 operadores, %3 bytes"
+
+msgid "stack: %1 is already a Stack"
+msgstr "stack: %1 ya es un Stack"
+
+msgid "tile %1 (row %2, column %3): %4 operators, %5 bytes, mean colour %6"
+msgstr "Tesela %1 (fila %2, columna %3): %4 operadores, %5 bytes, color medio %6"
+
+msgid "%1: the procedures hold more than %2 operators"
+msgstr "%1: los procedimientos tienen más de %2 operadores"
+
+msgid "%1: %2 operators, %3 bytes, mean colour %4"
+msgstr "%1: %2 operadores, %3 bytes, color medio %4"
+
+msgid "cut"
+msgstr "corte"
+
+msgid "mix"
+msgstr "mezcla"
+
+msgid "keep"
+msgstr "conservar"
+
+msgid "smooth"
+msgstr "suavizado"
+
+msgid "top left"
+msgstr "superior izquierda"
+
+msgid "top right"
+msgstr "superior derecha"
+
+msgid "bottom left"
+msgstr "inferior izquierda"
+
+msgid "bottom right"
+msgstr "inferior derecha"
+
+msgid "refused: a Grid of %1 by %2 tiles takes %3 procedures, the graph gives %4"
+msgstr "Rechazo: un Grid de %1 × %2 teselas requiere %3 procedimientos, el grafo contiene %4"
+
+msgid "refused: a Grid's inputs hold a %1 (one Grid per procedure, its last operator; a Stack may lay Grids)"
+msgstr "Rechazo: las entradas de Grid contienen %1. Un Grid por procedimiento, como último operador. Stack puede superponer Grid."
+
+msgid "refused: a Quad takes four procedures, the graph gives %1"
+msgstr "Rechazo: Quad requiere cuatro procedimientos, el grafo contiene %1"
+
+msgid "refused: a Quad's inputs hold a %1 (one Quad per procedure, its last operator; a Stack may lay Quads)"
+msgstr "Rechazo: las entradas de Quad contienen %1. Un Quad por procedimiento, como último operador. Stack puede superponer Quad."
+
+msgid "refused: a Stack lays two to four procedures, the graph gives %1"
+msgstr "Rechazo: Stack superpone de dos a cuatro procedimientos, el grafo contiene %1"
+
+msgid "refused: a Stack's procedure %1 holds another Stack (one Stack per procedure, its last operator)"
+msgstr "Rechazo: el procedimiento %1 de Stack contiene otro Stack. Un Stack por procedimiento, como último operador."
+
+msgid "refused: a Stack's procedure %1 is another Stack"
+msgstr "Rechazo: el procedimiento %1 de Stack es otro Stack"
+
+msgid "refused: a %1 is the procedure's last operator (it draws whole procedures, each on its own canvas)"
+msgstr "Rechazo: %1 debe ser el último operador del procedimiento. Dibuja procedimientos enteros, cada uno en su propio lienzo."
+
+msgid "refused: the %1's procedure %2 does not draw"
+msgstr "Rechazo: no se puede dibujar el procedimiento %2 de %1"
+
+msgid "FreeType did not start"
+msgstr "No se pudo iniciar FreeType"
+
+msgid "glyphindex: %1 glyphs with ink (%2 from colour fonts), %3 fonts not opened"
+msgstr "Índice de glifos: %1 glifos con trazo (%2 de fuentes de color), %3 fuentes sin abrir"
+
+msgid "refused: v%1 %2: %3"
+msgstr "Rechazado: v%1 %2: %3"
+
+msgid "refused: Quad: %1"
+msgstr "Quad rechazado: %1"
+
+msgid "refused: Grid: %1"
+msgstr "Grid rechazado: %1"
+
+msgid "refused: Stack: %1"
+msgstr "Stack rechazado: %1"
+
+msgid "the renderer refused without a diagnostic record; inspect swz-p2p's error output"
+msgstr "El motor de renderizado rechazó la operación sin diagnóstico. Consulte la salida de error de swz-p2p."
+
+msgid "stack: %1 is not known (mask=alpha|height|dark|light, amount=A, lo=L, hi=H before a layer's script)"
+msgstr "stack: se desconoce la opción %1. Indique mask=alpha|height|dark|light, amount=A, lo=L, hi=H antes del script de la capa."
+
+msgid "%1: input %2 is %3x%4, the canvas %5x%6"
+msgstr "%1: la entrada %2 mide %3 × %4 y el lienzo mide %5 × %6"
+
+msgid "%1 takes %2 input(s), the graph gives %3"
+msgstr "%1 requiere %2 entradas y el grafo proporciona %3"
+
+msgid "%1 has no version word (the first word must say the version)"
+msgstr "%1 carece de número de versión. Indique la versión en la primera palabra."
+
+msgid "%1: no memory for a %2x%3 picture"
+msgstr "%1: memoria insuficiente para una imagen de %2 × %3"
+
+msgid "%1 %2 is outside %3..%4"
+msgstr "%1: %2 está fuera del intervalo de %3 a %4"
+
+msgid "%1 version %2 is not known (this module draws version %3)"
+msgstr "Se desconoce la versión %2 de %1. Use la versión %3."
+
+msgid "%1 version %2 is not known (this module draws versions 1 to %3)"
+msgstr "Se desconoce la versión %2 de %1. Use una versión entre 1 y %3."
+
+msgid "Grid: %1 by %2 tiles take %3 procedures, the graph gives %4"
+msgstr "Grid: %1 × %2 teselas requieren %3 procedimientos y el grafo proporciona %4"
+
+msgid "Ramp: place %1 is %2, outside 0..1"
+msgstr "Ramp: la posición %1 vale %2, fuera del intervalo de 0 a 1"
+
+msgid "Ramp: place %1 (%2) lies before place %3 (%4); places must rise"
+msgstr "Ramp: la posición %1 (%2) precede a %3 (%4). Use valores en orden ascendente."
+
+msgid "Scatter: an instance reaches %1 cells; at most 3 (size times aspect too large for the grid)"
+msgstr "Scatter: una instancia alcanza %1 celdas. Reduzca el tamaño o la proporción para alcanzar como máximo 3."
+
+msgid "Stack lays two to four procedures, the graph gives %1"
+msgstr "Stack superpone entre dos y cuatro procedimientos y el grafo proporciona %1"
+
+msgid "Tiles: layout %1 needs version 3"
+msgstr "Tiles: la disposición %1 requiere la versión 3"
+
+msgid "Wear: out of memory"
+msgstr "Wear: memoria insuficiente"
+
+msgid "Wear: drips %1 pixels long; at most 4096"
+msgstr "Wear: los chorretones miden %1 píxeles. El límite es de 4096."
+
+msgid "Wear: a radius of %1 pixels; at most 2048"
+msgstr "Wear: el radio mide %1 píxeles. El límite es de 2048."
+
+msgid "the operator code stopped on a check (%1, line %2)"
+msgstr "El código del operador se detuvo en una comprobación (%1, línea %2)"
+
+msgid "font height %1 of the picture is outside what this module draws"
+msgstr "La altura de fuente de %1 de la imagen queda fuera del intervalo de renderizado"
+
+msgid "character width %1 of the picture is outside what this module draws"
+msgstr "La anchura de carácter de %1 de la imagen queda fuera del intervalo de renderizado"
+
+msgid "takes %1 input(s), the graph gives %2"
+msgstr "El operador requiere %1 entradas y el grafo proporciona %2"
+
+msgid "takes no input, the graph gives %1"
+msgstr "El operador no admite entradas y el grafo proporciona %1"
+
+msgid "size exponents %1 and %2 are outside 0..12 (a side of 1 to 4096 pixels)"
+msgstr "Los exponentes de tamaño %1 y %2 están fuera del intervalo de 0 a 12 (lado de 1 a 4096 píxeles)"
+
+msgid "new size %1, %2 is outside 0..13"
+msgstr "Los nuevos exponentes de tamaño %1 y %2 están fuera del intervalo de 0 a 13"
+
+msgid "a %1x%2 picture needs about %3 MB and the graph already holds %4 MB; the limit is %5 MB"
+msgstr "Una imagen de %1 × %2 necesita unos %3 MB. El grafo ya ocupa %4 MB y el límite es de %5 MB."
+
+msgid "merge of pictures of different sizes"
+msgstr "La combinación requiere imágenes del mismo tamaño"
+
+msgid "is not an operator of this module"
+msgstr "El módulo no incluye ese operador"
+
+msgid "the font map %1 cannot be read"
+msgstr "No se pudo leer el mapa de fuentes %1"
+
+msgid "the font map has a line that is not  name = file | sentence: %1"
+msgstr "Línea no válida del mapa de fuentes. Use el formato name = file | sentence: %1"
+
+msgid "the font map has more than %1 names"
+msgstr "El mapa de fuentes contiene más de %1 nombres"
+
+msgid "the font map needs a name, a file and a sentence on every line: %1"
+msgstr "Cada línea del mapa de fuentes debe incluir un nombre, un archivo y una frase: %1"
+
+msgid "more than %1 font names in one drawing"
+msgstr "Un dibujo hace referencia a más de %1 nombres de fuente"
+
+msgid "no font map is given and the font index %1 cannot be read"
+msgstr "No se indicó el mapa de fuentes y no se pudo leer el índice de fuentes %1"
+
+msgid "no font map is given and no font index is given: set WZ_FONTINDEX to the index file (p2p fontindex)"
+msgstr "Faltan el mapa y el índice de fuentes. Cree el índice con p2p fontindex y configure WZ_FONTINDEX con su ruta."
+
+msgid "the text asks for the font \"%1\": it is not installed on this machine, no font of that family is in the font index, and no free font stands in for it"
+msgstr "El texto solicita la fuente «%1». No está instalada, el índice no contiene esa familia y no hay un sustituto libre. Instale la fuente o elija otra."
+
+msgid "the text asks for the font \"%1\" and the font map has no line for it"
+msgstr "El texto solicita la fuente «%1», que no figura en el mapa de fuentes. Añádala al mapa."
+
+msgid "the font file for \"%1\" cannot be read as a font: %2"
+msgstr "No se pudo leer el archivo de «%1» como fuente: %2"
+
+msgid "the font file for \"%1\" has no outlines (a bitmap font is not drawn): %2"
+msgstr "El archivo de «%1» no contiene contornos. Use una fuente de contornos: %2"
+
+msgid "the text's height is less than one pixel"
+msgstr "El texto mide menos de un píxel de alto. Aumente su altura."
+
+msgid "a text page of %1 by %2 is outside what this module draws"
+msgstr "El módulo no puede dibujar una página de texto de %1 × %2"
+
+msgid "the text sets a character width and the font \"%1\" states no average width (OS/2 xAvgCharWidth)"
+msgstr "El texto define el ancho de carácter, pero la fuente «%1» no indica el ancho medio (OS/2 xAvgCharWidth)"
+
+msgid "no memory for a text page of %1 by %2"
+msgstr "Memoria insuficiente para una página de texto de %1 × %2"
+
+msgid "no font index is given: set WZ_FONTINDEX to the index file (p2p fontindex)"
+msgstr "No se indicó el índice de fuentes. Créelo con p2p fontindex y configure WZ_FONTINDEX con su ruta."
+
+msgid "the font index %1 cannot be read"
+msgstr "No se pudo leer el índice de fuentes %1"
+
+msgid "the text asks for the font \"%1\" and the font index has no entry of that name"
+msgstr "El texto solicita la fuente «%1», que no figura en el índice de fuentes"
+
+msgid "the font file of \"%1\" cannot be read as a font: %2"
+msgstr "No se pudo leer el archivo de «%1» como fuente: %2"
+
+msgid "the axis value \"%1\" is not tag=number"
+msgstr "El valor de eje «%1» no tiene el formato tag=number. Indique un número después del signo igual."
+
+msgid "the text sets axes and %1 is not a variable font"
+msgstr "El texto define ejes, pero %1 no es una fuente variable"
+
+msgid "%1 has no axis %2"
+msgstr "La fuente %1 carece del eje %2"
+
+msgid "axis %1 asks %2 and %3 has the range %4 to %5"
+msgstr "Para el eje %1 se pidió %2 y el intervalo de %3 va de %4 a %5"
+
+msgid "FreeType refused the axis values for %1"
+msgstr "FreeType rechazó los valores de eje de %1"
+
+msgid "the text sets a character width and %1 states no average width (OS/2 xAvgCharWidth)"
+msgstr "El texto define el ancho de carácter, pero %1 no indica el ancho medio (OS/2 xAvgCharWidth)"
+
+msgid "the bidirectional algorithm did not start"
+msgstr "No se pudo iniciar el algoritmo bidireccional"
+
+msgid "form %1 is none of auto, outline, COLR, SVG, colour bitmap, bitmap strike (0 to 5)"
+msgstr "Forma %1 desconocida. Elija de 0 a 5: automática, contorno, COLR, SVG, mapa de bits en color, tamaño de mapa de bits."
+
+msgid "flags 0x%1: version 2 draws plain text only (1 centre across, 2 centre down)"
+msgstr "Indicadores 0x%1: la versión 2 solo dibuja texto sin formato (1 centrado horizontal, 2 centrado vertical)"
+
+msgid "the text of a version 2 Text is not valid UTF-8"
+msgstr "El texto del operador Text versión 2 no es UTF-8 válido"
+
+msgid "palette %1 is asked and %2 has %3 palette(s)"
+msgstr "Se solicitó la paleta %1 y %2 tiene %3 paletas"
+
+msgid "%1 has no bitmap strike to draw from"
+msgstr "La fuente %1 no tiene un tamaño de mapa de bits que se pueda dibujar"
+
+msgid "U+%1 has no %2 form in %3"
+msgstr "U+%1 carece de la forma %2 en %3"
+
+msgid "U+%1: its %2 form could not be drawn"
+msgstr "U+%1: no se pudo dibujar la forma %2"
+
+msgid "bold, italics and symbols are werkkzeug4's; werkkzeug3's Text has none and this module does not draw them"
+msgstr "La negrita, la cursiva y los símbolos son de Werkkzeug4. El operador Text de werkkzeug3 carece de esas funciones y el módulo no las dibuja."
