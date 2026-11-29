@@ -357,6 +357,34 @@ fn boxReduce(src: Ppm, side: usize) ?Ppm {
     return .{ .w = side, .h = side, .px = px };
 }
 
+/// The picture at a larger side (a small tile with its margin, row 508 milestone 4): each new pixel the bilinear mean
+/// of the four old pixels about its centre, the edges held.
+fn bilinearUp(src: Ppm, side: usize) ?Ppm {
+    const px = gpa.alloc(u8, side * side * 3) catch return null;
+    const s: f32 = @as(f32, @floatFromInt(src.w)) / @as(f32, @floatFromInt(side));
+    for (0..side) |y| {
+        const fy: f32 = @max(0.0, (@as(f32, @floatFromInt(y)) + 0.5) * s - 0.5);
+        const y0: usize = @min(src.h - 1, @as(usize, @intFromFloat(@floor(fy))));
+        const y1: usize = @min(src.h - 1, y0 + 1);
+        const ty: f32 = fy - @as(f32, @floatFromInt(y0));
+        for (0..side) |x| {
+            const fx: f32 = @max(0.0, (@as(f32, @floatFromInt(x)) + 0.5) * s - 0.5);
+            const x0: usize = @min(src.w - 1, @as(usize, @intFromFloat(@floor(fx))));
+            const x1: usize = @min(src.w - 1, x0 + 1);
+            const tx: f32 = fx - @as(f32, @floatFromInt(x0));
+            inline for (0..3) |c| {
+                const a: f32 = @floatFromInt(src.px[(y0 * src.w + x0) * 3 + c]);
+                const b: f32 = @floatFromInt(src.px[(y0 * src.w + x1) * 3 + c]);
+                const d: f32 = @floatFromInt(src.px[(y1 * src.w + x0) * 3 + c]);
+                const e: f32 = @floatFromInt(src.px[(y1 * src.w + x1) * 3 + c]);
+                const v = (a * (1 - tx) + b * tx) * (1 - ty) + (d * (1 - tx) + e * tx) * ty;
+                px[(y * side + x) * 3 + c] = @intFromFloat(@min(255.0, @max(0.0, @round(v))));
+            }
+        }
+    }
+    return .{ .w = side, .h = side, .px = px };
+}
+
 /// The picture at a smaller side when the old side is no whole multiple of it (a tile with its margin): each new
 /// pixel the mean of the old pixels its square covers, a pixel cut by the square's edge counted by the share it lies
 /// inside.
@@ -756,17 +784,20 @@ fn fitTiles(su: *const Setup, c: Count, why: *Sentence) ?[]const u8 {
             const full_path = std.fmt.allocPrint(gpa, "{s}.full.ppm", .{base}) catch "";
             const fit_path = std.fmt.allocPrint(gpa, "{s}.ppm", .{base}) catch "";
             // the square the fitter reads: 512, or a smaller tile's own side; the fitter takes only a side that is a
-            // power of two, so a tile with its margin (160 for a tile of 128) is reduced by area to the largest one
-            // below its side (128); without a margin every square already is one and is left as it was
+            // power of two, and a tile with its margin is not one (160 for a tile of 128): a larger square is reduced
+            // by area to 512, a smaller one enlarged to the next power of two (256), so the tile's own pixels are
+            // never read smaller than without a margin (read at four fifths, a bell's clapper in fit-seeds was lost);
+            // without a margin every square already is one and is left as it was
             var small_side: usize = 512;
             if (sq.w < 512) {
                 small_side = 1;
-                while (small_side * 2 <= sq.w) small_side *= 2;
+                while (small_side < sq.w) small_side *= 2;
             }
-            const small = if (sq.w != small_side) (areaReduce(sq, small_side) orelse {
+            const resized = if (sq.w > small_side) areaReduce(sq, small_side) else if (sq.w < small_side) bilinearUp(sq, small_side) else sq;
+            const small = resized orelse {
                 why.* = Sentence.make(fit_messages.memory, .{});
                 return null;
-            }) else sq;
+            };
             // the full-size square the fitter reads at 1:1 is a power of two: with a margin, the largest one
             // below the square's own side
             var fside: usize = 512;
