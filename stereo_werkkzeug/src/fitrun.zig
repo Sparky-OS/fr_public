@@ -603,12 +603,25 @@ const Setup = struct {
     glyphs: bool = false,
 };
 
+/// A tile's own part of the square the fitter reads, in shares of its side: from its top left corner (a tile laid
+/// beside its mirror image) or from x0, y0 (a tile in the middle of its neighbours' margin, row 508 milestone 4).
+/// The fitter's glyph seeds are looked for only there, and the procedures with and without them compared there.
+const Part = struct {
+    rx: f32 = 1,
+    ry: f32 = 1,
+    x0: f32 = 0,
+    y0: f32 = 0,
+    fn option(p: Part) ?[]const u8 {
+        if (p.x0 == 0 and p.y0 == 0) return std.fmt.allocPrint(gpa, "region={d:.6},{d:.6}", .{ p.rx, p.ry }) catch null;
+        return std.fmt.allocPrint(gpa, "region={d:.6},{d:.6},{d:.6},{d:.6}", .{ p.rx, p.ry, p.x0, p.y0 }) catch null;
+    }
+};
+
 /// How far a procedure's drawing lies from a picture's own part (the fitter's `err`): the mean difference of a
 /// colour value, 0 to 255. null when the fitter could not say.
-fn errorOf(su: *const Setup, script: []const u8, picture: []const u8, rx: f32, ry: f32) ?f32 {
+fn errorOf(su: *const Setup, script: []const u8, picture: []const u8, part: Part) ?f32 {
     var j: Job = .{};
-    const ok = j.add(su.program) and j.add("err") and j.add(script) and j.add(picture) and
-        j.add(std.fmt.allocPrint(gpa, "region={d:.6},{d:.6}", .{ rx, ry }) catch return null);
+    const ok = j.add(su.program) and j.add("err") and j.add(script) and j.add(picture) and j.add(part.option() orelse return null);
     if (!ok) return null;
     j.quiet = true;
     j.glyphs = true; // a procedure with glyph seeds is drawn with the fonts of the font index
@@ -621,14 +634,14 @@ fn errorOf(su: *const Setup, script: []const u8, picture: []const u8, rx: f32, r
 
 /// Of a tile's two procedures, the one without glyph seeds and the one the fitter made with them, the one that
 /// draws closer to the tile's own pixels. Says which and by how much. `with` may not exist (no glyph was found).
-fn closerOf(su: *const Setup, what: Sentence, without: []const u8, with: []const u8, picture: []const u8, rx: f32, ry: f32) []const u8 {
+fn closerOf(su: *const Setup, what: Sentence, without: []const u8, with: []const u8, picture: []const u8, part: Part) []const u8 {
     fitted_tiles += 1;
     if (!exists(with)) {
         Sentence.make(fit_messages.no_glyph_seed, .{}).withContext(what.english, what.record).emitNote();
         return without;
     }
-    const ea = errorOf(su, without, picture, rx, ry);
-    const eb = errorOf(su, with, picture, rx, ry);
+    const ea = errorOf(su, without, picture, part);
+    const eb = errorOf(su, with, picture, part);
     if (ea == null or eb == null) {
         Sentence.make(fit_messages.glyph_compare_failed, .{}).withContext(what.english, what.record).emitNote();
         return without;
@@ -683,7 +696,7 @@ fn fitWhole(su: *const Setup, job: *Job) ?Sentence {
     if (bad != null) return bad;
     const a = std.fmt.allocPrint(gpa, "{s}.script", .{prefix}) catch return Sentence.make(fit_messages.memory, .{});
     const b = std.fmt.allocPrint(gpa, "{s}.script", .{gprefix}) catch return Sentence.make(fit_messages.memory, .{});
-    const kept = closerOf(su, Sentence.make(fit_messages.whole_tag, .{}), a, b, su.picture, 1, 1);
+    const kept = closerOf(su, Sentence.make(fit_messages.whole_tag, .{}), a, b, su.picture, .{});
     if (kept.ptr == b.ptr) {
         // the steps are the seeded fit's
         job.* = two[1];
@@ -721,11 +734,17 @@ fn fitTiles(su: *const Setup, c: Count, why: *Sentence) ?[]const u8 {
     const long = @max(tile_w, tile_h);
     const mpx: usize = @intFromFloat(@floor(su.overlap * @as(f32, @floatFromInt(long)) + 0.5));
     const overlap: f32 = @as(f32, @floatFromInt(mpx)) / @as(f32, @floatFromInt(long));
-    // the tile's own part of the square the fitter reads (the rest is its mirror image); with a margin, the tile
-    // and its margin (glyph seeds are looked for there, and the two procedures compared there)
+    // the tile's own part of the square the fitter reads: from its top left corner, the rest its mirror image;
+    // with a margin, the middle of the square, the tile's neighbours' pixels around it. Glyph seeds are looked for
+    // only there (a neighbour's glyph cut by the margin's edge is not this tile's), and the two procedures, with
+    // and without seeds, compared there
     const tile_side: f32 = @floatFromInt(long + 2 * mpx);
-    const rx: f32 = @as(f32, @floatFromInt(tile_w + 2 * mpx)) / tile_side;
-    const ry: f32 = @as(f32, @floatFromInt(tile_h + 2 * mpx)) / tile_side;
+    const own: Part = .{
+        .rx = @as(f32, @floatFromInt(tile_w)) / tile_side,
+        .ry = @as(f32, @floatFromInt(tile_h)) / tile_side,
+        .x0 = @as(f32, @floatFromInt(mpx)) / tile_side,
+        .y0 = @as(f32, @floatFromInt(mpx)) / tile_side,
+    };
     for (0..rows) |r| {
         for (0..cols) |col| {
             const q = r * cols + col;
@@ -782,7 +801,7 @@ fn fitTiles(su: *const Setup, c: Count, why: *Sentence) ?[]const u8 {
                 gj.setTag(fit_messages.seeded_tile_tag, .{ q + 1, nt, r + 1, col + 1 });
                 gj.glyphs = true;
                 var gok = gj.add(su.program) and gj.add("mfit") and gj.add(fit_path) and gj.add(std.fmt.allocPrint(gpa, "{s}g", .{base}) catch "") and gj.add("seeds=auto") and
-                    gj.add(std.fmt.allocPrint(gpa, "region={d:.6},{d:.6}", .{ rx, ry }) catch "");
+                    gj.add(own.option() orelse "");
                 if (fsq.w > 512) gok = gok and gj.add(std.fmt.allocPrint(gpa, "full={s}", .{full_path}) catch "");
                 gok = gok and gj.add("close=0") and gj.add(std.fmt.allocPrint(gpa, "seed={d}", .{1000 * q}) catch "");
                 if (!quad or mpx > 0) gok = gok and gj.add("struct=none");
@@ -818,7 +837,7 @@ fn fitTiles(su: *const Setup, c: Count, why: *Sentence) ?[]const u8 {
                 const with = std.fmt.allocPrint(gpa, "{s}/{s}{d}-{d}g.{s}script", .{ su.dir, tag, r, col, if (quad) "whole." else "" }) catch "";
                 const pic = std.fmt.allocPrint(gpa, "{s}/{s}{d}-{d}.ppm", .{ su.dir, tag, r, col }) catch "";
                 const what = Sentence.make(fit_messages.short_tile_tag, .{ r * cols + col + 1, nt });
-                part = closerOf(su, what, part, with, pic, rx, ry);
+                part = closerOf(su, what, part, with, pic, own);
             }
             ok = ok and jj.add(part);
         }

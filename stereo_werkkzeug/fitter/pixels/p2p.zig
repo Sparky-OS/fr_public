@@ -5480,6 +5480,10 @@ pub const AutoOpt = struct {
     /// is not square is laid beside or above its mirror image; only its own pixels are read)
     rx: f32 = 1,
     ry: f32 = 1,
+    /// where that part starts, as shares of the side (row 508 milestone 4: a tile fitted with a margin of its
+    /// neighbours' pixels has its own part in the middle of its square; 0, 0 is the top left corner, as before)
+    x0: f32 = 0,
+    y0: f32 = 0,
     /// turn=0: the pieces are laid over the glyphs only as they lie
     turn: bool = true,
 };
@@ -5874,8 +5878,10 @@ fn seedAutoRead(rd: *const Reading, rgb: []const f32, opt: AutoOpt, force_whole:
     if (!giLoad()) die(fit_messages.glyph_index_missing, .{});
     giGrown();
     const n = rd.n;
-    const rw: usize = @max(1, @min(n, @as(usize, @intFromFloat(@round(opt.rx * @as(f32, @floatFromInt(n)))))));
-    const rh: usize = @max(1, @min(n, @as(usize, @intFromFloat(@round(opt.ry * @as(f32, @floatFromInt(n)))))));
+    const x0p: usize = @min(n - 1, @as(usize, @intFromFloat(@round(opt.x0 * @as(f32, @floatFromInt(n))))));
+    const y0p: usize = @min(n - 1, @as(usize, @intFromFloat(@round(opt.y0 * @as(f32, @floatFromInt(n))))));
+    const rw: usize = @max(1, @min(n - x0p, @as(usize, @intFromFloat(@round(opt.rx * @as(f32, @floatFromInt(n)))))));
+    const rh: usize = @max(1, @min(n - y0p, @as(usize, @intFromFloat(@round(opt.ry * @as(f32, @floatFromInt(n)))))));
     const rep_cell = !force_whole and rw == n and rh == n and rd.cw != 0 and rd.nx * rd.ny >= 2;
     repeated.* = rep_cell;
     var cw: usize = rw;
@@ -5887,7 +5893,7 @@ fn seedAutoRead(rd: *const Reading, rgb: []const f32, opt: AutoOpt, force_whole:
         cell = rd.cell;
     } else {
         cell = alloc.alloc(f32, cw * ch) catch die("out of memory", .{});
-        for (0..ch) |y| @memcpy(cell[y * cw ..][0..cw], rd.t[y * n ..][0..cw]);
+        for (0..ch) |y| @memcpy(cell[y * cw ..][0..cw], rd.t[(y + y0p) * n + x0p ..][0..cw]);
     }
     // two shades by Otsu's threshold, as the seed reading does; the ink is the smaller shade
     var lo: f32 = 1e9;
@@ -6026,7 +6032,7 @@ fn seedAutoRead(rd: *const Reading, rgb: []const f32, opt: AutoOpt, force_whole:
     var cnts = [2]f64{ 0, 0 };
     for (0..n) |y| {
         for (0..n) |x| {
-            if (x >= rw or y >= rh) continue;
+            if (x < x0p or y < y0p or x >= x0p + rw or y >= y0p + rh) continue;
             const i = y * n + x;
             const k: usize = if ((rd.t[i] > th) == ink_high) 0 else 1;
             inline for (0..3) |c| sums[k][c] += rgb[3 * i + c];
@@ -6150,7 +6156,7 @@ fn seedAutoRead(rd: *const Reading, rgb: []const f32, opt: AutoOpt, force_whole:
     // its glyphs (the pieces' likeness weighted by their ink, against the one glyph's)
     const pieces_worth: f32 = @floatCast(weighted / @as(f64, @floatFromInt(@max(1, nink))));
     if (whole_found.ok and !(ngot > 0 and pieces_worth > whole_found.c.like + 0.05)) {
-        Put.one(&whole_found, all, fw, fh, nxr, nyr, ox, oy, bonded, rd.bond_shift, cols[0], cols[1], rec, &line);
+        Put.one(&whole_found, .{ all[0] + x0p, all[1] + y0p, all[2] + x0p, all[3] + y0p }, fw, fh, nxr, nyr, ox, oy, bonded, rd.bond_shift, cols[0], cols[1], rec, &line);
         auto_worth = whole_found.c.like;
         if (rep_cell and !bonded and whole_found.ang == 0) {
             // the glyph lies over the mean cell: how well does it lie over each cell of the picture itself? (cells
@@ -6180,7 +6186,7 @@ fn seedAutoRead(rd: *const Reading, rgb: []const f32, opt: AutoOpt, force_whole:
         }
         if (ngot > 0) say(fit_messages.glyph_whole_keep ++ "\n", .{ whole_found.c.like, pieces_worth });
     } else if (ngot > 0) {
-        for (got[0..ngot]) |*x| Put.one(&x.f, x.b, fw, fh, nxr, nyr, ox, oy, bonded, rd.bond_shift, x.col, cols[1], rec, &line);
+        for (got[0..ngot]) |*x| Put.one(&x.f, .{ x.b[0] + x0p, x.b[1] + y0p, x.b[2] + x0p, x.b[3] + y0p }, fw, fh, nxr, nyr, ox, oy, bonded, rd.bond_shift, x.col, cols[1], rec, &line);
         auto_worth = pieces_worth;
         say(fit_messages.glyph_piece_count ++ "\n", .{ nseeds, @as(f32, @floatFromInt(explained)) / @as(f32, @floatFromInt(@max(1, nink))), Word{ .english = if (whole_found.ok) fit_messages.glyph_whole_worse else "" } });
     }
@@ -6191,9 +6197,25 @@ fn seedAutoRead(rd: *const Reading, rgb: []const f32, opt: AutoOpt, force_whole:
     return nseeds;
 }
 
-/// p2p err SCRIPT PICTURE.ppm [region=RX,RY]: how far the procedure's drawing lies from the picture, as the mean
-/// difference of a colour value (0 to 255) over the picture's own part.
-fn errOf(script: [*:0]const u8, picture: [*:0]const u8, rx: f32, ry: f32) f32 {
+/// region=RX,RY[,X0,Y0] read: two shares of the side, above 0 and at most 1, and where the part starts (0, 0 when not
+/// given); the part must lie inside the picture
+fn regionOf(a: []const u8) [4]f32 {
+    var it = std.mem.tokenizeScalar(u8, a[7..], ',');
+    var r = [4]f32{ 1, 1, 0, 0 };
+    r[0] = std.fmt.parseFloat(f32, it.next() orelse die(fit_messages.region_syntax, .{})) catch die(fit_messages.bad_fitter_value, .{a});
+    r[1] = std.fmt.parseFloat(f32, it.next() orelse die(fit_messages.region_syntax, .{})) catch die(fit_messages.bad_fitter_value, .{a});
+    if (it.next()) |x0| {
+        r[2] = std.fmt.parseFloat(f32, x0) catch die(fit_messages.bad_fitter_value, .{a});
+        r[3] = std.fmt.parseFloat(f32, it.next() orelse die(fit_messages.region_syntax, .{})) catch die(fit_messages.bad_fitter_value, .{a});
+    }
+    if (it.next() != null) die(fit_messages.region_syntax, .{});
+    if (!(r[0] > 0 and r[0] <= 1 and r[1] > 0 and r[1] <= 1 and r[2] >= 0 and r[3] >= 0 and r[2] + r[0] <= 1.0001 and r[3] + r[1] <= 1.0001)) die(fit_messages.region_bounds, .{});
+    return r;
+}
+
+/// p2p err SCRIPT PICTURE.ppm [region=RX,RY[,X0,Y0]]: how far the procedure's drawing lies from the picture, as the
+/// mean difference of a colour value (0 to 255) over the picture's own part (from X0, Y0; the top left by default).
+fn errOf(script: [*:0]const u8, picture: [*:0]const u8, rx: f32, ry: f32, x0: f32, y0: f32) f32 {
     const img = readPpm(picture);
     const n = img.w;
     if (img.h != n) die(fit_messages.not_square, .{ img.w, img.h });
@@ -6209,11 +6231,13 @@ fn errOf(script: [*:0]const u8, picture: [*:0]const u8, rx: f32, ry: f32) f32 {
         if (@as(usize, @intCast(wzb_width(bm))) != n or @as(usize, @intCast(wzb_height(bm))) != n) die("the procedure draws at another size than the picture's", .{});
         wzb_rgba(bm, rgba.ptr);
     }
-    const rw: usize = @max(1, @min(n, @as(usize, @intFromFloat(@round(rx * @as(f32, @floatFromInt(n)))))));
-    const rh: usize = @max(1, @min(n, @as(usize, @intFromFloat(@round(ry * @as(f32, @floatFromInt(n)))))));
+    const x0p: usize = @min(n - 1, @as(usize, @intFromFloat(@round(x0 * @as(f32, @floatFromInt(n))))));
+    const y0p: usize = @min(n - 1, @as(usize, @intFromFloat(@round(y0 * @as(f32, @floatFromInt(n))))));
+    const rw: usize = @max(1, @min(n - x0p, @as(usize, @intFromFloat(@round(rx * @as(f32, @floatFromInt(n)))))));
+    const rh: usize = @max(1, @min(n - y0p, @as(usize, @intFromFloat(@round(ry * @as(f32, @floatFromInt(n)))))));
     var sum: f64 = 0;
-    for (0..rh) |y| {
-        for (0..rw) |x| {
+    for (y0p..y0p + rh) |y| {
+        for (x0p..x0p + rw) |x| {
             const i = y * n + x;
             inline for (0..3) |c| sum += @abs(@as(f64, img.rgb[3 * i + c]) * 255.0 - @as(f64, @floatFromInt(rgba[4 * i + c])));
         }
@@ -7473,11 +7497,13 @@ pub fn mainC(argc: c_int, argv: [*]const [*:0]const u8) callconv(.c) c_int {
             } else if (std.mem.startsWith(u8, a, "seeds=")) {
                 mo.seeds = argv[i] + 6;
             } else if (std.mem.startsWith(u8, a, "region=")) {
-                // region=RX,RY: the tile's own part of the picture, from its top left corner (seeds=auto reads only there)
-                var it = std.mem.tokenizeScalar(u8, a[7..], ',');
-                mo.region_x = std.fmt.parseFloat(f32, it.next() orelse die(fit_messages.region_syntax, .{})) catch die(fit_messages.bad_fitter_value, .{a});
-                mo.region_y = std.fmt.parseFloat(f32, it.next() orelse die(fit_messages.region_syntax, .{})) catch die(fit_messages.bad_fitter_value, .{a});
-                if (!(mo.region_x > 0 and mo.region_x <= 1 and mo.region_y > 0 and mo.region_y <= 1)) die(fit_messages.region_bounds, .{});
+                // region=RX,RY[,X0,Y0]: the tile's own part of the picture, from its top left corner or from X0, Y0
+                // (seeds=auto reads only there)
+                const r = regionOf(a);
+                mo.region_x = r[0];
+                mo.region_y = r[1];
+                mo.region_x0 = r[2];
+                mo.region_y0 = r[3];
             } else if (std.mem.startsWith(u8, a, "turn=")) {
                 mo.seed_turn = a[5] == '1';
             } else if (std.mem.startsWith(u8, a, "seedlike=")) {
@@ -7534,7 +7560,7 @@ pub fn mainC(argc: c_int, argv: [*]const [*:0]const u8) callconv(.c) c_int {
                 mo.bands_all = true;
             } else if (std.mem.eql(u8, a, "grainfit=cap")) {
                 mo.grain_cap = true;
-            } else die(fit_messages.fitter_unknown_option, .{ "mfit", a, "full=FULL.ppm, tile=SIDE, seeds=CHOSEN|auto, region=RX,RY, turn=0|1, seedlike=L, light=0|1, close=0|1, off=LAYER,..., grainat=colour|field, seed=N, joints=full|scan, pairs=0|1, framed=0|1, grainfit=cap|closest, on=LAYER,..., marks=read|fixed, bands=all|7, struct=WHOLE.script,COLS,ROWS,COL,ROW, jointwarp=quarter|keep" });
+            } else die(fit_messages.fitter_unknown_option, .{ "mfit", a, "full=FULL.ppm, tile=SIDE, seeds=CHOSEN|auto, region=RX,RY[,X0,Y0], turn=0|1, seedlike=L, light=0|1, close=0|1, off=LAYER,..., grainat=colour|field, seed=N, joints=full|scan, pairs=0|1, framed=0|1, grainfit=cap|closest, on=LAYER,..., marks=read|fixed, bands=all|7, struct=WHOLE.script,COLS,ROWS,COL,ROW, jointwarp=quarter|keep" });
         }
         mfit.run(argv[2], argStr(argv, 3), mo);
         return 0;
@@ -7638,19 +7664,16 @@ pub fn mainC(argc: c_int, argv: [*]const [*:0]const u8) callconv(.c) c_int {
         return 0;
     }
     if (n >= 4 and std.mem.eql(u8, argStr(argv, 1), "err")) {
-        // p2p err SCRIPT PICTURE.ppm [region=RX,RY]   (how far the procedure's drawing lies from the picture)
-        var rx: f32 = 1;
-        var ry: f32 = 1;
+        // p2p err SCRIPT PICTURE.ppm [region=RX,RY[,X0,Y0]]   (how far the procedure's drawing lies from the picture)
+        var r = [4]f32{ 1, 1, 0, 0 };
         for (4..n) |i| {
             const a = argStr(argv, i);
             if (std.mem.startsWith(u8, a, "region=")) {
-                var it = std.mem.tokenizeScalar(u8, a[7..], ',');
-                rx = std.fmt.parseFloat(f32, it.next() orelse die(fit_messages.region_syntax, .{})) catch die(fit_messages.bad_fitter_value, .{a});
-                ry = std.fmt.parseFloat(f32, it.next() orelse die(fit_messages.region_syntax, .{})) catch die(fit_messages.bad_fitter_value, .{a});
-            } else die(fit_messages.fitter_unknown_option, .{ "err", a, "region=RX,RY" });
+                r = regionOf(a);
+            } else die(fit_messages.fitter_unknown_option, .{ "err", a, "region=RX,RY[,X0,Y0]" });
         }
         say_refusals = true;
-        say("error {d:.4}\n", .{errOf(argv[2], argv[3], rx, ry)});
+        say("error {d:.4}\n", .{errOf(argv[2], argv[3], r[0], r[1], r[2], r[3])});
         return 0;
     }
     if (n >= 4 and std.mem.eql(u8, argStr(argv, 1), "seed")) {

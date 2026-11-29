@@ -718,6 +718,8 @@ pub const MOpt = struct {
     seeds: ?[*:0]const u8 = null, // milestone 2's seed, as the eye chose it (a .chosen file): a glyph scattered at the repeat; or "auto": the fitter chooses the seeds itself, from the pixels (P.seedAuto), and writes no procedure when it finds none
     region_x: f32 = 1, // region=RX,RY: the tile's own part of the picture (seeds=auto reads only there)
     region_y: f32 = 1,
+    region_x0: f32 = 0, // region=RX,RY,X0,Y0: where that part starts (a tile with its neighbours' margin)
+    region_y0: f32 = 0,
     seed_turn: bool = true, // turn=0: seeds=auto lays the ink over the glyphs only as it lies
     light: bool = true, // light=0: the eye left the light off (its sheet shows the procedure with and without it)
     close: bool = true, // close=0: milestone 2b's procedure, without the close-up layers of milestone 2c
@@ -771,7 +773,7 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
             // the fitter chooses the seeds itself, from this picture's pixels; without one this run writes no
             // procedure (the one who asked keeps the procedure fitted without seeds)
             var sn: [1024]u8 = undefined;
-            const ns = P.seedAuto(&rd, img.rgb, .{ .rx = opt.region_x, .ry = opt.region_y, .turn = opt.seed_turn }, std.fmt.bufPrint(&sn, "{s}.seed", .{prefix}) catch unreachable);
+            const ns = P.seedAuto(&rd, img.rgb, .{ .rx = opt.region_x, .ry = opt.region_y, .x0 = opt.region_x0, .y0 = opt.region_y0, .turn = opt.seed_turn }, std.fmt.bufPrint(&sn, "{s}.seed", .{prefix}) catch unreachable);
             if (ns == 0) {
                 note(fit_messages.no_seed_procedure ++ "\n", .{});
                 P.writeFile(std.fmt.bufPrint(&sn, "{s}.log", .{prefix}) catch unreachable, logbuf.items);
