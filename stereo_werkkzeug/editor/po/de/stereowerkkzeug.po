@@ -2676,12 +2676,8 @@ msgstr "Der Anpasser liest das Bild des rechten Auges: %1 s."
 
 #, kde-format
 msgctxt "@info:tooltip"
-msgid ""
-"The fitter's own notes on what it measures in the picture and what it tries, "
-"as it writes them, in English."
-msgstr ""
-"Die eigenen Notizen des Anpassers darüber, was er im Bild misst und was er "
-"versucht, so wie er sie schreibt, auf Englisch."
+msgid "The fitter's notes describe what it measures in the picture and what it tries."
+msgstr "Die Notizen des Anpassers beschreiben, was er im Bild misst und was er ausprobiert."
 
 #, kde-format
 msgctxt "@info"

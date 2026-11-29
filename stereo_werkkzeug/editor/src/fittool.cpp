@@ -151,7 +151,7 @@ FitTool::FitTool(Document *doc, QWidget *parent)
     m_showNotes->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     m_showNotes->setArrowType(Qt::RightArrow);
     m_showNotes->setText(i18nc("@option:check", "What the Fitter Reads"));
-    m_showNotes->setToolTip(i18nc("@info:tooltip", "The fitter's own notes on what it measures in the picture and what it tries, as it writes them, in English."));
+    m_showNotes->setToolTip(i18nc("@info:tooltip", "The fitter's notes describe what it measures in the picture and what it tries."));
     layout->addWidget(m_showNotes);
     m_notes = new QPlainTextEdit(this);
     m_notes->setObjectName(QStringLiteral("fitNotes"));

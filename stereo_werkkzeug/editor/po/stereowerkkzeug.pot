@@ -2412,9 +2412,7 @@ msgstr ""
 
 #, kde-format
 msgctxt "@info:tooltip"
-msgid ""
-"The fitter's own notes on what it measures in the picture and what it tries, "
-"as it writes them, in English."
+msgid "The fitter's notes describe what it measures in the picture and what it tries."
 msgstr ""
 
 #, kde-format

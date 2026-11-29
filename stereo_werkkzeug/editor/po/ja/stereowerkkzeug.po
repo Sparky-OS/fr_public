@@ -2625,12 +2625,8 @@ msgstr "フィッターが右目の画像を読んでいます: %1 秒。"
 
 #, kde-format
 msgctxt "@info:tooltip"
-msgid ""
-"The fitter's own notes on what it measures in the picture and what it tries, "
-"as it writes them, in English."
-msgstr ""
-"フィッターが画像で測ったものと試したことについての、フィッター自身のメモで"
-"す。フィッターが書いたままの英語で表示されます。"
+msgid "The fitter's notes describe what it measures in the picture and what it tries."
+msgstr "フィッターのメモには、画像内で測定した項目と試した処理が記録されています。"
 
 #, kde-format
 msgctxt "@info"

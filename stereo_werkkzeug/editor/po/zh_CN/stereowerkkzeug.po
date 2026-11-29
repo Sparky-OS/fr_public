@@ -2514,11 +2514,8 @@ msgstr "拟合器正在读取右眼的图像：%1 秒。"
 
 #, kde-format
 msgctxt "@info:tooltip"
-msgid ""
-"The fitter's own notes on what it measures in the picture and what it tries, "
-"as it writes them, in English."
-msgstr ""
-"拟合器自己的记录，说明它在图像中测量了什么、尝试了什么，按其原文以英文显示。"
+msgid "The fitter's notes describe what it measures in the picture and what it tries."
+msgstr "拟合器的记录描述它在图像中测量的内容及尝试的方法。"
 
 #, kde-format
 msgctxt "@info"

@@ -2594,12 +2594,8 @@ msgstr "피터가 오른쪽 눈의 그림을 읽는 중: %1초."
 
 #, kde-format
 msgctxt "@info:tooltip"
-msgid ""
-"The fitter's own notes on what it measures in the picture and what it tries, "
-"as it writes them, in English."
-msgstr ""
-"피터가 그림에서 무엇을 재고 무엇을 시도하는지에 대한 피터 자신의 기록입니다. "
-"피터가 쓴 그대로 영어로 표시됩니다."
+msgid "The fitter's notes describe what it measures in the picture and what it tries."
+msgstr "피터가 그림에서 측정한 내용과 시도한 작업을 기록합니다."
 
 #, kde-format
 msgctxt "@info"

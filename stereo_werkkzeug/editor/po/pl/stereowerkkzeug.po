@@ -2663,12 +2663,8 @@ msgstr "Program dopasowujący czyta obraz prawego oka: %1 s."
 
 #, kde-format
 msgctxt "@info:tooltip"
-msgid ""
-"The fitter's own notes on what it measures in the picture and what it tries, "
-"as it writes them, in English."
-msgstr ""
-"Własne notatki programu dopasowującego o tym, co mierzy w obrazie i czego "
-"próbuje, tak jak je zapisuje, po angielsku."
+msgid "The fitter's notes describe what it measures in the picture and what it tries."
+msgstr "Notatki programu dopasowującego opisują jego pomiary na obrazie i przeprowadzone próby."
 
 #, kde-format
 msgctxt "@info"
