@@ -736,7 +736,15 @@ fn fitTiles(su: *const Setup, c: Count, why: *Sentence) ?[]const u8 {
             const base = std.fmt.allocPrint(gpa, "{s}/{s}{d}-{d}", .{ su.dir, tag, r, col }) catch "";
             const full_path = std.fmt.allocPrint(gpa, "{s}.full.ppm", .{base}) catch "";
             const fit_path = std.fmt.allocPrint(gpa, "{s}.ppm", .{base}) catch "";
-            const small = if (sq.w > 512) (areaReduce(sq, 512) orelse {
+            // the square the fitter reads: 512, or a smaller tile's own side; the fitter takes only a side that is a
+            // power of two, so a tile with its margin (160 for a tile of 128) is reduced by area to the largest one
+            // below its side (128); without a margin every square already is one and is left as it was
+            var small_side: usize = 512;
+            if (sq.w < 512) {
+                small_side = 1;
+                while (small_side * 2 <= sq.w) small_side *= 2;
+            }
+            const small = if (sq.w != small_side) (areaReduce(sq, small_side) orelse {
                 why.* = Sentence.make(fit_messages.memory, .{});
                 return null;
             }) else sq;

@@ -261,9 +261,9 @@ fitted "eight procedures, four across" 81 "mfit $T/fit8/t4x2-1-3.ppm $T/fit8/t4x
 # every side (the picture repeating): a square of 160 whose first row is the picture's row 240 from column 240 on,
 # 96 pixels, then their mirror image; the expected bytes come from the test picture's own formula (byte i is 7i mod 251)
 want=$(awk 'BEGIN { for (x = 0; x < 160; x++) { tx = x < 96 ? x : 191 - x; X = (240 + tx) % 256; for (c = 0; c < 3; c++) printf "%02x", (((240 * 256 + X) * 3 + c) * 7) % 251 } }')
-got=$(tail -c +16 "$T/fit8/t4x2-0-0.ppm" | head -c 480 | od -An -v -tx1 | tr -d ' \n')
-if [ "$(head -c 15 "$T/fit8/t4x2-0-0.ppm" | sed -n 2p)" = "160 160" ] && [ "$got" = "$want" ]; then pass=$((pass+1)); echo "ok    swz-fit, a tall tile with the default overlap: fitted with 16 pixels of its neighbours on every side, the picture repeating at its edge (its square's first row is the picture's row 240 from column 240, then that row's mirror image)"
-else fail=$((fail+1)); echo "FAIL  swz-fit, a tall tile with the default overlap: size $(head -c 15 "$T/fit8/t4x2-0-0.ppm" | sed -n 2p), first row $(echo "$got" | cut -c1-36) against $(echo "$want" | cut -c1-36)"; fi
+got=$(tail -c +16 "$T/fit8/t4x2-0-0.full.ppm" | head -c 480 | od -An -v -tx1 | tr -d ' \n')
+if [ "$(head -c 15 "$T/fit8/t4x2-0-0.full.ppm" | sed -n 2p)" = "160 160" ] && [ "$(head -c 15 "$T/fit8/t4x2-0-0.ppm" | sed -n 2p)" = "128 128" ] && [ "$got" = "$want" ]; then pass=$((pass+1)); echo "ok    swz-fit, a tall tile with the default overlap: fitted with 16 pixels of its neighbours on every side, the picture repeating at its edge (its square's first row is the picture's row 240 from column 240, then that row's mirror image), handed to the fitter reduced to 128"
+else fail=$((fail+1)); echo "FAIL  swz-fit, a tall tile with the default overlap: sizes $(head -c 15 "$T/fit8/t4x2-0-0.full.ppm" | sed -n 2p) and $(head -c 15 "$T/fit8/t4x2-0-0.ppm" | sed -n 2p), first row $(echo "$got" | cut -c1-36) against $(echo "$want" | cut -c1-36)"; fi
 fitted "eight procedures, four across, no overlap" 81 "mfit $T/fit8/t4x2-1-3.ppm $T/fit8/t4x2-1-3 close=0 seed=7000 struct=none bands=7" --procedures 4x2 --option bands=7 --overlap 0
 px() { tail -c +16 "$T/fit8/t4x2-0-0.ppm" | tail -c +$((1 + 3 * $1)) | head -c 3 | od -An -tx1; } # pixel $1 of the first row
 if [ "$(head -c 15 "$T/fit8/t4x2-0-0.ppm" | sed -n 2p)" = "128 128" ] && [ "$(px 0)" = "$(px 127)" ] && [ "$(px 5)" = "$(px 122)" ] && [ "$(px 63)" = "$(px 64)" ] && [ "$(px 0)" != "$(px 5)" ]; then pass=$((pass+1)); echo "ok    swz-fit, a tall tile: fitted as a square of its longer side with its mirror image beside it (pixels 0, 5 and 63 of the first row equal pixels 127, 122 and 64)"
@@ -271,6 +271,10 @@ else fail=$((fail+1)); echo "FAIL  swz-fit, a tall tile: size $(head -c 15 "$T/f
 fitted "eight procedures, two across, seam keep" 81 "grid $T/fit8/t2x4-joined.script 2 4" --procedures 2x4 --seam keep
 grep -q "seam=keep band=0.03 overlap=0.125$" "$T/asked.log" && { pass=$((pass+1)); echo "ok    swz-fit: the seam the person chose reaches the join"; } || { fail=$((fail+1)); echo "FAIL  swz-fit: seam keep did not reach the join: $(grep '^grid' "$T/asked.log" | cut -c1-200)"; }
 fitted "sixteen procedures" 161 "seed=15000 struct=none" --procedures 16
+# the fitter reads only a square whose side is a power of two (p2p makeTarget); a tile of 64 with its margin of 8 is
+# 80, so what it is handed must be reduced (row 508 milestone 4: the stand-in fitter takes any size, the real one did not)
+sides=$(for f in "$T"/fit8/t4x4-*-*.ppm; do case "$f" in *.full.ppm) ;; *) head -c 15 "$f" | sed -n 2p ;; esac; done | sort -u | tr '\n' ' ')
+[ "$sides" = "64 64 " ] && { pass=$((pass+1)); echo "ok    swz-fit, sixteen tiles of 64 with their margin: every square handed to the fitter is 64 by 64, a power of two"; } || { fail=$((fail+1)); echo "FAIL  swz-fit, sixteen tiles with their margin: the squares handed to the fitter are $sides"; }
 fitted "four laid over one by their height" 52 "stack $T/fit8/laid.script $T/fit8/fit.r01.script mask=height amount=1 lo=0.3 hi=0.9 $T/fit8/qjoined.script" --layers 1,4 --mask height --amount 1 --lo 0.3 --hi 0.9
 [ "$(grep -c '^step 0 ' "$T/fit.out")" = 3 ] && { pass=$((pass+1)); echo "ok    swz-fit, layered: each result alone is a kept step, then the two laid over each other"; } || { fail=$((fail+1)); echo "FAIL  swz-fit, layered: $(grep -c '^step' "$T/fit.out") step lines"; }
 fitted "two kept steps of one fit laid over each other" 15 "stack $T/fit8/laid.script $T/fit8/fit.r00.script mask=alpha amount=0.5 lo=0.4 hi=0.6 $T/fit8/fit.r01.script" --layers 1@0,1
