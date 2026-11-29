@@ -109,6 +109,15 @@ pub fn set(comptime fmt: []const u8, args: anytype) void {
 
 threadlocal var note_template: [*:0]const u8 = "";
 
+/// A value that is itself catalogue text. Its formatter keeps the fitter's plain output readable.
+pub const Word = struct {
+    english: []const u8,
+
+    pub fn format(word: Word, writer: *std.Io.Writer) std.Io.Writer.Error!void {
+        try writer.writeAll(word.english);
+    }
+};
+
 /// Serialize a sentence as the catalogue number followed by tab-delimited values.
 pub fn recordText(a: std.mem.Allocator, comptime fmt: []const u8, args: anytype) error{OutOfMemory}![]u8 {
     var out: std.ArrayList(u8) = .empty;
@@ -119,10 +128,15 @@ pub fn recordText(a: std.mem.Allocator, comptime fmt: []const u8, args: anytype)
     if (sp.len != fields.len) @compileError("a template whose places and values differ in number: " ++ fmt);
     inline for (fields, 0..) |field, i| {
         try out.append(a, '\t');
-        const start = out.items.len;
-        try out.print(a, "{" ++ sp[i] ++ "}", .{@field(args, field.name)});
-        for (out.items[start..]) |*byte| {
-            if (byte.* == '\t' or byte.* == '\r' or byte.* == '\n' or byte.* == 0x1d or byte.* == 0x1e) byte.* = ' ';
+        const value = @field(args, field.name);
+        if (field.type == Word) {
+            if (value.english.len != 0) try out.print(a, "\x1c{d}", .{numberOf(value.english)});
+        } else {
+            const start = out.items.len;
+            try out.print(a, "{" ++ sp[i] ++ "}", .{value});
+            for (out.items[start..]) |*byte| {
+                if (byte.* == '\t' or byte.* == '\r' or byte.* == '\n' or byte.* == 0x1c or byte.* == 0x1d or byte.* == 0x1e) byte.* = ' ';
+            }
         }
     }
     return out.toOwnedSlice(a);

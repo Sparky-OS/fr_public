@@ -246,9 +246,9 @@ fn readNoise(g: *P.Graph, pic: *const Pic, rd: *const P.Reading) Built {
     const sk_pic = R.hpSkew(pic.t, n, 3);
     const co_pic = R.coherence(pic.t, n, 2);
     const kinds = [_]struct { k: u32, rev: bool, name: []const u8 }{
-        .{ .k = 0, .rev = false, .name = "fbm" },         .{ .k = 1, .rev = false, .name = "ridged, ridges light" },
-        .{ .k = 1, .rev = true, .name = "ridged, ridges dark" }, .{ .k = 2, .rev = false, .name = "billowed" },
-        .{ .k = 2, .rev = true, .name = "billowed, turned round" },
+        .{ .k = 0, .rev = false, .name = fit_messages.noise_fbm }, .{ .k = 1, .rev = false, .name = fit_messages.ridges_light },
+        .{ .k = 1, .rev = true, .name = fit_messages.ridges_dark }, .{ .k = 2, .rev = false, .name = fit_messages.noise_billowed },
+        .{ .k = 2, .rev = true, .name = fit_messages.billowed_reverse },
     };
     var best_k: usize = 0;
     var best_d: f32 = 1e9;
@@ -261,7 +261,7 @@ fn readNoise(g: *P.Graph, pic: *const Pic, rd: *const P.Reading) Built {
         const sk = readNoiseCand(g, pic, kd.k, kd.rev, 8, 8, 8, 0.55, 0, 2, .skew);
         const co = readNoiseCand(g, pic, kd.k, kd.rev, 8, 8, 8, 0.55, 0, 2, .coherence);
         const d = absDiff(sk, sk_pic) + 4.0 * absDiff(co, co_pic);
-        note(fit_messages.noise_kind_detail ++ "\n", .{ kd.name, sk, sk_pic, co, co_pic });
+        note(fit_messages.noise_kind_detail ++ "\n", .{ P.Word{ .english = kd.name }, sk, sk_pic, co, co_pic });
         if (i == 0) fbm_d = d;
         if (d < best_d) {
             best_d = d;
@@ -271,7 +271,7 @@ fn readNoise(g: *P.Graph, pic: *const Pic, rd: *const P.Reading) Built {
     if (best_k != 0 and fbm_d - best_d < 0.15) best_k = 0;
     kind = kinds[best_k].k;
     rev = kinds[best_k].rev;
-    note(fit_messages.noise_kind_chosen ++ "\n", .{kinds[best_k].name});
+    note(fit_messages.noise_kind_chosen ++ "\n", .{P.Word{ .english = kinds[best_k].name }});
     // the frequency of the first octave and the fall: the drawing's strength per octave made to agree with the
     // picture's (the whole row of octaves, as a Laplacian pyramid measures it)
     const op = R.octaves(pic.t, n);
@@ -447,7 +447,7 @@ fn readStructure(g: *P.Graph, pic: *const Pic, rd: *const P.Reading, opt: MOpt) 
         cands.append(alloc, .{ .layout = 6, .ax = 1, .ay = 1, .bond = 0, .size = sz * 0.6, .round = 0.05 }) catch unreachable;
         cands.append(alloc, .{ .layout = 8, .ax = 1, .ay = 1, .bond = 0, .size = sz * 0.4, .round = 0.05 }) catch unreachable;
     }
-    const names = [_][]const u8{ "grid", "bond", "checker", "hexagons", "lozenges", "studs", "octagons", "planks", "inserts", "pairs", "framed" };
+    const names = [_][]const u8{ fit_messages.layout_grid, fit_messages.layout_bond, fit_messages.layout_checker, fit_messages.layout_hexagons, fit_messages.layout_lozenges, fit_messages.layout_studs, fit_messages.layout_octagons, fit_messages.layout_planks, fit_messages.layout_inserts, fit_messages.layout_pairs, fit_messages.layout_framed };
     var best: Cand = cands.items[0];
     var best_a = R.Align{};
     var best_key: f32 = -1;
@@ -479,7 +479,7 @@ fn readStructure(g: *P.Graph, pic: *const Pic, rd: *const P.Reading, opt: MOpt) 
         }
         dr.free();
         const key = if (signed) a.corr else @abs(a.corr);
-        note(fit_messages.structure_layout ++ "\n", .{ names[cd.layout], cd.ax, cd.ay, if (cd.layout == 4 or cd.layout == 6 or cd.layout == 8) " (sized)" else "", a.corr, a.sx, a.sy });
+        note(fit_messages.structure_layout ++ "\n", .{ P.Word{ .english = names[cd.layout] }, cd.ax, cd.ay, P.Word{ .english = if (cd.layout == 4 or cd.layout == 6 or cd.layout == 8) fit_messages.layout_sized else "" }, a.corr, a.sx, a.sy });
         if (key > best_key + 0.005) {
             best_key = key;
             best = cd;
@@ -585,7 +585,7 @@ fn readStructure(g: *P.Graph, pic: *const Pic, rd: *const P.Reading, opt: MOpt) 
     const pery: f32 = if (layout_v == 1 or layout_v == 2 or layout_v == 4) 2 else 1;
     const phx = phx0 - perx * @floor(phx0 / perx);
     const phy = phy0 - pery * @floor(phy0 / pery);
-    note(fit_messages.structure_chosen ++ "\n", .{ names[layout_v], nx, ny, phx, phy });
+    note(fit_messages.structure_chosen ++ "\n", .{ P.Word{ .english = names[layout_v] }, nx, ny, phx, phy });
     // the joint's width and the bevel, by laying the cells over each other at that place
     var bj: f32 = 0.06;
     var bb: f32 = 0.04;
@@ -635,7 +635,7 @@ fn readStructure(g: *P.Graph, pic: *const Pic, rd: *const P.Reading, opt: MOpt) 
             }
         }
     }
-    if (bk < -0.5) note(fit_messages.joints_inconclusive ++ "\n", .{ bj, bb }) else note(fit_messages.joints_width ++ "\n", .{ bj, bb, if (ins) ", inserts read with them" else "", bk });
+    if (bk < -0.5) note(fit_messages.joints_inconclusive ++ "\n", .{ bj, bb }) else note(fit_messages.joints_width ++ "\n", .{ bj, bb, P.Word{ .english = if (ins) fit_messages.joints_with_inserts else "" }, bk });
     if (ins) note(fit_messages.inserts_width ++ "\n", .{bsz});
     const ix = add(g, tilesNodeV(layout_v, nx, ny, best.bond, bj, bb, best.round, 0.6, bsz, phx, phy, x3));
     out = .{ .tiles = ix, .layout = layout_v, .nx = nx, .ny = ny, .floor = 0.3, .ok = true };
@@ -813,7 +813,7 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
         const rw = rampWords(dn.grey, null, &pic, gsel, nb.reversed, null);
         colour = add(&g, mk(K_RAMP, &rw, &.{nb.field}));
         main_ramp = colour;
-        rungs.append(alloc, .{ .root = colour, .label = "ground: Noise, Ramp" }) catch unreachable;
+        rungs.append(alloc, .{ .root = colour, .label = fit_messages.step_ground }) catch unreachable;
         if (motif) {
             for (P.seeds[0..if (auto) P.nseeds else 1]) |*sd| {
                 var fl = P.Node{ .op = P.OP_FLAT, .nw = 3 };
@@ -846,9 +846,9 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
                     const ti = add(&g, tx);
                     colour = add(&g, mk(K_SCATTER, &.{ 1, sd.nx, sd.ny, 1, hw / m, 0, 0, 0, colourWord(seed_ink), 0, 1, 0.3, 0.5, hh / hw, 1, phx, phy }, &.{ colour, ti }));
                     if (auto) {
-                        note("motif: U+{X} of {s} (chosen from the pixels: it lies over the ink by {d:.3}), {d} by {d} over the picture, {d:.3} by {d:.3} of the picture at {d:.3}, {d:.3}: Scatter of its glyph\n", .{ sd.cp, sd.key, sd.like, sd.nx, sd.ny, 2 * hw, 2 * hh, sd.box.cx * cw, sd.box.cy * ch });
+                        note(fit_messages.motif_pixel_glyph ++ "\n", .{ sd.cp, sd.key, sd.like, sd.nx, sd.ny, 2 * hw, 2 * hh, sd.box.cx * cw, sd.box.cy * ch });
                     } else {
-                        note("motif: U+{X} of {s} (milestone 2's seed, chosen by eye), {d} by {d} over the picture, {d:.3} by {d:.3} of the picture: Scatter of its glyph\n", .{ sd.cp, sd.key, sd.nx, sd.ny, 2 * hw, 2 * hh });
+                        note(fit_messages.motif_manual_glyph ++ "\n", .{ sd.cp, sd.key, sd.nx, sd.ny, 2 * hw, 2 * hh });
                     }
                 } else {
                     // a turned glyph: drawn in its own proportions inside the circle the seed's picture holds, turned
@@ -869,10 +869,10 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
                     tr.w[5] = 0;
                     const tri = add(&g, tr);
                     colour = add(&g, mk(K_SCATTER, &.{ 1, sd.nx, sd.ny, 1, r / m, 0, 0, 0, colourWord(seed_ink), 0, 1, 0.3, 0.5, 1, 1, phx, phy }, &.{ colour, tri }));
-                    note("motif: U+{X} of {s} (chosen from the pixels: it lies over the ink by {d:.3}), turned by {d:.1} degrees, {d} by {d} over the picture, {d:.3} by {d:.3} of the picture at {d:.3}, {d:.3}: Text, Transform, Scatter\n", .{ sd.cp, sd.key, sd.like, sd.turn * 180.0 / std.math.pi, sd.nx, sd.ny, 2 * hw, 2 * hh, sd.box.cx * cw, sd.box.cy * ch });
+                    note(fit_messages.motif_turned_glyph ++ "\n", .{ sd.cp, sd.key, sd.like, sd.turn * 180.0 / std.math.pi, sd.nx, sd.ny, 2 * hw, 2 * hh, sd.box.cx * cw, sd.box.cy * ch });
                 }
             }
-            rungs.append(alloc, .{ .root = colour, .label = if (auto) "+ the glyph seeds (Text, Scatter)" else "+ the motif (Text, Scatter)" }) catch unreachable;
+            rungs.append(alloc, .{ .root = colour, .label = if (auto) fit_messages.step_glyphs else fit_messages.step_motif }) catch unreachable;
         }
     } else if (st.ok) {
         // the faces' texture: the share of the faces' variation that lies between pieces, matched
@@ -906,7 +906,7 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
         var dl = drawNode(&g, lx, n);
         defer dl.free();
         const jc = st.jc orelse meanColour(&pic, jsel);
-        note("joint colour {x:0>6} ({s})\n", .{ @as(u32, @intFromFloat(colourWord(jc))) & 0xffffff, if (st.jc != null) "the picture's mean in the joints' core at 1:1" else "the picture's mean where the drawing has its joints" });
+        note(fit_messages.joint_colour ++ "\n", .{ @as(u32, @intFromFloat(colourWord(jc))) & 0xffffff, P.Word{ .english = if (st.jc != null) fit_messages.joints_core_mean else fit_messages.joints_drawn_mean } });
         const rw = rampWords(dl.grey, face, &pic, face, false, jc);
         colour = add(&g, mk(K_RAMP, &rw, &.{lx}));
         main_ramp = colour;
@@ -922,14 +922,14 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
             const ir = add(&g, mk(K_RAMP, &.{ 1, 2, 0, ic, 1, ic, 1, ic, 1, ic, 1, ic, 1, ic, 1, ic, 1, ic }, &.{st.tiles}));
             colour = add(&g, mk(K_LAYER, &.{ 1, 0, 0.87, 0.93, 1, 0, 0 }, &.{ colour, ir, st.tiles }));
         }
-        rungs.append(alloc, .{ .root = colour, .label = "Tiles, Noise in the faces, Ramp" }) catch unreachable;
+        rungs.append(alloc, .{ .root = colour, .label = fit_messages.step_faces }) catch unreachable;
     } else {
         var dn = drawNode(&g, nb.field, n);
         defer dn.free();
         const rw = rampWords(dn.grey, null, &pic, null, nb.reversed, null);
         colour = add(&g, mk(K_RAMP, &rw, &.{nb.field}));
         main_ramp = colour;
-        rungs.append(alloc, .{ .root = colour, .label = "Noise, Ramp" }) catch unreachable;
+        rungs.append(alloc, .{ .root = colour, .label = fit_messages.step_noise }) catch unreachable;
     }
 
     // 3. a second material (milestone 1's reading: colours off the main axis, as one cluster)
@@ -1003,7 +1003,7 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
                     const de = markEdge(dl.grey, n);
                     dl.free();
                     const d = @abs(@log((de[0] + 1e-4) / (pe[0] + 1e-4))) + @abs(@log((de[1] + 1e-4) / (pe[1] + 1e-4)));
-                    note("  second material softened {d:.0} times, laid {d:.1}: edges {d:.3}, contrast {d:.2} (the picture's {d:.3}, {d:.2})\n", .{ wk, am, de[0], de[1], pe[0], pe[1] });
+                    note(fit_messages.material_soft_trial ++ "\n", .{ wk, am, de[0], de[1], pe[0], pe[1] });
                     if (d < bdist) {
                         bdist = d;
                         bw2 = wk;
@@ -1014,18 +1014,18 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
             lo = mid - hw * bw2;
             hi = mid + hw * bw2;
             colour = add(&g, mk(K_LAYER, &.{ 1, 0, lo, hi, bam, 2, 0.1 }, &.{ colour, r2, mx }));
-            note("second material: its edges softened {d:.0} times and laid {d:.1} (read: the dark marks' edges and contrast)\n", .{ bw2, bam });
+            note(fit_messages.material_soft_chosen ++ "\n", .{ bw2, bam });
         } else colour = add(&g, mk(K_LAYER, &.{ 1, 0, lo, hi, 1, 2, 0.1 }, &.{ colour, r2, mx }));
         second_layer = colour;
-        note("second material laid where its noise is above {d:.3} to {d:.3}\n", .{ lo, hi });
-        rungs.append(alloc, .{ .root = colour, .label = "+ second material (Noise, Ramp, Layer)" }) catch unreachable;
+        note(fit_messages.material_noise_mask ++ "\n", .{ lo, hi });
+        rungs.append(alloc, .{ .root = colour, .label = fit_messages.step_second }) catch unreachable;
         // drips: the second material running down
         const ld = R.corrLength(mask, n, true);
         if (ld >= 1.5 * cl and ld - cl >= 3) {
             const len = (ld - cl) / @as(f32, @floatFromInt(n));
             colour = add(&g, mk(K_WEAR, &.{ 1, 2, 0.01, len, 0.15, 0.6, 0.6, colourWord(second_col), 64, 0.5, 9, 1.0 }, &.{ colour, mx }));
-            note("drips: the patches run {d:.0} pixels down against {d:.0} across: Wear drips {d:.3} of the picture long\n", .{ ld, cl, len });
-            rungs.append(alloc, .{ .root = colour, .label = "+ drips (Wear)" }) catch unreachable;
+            note(fit_messages.drips_wear ++ "\n", .{ ld, cl, len });
+            rungs.append(alloc, .{ .root = colour, .label = fit_messages.step_drips }) catch unreachable;
         } else note(fit_messages.drips_absent ++ "\n", .{ ld, cl });
     } else note(fit_messages.second_absent ++ "\n", .{ rd.off, rd.off_coh });
 
@@ -1047,8 +1047,8 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
         inline for (0..3) |q| ratio[q] = @min(1.0, crack_c[q] / @max(0.01, face_c[q]));
         const kr = add(&g, mk(K_RAMP, &.{ 1, 2, 0, colourWord(ratio), 1, colourWord(.{ 1, 1, 1 }), 1, 0xffffffff, 1, 0xffffffff, 1, 0xffffffff, 1, 0xffffffff, 1, 0xffffffff, 1, 0xffffffff }, &.{kx}));
         colour = add(&g, mk(K_LAYER, &.{ 1, 1, -1, -0.5, 1, 4, 0.7 }, &.{ colour, kr, kx }));
-        note("cracks: {d:.3} of the picture in long thin dark pieces, {d:.1} pixels apart, {d:.1} wide: Cells cracks {d} across\n", .{ bl.lines, bl.line_spacing, bl.line_width, cells });
-        rungs.append(alloc, .{ .root = colour, .label = "+ cracks (Cells, Ramp, Layer)" }) catch unreachable;
+        note(fit_messages.cracks_cells ++ "\n", .{ bl.lines, bl.line_spacing, bl.line_width, cells });
+        rungs.append(alloc, .{ .root = colour, .label = fit_messages.step_cracks }) catch unreachable;
     } else note(fit_messages.cracks_absent ++ "\n", .{bl.lines});
 
     // 5. pits, specks and stones: compact blobs darker or lighter than the surface around them
@@ -1057,8 +1057,8 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
     const stones = R.blobs(pic.t, n, 16, 1.4, false, 4000);
     if (!ground_only and !st.ok and stones.count >= 8 and stones.radius >= 5) {
         colour = addScatter(&g, &pic, colour, stones, 0.5, n, 0.85);
-        note("stones: {d} light blobs of about {d:.1} pixels: Scatter, raised\n", .{ stones.count, stones.radius });
-        rungs.append(alloc, .{ .root = colour, .label = "+ stones (Scatter)" }) catch unreachable;
+        note(fit_messages.raised_stones ++ "\n", .{ stones.count, stones.radius });
+        rungs.append(alloc, .{ .root = colour, .label = fit_messages.step_stones }) catch unreachable;
         lit_reading = .{ stones.left_light, stones.up_light };
         lit_src = .stones;
     }
@@ -1086,7 +1086,7 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
     if (!ground_only and pits.count >= 8 and pits.radius >= 2.5) {
         colour = addScatterSel(&g, &pic, colour, pits, -0.35, n, 0.03, facesel);
         note(fit_messages.pits_mark ++ "\n", .{ pits.count, pits.radius });
-        rungs.append(alloc, .{ .root = colour, .label = "+ pits (Scatter)" }) catch unreachable;
+        rungs.append(alloc, .{ .root = colour, .label = fit_messages.step_pits }) catch unreachable;
         if (lit_reading == null and pits.radius >= 3) {
             lit_reading = .{ -pits.left_light, -pits.up_light };
             lit_src = .pits;
@@ -1096,20 +1096,20 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
     if (!ground_only and specks.count >= 8 and specks.radius >= 2.5) {
         colour = addScatterSel(&g, &pic, colour, specks, 0.1, n, 0.97, facesel);
         note(fit_messages.specks_mark ++ "\n", .{ specks.count, specks.radius });
-        rungs.append(alloc, .{ .root = colour, .label = "+ specks (Scatter)" }) catch unreachable;
+        rungs.append(alloc, .{ .root = colour, .label = fit_messages.step_specks }) catch unreachable;
     } else note(fit_messages.specks_threshold ++ "\n", .{ specks.count, specks.radius });
 
     // 6a. milestone 2e: the bevel and its light (on=bevel, on=shadow) are laid after the close-up layers (a wider
     // bevel leaves too few faces for their readings), with the light read on the widened bevel there
     const want_bevel = st.ok and (CL.refused(opt.on, "bevel") or CL.refused(opt.on, "shadow"));
-    if (want_bevel) note("bevel: asked for by eye; laid after the close-up layers, with its light\n", .{});
+    if (want_bevel) note(fit_messages.bevel_requested ++ "\n", .{});
 
     // 6. the light: on a structure, the picture's light against the drawn relief's slopes
     if (st.ok and !want_bevel) {
         var dc = drawNode(&g, colour, n);
         defer dc.free();
         const lr = slopeLight(pic.t, dc.h, n);
-        note("light on the relief: the picture brightens {d:.3} with the slope across, {d:.3} down (fit share {d:.3})\n", .{ lr[0], lr[1], lr[2] });
+        note(fit_messages.relief_light ++ "\n", .{ lr[0], lr[1], lr[2] });
         if (lr[2] >= 0.01) {
             lit_reading = .{ lr[0], lr[1] };
             lit_src = .slopes;
@@ -1120,10 +1120,10 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
         lit_from_hollow = true;
         lit_reading = .{ 0, -st.hollow_ly.? };
         lit_src = .slopes;
-        note("light: none read on the relief; the hollow's light (0, {d:.1}) laid, so its u shows\n", .{st.hollow_ly.?});
+        note(fit_messages.light_hollow ++ "\n", .{st.hollow_ly.?});
     }
     if (!opt.light and lit_reading != null) {
-        note("light: read, and left off by eye (light=0: the sheet of the rungs shows it with and without)\n", .{});
+        note(fit_messages.light_disabled ++ "\n", .{});
         lit_reading = null;
     }
     if (lit_reading) |lr| {
@@ -1145,15 +1145,15 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
                 const lr2 = litReading(lit_src, ds.grey, ds.h, n);
                 ds.free();
                 const got = @sqrt(lr2[0] * lr2[0] + lr2[1] * lr2[1]);
-                note("  depth {d:.3}: the drawing brightens {d:.3} with the slope (the picture {d:.3})\n", .{ dp, got, target });
+                note(fit_messages.light_depth_trial ++ "\n", .{ dp, got, target });
                 if (absDiff(got, target) < bd) {
                     bd = absDiff(got, target);
                     best_d = dp;
                 }
             }
             colour = add(&g, mk(K_SHADE, &.{ 1, lx, ly, 0.8, best_d, 0.8 }, &.{colour}));
-            note("light: from {d:.2}, {d:.2} (across, down; up 0.8), depth {d:.3}\n", .{ lx, ly, best_d });
-            rungs.append(alloc, .{ .root = colour, .label = "+ light (Shade)" }) catch unreachable;
+            note(fit_messages.light_direction ++ "\n", .{ lx, ly, best_d });
+            rungs.append(alloc, .{ .root = colour, .label = fit_messages.step_light }) catch unreachable;
         } else note(fit_messages.light_sides ++ "\n", .{len});
     } else note(fit_messages.light_absent ++ "\n", .{});
 
@@ -1179,7 +1179,7 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
         const T = opt.tile;
         const nt = N / T;
         const ws = @as(f32, @floatFromInt(T)) / @as(f32, @floatFromInt(N));
-        note("tiles: {d} by {d} of {d} pixels at full size ({d})\n", .{ nt, nt, T, N });
+        note(fit_messages.tile_count_full ++ "\n", .{ nt, nt, T, N });
         var tints: [64][2]f32 = undefined;
         for (0..nt) |r| {
             for (0..nt) |cc| {
@@ -1231,12 +1231,12 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
                 if (@abs(tv[0]) >= 0.03 or @abs(tv[1]) >= 0.08) {
                     colour = add(&g, mk(K_TINT, &.{ 1, @as(f32, @floatFromInt(cc)) * ws, @as(f32, @floatFromInt(r)) * ws, ws, std.math.clamp(tv[0], -0.9, 4), std.math.clamp(tv[1], -1, 4) }, &.{colour}));
                     ntint += 1;
-                    note("  tile {d},{d}: brightness {d:.3}, saturation {d:.3}: Tint\n", .{ r, cc, tv[0], tv[1] });
-                } else note("  tile {d},{d}: brightness {d:.3}, saturation {d:.3}: the whole's procedure as it is\n", .{ r, cc, tv[0], tv[1] });
+                    note(fit_messages.tile_tint ++ "\n", .{ r, cc, tv[0], tv[1] });
+                } else note(fit_messages.tile_whole ++ "\n", .{ r, cc, tv[0], tv[1] });
             }
         }
-        note("tiles: {d} of {d} take a Tint of their own\n", .{ ntint, nt * nt });
-        if (ntint > 0) rungs.append(alloc, .{ .root = colour, .label = "+ the tiles' own Tints" }) catch unreachable;
+        note(fit_messages.tile_tint_count ++ "\n", .{ ntint, nt * nt });
+        if (ntint > 0) rungs.append(alloc, .{ .root = colour, .label = fit_messages.step_tint }) catch unreachable;
         _ = &ndiff;
     }
     g.root = colour;
@@ -1841,7 +1841,7 @@ fn hueGroups(g: *P.Graph, pic: *const Pic, nb: Built, colour_in: usize, rungs: *
         const r2 = add(g, mk(K_RAMP, &rw, &.{nb.field}));
         colour = add(g, mk(K_LAYER, &.{ 1, 0, lo, hi, 1, 0, 0 }, &.{ colour, r2, mx }));
         note("hue: {s} pixels {d:.3} of the picture, mean {x:0>6}, patches about {d:.0} pixels across ({d} cells, warp {d:.2}): laid where its noise is above {d:.3} to {d:.3}\n", .{ what, share, @as(u32, @intFromFloat(colourWord(col))) & 0xffffff, cl, cells, bw, lo, hi });
-        rungs.append(alloc, .{ .root = colour, .label = if (side < 0) "+ the warmer hue's patches (Noise, Ramp, Layer)" else "+ the cooler hue's patches (Noise, Ramp, Layer)" }) catch unreachable;
+        rungs.append(alloc, .{ .root = colour, .label = if (side < 0) fit_messages.step_warm else fit_messages.step_cool }) catch unreachable;
     }
     return colour;
 }
@@ -1900,7 +1900,7 @@ fn bevelAndLight(g: *P.Graph, pic: *const Pic, st: *Struct, colour_in: usize, sh
         dt.free();
         ds.free();
         const got = @sqrt(lr2[0] * lr2[0] + lr2[1] * lr2[1]);
-        note("  depth {d:.3}: the drawing brightens {d:.3} with the slope (the picture {d:.3})\n", .{ dp, got, len });
+        note(fit_messages.light_depth_trial ++ "\n", .{ dp, got, len });
         if (absDiff(got, len) < bd) {
             bd = absDiff(got, len);
             best_d = dp;
@@ -1908,12 +1908,12 @@ fn bevelAndLight(g: *P.Graph, pic: *const Pic, st: *Struct, colour_in: usize, sh
     }
     if (shadow) {
         const c = castShadow(g, pic, colour_in, relief, lx, ly, best_d);
-        rungs.append(alloc, .{ .root = c, .label = "+ the bevel, its light and its cast shadow (Shade version 2)" }) catch unreachable;
+        rungs.append(alloc, .{ .root = c, .label = fit_messages.step_shadow }) catch unreachable;
         return c;
     }
     const c = add(g, mk(K_SHADE, &.{ 2, lx, ly, 0.8, best_d, 0.8, 0, 0, 1 }, &.{ colour_in, relief }));
     note("light: from {d:.2}, {d:.2} (across, down; up 0.8), depth {d:.3} (Shade version 2 reading the structure's own relief, on the widened bevel; no shadow)\n", .{ lx, ly, best_d });
-    rungs.append(alloc, .{ .root = c, .label = "+ the bevel and its light (Shade)" }) catch unreachable;
+    rungs.append(alloc, .{ .root = c, .label = fit_messages.step_bevel }) catch unreachable;
     return c;
 }
 

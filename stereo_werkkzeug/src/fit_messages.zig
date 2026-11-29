@@ -34,8 +34,8 @@ pub const empty_font_index = "glyph seeds were asked for, and the font index {s}
 pub const unwritable_glyph_index = "glyph seeds were asked for, and the glyph index could not be written as {s}. Nothing was fitted.";
 
 pub const noise_lines = "noise: the picture's lines run {d:.3} clearly (ridged and billowed kinds are tried from 0.65)";
-pub const noise_kind_detail = "  kind {s}: detail skew {d:.2} (the picture's {d:.2}), lines {d:.3} (the picture's {d:.3})";
-pub const noise_kind_chosen = "noise kind: {s}";
+pub const noise_kind_detail = "  kind {f}: detail skew {d:.2} (the picture's {d:.2}), lines {d:.3} (the picture's {d:.3})";
+pub const noise_kind_chosen = "noise kind: {f}";
 pub const noise_bands = "noise: every band read, down to the picture's two by two means (bands=7 reads the seven finest, as before)";
 pub const noise_octave_detail = "  {d} cells, gain {d:.1}: octaves differ {d:.3}";
 pub const noise_frequency = "frequency: {d} cells across the picture for the first octave, each octave {d:.1} of the last";
@@ -49,7 +49,7 @@ pub const structure_absent = "structure: none read (no repeat with a shape)";
 pub const structure_repeat = "structure: the picture repeats {d} by {d} (a cell of {d} by {d} pixels at {d})";
 pub const structure_diagonals = "structure: the cell's edges run on the diagonals {d:.3} (lozenges are tried from 0.12)";
 
-pub const structure_layout = "  {s} {d} by {d} pieces a cell{s}: the cells agree {d:.3} at a shift of {d}, {d} pixels";
+pub const structure_layout = "  {f} {d} by {d} pieces a cell{f}: the cells agree {d:.3} at a shift of {d}, {d} pixels";
 pub const structure_disagrees = "structure: refused, no layout's cell agrees with the picture's by 0.25 or more (best {d:.3})";
 pub const framed_off = "framed tiles: not tried (framed=0)";
 pub const framed_inserts = "framed tiles: the inserts layout laid as a map of its parts agrees {d:.3}";
@@ -60,9 +60,9 @@ pub const pairs_off = "pairs: not tried (pairs=0)";
 pub const pairs_trial = "  pairs over a cell of 1 by {d} of the picture: the checker of lozenges agrees {d:.3}";
 pub const pairs_chosen = "pairs: chosen, {d} by {d} cells over the picture, the second lozenge moved {d:.2} across and {d:.2} down a cell, size {d:.2} (they agree {d:.3}, the checker {d:.3})";
 pub const pairs_rejected = "pairs: not chosen (no pair agrees 0.005 better than the checker)";
-pub const structure_chosen = "structure: {s}, {d} by {d} pieces over the picture, the joints moved {d:.3}, {d:.3} pieces";
+pub const structure_chosen = "structure: {f}, {d} by {d} pieces over the picture, the joints moved {d:.3}, {d:.3} pieces";
 pub const joints_inconclusive = "joints: no width agreed at the joints' place; the starting width {d:.2} and bevel {d:.2} are kept (said, not chosen)";
-pub const joints_width = "joints: {d:.2} of a piece wide, bevel {d:.2}{s} (the cells agree {d:.3})";
+pub const joints_width = "joints: {d:.2} of a piece wide, bevel {d:.2}{f} (the cells agree {d:.3})";
 pub const inserts_width = "inserts: {d:.2} of a piece across";
 pub const seed_offset = "seeds: every seed word moved by {d} (seed={d})";
 pub const picture_read = "the picture: {d} by {d}; milestone 1's readings above";
@@ -121,6 +121,110 @@ pub const light_absent = "light: none read";
 pub const light_sides = "light: none read (the sides differ by {d:.3})";
 pub const close_disabled = "close up: left out (close=0: milestone 2b's procedure)";
 pub const final_fit = "done: the whole picture's procedure {d} operators, {d} bytes; with the tiles' Tints {d} operators, {d} bytes; {d:.1} s";
+
+pub const step_ground = "ground: Noise, Ramp";
+pub const step_glyphs = "+ the glyph seeds (Text, Scatter)";
+pub const step_motif = "+ the motif (Text, Scatter)";
+pub const step_faces = "Tiles, Noise in the faces, Ramp";
+pub const step_noise = "Noise, Ramp";
+pub const step_second = "+ second material (Noise, Ramp, Layer)";
+pub const step_drips = "+ drips (Wear)";
+pub const step_cracks = "+ cracks (Cells, Ramp, Layer)";
+pub const step_stones = "+ stones (Scatter)";
+pub const step_pits = "+ pits (Scatter)";
+pub const step_specks = "+ specks (Scatter)";
+pub const step_light = "+ light (Shade)";
+pub const step_tint = "+ the tiles' own Tints";
+pub const step_warm = "+ the warmer hue's patches (Noise, Ramp, Layer)";
+pub const step_cool = "+ the cooler hue's patches (Noise, Ramp, Layer)";
+pub const step_shadow = "+ the bevel, its light and its cast shadow (Shade version 2)";
+pub const step_bevel = "+ the bevel and its light (Shade)";
+pub const step_surface_fine = "+ the surface's noise continued finer (Noise)";
+pub const step_grain_field = "+ grain (Noise into the field, Ramp read again)";
+pub const step_grain = "+ grain (Noise, Layer)";
+pub const step_chip = "+ chipped edges, each piece's grain and stain (Tiles version 2, Ramp read again)";
+pub const step_mortar_colour = "+ mortar's own colours (Noise, Ramp, Layer)";
+pub const step_mortar_noise = "+ mortar's own variation (Noise, Layer)";
+pub const step_mortar_specks = "+ mortar specks (Scatter, Layer)";
+pub const step_colour_patches = "+ patches of a second colour (Noise, Ramp, Layer)";
+pub const step_wet = "+ wet patches (Noise, Ramp, Layer)";
+pub const step_spots = "+ spots that gather, their halo and runs (Ramp on the first material, Scatter, Wear)";
+pub const step_furrows = "+ furrows (Cells, Ramp, Layer)";
+pub const step_knots = "+ knots (Scatter)";
+pub const step_stones_shaded = "+ stones (Scatter, Shade)";
+pub const step_pits_shaded = "+ pits (Scatter, Shade)";
+pub const rung_readout = "step {d}: {d} operators, {d} bytes — {s}";
+
+pub const ridges_light = "ridged, ridges light";
+pub const ridges_dark = "ridged, ridges dark";
+pub const billowed_reverse = "billowed, turned round";
+pub const noise_fbm = "fbm";
+pub const noise_billowed = "billowed";
+pub const layout_grid = "grid";
+pub const layout_bond = "bond";
+pub const layout_checker = "checker";
+pub const layout_hexagons = "hexagons";
+pub const layout_lozenges = "lozenges";
+pub const layout_studs = "studs";
+pub const layout_octagons = "octagons";
+pub const layout_planks = "planks";
+pub const layout_inserts = "inserts";
+pub const layout_pairs = "pairs";
+pub const layout_framed = "framed";
+pub const layout_sized = " (sized)";
+pub const joints_with_inserts = ", inserts read with them";
+pub const joints_core_mean = "the picture's mean in the joints' core at 1:1";
+pub const joints_drawn_mean = "the picture's mean where the drawing has its joints";
+pub const joint_colour = "joint colour {x:0>6} ({f})";
+pub const bond_yes = "yes";
+pub const bond_no = "no";
+pub const cell_predicts = "  cell {d} by {d}: predicts {d:.1} % of the contrast of the repeats it was not made from";
+pub const picture_readings = "readings: flat patches {d:.2}, hard edges {d:.2}; off-axis colour {d:.3} of the pixels, alike {d:.2}, {x:0>6}; rings best {d:.2}, {d} kept; mirror {d:.2} at {d:.2}; rows {d}, bricks {d}, bond {d:.2} at {d:.2} of a brick";
+pub const picture_joints = "  joints: {x:0>6} of the shapes' colour, {d:.3} and {d:.3} of the cell wide; laid in a bond: {f}";
+pub const picture_summary = "read: grain {d:.2}; colours {x:0>6} to {x:0>6}; repeats {d} by {d} (cell explains {d:.0} % of the contrast, {d} shapes); noise octaves {d} to {d}, fall {d:.2}, strength {d:.2}";
+pub const relief_light = "light on the relief: the picture brightens {d:.3} with the slope across, {d:.3} down (fit share {d:.3})";
+
+pub const whole_tag = "the picture";
+pub const short_tile_tag = "tile {d} of {d}";
+pub const no_glyph_seed = "no glyph seed (no glyph of the fonts lies over its ink); its procedure is the one fitted without seeds";
+pub const glyph_compare_failed = "the two procedures could not be compared with the picture; the one fitted without seeds is kept";
+pub const glyph_compare_kept = "glyph seeds placed: the procedure with them draws closer to the pixels (a colour value differs by {d:.2} on average, against {d:.2} without them)";
+pub const glyph_compare_rejected = "a glyph lies over its ink, but the procedure with it does not draw closer to the pixels by a quarter ({d:.2} on average, against {d:.2} without it); the one fitted without seeds is kept";
+
+pub const rings_level = "  rings {d} and {d} do not lie level: no mirror pair";
+pub const rings_pair = "  rings {d} and {d}: one against the other turned left to right {d:.2}, as it lies {d:.2}";
+pub const ring_position = "  ring at {d:.2}, {d:.2}, radius {d:.2}: {d:.2}";
+
+pub const material_soft_trial = "  second material softened {d:.0} times, laid {d:.1}: edges {d:.3}, contrast {d:.2} (the picture's {d:.3}, {d:.2})";
+pub const material_soft_chosen = "second material: its edges softened {d:.0} times and laid {d:.1} (read: the dark marks' edges and contrast)";
+pub const material_noise_mask = "second material laid where its noise is above {d:.3} to {d:.3}";
+pub const drips_wear = "drips: the patches run {d:.0} pixels down against {d:.0} across: Wear drips {d:.3} of the picture long";
+pub const cracks_cells = "cracks: {d:.3} of the picture in long thin dark pieces, {d:.1} pixels apart, {d:.1} wide: Cells cracks {d} across";
+pub const raised_stones = "stones: {d} light blobs of about {d:.1} pixels: Scatter, raised";
+pub const bevel_requested = "bevel: asked for by eye; laid after the close-up layers, with its light";
+pub const light_hollow = "light: none read on the relief; the hollow's light (0, {d:.1}) laid, so its u shows";
+pub const light_disabled = "light: read, and left off by eye (light=0: the sheet of the rungs shows it with and without)";
+pub const light_depth_trial = "  depth {d:.3}: the drawing brightens {d:.3} with the slope (the picture {d:.3})";
+pub const light_direction = "light: from {d:.2}, {d:.2} (across, down; up 0.8), depth {d:.3}";
+
+pub const step_bottom_alone = "the bottom result alone";
+pub const step_second_alone = "the second result alone";
+pub const step_third_alone = "the third result alone";
+pub const step_fourth_alone = "the fourth result alone";
+pub const step_stack_results = "{d} results laid over each other by {f}";
+pub const step_tile_results = "{d} procedures, {d} across and {d} down";
+pub const mask_alpha = "alpha";
+pub const mask_height = "height";
+pub const mask_dark = "dark";
+pub const mask_light = "light";
+
+pub const motif_pixel_glyph = "motif: U+{X} of {s} (chosen from the pixels: it lies over the ink by {d:.3}), {d} by {d} over the picture, {d:.3} by {d:.3} of the picture at {d:.3}, {d:.3}: Scatter of its glyph";
+pub const motif_manual_glyph = "motif: U+{X} of {s} (milestone 2's seed, chosen by eye), {d} by {d} over the picture, {d:.3} by {d:.3} of the picture: Scatter of its glyph";
+pub const motif_turned_glyph = "motif: U+{X} of {s} (chosen from the pixels: it lies over the ink by {d:.3}), turned by {d:.1} degrees, {d} by {d} over the picture, {d:.3} by {d:.3} of the picture at {d:.3}, {d:.3}: Text, Transform, Scatter";
+pub const tile_count_full = "tiles: {d} by {d} of {d} pixels at full size ({d})";
+pub const tile_tint = "  tile {d},{d}: brightness {d:.3}, saturation {d:.3}: Tint";
+pub const tile_whole = "  tile {d},{d}: brightness {d:.3}, saturation {d:.3}: the whole's procedure as it is";
+pub const tile_tint_count = "tiles: {d} of {d} take a Tint of their own";
 
 pub const templates = [_][]const u8{
     band,
@@ -237,10 +341,109 @@ pub const templates = [_][]const u8{
     light_sides,
     close_disabled,
     final_fit,
+    ridges_light,
+    ridges_dark,
+    billowed_reverse,
+    noise_fbm,
+    noise_billowed,
+    layout_grid,
+    layout_bond,
+    layout_checker,
+    layout_hexagons,
+    layout_lozenges,
+    layout_studs,
+    layout_octagons,
+    layout_planks,
+    layout_inserts,
+    layout_pairs,
+    layout_framed,
+    layout_sized,
+    joints_with_inserts,
+    joints_core_mean,
+    joints_drawn_mean,
+    joint_colour,
+    bond_yes,
+    bond_no,
+    cell_predicts,
+    picture_readings,
+    picture_joints,
+    picture_summary,
+    relief_light,
+    whole_tag,
+    short_tile_tag,
+    no_glyph_seed,
+    glyph_compare_failed,
+    glyph_compare_kept,
+    glyph_compare_rejected,
+    rings_level,
+    rings_pair,
+    ring_position,
+    material_soft_trial,
+    material_soft_chosen,
+    material_noise_mask,
+    drips_wear,
+    cracks_cells,
+    raised_stones,
+    bevel_requested,
+    light_hollow,
+    light_disabled,
+    light_depth_trial,
+    light_direction,
+    step_bottom_alone,
+    step_second_alone,
+    step_third_alone,
+    step_fourth_alone,
+    step_stack_results,
+    step_tile_results,
+    mask_alpha,
+    mask_height,
+    mask_dark,
+    mask_light,
+    motif_pixel_glyph,
+    motif_manual_glyph,
+    motif_turned_glyph,
+    tile_count_full,
+    tile_tint,
+    tile_whole,
+    tile_tint_count,
+} ++ step_labels ++ [_][]const u8{rung_readout};
+
+pub const step_labels = [_][]const u8{
+    step_ground,
+    step_glyphs,
+    step_motif,
+    step_faces,
+    step_noise,
+    step_second,
+    step_drips,
+    step_cracks,
+    step_stones,
+    step_pits,
+    step_specks,
+    step_light,
+    step_tint,
+    step_warm,
+    step_cool,
+    step_shadow,
+    step_bevel,
+    step_surface_fine,
+    step_grain_field,
+    step_grain,
+    step_chip,
+    step_mortar_colour,
+    step_mortar_noise,
+    step_mortar_specks,
+    step_colour_patches,
+    step_wet,
+    step_spots,
+    step_furrows,
+    step_knots,
+    step_stones_shaded,
+    step_pits_shaded,
 };
 
 pub fn contains(comptime text: []const u8) bool {
-    @setEvalBranchQuota(4096);
+    @setEvalBranchQuota(16384);
     for (templates) |template| {
         if (@import("std").mem.eql(u8, template, text)) return true;
     }

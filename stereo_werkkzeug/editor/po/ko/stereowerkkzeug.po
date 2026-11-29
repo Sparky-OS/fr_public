@@ -5948,3 +5948,294 @@ msgstr "확대 측정: 생략됨(close=0: 마일스톤 2b의 절차)"
 
 msgid "done: the whole picture's procedure %1 operators, %2 bytes; with the tiles' Tints %3 operators, %4 bytes; %5 s"
 msgstr "완료: 전체 이미지 절차는 연산자 %1개, %2바이트. 타일의 Tint 포함 시 연산자 %3개, %4바이트. 소요 시간 %5초."
+
+msgid "ground: Noise, Ramp"
+msgstr "바탕: Noise, Ramp"
+
+msgid "+ the glyph seeds (Text, Scatter)"
+msgstr "+ 글리프 시드(Text, Scatter)"
+
+msgid "+ the motif (Text, Scatter)"
+msgstr "+ 모티프(Text, Scatter)"
+
+msgid "Tiles, Noise in the faces, Ramp"
+msgstr "Tiles, 표면의 Noise, Ramp"
+
+msgid "Noise, Ramp"
+msgstr "Noise, Ramp"
+
+msgid "+ second material (Noise, Ramp, Layer)"
+msgstr "+ 두 번째 재질(Noise, Ramp, Layer)"
+
+msgid "+ drips (Wear)"
+msgstr "+ 물이 흘러내린 자국(Wear)"
+
+msgid "+ cracks (Cells, Ramp, Layer)"
+msgstr "+ 균열(Cells, Ramp, Layer)"
+
+msgid "+ stones (Scatter)"
+msgstr "+ 돌(Scatter)"
+
+msgid "+ pits (Scatter)"
+msgstr "+ 움푹한 자국(Scatter)"
+
+msgid "+ specks (Scatter)"
+msgstr "+ 반점(Scatter)"
+
+msgid "+ light (Shade)"
+msgstr "+ 조명(Shade)"
+
+msgid "+ the tiles' own Tints"
+msgstr "+ 타일별 Tint"
+
+msgid "+ the warmer hue's patches (Noise, Ramp, Layer)"
+msgstr "+ 더 따뜻한 색조의 얼룩(Noise, Ramp, Layer)"
+
+msgid "+ the cooler hue's patches (Noise, Ramp, Layer)"
+msgstr "+ 더 차가운 색조의 얼룩(Noise, Ramp, Layer)"
+
+msgid "+ the bevel, its light and its cast shadow (Shade version 2)"
+msgstr "+ 모따기, 조명 및 투영 그림자(Shade 버전 2)"
+
+msgid "+ the bevel and its light (Shade)"
+msgstr "+ 모따기와 조명(Shade)"
+
+msgid "+ the surface's noise continued finer (Noise)"
+msgstr "+ 표면 노이즈를 더 미세한 스케일까지 확장(Noise)"
+
+msgid "+ grain (Noise into the field, Ramp read again)"
+msgstr "+ 입자감(필드에 Noise, Ramp 다시 측정)"
+
+msgid "+ grain (Noise, Layer)"
+msgstr "+ 입자감(Noise, Layer)"
+
+msgid "+ chipped edges, each piece's grain and stain (Tiles version 2, Ramp read again)"
+msgstr "+ 깨진 가장자리, 각 조각의 입자감과 얼룩(Tiles 버전 2, Ramp 다시 측정)"
+
+msgid "+ mortar's own colours (Noise, Ramp, Layer)"
+msgstr "+ 모르타르 고유 색상(Noise, Ramp, Layer)"
+
+msgid "+ mortar's own variation (Noise, Layer)"
+msgstr "+ 모르타르 고유 편차(Noise, Layer)"
+
+msgid "+ mortar specks (Scatter, Layer)"
+msgstr "+ 모르타르 반점(Scatter, Layer)"
+
+msgid "+ patches of a second colour (Noise, Ramp, Layer)"
+msgstr "+ 두 번째 색의 얼룩(Noise, Ramp, Layer)"
+
+msgid "+ wet patches (Noise, Ramp, Layer)"
+msgstr "+ 젖은 얼룩(Noise, Ramp, Layer)"
+
+msgid "+ spots that gather, their halo and runs (Ramp on the first material, Scatter, Wear)"
+msgstr "+ 뭉친 반점, 테두리 및 흐른 자국(첫 번째 재질에 Ramp, Scatter, Wear)"
+
+msgid "+ furrows (Cells, Ramp, Layer)"
+msgstr "+ 고랑(Cells, Ramp, Layer)"
+
+msgid "+ knots (Scatter)"
+msgstr "+ 옹이(Scatter)"
+
+msgid "+ stones (Scatter, Shade)"
+msgstr "+ 돌(Scatter, Shade)"
+
+msgid "+ pits (Scatter, Shade)"
+msgstr "+ 움푹한 자국(Scatter, Shade)"
+
+msgid "step %1: %2 operators, %3 bytes — %4"
+msgstr "단계 %1: 연산자 %2개, %3바이트 — %4"
+
+msgid "ridged, ridges light"
+msgstr "밝은 능선"
+
+msgid "ridged, ridges dark"
+msgstr "어두운 능선"
+
+msgid "billowed, turned round"
+msgstr "물결 모양, 반전"
+
+msgid "grid"
+msgstr "격자"
+
+msgid "bond"
+msgstr "벽돌 쌓기"
+
+msgid "checker"
+msgstr "체커무늬"
+
+msgid "hexagons"
+msgstr "육각형"
+
+msgid "lozenges"
+msgstr "마름모"
+
+msgid "studs"
+msgstr "돌기"
+
+msgid "octagons"
+msgstr "팔각형"
+
+msgid "planks"
+msgstr "널빤지"
+
+msgid "inserts"
+msgstr "삽입부"
+
+msgid "pairs"
+msgstr "쌍"
+
+msgid "framed"
+msgstr "테두리 있음"
+
+msgid " (sized)"
+msgstr " (크기 조정됨)"
+
+msgid ", inserts read with them"
+msgstr ", 삽입부도 함께 측정"
+
+msgid "the picture's mean in the joints' core at 1:1"
+msgstr "1:1에서 이음새 중심의 이미지 평균"
+
+msgid "the picture's mean where the drawing has its joints"
+msgstr "그림의 이음새 위치에 해당하는 이미지 평균"
+
+msgid "joint colour %1 (%2)"
+msgstr "이음새 색상 %1(%2)"
+
+msgid "yes"
+msgstr "예"
+
+msgid "no"
+msgstr "아니요"
+
+msgid "  cell %1 by %2: predicts %3 % of the contrast of the repeats it was not made from"
+msgstr "  셀 %1 × %2: 셀 구성에 쓰지 않은 반복의 대비 중 %3%를 예측"
+
+msgid "readings: flat patches %1, hard edges %2; off-axis colour %3 of the pixels, alike %4, %5; rings best %6, %7 kept; mirror %8 at %9; rows %10, bricks %11, bond %12 at %13 of a brick"
+msgstr "측정: 평탄한 영역 %1, 뚜렷한 경계 %2. 축 밖 색상 픽셀 비율 %3, 유사도 %4, 색상 %5. 고리 최고 점수 %6, 유지 %7개. 위치 %9의 반사 대칭 %8. 행 %10개, 벽돌 %11개, 쌓기 %12, 벽돌 너비의 %13만큼 이동."
+
+msgid "  joints: %1 of the shapes' colour, %2 and %3 of the cell wide; laid in a bond: %4"
+msgstr "  이음새: 모양 색상의 %1, 너비는 셀의 %2 및 %3. 벽돌 엇쌓기: %4"
+
+msgid "read: grain %1; colours %2 to %3; repeats %4 by %5 (cell explains %6 % of the contrast, %7 shapes); noise octaves %8 to %9, fall %10, strength %11"
+msgstr "측정 결과: 입자감 %1, 색상 %2~%3. 반복 %4 × %5(셀이 대비의 %6%를 설명, 모양 %7개). 노이즈 옥타브 %8~%9, 감쇠 %10, 강도 %11."
+
+msgid "light on the relief: the picture brightens %1 with the slope across, %2 down (fit share %3)"
+msgstr "요철의 빛: 기울기에 따른 이미지 밝기 변화는 가로 %1, 세로 %2(맞춤 설명 비율 %3)"
+
+msgid "fbm"
+msgstr "fbm"
+
+msgid "billowed"
+msgstr "물결 모양"
+
+msgid "the picture"
+msgstr "이미지"
+
+msgid "tile %1 of %2"
+msgstr "타일 %2개 중 %1번째"
+
+msgid "no glyph seed (no glyph of the fonts lies over its ink); its procedure is the one fitted without seeds"
+msgstr "글리프 시드 없음(그림의 획과 겹치는 글꼴의 글리프 없음). 시드 없이 맞춘 절차가 유지됩니다."
+
+msgid "the two procedures could not be compared with the picture; the one fitted without seeds is kept"
+msgstr "두 절차를 이미지와 비교할 수 없었습니다. 시드 없이 맞춘 절차가 유지됩니다."
+
+msgid "glyph seeds placed: the procedure with them draws closer to the pixels (a colour value differs by %1 on average, against %2 without them)"
+msgstr "글리프 시드가 배치되었습니다. 시드를 사용한 절차의 결과가 픽셀에 더 가깝습니다(색상 값 평균 차이 %1, 시드 없이는 %2)."
+
+msgid "a glyph lies over its ink, but the procedure with it does not draw closer to the pixels by a quarter (%1 on average, against %2 without it); the one fitted without seeds is kept"
+msgstr "획과 겹치는 글리프가 있지만 이를 사용한 결과의 픽셀 차이가 4분의 1 이상 줄지 않았습니다(평균 %1, 시드 없이는 %2). 시드 없이 맞춘 절차가 유지됩니다."
+
+msgid "  rings %1 and %2 do not lie level: no mirror pair"
+msgstr "  고리 %1와 %2의 높이가 달라 반사 대칭 쌍이 아님"
+
+msgid "  rings %1 and %2: one against the other turned left to right %3, as it lies %4"
+msgstr "  고리 %1와 %2: 좌우로 뒤집었을 때 유사도 %3, 원래 상태에서 %4"
+
+msgid "  ring at %1, %2, radius %3: %4"
+msgstr "  위치 %1, %2의 고리, 반지름 %3: %4"
+
+msgid "  second material softened %1 times, laid %2: edges %3, contrast %4 (the picture's %5, %6)"
+msgstr "  두 번째 재질: %1회 부드럽게 하고 %2만큼 적용. 경계 %3, 대비 %4(이미지는 %5, %6)."
+
+msgid "second material: its edges softened %1 times and laid %2 (read: the dark marks' edges and contrast)"
+msgstr "두 번째 재질: 경계를 %1회 부드럽게 하고 %2만큼 적용(어두운 자국의 경계와 대비를 측정)."
+
+msgid "second material laid where its noise is above %1 to %2"
+msgstr "두 번째 재질은 노이즈 하한 %1, 상한 %2에 따라 적용"
+
+msgid "drips: the patches run %1 pixels down against %2 across: Wear drips %3 of the picture long"
+msgstr "흘러내린 자국: 얼룩 길이는 세로 %1픽셀, 가로 %2픽셀. Wear로 만든 자국의 길이는 이미지의 %3."
+
+msgid "cracks: %1 of the picture in long thin dark pieces, %2 pixels apart, %3 wide: Cells cracks %4 across"
+msgstr "균열: 길고 가느다란 어두운 부분은 이미지의 %1, 간격 %2픽셀, 너비 %3. Cells의 가로 균열은 %4개."
+
+msgid "stones: %1 light blobs of about %2 pixels: Scatter, raised"
+msgstr "돌: 약 %2픽셀 크기의 밝은 반점 %1개(Scatter, 돌출)"
+
+msgid "bevel: asked for by eye; laid after the close-up layers, with its light"
+msgstr "모따기: 육안 지정에 따라 확대 레이어 다음에 조명과 함께 적용"
+
+msgid "light: none read on the relief; the hollow's light (0, %1) laid, so its u shows"
+msgstr "빛: 요철에서 감지되지 않았습니다. 오목부 조명(0, %1)으로 U자 모양을 드러냅니다."
+
+msgid "light: read, and left off by eye (light=0: the sheet of the rungs shows it with and without)"
+msgstr "빛: 측정했으나 육안 지정으로 제외함(light=0: 단계 목록에서 조명 유무를 비교할 수 있음)."
+
+msgid "  depth %1: the drawing brightens %2 with the slope (the picture %3)"
+msgstr "  깊이 %1: 기울기에 따른 그림 밝기 변화 %2(이미지 %3)"
+
+msgid "light: from %1, %2 (across, down; up 0.8), depth %3"
+msgstr "빛: 방향 %1, %2(가로, 아래, 위 0.8), 깊이 %3"
+
+msgid "the bottom result alone"
+msgstr "맨 아래 결과만"
+
+msgid "the second result alone"
+msgstr "두 번째 결과만"
+
+msgid "the third result alone"
+msgstr "세 번째 결과만"
+
+msgid "the fourth result alone"
+msgstr "네 번째 결과만"
+
+msgid "%1 results laid over each other by %2"
+msgstr "%1개 결과를 %2 마스크로 겹침"
+
+msgid "%1 procedures, %2 across and %3 down"
+msgstr "절차 %1개, 가로 %2개, 세로 %3개"
+
+msgid "alpha"
+msgstr "알파"
+
+msgid "height"
+msgstr "높이"
+
+msgid "dark"
+msgstr "어두운 영역"
+
+msgid "light"
+msgstr "밝은 영역"
+
+msgid "motif: U+%1 of %2 (chosen from the pixels: it lies over the ink by %3), %4 by %5 over the picture, %6 by %7 of the picture at %8, %9: Scatter of its glyph"
+msgstr "모티프: 픽셀에서 선택한 %2의 U+%1(획과 겹침 %3). 반복 %4 × %5, 크기는 이미지의 %6 × %7, 위치 %8, %9. 글리프 Scatter."
+
+msgid "motif: U+%1 of %2 (milestone 2's seed, chosen by eye), %3 by %4 over the picture, %5 by %6 of the picture: Scatter of its glyph"
+msgstr "모티프: %2의 U+%1(마일스톤 2에서 육안 선택한 시드). 반복 %3 × %4, 크기는 이미지의 %5 × %6. 글리프 Scatter."
+
+msgid "motif: U+%1 of %2 (chosen from the pixels: it lies over the ink by %3), turned by %4 degrees, %5 by %6 over the picture, %7 by %8 of the picture at %9, %10: Text, Transform, Scatter"
+msgstr "모티프: 픽셀에서 선택한 %2의 U+%1(획과 겹침 %3), %4° 회전. 반복 %5 × %6, 크기는 이미지의 %7 × %8, 위치 %9, %10. Text, Transform, Scatter."
+
+msgid "tiles: %1 by %2 of %3 pixels at full size (%4)"
+msgstr "타일: 원본 크기(%4)에서 %1 × %2개, 각각 %3픽셀"
+
+msgid "  tile %1,%2: brightness %3, saturation %4: Tint"
+msgstr "  타일 %1,%2: 밝기 %3, 채도 %4. Tint."
+
+msgid "  tile %1,%2: brightness %3, saturation %4: the whole's procedure as it is"
+msgstr "  타일 %1,%2: 밝기 %3, 채도 %4. 전체 절차를 그대로 사용."
+
+msgid "tiles: %1 of %2 take a Tint of their own"
+msgstr "타일: %2개 중 %1개에 개별 Tint 적용"

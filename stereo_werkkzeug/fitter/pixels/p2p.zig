@@ -29,6 +29,7 @@
 //! The operators are Farbrausch's own code (wzbridge.cpp over werkkzeug4's wz3_bitmap_code.cpp).
 const std = @import("std");
 const msg = @import("swz_msg");
+pub const Word = msg.Word;
 const fit_messages = @import("fit_messages");
 const builtin = @import("builtin");
 const modern = @import("modern.zig");
@@ -1631,7 +1632,7 @@ fn readMirror(t: []const f32, n: usize, r: *Reading) void {
         for (i + 1..r.nring) |j| {
             // a mirror about an upright line keeps the height: the two centres lie level, within one radius
             if (@abs(r.ring[i][1] - r.ring[j][1]) > r.ring[i][2]) {
-                say("  rings {d} and {d} do not lie level: no mirror pair\n", .{ i, j });
+                say(fit_messages.rings_level ++ "\n", .{ i, j });
                 continue;
             }
             const R: i32 = @intFromFloat(1.3 * r.ring[i][2] * @as(f32, @floatFromInt(m)));
@@ -1675,7 +1676,7 @@ fn readMirror(t: []const f32, n: usize, r: *Reading) void {
             // rings are their own mirror picture, a spiral is not: what counts is how much better the
             // turned picture agrees than the picture as it lies
             const best = bests[0] - @max(0.0, bests[1]);
-            say("  rings {d} and {d}: one against the other turned left to right {d:.2}, as it lies {d:.2}\n", .{ i, j, bests[0], bests[1] });
+            say(fit_messages.rings_pair ++ "\n", .{ i, j, bests[0], bests[1] });
             if (best > r.mirror) {
                 r.mirror = best;
                 r.mirror_x = 0.5 * @as(f32, @floatFromInt(ax + bx + best_ox)) / @as(f32, @floatFromInt(m));
@@ -2135,7 +2136,7 @@ pub fn readPicture(t: *Target) Reading {
             alloc.free(c2);
             const need: f32 = if (ci == 0) 1.0 else 1.03;
             if (ci == 0) held0 = sh;
-            say("  cell {d} by {d}: predicts {d:.1} % of the contrast of the repeats it was not made from\n", .{ cd[0], cd[1], sh * 100.0 });
+            say(fit_messages.cell_predicts ++ "\n", .{ cd[0], cd[1], sh * 100.0 });
             if (sh > 0.02 and (best_share < 0 or sh > best_share * need)) {
                 best_share = sh;
                 r.nx = cd[0];
@@ -2403,10 +2404,10 @@ pub fn readPicture(t: *Target) Reading {
     r.fade = if (last > first) @floatCast(std.math.pow(f64, a1 / a0, 1.0 / @as(f64, @floatFromInt(last - first)))) else 1.0;
     r.fade = @min(2.0, @max(0.25, r.fade));
     r.amp = @floatCast(@min(8.0, @max(0.05, a0)));
-    say("readings: flat patches {d:.2}, hard edges {d:.2}; off-axis colour {d:.3} of the pixels, alike {d:.2}, {x:0>6}; rings best {d:.2}, {d} kept; mirror {d:.2} at {d:.2}; rows {d}, bricks {d}, bond {d:.2} at {d:.2} of a brick\n", .{ r.flat, r.edge, r.off, r.off_coh, r.off_col & 0xffffff, r.ring_best, r.nring, r.mirror, r.mirror_x, r.rows, r.bricks, r.bond, r.bond_shift });
-    for (r.ring[0..r.nring]) |rg| say("  ring at {d:.2}, {d:.2}, radius {d:.2}: {d:.2}\n", .{ rg[0], rg[1], rg[2], rg[3] });
-    if (r.nrect > 0) say("  joints: {x:0>6} of the shapes' colour, {d:.3} and {d:.3} of the cell wide; laid in a bond: {s}\n", .{ r.jmul & 0xffffff, r.jw[0], r.jw[1], if (r.bonded) "yes" else "no" });
-    say("read: grain {d:.2}; colours {x:0>6} to {x:0>6}; repeats {d} by {d} (cell explains {d:.0} % of the contrast, {d} shapes); noise octaves {d} to {d}, fall {d:.2}, strength {d:.2}\n", .{ r.aniso, r.c0 & 0xffffff, r.c1 & 0xffffff, r.nx, r.ny, r.share * 100.0, r.nrect, first, last, r.fade, r.amp });
+    say(fit_messages.picture_readings ++ "\n", .{ r.flat, r.edge, r.off, r.off_coh, r.off_col & 0xffffff, r.ring_best, r.nring, r.mirror, r.mirror_x, r.rows, r.bricks, r.bond, r.bond_shift });
+    for (r.ring[0..r.nring]) |rg| say(fit_messages.ring_position ++ "\n", .{ rg[0], rg[1], rg[2], rg[3] });
+    if (r.nrect > 0) say(fit_messages.picture_joints ++ "\n", .{ r.jmul & 0xffffff, r.jw[0], r.jw[1], Word{ .english = if (r.bonded) fit_messages.bond_yes else fit_messages.bond_no } });
+    say(fit_messages.picture_summary ++ "\n", .{ r.aniso, r.c0 & 0xffffff, r.c1 & 0xffffff, r.nx, r.ny, r.share * 100.0, r.nrect, first, last, r.fade, r.amp });
     return r;
 }
 

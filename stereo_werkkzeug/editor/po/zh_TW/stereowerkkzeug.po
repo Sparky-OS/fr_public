@@ -5690,3 +5690,294 @@ msgstr "近景：已略過（close=0：里程碑 2b 的程序）"
 
 msgid "done: the whole picture's procedure %1 operators, %2 bytes; with the tiles' Tints %3 operators, %4 bytes; %5 s"
 msgstr "已完成：整張圖片的程序有 %1 個運算子、%2 位元組。含圖塊的 Tint 運算子時為 %3 個運算子、%4 位元組。耗時 %5 秒。"
+
+msgid "ground: Noise, Ramp"
+msgstr "底色：Noise、Ramp"
+
+msgid "+ the glyph seeds (Text, Scatter)"
+msgstr "+ 字形種子（Text、Scatter）"
+
+msgid "+ the motif (Text, Scatter)"
+msgstr "+ 圖案（Text、Scatter）"
+
+msgid "Tiles, Noise in the faces, Ramp"
+msgstr "Tiles、表面的 Noise、Ramp"
+
+msgid "Noise, Ramp"
+msgstr "Noise、Ramp"
+
+msgid "+ second material (Noise, Ramp, Layer)"
+msgstr "+ 第二種材質（Noise、Ramp、Layer）"
+
+msgid "+ drips (Wear)"
+msgstr "+ 流痕（Wear）"
+
+msgid "+ cracks (Cells, Ramp, Layer)"
+msgstr "+ 裂縫（Cells、Ramp、Layer）"
+
+msgid "+ stones (Scatter)"
+msgstr "+ 石粒（Scatter）"
+
+msgid "+ pits (Scatter)"
+msgstr "+ 凹坑（Scatter）"
+
+msgid "+ specks (Scatter)"
+msgstr "+ 斑點（Scatter）"
+
+msgid "+ light (Shade)"
+msgstr "+ 光照（Shade）"
+
+msgid "+ the tiles' own Tints"
+msgstr "+ 圖塊各自的 Tint"
+
+msgid "+ the warmer hue's patches (Noise, Ramp, Layer)"
+msgstr "+ 暖色斑塊（Noise、Ramp、Layer）"
+
+msgid "+ the cooler hue's patches (Noise, Ramp, Layer)"
+msgstr "+ 冷色斑塊（Noise、Ramp、Layer）"
+
+msgid "+ the bevel, its light and its cast shadow (Shade version 2)"
+msgstr "+ 倒角及其光照和投影（Shade 第 2 版）"
+
+msgid "+ the bevel and its light (Shade)"
+msgstr "+ 倒角及其光照（Shade）"
+
+msgid "+ the surface's noise continued finer (Noise)"
+msgstr "+ 將表面雜訊延伸至更細的尺度（Noise）"
+
+msgid "+ grain (Noise into the field, Ramp read again)"
+msgstr "+ 顆粒（將 Noise 加入場，重新讀取 Ramp）"
+
+msgid "+ grain (Noise, Layer)"
+msgstr "+ 顆粒（Noise、Layer）"
+
+msgid "+ chipped edges, each piece's grain and stain (Tiles version 2, Ramp read again)"
+msgstr "+ 邊緣缺口及各部件的顆粒和污漬（Tiles 第 2 版，重新讀取 Ramp）"
+
+msgid "+ mortar's own colours (Noise, Ramp, Layer)"
+msgstr "+ 砂漿自身的顏色（Noise、Ramp、Layer）"
+
+msgid "+ mortar's own variation (Noise, Layer)"
+msgstr "+ 砂漿自身的變化（Noise、Layer）"
+
+msgid "+ mortar specks (Scatter, Layer)"
+msgstr "+ 砂漿斑點（Scatter、Layer）"
+
+msgid "+ patches of a second colour (Noise, Ramp, Layer)"
+msgstr "+ 第二種顏色的斑塊（Noise、Ramp、Layer）"
+
+msgid "+ wet patches (Noise, Ramp, Layer)"
+msgstr "+ 潮濕斑塊（Noise、Ramp、Layer）"
+
+msgid "+ spots that gather, their halo and runs (Ramp on the first material, Scatter, Wear)"
+msgstr "+ 聚集的斑點、暈圈和流痕（第一種材質上用 Ramp、Scatter、Wear）"
+
+msgid "+ furrows (Cells, Ramp, Layer)"
+msgstr "+ 溝槽（Cells、Ramp、Layer）"
+
+msgid "+ knots (Scatter)"
+msgstr "+ 木節（Scatter）"
+
+msgid "+ stones (Scatter, Shade)"
+msgstr "+ 石粒（Scatter、Shade）"
+
+msgid "+ pits (Scatter, Shade)"
+msgstr "+ 凹坑（Scatter、Shade）"
+
+msgid "step %1: %2 operators, %3 bytes — %4"
+msgstr "步驟 %1：%2 個運算子、%3 位元組 — %4"
+
+msgid "ridged, ridges light"
+msgstr "亮脊"
+
+msgid "ridged, ridges dark"
+msgstr "暗脊"
+
+msgid "billowed, turned round"
+msgstr "波狀，反轉"
+
+msgid "grid"
+msgstr "方格"
+
+msgid "bond"
+msgstr "磚砌排列"
+
+msgid "checker"
+msgstr "棋盤格"
+
+msgid "hexagons"
+msgstr "六邊形"
+
+msgid "lozenges"
+msgstr "菱形"
+
+msgid "studs"
+msgstr "凸點"
+
+msgid "octagons"
+msgstr "八邊形"
+
+msgid "planks"
+msgstr "板條"
+
+msgid "inserts"
+msgstr "嵌件"
+
+msgid "pairs"
+msgstr "成對"
+
+msgid "framed"
+msgstr "帶框"
+
+msgid " (sized)"
+msgstr "（尺寸已調整）"
+
+msgid ", inserts read with them"
+msgstr "，同時測量嵌件"
+
+msgid "the picture's mean in the joints' core at 1:1"
+msgstr "按 1:1 比例取接縫中心的圖片平均值"
+
+msgid "the picture's mean where the drawing has its joints"
+msgstr "繪圖中接縫所在位置在原圖中的平均值"
+
+msgid "joint colour %1 (%2)"
+msgstr "接縫顏色 %1（%2）"
+
+msgid "yes"
+msgstr "是"
+
+msgid "no"
+msgstr "否"
+
+msgid "  cell %1 by %2: predicts %3 % of the contrast of the repeats it was not made from"
+msgstr "  儲存格 %1 × %2：可預測未用於建構該儲存格的重複圖案對比度的 %3%"
+
+msgid "readings: flat patches %1, hard edges %2; off-axis colour %3 of the pixels, alike %4, %5; rings best %6, %7 kept; mirror %8 at %9; rows %10, bricks %11, bond %12 at %13 of a brick"
+msgstr "測量：平坦區域 %1，清晰邊緣 %2。軸外顏色占 %3 的像素，相似度 %4，顏色 %5。環形最高值 %6，保留 %7 個。鏡像對稱度 %8，位置 %9。列數 %10，磚塊 %11，砌法 %12，偏移量為磚塊的 %13。"
+
+msgid "  joints: %1 of the shapes' colour, %2 and %3 of the cell wide; laid in a bond: %4"
+msgstr "  接縫：形狀顏色的 %1，寬度為儲存格的 %2 和 %3。採用錯縫砌法：%4"
+
+msgid "read: grain %1; colours %2 to %3; repeats %4 by %5 (cell explains %6 % of the contrast, %7 shapes); noise octaves %8 to %9, fall %10, strength %11"
+msgstr "讀取：顆粒度 %1，顏色 %2 至 %3。重複 %4 × %5（儲存格解釋 %6% 的對比度，含 %7 個形狀）。雜訊八度頻帶 %8 至 %9，衰減 %10，強度 %11。"
+
+msgid "light on the relief: the picture brightens %1 with the slope across, %2 down (fit share %3)"
+msgstr "浮雕光照：隨坡度增大，圖片橫向亮度變化 %1，縱向變化 %2（擬合解釋比例 %3）"
+
+msgid "fbm"
+msgstr "fbm"
+
+msgid "billowed"
+msgstr "波狀"
+
+msgid "the picture"
+msgstr "圖片"
+
+msgid "tile %1 of %2"
+msgstr "第 %1 個圖塊（共 %2 個）"
+
+msgid "no glyph seed (no glyph of the fonts lies over its ink); its procedure is the one fitted without seeds"
+msgstr "沒有字形種子（字型中沒有字形能與圖形筆畫重合）。保留未使用種子擬合出的程序。"
+
+msgid "the two procedures could not be compared with the picture; the one fitted without seeds is kept"
+msgstr "無法將兩個程序與圖片比較。保留未使用種子擬合出的程序。"
+
+msgid "glyph seeds placed: the procedure with them draws closer to the pixels (a colour value differs by %1 on average, against %2 without them)"
+msgstr "已放置字形種子：使用種子的程序繪製結果更接近原圖像素（色彩分量平均差為 %1，未使用種子時為 %2）。"
+
+msgid "a glyph lies over its ink, but the procedure with it does not draw closer to the pixels by a quarter (%1 on average, against %2 without it); the one fitted without seeds is kept"
+msgstr "有字形與筆畫重合，但使用它的程序未能將像素誤差減少四分之一（平均差為 %1，未使用種子時為 %2）。保留未使用種子擬合出的程序。"
+
+msgid "  rings %1 and %2 do not lie level: no mirror pair"
+msgstr "  環 %1 和 %2 高度不同：不構成鏡像對"
+
+msgid "  rings %1 and %2: one against the other turned left to right %3, as it lies %4"
+msgstr "  環 %1 和 %2：左右反轉後的相似度 %3，原方向相似度 %4"
+
+msgid "  ring at %1, %2, radius %3: %4"
+msgstr "  環的位置 %1、%2，半徑 %3：%4"
+
+msgid "  second material softened %1 times, laid %2: edges %3, contrast %4 (the picture's %5, %6)"
+msgstr "  第二種材質：嘗試柔化 %1 次並以 %2 套用。邊緣 %3、對比度 %4（原圖為 %5、%6）。"
+
+msgid "second material: its edges softened %1 times and laid %2 (read: the dark marks' edges and contrast)"
+msgstr "第二種材質：將邊緣柔化 %1 次並以 %2 套用（依據暗色痕跡的邊緣和對比度）。"
+
+msgid "second material laid where its noise is above %1 to %2"
+msgstr "第二種材質依據雜訊下閾值 %1 和上閾值 %2 疊加"
+
+msgid "drips: the patches run %1 pixels down against %2 across: Wear drips %3 of the picture long"
+msgstr "流痕：斑塊縱向延伸 %1 像素，橫向延伸 %2 像素。Wear 產生的流痕長度為圖片的 %3。"
+
+msgid "cracks: %1 of the picture in long thin dark pieces, %2 pixels apart, %3 wide: Cells cracks %4 across"
+msgstr "裂縫：細長暗區占圖片的 %1，間隔 %2 像素，寬 %3。Cells 橫向產生 %4 條裂縫。"
+
+msgid "stones: %1 light blobs of about %2 pixels: Scatter, raised"
+msgstr "石粒：%1 個約 %2 像素大的亮斑（Scatter，凸起）"
+
+msgid "bevel: asked for by eye; laid after the close-up layers, with its light"
+msgstr "倒角：依目視要求在近景層之後加入，並加上光照"
+
+msgid "light: none read on the relief; the hollow's light (0, %1) laid, so its u shows"
+msgstr "光照：未從浮雕偵測到光。套用凹槽的光（0、%1）以顯出 U 形。"
+
+msgid "light: read, and left off by eye (light=0: the sheet of the rungs shows it with and without)"
+msgstr "光照：已測量，依目視要求停用（light=0：步驟對照圖顯示啟用和停用的結果）。"
+
+msgid "  depth %1: the drawing brightens %2 with the slope (the picture %3)"
+msgstr "  深度 %1：繪圖隨坡度變化的亮度增量為 %2（原圖 %3）"
+
+msgid "light: from %1, %2 (across, down; up 0.8), depth %3"
+msgstr "光照：方向 %1、%2（橫向、向下、向上 0.8），深度 %3"
+
+msgid "the bottom result alone"
+msgstr "僅底層結果"
+
+msgid "the second result alone"
+msgstr "僅第二層結果"
+
+msgid "the third result alone"
+msgstr "僅第三層結果"
+
+msgid "the fourth result alone"
+msgstr "僅第四層結果"
+
+msgid "%1 results laid over each other by %2"
+msgstr "使用 %2 遮罩疊加 %1 個結果"
+
+msgid "%1 procedures, %2 across and %3 down"
+msgstr "%1 個程序，橫向 %2 個，縱向 %3 個"
+
+msgid "alpha"
+msgstr "透明度"
+
+msgid "height"
+msgstr "高度"
+
+msgid "dark"
+msgstr "暗部"
+
+msgid "light"
+msgstr "亮部"
+
+msgid "motif: U+%1 of %2 (chosen from the pixels: it lies over the ink by %3), %4 by %5 over the picture, %6 by %7 of the picture at %8, %9: Scatter of its glyph"
+msgstr "圖案：按像素選擇 %2 的 U+%1（與筆畫重合度 %3）。重複 %4 × %5，大小為圖片的 %6 × %7，位置 %8、%9。使用字形的 Scatter。"
+
+msgid "motif: U+%1 of %2 (milestone 2's seed, chosen by eye), %3 by %4 over the picture, %5 by %6 of the picture: Scatter of its glyph"
+msgstr "圖案：%2 的 U+%1（里程碑 2 中目視選擇的種子）。重複 %3 × %4，大小為圖片的 %5 × %6。使用字形的 Scatter。"
+
+msgid "motif: U+%1 of %2 (chosen from the pixels: it lies over the ink by %3), turned by %4 degrees, %5 by %6 over the picture, %7 by %8 of the picture at %9, %10: Text, Transform, Scatter"
+msgstr "圖案：按像素選擇 %2 的 U+%1（與筆畫重合度 %3），旋轉 %4°。重複 %5 × %6，大小為圖片的 %7 × %8，位置 %9、%10。Text、Transform、Scatter。"
+
+msgid "tiles: %1 by %2 of %3 pixels at full size (%4)"
+msgstr "圖塊：在原始尺寸（%4）下為 %1 × %2 個，每個 %3 像素"
+
+msgid "  tile %1,%2: brightness %3, saturation %4: Tint"
+msgstr "  圖塊 %1、%2：亮度 %3，飽和度 %4。Tint。"
+
+msgid "  tile %1,%2: brightness %3, saturation %4: the whole's procedure as it is"
+msgstr "  圖塊 %1、%2：亮度 %3，飽和度 %4。沿用整張圖片的程序。"
+
+msgid "tiles: %1 of %2 take a Tint of their own"
+msgstr "圖塊：%2 個中有 %1 個使用各自的 Tint"

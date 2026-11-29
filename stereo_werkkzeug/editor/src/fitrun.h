@@ -6,6 +6,7 @@
 #pragma once
 
 #include <QByteArray>
+#include <QHash>
 #include <QImage>
 #include <QJsonObject>
 #include <QList>
@@ -74,12 +75,13 @@ private:
     void read();
     void line(const QByteArray &line);
     void ended(int exitCode, bool crashed);
-    void fail(const QString &refusal, const QString &partnerRefusal);
+    void fail(const QString &refusal, const QString &partnerRefusal = {});
 
     QProcess *m_process = nullptr;
     std::unique_ptr<QTemporaryDir> m_dir;
     QByteArray m_pending;
     QList<FitStep> m_steps;
+    QHash<int, QString> m_stepLabels;
     QList<FitProcedure> m_procedures;
     double m_seconds = 0;
     bool m_done = false;

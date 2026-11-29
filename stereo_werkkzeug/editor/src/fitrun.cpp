@@ -91,12 +91,29 @@ QString recordText(const QByteArray &record, QJsonObject *data = nullptr, int de
         return {};
     }
     QStringList values;
+    QJsonArray arguments;
     for (qsizetype i = 1; i < parts.size(); ++i) {
-        values << QString::fromUtf8(parts[i]);
+        if (parts[i].startsWith('\x1c')) {
+            QJsonObject word;
+            const QString said = recordText(parts[i].mid(1), data ? &word : nullptr, depth + 1);
+            if (said.isEmpty()) {
+                return {};
+            }
+            values << said;
+            if (data) {
+                arguments.append(word);
+            }
+        } else {
+            const QString value = QString::fromUtf8(parts[i]);
+            values << value;
+            if (data) {
+                arguments.append(value);
+            }
+        }
     }
     if (data) {
         data->insert(QStringLiteral("number"), qint64(number));
-        data->insert(QStringLiteral("values"), QJsonArray::fromStringList(values));
+        data->insert(QStringLiteral("values"), arguments);
     }
     if (detail >= 0) {
         QJsonObject inner;
@@ -156,13 +173,14 @@ void FitRun::stop()
 void FitRun::fail(const QString &refusal, const QString &partnerRefusal)
 {
     m_dir.reset();
-    Q_EMIT finished(false, refusal, partnerRefusal);
+    Q_EMIT finished(false, refusal, partnerRefusal.isEmpty() ? refusal : partnerRefusal);
 }
 
 void FitRun::start(const QImage &square, const QStringList &ask)
 {
     stop();
     m_steps.clear();
+    m_stepLabels.clear();
     m_procedures.clear();
     m_pending.clear();
     m_done = false;
@@ -172,8 +190,7 @@ void FitRun::start(const QImage &square, const QStringList &ask)
     m_seconds = 0;
     const QString path = program();
     if (path.isEmpty()) {
-        fail(i18nc("@info", "The fit program (swz-fit) is not installed beside the editor, so no picture can be fitted. Install the package again."),
-             QStringLiteral("The fit program (swz-fit) is not installed beside the person's editor, so no picture can be fitted."));
+        fail(i18nc("@info", "The fit program (swz-fit) is not installed beside the editor, so no picture can be fitted. Install the package again."));
         return;
     }
     m_dir = std::make_unique<QTemporaryDir>();
@@ -182,7 +199,7 @@ void FitRun::start(const QImage &square, const QStringList &ask)
     const QImage whole = full.width() > 512 ? full.scaled(512, 512, Qt::IgnoreAspectRatio, Qt::SmoothTransformation) : full;
     const QString wholePath = m_dir->filePath(QStringLiteral("whole.ppm")), fullPath = m_dir->filePath(QStringLiteral("full.ppm"));
     if (!m_dir->isValid() || !writePpm(wholePath, whole) || (full.width() > 512 && !writePpm(fullPath, full))) {
-        fail(i18nc("@info", "The picture could not be written for the fitter: no room in the folder for temporary files."), QStringLiteral("The picture could not be written for the fitter."));
+        fail(i18nc("@info", "The picture could not be written for the fitter: no room in the folder for temporary files."));
         return;
     }
     QStringList args = ask;
@@ -195,8 +212,7 @@ void FitRun::start(const QImage &square, const QStringList &ask)
             if (why.isEmpty()) {
                 why = i18nc("@info why no font is there; one whole sentence", "This machine's font folders hold no font the editor can read.");
             }
-            fail(i18nc("@info %1 is the reason, one whole sentence in the person's language", "Glyph seeds were asked for, and the editor has no list of this machine's fonts. %1 Nothing was fitted. Fit with “Glyph seeds are placed by: Nobody”, or install fonts and choose “Look for Fonts Again” in the Glyphs panel.", why),
-                 QStringLiteral("Glyph seeds were asked for, and the person's editor has no list of the machine's fonts, so the fitter has no glyph to lay over the picture. Nothing was fitted; fit with glyph_seeds none, or ask the person to install fonts."));
+            fail(i18nc("@info %1 is the reason, one whole sentence in the person's language", "Glyph seeds were asked for, and the editor has no list of this machine's fonts. %1 Nothing was fitted. Fit with “Glyph seeds are placed by: Nobody”, or install fonts and choose “Look for Fonts Again” in the Glyphs panel.", why));
             return;
         }
         args << QStringLiteral("--font-index") << Fonts::indexPath() << QStringLiteral("--glyph-index") << Fonts::indexPath() + QStringLiteral(".glyphs");
@@ -218,7 +234,7 @@ void FitRun::start(const QImage &square, const QStringList &ask)
         if (error == QProcess::FailedToStart) {
             m_process->deleteLater();
             m_process = nullptr;
-            fail(i18nc("@info", "The fit program (swz-fit) could not be started, so no picture can be fitted."), QStringLiteral("The fit program (swz-fit) could not be started."));
+            fail(i18nc("@info", "The fit program (swz-fit) could not be started, so no picture can be fitted."));
         }
     });
     m_process->start(path, args);
@@ -248,6 +264,16 @@ void FitRun::line(const QByteArray &l)
         }
     } else if (l.startsWith("note ")) {
         Q_EMIT note(QString::fromUtf8(l.mid(5)), {});
+    } else if (l.startsWith("step-label ")) {
+        const qsizetype valueAt = l.indexOf(' ', 11);
+        bool indexOK = false;
+        if (valueAt > 11) {
+            const int index = l.mid(11, valueAt - 11).toInt(&indexOK);
+            const QString label = recordText(l.mid(valueAt + 1));
+            if (indexOK && !label.isEmpty()) {
+                m_stepLabels.insert(index, label);
+            }
+        }
     } else if (l.startsWith("step ")) {
         // step P K OPERATORS BYTES FILE LABEL
         const QList<QByteArray> w = l.split(' ');
@@ -258,7 +284,10 @@ void FitRun::line(const QByteArray &l)
             s.operators = w.at(3).toInt();
             s.bytes = w.at(4).toInt();
             s.script = fileBytes(w.at(5));
-            s.label = QString::fromUtf8(w.mid(6).join(' '));
+            s.label = m_stepLabels.take(s.index);
+            if (s.label.isEmpty()) {
+                s.label = QString::fromUtf8(w.mid(6).join(' '));
+            }
             if (!s.script.isEmpty()) {
                 m_steps << s;
                 Q_EMIT step(s);
@@ -303,15 +332,14 @@ void FitRun::ended(int exitCode, bool crashed)
     m_process = nullptr;
     p->deleteLater();
     if (crashed) {
-        fail(i18nc("@info", "The fit program ended on a fault of its own. It ran in a process of its own, so the project and the window are unharmed; nothing was placed."),
-             QStringLiteral("The fit program ended on a fault of its own; nothing was placed."));
+        fail(i18nc("@info", "The fit program ended on a fault of its own. It ran in a process of its own, so the project and the window are unharmed; nothing was placed."));
     } else if (!m_refusedLocalized.isEmpty()) {
         fail(i18nc("@info %1 is the fitter's own sentence", "The fit was not made. The fitter says: %1", m_refusedLocalized), m_refusedLocalized);
     } else if (!m_receivedRefusalRecord && !m_refusedEnglish.isEmpty()) {
         // the fitter's reason is its own sentence, in the words it was written in
         fail(i18nc("@info %1 is the fitter's own sentence", "The fit was not made. The fitter says: %1", m_refusedEnglish), m_refusedEnglish);
     } else if (exitCode != 0 || !m_done || m_procedures.isEmpty()) {
-        fail(i18nc("@info %1 is a number", "The fit program ended without a procedure (exit status %1); nothing was placed.", exitCode), QStringLiteral("The fit program ended without a procedure (exit status %1).").arg(exitCode));
+        fail(i18nc("@info %1 is a number", "The fit program ended without a procedure (exit status %1); nothing was placed.", exitCode));
     } else {
         m_dir.reset();
         Q_EMIT finished(true, QString(), QString());

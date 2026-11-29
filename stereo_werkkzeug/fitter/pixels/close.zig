@@ -25,6 +25,7 @@
 //!            or dark smooth patches (wet): a Layer through a ragged noise.
 //! Our code, BSD 2-clause like Farbrausch's tree.
 const std = @import("std");
+const fit_messages = @import("fit_messages");
 const P = @import("p2p.zig");
 const R = @import("readings.zig");
 const M = @import("modern.zig");
@@ -570,7 +571,7 @@ fn grainLayer(cx: *Ctx, C: *const View, H: *const View) void {
         cx.field = map[cx.field];
         cx.nb.field = ni;
         note("grain: the surface's own noise continued {d} octave(s) finer (it matches the picture's bands and grain better than a grain of its own: {d:.3} against {d:.3})\n", .{ cont_best, cont_d, best_d });
-        push(cx, "+ the surface's noise continued finer (Noise)");
+        push(cx, fit_messages.step_surface_fine);
         return;
     }
     cx.root = grainBuild(cx, H, field, best_k, best_g, &map);
@@ -578,10 +579,10 @@ fn grainLayer(cx: *Ctx, C: *const View, H: *const View) void {
         cx.main_ramp = map[cx.main_ramp];
         cx.field = cx.g.nodes[cx.main_ramp].in[0];
         note("grain: a Noise of 128 cells, 4 octaves, each {d:.2} of the last, laid at a strength of {d:.2} into the field before its Ramp (grainat=field; the Ramp read again on the whole)\n", .{ best_g, best_k });
-        push(cx, "+ grain (Noise into the field, Ramp read again)");
+        push(cx, fit_messages.step_grain_field);
     } else {
         note("grain: a Noise of 128 cells, 4 octaves, each {d:.2} of the last, laid at a strength of {d:.2} over the surface's colours (Layer, detail)\n", .{ best_g, best_k });
-        push(cx, "+ grain (Noise, Layer)");
+        push(cx, fit_messages.step_grain);
     }
 }
 
@@ -764,7 +765,7 @@ fn structLayers(cx: *Ctx, C: *const View, H: *const View) void {
     cx.main_ramp = map[cx.main_ramp];
     cx.face_layer = map[cx.face_layer];
     cx.st.tiles = map[t_old];
-    push(cx, "+ chipped edges, each piece's grain and stain (Tiles version 2, Ramp read again)");
+    push(cx, fit_messages.step_chip);
 }
 
 /// the structure drawn by Tiles version 2 with words w, the faces' Ramp read again on H as milestone 2b read it, the
@@ -920,7 +921,7 @@ fn mortarLayers(cx: *Ctx, C: *const View) void {
         }
         cx.root = F.add(g, F.mk(F.K_LAYER, &.{ 2, 0, 0.12, 0.03, best_k, 0, 0 }, &.{ cx.root, mr, cx.st.tiles }));
         note("mortar: its own colours (a Ramp along the joints' colour axis {d:.2} {d:.2} {d:.2}) laid {d:.2} into the joints\n", .{ ax[0], ax[1], ax[2], best_k });
-        push(cx, "+ mortar's own colours (Noise, Ramp, Layer)");
+        push(cx, fit_messages.step_mortar_colour);
     } else if (pj > 2 * dj + 0.01) {
         var best_k: f32 = 0;
         var best_d: f32 = 1e9;
@@ -942,7 +943,7 @@ fn mortarLayers(cx: *Ctx, C: *const View) void {
         }
         cx.root = F.add(g, F.mk(F.K_LAYER, &.{ 2, 3, 0.12, 0.03, best_k, 0, 0 }, &.{ cx.root, nz, cx.st.tiles }));
         note("mortar: a Noise of 96 cells laid {d:.2} into the joints (Layer version 2, the joints as a falling mask)\n", .{best_k});
-        push(cx, "+ mortar's own variation (Noise, Layer)");
+        push(cx, fit_messages.step_mortar_noise);
     } else note("mortar: its colours as drawn\n", .{});
     // light specks in the mortar (lime, sand): light compact marks of 10 pixels or more within the joints
     const sp = marks(C.pic.t, n, 6, 2.5, false, 10, 400, jm);
@@ -957,7 +958,7 @@ fn mortarLayers(cx: *Ctx, C: *const View) void {
         const sc = F.add(g, scatter2(cx.root, cells, 0.5, size, 0.5, col, 0.15, 17, 0.1, 0.4, 1, 8, 0, 0.5, 3, 0));
         cx.root = F.add(g, F.mk(F.K_LAYER, &.{ 2, 0, 0.12, 0.03, 1, 0, 0 }, &.{ cx.root, sc, cx.st.tiles }));
         note("mortar specks: Scatter version 2, {d} cells across, light, laid in the joints only\n", .{cells});
-        push(cx, "+ mortar specks (Scatter, Layer)");
+        push(cx, fit_messages.step_mortar_specks);
     }
 }
 
@@ -1098,7 +1099,7 @@ fn patchesLayer(cx: *Ctx, H: *const View) void {
         const sc = F.meanColour(&H.pic, sel);
         note("patches: a second colour {x:0>6} ({d:.3} of the whole) in ragged patches of {d} cells (warp {d:.2}), laid where the noise is above {d:.3} to {d:.3}\n", .{ @as(u32, @intFromFloat(F.colourWord(sc))) & 0xffffff, share, cells, bw, lo, hi });
         cx.patches = true;
-        push(cx, "+ patches of a second colour (Noise, Ramp, Layer)");
+        push(cx, fit_messages.step_colour_patches);
         return;
     }
     // wet: dark patches with less detail (blocks of 32 pixels: their brightness against their detail)
@@ -1180,7 +1181,7 @@ fn patchesLayer(cx: *Ctx, H: *const View) void {
     const top = F.add(g, F.mk(F.K_RAMP, &.{ 1, 2, 0, rw0, 1, rw0, 1, 0xff808080, 1, 0xff808080, 1, 0xff808080, 1, 0xff808080, 1, 0xff808080, 1, 0xff808080 }, &.{cx.field}));
     cx.root = F.add(g, F.mk(F.K_LAYER, &.{ 1, 1, lo, hi, 1, 0, 0 }, &.{ cx.root, top, mx }));
     note("wet: {d:.2} of the whole in dark smooth patches of {d} cells, the surface multiplied there by {d:.2} {d:.2} {d:.2}\n", .{ wshare, cells, ratio[0], ratio[1], ratio[2] });
-    push(cx, "+ wet patches (Noise, Ramp, Layer)");
+    push(cx, fit_messages.step_wet);
 }
 
 // ---------------------------------------------------------------- spots, their halo and their runs
@@ -1359,7 +1360,7 @@ fn spotsLayer(cx: *Ctx, C: *const View, H: *const View) void {
     colour = F.add(g, scatter2o(colour, cells, 0.9, size, 0.8, spot_c, 0.25, 31, -0.2, soft, asp, 8, clu, 0.6, 3, -0.45, opac));
     cx.root = colour;
     cx.spots = true;
-    push(cx, "+ spots that gather, their halo and runs (Ramp on the first material, Scatter, Wear)");
+    push(cx, fit_messages.step_spots);
 }
 
 // ---------------------------------------------------------------- furrows
@@ -1438,7 +1439,7 @@ fn furrowsLayer(cx: *Ctx, C: *const View) void {
     }
     cx.root = furrowNodes(g, cx.root, nx, ny, best_w, ratio);
     note("furrows: Cells version 2 cracks, {d} across by {d} down, width {d:.3} wandering 0.8, darkened to the picture's darkest\n", .{ nx, ny, best_w });
-    push(cx, "+ furrows (Cells, Ramp, Layer)");
+    push(cx, fit_messages.step_furrows);
 }
 
 /// pixels of dark lines: the detail (blurred by 5, less its blur of 32) 0.8 of a spread darker (set on seven
@@ -1487,7 +1488,7 @@ fn knotsLayer(cx: *Ctx, H: *const View) void {
     const col = F.colourAtRank(&H.pic, 0.03);
     cx.root = F.add(g, scatter2(cx.root, cells, 0.3, size, 0.3, col, 0.2, 43, -0.4, 0.6, asp, 4, 0, 0.3, 3, -0.4));
     note("knots: Scatter version 2, {d} cells across at a density of 0.3, rough dark ellipses {d:.1} times as long down\n", .{ cells, asp });
-    push(cx, "+ knots (Scatter)");
+    push(cx, fit_messages.step_knots);
 }
 
 const MarkArgs = struct { r: usize, k: f32, dark: bool, min: usize, max: usize };
@@ -1549,7 +1550,7 @@ fn stonesLayer(cx: *Ctx, H: *const View) void {
     note("stones: Scatter version 2, {d} cells across, rough light raised discs in {x:0>6}\n", .{ cells, @as(u32, @intFromFloat(F.colourWord(col))) & 0xffffff });
     const b = marks(H.pic.t, n, 24, 1.3, false, 80, 6000, null);
     lightOn(cx, .{ .r = 24, .k = 1.3, .dark = false, .min = 80, .max = 6000 }, .{ b.left_light, b.up_light }, H);
-    push(cx, "+ stones (Scatter, Shade)");
+    push(cx, fit_messages.step_stones_shaded);
 }
 
 fn pitsLayer(cx: *Ctx, C: *const View) void {
@@ -1599,9 +1600,9 @@ fn pitsLayer(cx: *Ctx, C: *const View) void {
         // milestone 2d: with the joints read at 1:1 the pieces' edges are narrow, and the light read on the pits
         // darkens them into black outlines (by eye); on such a structure the pits stay colour only
         note("  light on them: not laid on a structure whose joints were read at 1:1 (the pieces' narrow edges went black)\n", .{});
-        push(cx, "+ pits (Scatter)");
+        push(cx, fit_messages.step_pits);
         return;
     }
     lightOn(cx, .{ .r = 12, .k = 2.5, .dark = true, .min = 40, .max = 1500 }, .{ b.left_light, b.up_light }, C);
-    push(cx, "+ pits (Scatter, Shade)");
+    push(cx, fit_messages.step_pits_shaded);
 }

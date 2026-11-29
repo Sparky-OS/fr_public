@@ -6093,3 +6093,294 @@ msgstr "拡大測定: 省略（close=0: マイルストーン2bの手順）"
 
 msgid "done: the whole picture's procedure %1 operators, %2 bytes; with the tiles' Tints %3 operators, %4 bytes; %5 s"
 msgstr "完了: 画像全体の手順はオペレーター %1 個、%2 バイト。タイルの Tint を含めると %3 個、%4 バイト。所要時間 %5 秒。"
+
+msgid "ground: Noise, Ramp"
+msgstr "背景: Noise、Ramp"
+
+msgid "+ the glyph seeds (Text, Scatter)"
+msgstr "+ グリフシード（Text、Scatter）"
+
+msgid "+ the motif (Text, Scatter)"
+msgstr "+ モチーフ（Text、Scatter）"
+
+msgid "Tiles, Noise in the faces, Ramp"
+msgstr "Tiles、表面の Noise、Ramp"
+
+msgid "Noise, Ramp"
+msgstr "Noise、Ramp"
+
+msgid "+ second material (Noise, Ramp, Layer)"
+msgstr "+ 第2の素材（Noise、Ramp、Layer）"
+
+msgid "+ drips (Wear)"
+msgstr "+ 垂れ跡（Wear）"
+
+msgid "+ cracks (Cells, Ramp, Layer)"
+msgstr "+ ひび（Cells、Ramp、Layer）"
+
+msgid "+ stones (Scatter)"
+msgstr "+ 石（Scatter）"
+
+msgid "+ pits (Scatter)"
+msgstr "+ くぼみ（Scatter）"
+
+msgid "+ specks (Scatter)"
+msgstr "+ 斑点（Scatter）"
+
+msgid "+ light (Shade)"
+msgstr "+ 照明（Shade）"
+
+msgid "+ the tiles' own Tints"
+msgstr "+ タイルごとの Tint"
+
+msgid "+ the warmer hue's patches (Noise, Ramp, Layer)"
+msgstr "+ 暖色の斑点（Noise、Ramp、Layer）"
+
+msgid "+ the cooler hue's patches (Noise, Ramp, Layer)"
+msgstr "+ 寒色の斑点（Noise、Ramp、Layer）"
+
+msgid "+ the bevel, its light and its cast shadow (Shade version 2)"
+msgstr "+ 面取り、照明、および落ちる影（Shade バージョン 2）"
+
+msgid "+ the bevel and its light (Shade)"
+msgstr "+ 面取りと照明（Shade）"
+
+msgid "+ the surface's noise continued finer (Noise)"
+msgstr "+ 表面ノイズを細かいスケールに延長（Noise）"
+
+msgid "+ grain (Noise into the field, Ramp read again)"
+msgstr "+ 粒状感（フィールドに Noise、Ramp を再測定）"
+
+msgid "+ grain (Noise, Layer)"
+msgstr "+ 粒状感（Noise、Layer）"
+
+msgid "+ chipped edges, each piece's grain and stain (Tiles version 2, Ramp read again)"
+msgstr "+ 縁の欠け、部品ごとの粒状感と染み（Tiles バージョン 2、Ramp を再測定）"
+
+msgid "+ mortar's own colours (Noise, Ramp, Layer)"
+msgstr "+ 目地材固有の色（Noise、Ramp、Layer）"
+
+msgid "+ mortar's own variation (Noise, Layer)"
+msgstr "+ 目地材固有のばらつき（Noise、Layer）"
+
+msgid "+ mortar specks (Scatter, Layer)"
+msgstr "+ 目地材の斑点（Scatter、Layer）"
+
+msgid "+ patches of a second colour (Noise, Ramp, Layer)"
+msgstr "+ 第2の色の斑点（Noise、Ramp、Layer）"
+
+msgid "+ wet patches (Noise, Ramp, Layer)"
+msgstr "+ 濡れた斑点（Noise、Ramp、Layer）"
+
+msgid "+ spots that gather, their halo and runs (Ramp on the first material, Scatter, Wear)"
+msgstr "+ まとまった斑点とその縁取り、流れ跡（第1の素材に Ramp、Scatter、Wear）"
+
+msgid "+ furrows (Cells, Ramp, Layer)"
+msgstr "+ 溝（Cells、Ramp、Layer）"
+
+msgid "+ knots (Scatter)"
+msgstr "+ 節（Scatter）"
+
+msgid "+ stones (Scatter, Shade)"
+msgstr "+ 石（Scatter、Shade）"
+
+msgid "+ pits (Scatter, Shade)"
+msgstr "+ くぼみ（Scatter、Shade）"
+
+msgid "step %1: %2 operators, %3 bytes — %4"
+msgstr "手順 %1: オペレーター %2 個、%3 バイト — %4"
+
+msgid "ridged, ridges light"
+msgstr "明るい稜線"
+
+msgid "ridged, ridges dark"
+msgstr "暗い稜線"
+
+msgid "billowed, turned round"
+msgstr "波状、反転"
+
+msgid "grid"
+msgstr "格子"
+
+msgid "bond"
+msgstr "れんが積み"
+
+msgid "checker"
+msgstr "市松模様"
+
+msgid "hexagons"
+msgstr "六角形"
+
+msgid "lozenges"
+msgstr "ひし形"
+
+msgid "studs"
+msgstr "突起"
+
+msgid "octagons"
+msgstr "八角形"
+
+msgid "planks"
+msgstr "板材"
+
+msgid "inserts"
+msgstr "挿入部"
+
+msgid "pairs"
+msgstr "対"
+
+msgid "framed"
+msgstr "枠付き"
+
+msgid " (sized)"
+msgstr "（サイズ調整済み）"
+
+msgid ", inserts read with them"
+msgstr "、挿入部も同時に測定"
+
+msgid "the picture's mean in the joints' core at 1:1"
+msgstr "等倍での目地中央の画像平均"
+
+msgid "the picture's mean where the drawing has its joints"
+msgstr "描画の目地位置にある画像の平均"
+
+msgid "joint colour %1 (%2)"
+msgstr "目地の色 %1（%2）"
+
+msgid "yes"
+msgstr "はい"
+
+msgid "no"
+msgstr "いいえ"
+
+msgid "  cell %1 by %2: predicts %3 % of the contrast of the repeats it was not made from"
+msgstr "  セル %1 × %2: 生成に使わなかった繰り返しのコントラストを %3% 予測"
+
+msgid "readings: flat patches %1, hard edges %2; off-axis colour %3 of the pixels, alike %4, %5; rings best %6, %7 kept; mirror %8 at %9; rows %10, bricks %11, bond %12 at %13 of a brick"
+msgstr "測定値: 平坦部 %1、明瞭な縁 %2。軸外色の画素割合 %3、類似度 %4、色 %5。輪の最高値 %6、採用 %7。鏡映対称性 %8（位置 %9）。列 %10、れんが %11、組積 %12、ずれはれんがの %13。"
+
+msgid "  joints: %1 of the shapes' colour, %2 and %3 of the cell wide; laid in a bond: %4"
+msgstr "  目地: 形状の色の %1、幅はセルの %2 と %3。れんが積み: %4"
+
+msgid "read: grain %1; colours %2 to %3; repeats %4 by %5 (cell explains %6 % of the contrast, %7 shapes); noise octaves %8 to %9, fall %10, strength %11"
+msgstr "読み取り: 粒状感 %1、色 %2 から %3。繰り返し %4 × %5（セルでコントラストの %6% を説明、形状 %7 個）。ノイズのオクターブ %8 から %9、減衰 %10、強さ %11。"
+
+msgid "light on the relief: the picture brightens %1 with the slope across, %2 down (fit share %3)"
+msgstr "レリーフの光: 傾きに伴う画像の明るさ変化は横 %1、縦 %2（当てはまりの割合 %3）"
+
+msgid "fbm"
+msgstr "fbm"
+
+msgid "billowed"
+msgstr "波状"
+
+msgid "the picture"
+msgstr "画像"
+
+msgid "tile %1 of %2"
+msgstr "タイル %2 枚中 %1 枚目"
+
+msgid "no glyph seed (no glyph of the fonts lies over its ink); its procedure is the one fitted without seeds"
+msgstr "グリフシードなし（描線に重なるグリフがありません）。シードなしでフィッティングした手順を保持します。"
+
+msgid "the two procedures could not be compared with the picture; the one fitted without seeds is kept"
+msgstr "2 つの手順を画像と比較できませんでした。シードなしでフィッティングした手順を保持します。"
+
+msgid "glyph seeds placed: the procedure with them draws closer to the pixels (a colour value differs by %1 on average, against %2 without them)"
+msgstr "グリフシードを配置しました。シードありの手順のほうが画素に近い結果です（色の値の平均差は %1、シードなしでは %2）。"
+
+msgid "a glyph lies over its ink, but the procedure with it does not draw closer to the pixels by a quarter (%1 on average, against %2 without it); the one fitted without seeds is kept"
+msgstr "描線に重なるグリフはありますが、グリフを使っても画素との差が 4 分の 1 以上は減りません（平均差は %1、シードなしでは %2）。シードなしの手順を保持します。"
+
+msgid "  rings %1 and %2 do not lie level: no mirror pair"
+msgstr "  輪 %1 と %2 の高さが異なるため、鏡映の対ではありません"
+
+msgid "  rings %1 and %2: one against the other turned left to right %3, as it lies %4"
+msgstr "  輪 %1 と %2: 左右反転した場合の類似度 %3、そのままの場合 %4"
+
+msgid "  ring at %1, %2, radius %3: %4"
+msgstr "  輪の位置 %1、%2、半径 %3: %4"
+
+msgid "  second material softened %1 times, laid %2: edges %3, contrast %4 (the picture's %5, %6)"
+msgstr "  第2の素材: ぼかし %1 回、適用量 %2 の試行。境界 %3、コントラスト %4（画像は %5、%6）。"
+
+msgid "second material: its edges softened %1 times and laid %2 (read: the dark marks' edges and contrast)"
+msgstr "第2の素材: 境界を %1 回ぼかし、%2 で適用（暗い跡の境界とコントラストから測定）。"
+
+msgid "second material laid where its noise is above %1 to %2"
+msgstr "第2の素材はノイズの下限 %1、上限 %2 の範囲で適用"
+
+msgid "drips: the patches run %1 pixels down against %2 across: Wear drips %3 of the picture long"
+msgstr "垂れ跡: 斑点の伸びは縦 %1、横 %2 ピクセル。Wear による垂れ跡の長さは画像の %3。"
+
+msgid "cracks: %1 of the picture in long thin dark pieces, %2 pixels apart, %3 wide: Cells cracks %4 across"
+msgstr "ひび: 細長い暗部は画像の %1、間隔 %2 ピクセル、幅 %3。Cells の横方向のひびは %4 本。"
+
+msgid "stones: %1 light blobs of about %2 pixels: Scatter, raised"
+msgstr "石: 約 %2 ピクセルの明るい斑点 %1 個（Scatter、隆起）"
+
+msgid "bevel: asked for by eye; laid after the close-up layers, with its light"
+msgstr "面取り: 目視指定により、拡大レイヤーの後に光とともに追加"
+
+msgid "light: none read on the relief; the hollow's light (0, %1) laid, so its u shows"
+msgstr "光: レリーフからは検出されませんでした。くぼみ用の光（0、%1）で U 字形を見せます。"
+
+msgid "light: read, and left off by eye (light=0: the sheet of the rungs shows it with and without)"
+msgstr "光: 測定しましたが目視指定で無効化（light=0: 段階の一覧で光ありと光なしを表示）。"
+
+msgid "  depth %1: the drawing brightens %2 with the slope (the picture %3)"
+msgstr "  深さ %1: 傾きに伴う描画の明るさ変化 %2（画像 %3）"
+
+msgid "light: from %1, %2 (across, down; up 0.8), depth %3"
+msgstr "光: 方向 %1、%2（横、下方向、高さ 0.8）、深さ %3"
+
+msgid "the bottom result alone"
+msgstr "一番下の結果のみ"
+
+msgid "the second result alone"
+msgstr "2 番目の結果のみ"
+
+msgid "the third result alone"
+msgstr "3 番目の結果のみ"
+
+msgid "the fourth result alone"
+msgstr "4 番目の結果のみ"
+
+msgid "%1 results laid over each other by %2"
+msgstr "%1 個の結果を %2 マスクで重ね合わせ"
+
+msgid "%1 procedures, %2 across and %3 down"
+msgstr "手順 %1 個、横 %2 個、縦 %3 個"
+
+msgid "alpha"
+msgstr "アルファ"
+
+msgid "height"
+msgstr "高さ"
+
+msgid "dark"
+msgstr "暗部"
+
+msgid "light"
+msgstr "明部"
+
+msgid "motif: U+%1 of %2 (chosen from the pixels: it lies over the ink by %3), %4 by %5 over the picture, %6 by %7 of the picture at %8, %9: Scatter of its glyph"
+msgstr "モチーフ: %2 の U+%1 を画素から選択（描線との重なり %3）。繰り返し %4 × %5、サイズは画像の %6 × %7、位置 %8、%9。グリフの Scatter。"
+
+msgid "motif: U+%1 of %2 (milestone 2's seed, chosen by eye), %3 by %4 over the picture, %5 by %6 of the picture: Scatter of its glyph"
+msgstr "モチーフ: %2 の U+%1（マイルストーン2で目視選択したシード）。繰り返し %3 × %4、サイズは画像の %5 × %6。グリフの Scatter。"
+
+msgid "motif: U+%1 of %2 (chosen from the pixels: it lies over the ink by %3), turned by %4 degrees, %5 by %6 over the picture, %7 by %8 of the picture at %9, %10: Text, Transform, Scatter"
+msgstr "モチーフ: %2 の U+%1 を画素から選択（描線との重なり %3）、回転 %4°。繰り返し %5 × %6、サイズは画像の %7 × %8、位置 %9、%10。Text、Transform、Scatter。"
+
+msgid "tiles: %1 by %2 of %3 pixels at full size (%4)"
+msgstr "タイル: 原寸（%4）で %1 × %2 枚、各 %3 ピクセル"
+
+msgid "  tile %1,%2: brightness %3, saturation %4: Tint"
+msgstr "  タイル %1、%2: 明るさ %3、彩度 %4。Tint。"
+
+msgid "  tile %1,%2: brightness %3, saturation %4: the whole's procedure as it is"
+msgstr "  タイル %1、%2: 明るさ %3、彩度 %4。全体の手順をそのまま使用。"
+
+msgid "tiles: %1 of %2 take a Tint of their own"
+msgstr "タイル: %2 枚中 %1 枚に固有の Tint を適用"

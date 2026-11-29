@@ -6114,3 +6114,294 @@ msgstr "Detalhe ampliado: omitido (close=0: procedimento da etapa 2b)"
 
 msgid "done: the whole picture's procedure %1 operators, %2 bytes; with the tiles' Tints %3 operators, %4 bytes; %5 s"
 msgstr "Concluído: procedimento da imagem inteira com %1 operadores, %2 bytes. Com o Tint dos blocos: %3 operadores, %4 bytes. Tempo: %5 s."
+
+msgid "ground: Noise, Ramp"
+msgstr "Fundo: Noise, Ramp"
+
+msgid "+ the glyph seeds (Text, Scatter)"
+msgstr "+ sementes de glifos (Text, Scatter)"
+
+msgid "+ the motif (Text, Scatter)"
+msgstr "+ motivo (Text, Scatter)"
+
+msgid "Tiles, Noise in the faces, Ramp"
+msgstr "Tiles, Noise nas faces, Ramp"
+
+msgid "Noise, Ramp"
+msgstr "Noise, Ramp"
+
+msgid "+ second material (Noise, Ramp, Layer)"
+msgstr "+ segundo material (Noise, Ramp, Layer)"
+
+msgid "+ drips (Wear)"
+msgstr "+ escorrimentos (Wear)"
+
+msgid "+ cracks (Cells, Ramp, Layer)"
+msgstr "+ rachaduras (Cells, Ramp, Layer)"
+
+msgid "+ stones (Scatter)"
+msgstr "+ pedras (Scatter)"
+
+msgid "+ pits (Scatter)"
+msgstr "+ cavidades (Scatter)"
+
+msgid "+ specks (Scatter)"
+msgstr "+ pintas (Scatter)"
+
+msgid "+ light (Shade)"
+msgstr "+ iluminação (Shade)"
+
+msgid "+ the tiles' own Tints"
+msgstr "+ Tint próprio dos blocos"
+
+msgid "+ the warmer hue's patches (Noise, Ramp, Layer)"
+msgstr "+ manchas de matiz mais quente (Noise, Ramp, Layer)"
+
+msgid "+ the cooler hue's patches (Noise, Ramp, Layer)"
+msgstr "+ manchas de matiz mais frio (Noise, Ramp, Layer)"
+
+msgid "+ the bevel, its light and its cast shadow (Shade version 2)"
+msgstr "+ chanfro, sua luz e sua sombra projetada (Shade versão 2)"
+
+msgid "+ the bevel and its light (Shade)"
+msgstr "+ chanfro e sua iluminação (Shade)"
+
+msgid "+ the surface's noise continued finer (Noise)"
+msgstr "+ extensão do ruído da superfície a escalas mais finas (Noise)"
+
+msgid "+ grain (Noise into the field, Ramp read again)"
+msgstr "+ grão (Noise no campo, nova leitura de Ramp)"
+
+msgid "+ grain (Noise, Layer)"
+msgstr "+ grão (Noise, Layer)"
+
+msgid "+ chipped edges, each piece's grain and stain (Tiles version 2, Ramp read again)"
+msgstr "+ bordas lascadas, grão e manchas de cada peça (Tiles versão 2, nova leitura de Ramp)"
+
+msgid "+ mortar's own colours (Noise, Ramp, Layer)"
+msgstr "+ cores próprias da argamassa (Noise, Ramp, Layer)"
+
+msgid "+ mortar's own variation (Noise, Layer)"
+msgstr "+ variação própria da argamassa (Noise, Layer)"
+
+msgid "+ mortar specks (Scatter, Layer)"
+msgstr "+ pintas na argamassa (Scatter, Layer)"
+
+msgid "+ patches of a second colour (Noise, Ramp, Layer)"
+msgstr "+ manchas de uma segunda cor (Noise, Ramp, Layer)"
+
+msgid "+ wet patches (Noise, Ramp, Layer)"
+msgstr "+ manchas úmidas (Noise, Ramp, Layer)"
+
+msgid "+ spots that gather, their halo and runs (Ramp on the first material, Scatter, Wear)"
+msgstr "+ manchas agrupadas, halos e escorrimentos (Ramp no primeiro material, Scatter, Wear)"
+
+msgid "+ furrows (Cells, Ramp, Layer)"
+msgstr "+ sulcos (Cells, Ramp, Layer)"
+
+msgid "+ knots (Scatter)"
+msgstr "+ nós (Scatter)"
+
+msgid "+ stones (Scatter, Shade)"
+msgstr "+ pedras (Scatter, Shade)"
+
+msgid "+ pits (Scatter, Shade)"
+msgstr "+ cavidades (Scatter, Shade)"
+
+msgid "step %1: %2 operators, %3 bytes — %4"
+msgstr "Etapa %1: %2 operadores, %3 bytes — %4"
+
+msgid "ridged, ridges light"
+msgstr "cristas claras"
+
+msgid "ridged, ridges dark"
+msgstr "cristas escuras"
+
+msgid "billowed, turned round"
+msgstr "ondulado, invertido"
+
+msgid "grid"
+msgstr "grade"
+
+msgid "bond"
+msgstr "amarração de tijolos"
+
+msgid "checker"
+msgstr "xadrez"
+
+msgid "hexagons"
+msgstr "hexágonos"
+
+msgid "lozenges"
+msgstr "losangos"
+
+msgid "studs"
+msgstr "ressaltos"
+
+msgid "octagons"
+msgstr "octógonos"
+
+msgid "planks"
+msgstr "tábuas"
+
+msgid "inserts"
+msgstr "insertos"
+
+msgid "pairs"
+msgstr "pares"
+
+msgid "framed"
+msgstr "com moldura"
+
+msgid " (sized)"
+msgstr " (com tamanho ajustado)"
+
+msgid ", inserts read with them"
+msgstr ", com os insertos medidos junto"
+
+msgid "the picture's mean in the joints' core at 1:1"
+msgstr "média da imagem no centro das juntas em 1:1"
+
+msgid "the picture's mean where the drawing has its joints"
+msgstr "média da imagem onde o desenho tem juntas"
+
+msgid "joint colour %1 (%2)"
+msgstr "Cor das juntas %1 (%2)"
+
+msgid "yes"
+msgstr "sim"
+
+msgid "no"
+msgstr "não"
+
+msgid "  cell %1 by %2: predicts %3 % of the contrast of the repeats it was not made from"
+msgstr "  Célula %1 × %2: prevê %3% do contraste das repetições que não foram usadas para formá-la"
+
+msgid "readings: flat patches %1, hard edges %2; off-axis colour %3 of the pixels, alike %4, %5; rings best %6, %7 kept; mirror %8 at %9; rows %10, bricks %11, bond %12 at %13 of a brick"
+msgstr "Medições: áreas planas %1, bordas nítidas %2. Cor fora do eixo em %3 dos pixels, semelhança %4, cor %5. Anéis: máximo %6, %7 mantidos. Simetria espelhada %8 em %9. Fileiras %10, tijolos %11, amarração %12 com deslocamento de %13 tijolo."
+
+msgid "  joints: %1 of the shapes' colour, %2 and %3 of the cell wide; laid in a bond: %4"
+msgstr "  Juntas: %1 da cor das formas, larguras de %2 e %3 da célula. Assentadas em amarração: %4"
+
+msgid "read: grain %1; colours %2 to %3; repeats %4 by %5 (cell explains %6 % of the contrast, %7 shapes); noise octaves %8 to %9, fall %10, strength %11"
+msgstr "Leitura: grão %1, cores de %2 a %3. Repetições %4 × %5 (a célula explica %6% do contraste, %7 formas). Oitavas de ruído de %8 a %9, queda %10, intensidade %11."
+
+msgid "light on the relief: the picture brightens %1 with the slope across, %2 down (fit share %3)"
+msgstr "Luz no relevo: a imagem clareia %1 com a inclinação na horizontal e %2 na vertical (fração explicada %3)"
+
+msgid "fbm"
+msgstr "fbm"
+
+msgid "billowed"
+msgstr "ondulado"
+
+msgid "the picture"
+msgstr "imagem"
+
+msgid "tile %1 of %2"
+msgstr "bloco %1 de %2"
+
+msgid "no glyph seed (no glyph of the fonts lies over its ink); its procedure is the one fitted without seeds"
+msgstr "Nenhuma semente de glifo (nenhum glifo das fontes se sobrepõe ao traço). Foi mantido o procedimento ajustado sem sementes."
+
+msgid "the two procedures could not be compared with the picture; the one fitted without seeds is kept"
+msgstr "Não foi possível comparar os dois procedimentos com a imagem. Foi mantido o ajustado sem sementes."
+
+msgid "glyph seeds placed: the procedure with them draws closer to the pixels (a colour value differs by %1 on average, against %2 without them)"
+msgstr "Sementes de glifos inseridas: o procedimento com elas fica mais próximo dos pixels (diferença média de um valor de cor %1, contra %2 sem elas)"
+
+msgid "a glyph lies over its ink, but the procedure with it does not draw closer to the pixels by a quarter (%1 on average, against %2 without it); the one fitted without seeds is kept"
+msgstr "Um glifo se sobrepõe ao traço, mas o procedimento com ele não reduz a diferença em relação aos pixels em um quarto (média de %1, contra %2 sem ele). Foi mantido o ajustado sem sementes."
+
+msgid "  rings %1 and %2 do not lie level: no mirror pair"
+msgstr "  Os anéis %1 e %2 não estão na mesma altura: sem par espelhado"
+
+msgid "  rings %1 and %2: one against the other turned left to right %3, as it lies %4"
+msgstr "  Anéis %1 e %2: semelhança espelhada na horizontal %3, na posição original %4"
+
+msgid "  ring at %1, %2, radius %3: %4"
+msgstr "  Anel em %1, %2, raio %3: %4"
+
+msgid "  second material softened %1 times, laid %2: edges %3, contrast %4 (the picture's %5, %6)"
+msgstr "  Segundo material: teste suavizado %1 vezes e aplicado em %2. Bordas %3, contraste %4 (na imagem %5, %6)."
+
+msgid "second material: its edges softened %1 times and laid %2 (read: the dark marks' edges and contrast)"
+msgstr "Segundo material: bordas suavizadas %1 vezes e aplicação em %2 (medição das bordas e do contraste das marcas escuras)."
+
+msgid "second material laid where its noise is above %1 to %2"
+msgstr "Segundo material aplicado onde os limiares inferior e superior do ruído são %1 e %2"
+
+msgid "drips: the patches run %1 pixels down against %2 across: Wear drips %3 of the picture long"
+msgstr "Escorrimentos: manchas de %1 pixels na vertical e %2 na horizontal. O Wear gera escorrimentos de comprimento %3 da imagem."
+
+msgid "cracks: %1 of the picture in long thin dark pieces, %2 pixels apart, %3 wide: Cells cracks %4 across"
+msgstr "Rachaduras: %1 da imagem em partes escuras, longas e finas, separadas por %2 pixels, largura %3. Cells: %4 rachaduras na horizontal."
+
+msgid "stones: %1 light blobs of about %2 pixels: Scatter, raised"
+msgstr "Pedras: %1 manchas claras de cerca de %2 pixels (Scatter, elevadas)"
+
+msgid "bevel: asked for by eye; laid after the close-up layers, with its light"
+msgstr "Chanfro: solicitado por inspeção visual, aplicado após as camadas de detalhe com a sua iluminação"
+
+msgid "light: none read on the relief; the hollow's light (0, %1) laid, so its u shows"
+msgstr "Luz: nenhuma detectada no relevo. Usou-se a luz do sulco (0, %1) para realçar a forma em U."
+
+msgid "light: read, and left off by eye (light=0: the sheet of the rungs shows it with and without)"
+msgstr "Luz: medida e excluída por inspeção visual (light=0: a folha de etapas mostra resultados com e sem luz)."
+
+msgid "  depth %1: the drawing brightens %2 with the slope (the picture %3)"
+msgstr "  Profundidade %1: o desenho clareia %2 com a inclinação (imagem %3)"
+
+msgid "light: from %1, %2 (across, down; up 0.8), depth %3"
+msgstr "Luz: direção %1, %2 (horizontal, para baixo, para cima 0,8), profundidade %3"
+
+msgid "the bottom result alone"
+msgstr "apenas o resultado de baixo"
+
+msgid "the second result alone"
+msgstr "apenas o segundo resultado"
+
+msgid "the third result alone"
+msgstr "apenas o terceiro resultado"
+
+msgid "the fourth result alone"
+msgstr "apenas o quarto resultado"
+
+msgid "%1 results laid over each other by %2"
+msgstr "%1 resultados sobrepostos com máscara %2"
+
+msgid "%1 procedures, %2 across and %3 down"
+msgstr "%1 procedimentos, %2 na horizontal e %3 na vertical"
+
+msgid "alpha"
+msgstr "alfa"
+
+msgid "height"
+msgstr "altura"
+
+msgid "dark"
+msgstr "áreas escuras"
+
+msgid "light"
+msgstr "áreas claras"
+
+msgid "motif: U+%1 of %2 (chosen from the pixels: it lies over the ink by %3), %4 by %5 over the picture, %6 by %7 of the picture at %8, %9: Scatter of its glyph"
+msgstr "Motivo: U+%1 de %2, escolhido pelos pixels (sobreposição ao traço %3). Repetições %4 × %5, tamanho %6 × %7 da imagem, posição %8, %9. Scatter do glifo."
+
+msgid "motif: U+%1 of %2 (milestone 2's seed, chosen by eye), %3 by %4 over the picture, %5 by %6 of the picture: Scatter of its glyph"
+msgstr "Motivo: U+%1 de %2, semente da etapa 2 escolhida a olho. Repetições %3 × %4, tamanho %5 × %6 da imagem. Scatter do glifo."
+
+msgid "motif: U+%1 of %2 (chosen from the pixels: it lies over the ink by %3), turned by %4 degrees, %5 by %6 over the picture, %7 by %8 of the picture at %9, %10: Text, Transform, Scatter"
+msgstr "Motivo: U+%1 de %2, escolhido pelos pixels (sobreposição ao traço %3), rotação %4°. Repetições %5 × %6, tamanho %7 × %8 da imagem, posição %9, %10. Text, Transform, Scatter."
+
+msgid "tiles: %1 by %2 of %3 pixels at full size (%4)"
+msgstr "Blocos: %1 × %2 de %3 pixels em tamanho real (%4)"
+
+msgid "  tile %1,%2: brightness %3, saturation %4: Tint"
+msgstr "  Bloco %1,%2: brilho %3, saturação %4. Tint."
+
+msgid "  tile %1,%2: brightness %3, saturation %4: the whole's procedure as it is"
+msgstr "  Bloco %1,%2: brilho %3, saturação %4. Procedimento da imagem inteira mantido."
+
+msgid "tiles: %1 of %2 take a Tint of their own"
+msgstr "Blocos: %1 de %2 recebem Tint próprio"

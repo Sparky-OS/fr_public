@@ -46,6 +46,10 @@
 //!   refused-record NUMBER[\tVALUE...]       the catalogue number and values of a refusal
 //!   refused SENTENCE                        the fit could not be made; exit status 1
 //!
+//! Front ends requesting `SWZ_FIT_RECORDS` also get `note-record NUMBER[\tVALUE...]` and
+//! `step-label K NUMBER[\tVALUE...]`. Within a record, a value beginning with 0x1C names a catalogue word.
+//! A record may carry its context after 0x1E and the record for its last value after 0x1D.
+//!
 //! The fitter runs as a child; ending this program (SIGTERM, SIGINT) ends the fitter with it.
 //! Licence: BSD 2-clause, see LICENSE.txt.
 const std = @import("std");
@@ -136,11 +140,11 @@ fn noteWithRecord(comptime fmt: []const u8, args: anytype) void {
     }
 }
 
-const Failure = struct {
+const Sentence = struct {
     english: []const u8,
     record: []const u8,
 
-    fn make(comptime fmt: []const u8, args: anytype) Failure {
+    fn make(comptime fmt: []const u8, args: anytype) Sentence {
         const memory = comptime std.fmt.comptimePrint("{d}", .{msg.number(fit_messages.memory)});
         return .{
             .english = std.fmt.allocPrint(gpa, fmt, args) catch fit_messages.memory,
@@ -148,7 +152,7 @@ const Failure = struct {
         };
     }
 
-    fn withContext(f: Failure, english: []const u8, record: []const u8) Failure {
+    fn withContext(f: Sentence, english: []const u8, record: []const u8) Sentence {
         if (english.len == 0) return f;
         return .{
             .english = std.fmt.allocPrint(gpa, "{s}: {s}", .{ english, f.english }) catch f.english,
@@ -156,7 +160,7 @@ const Failure = struct {
         };
     }
 
-    fn withDetail(f: Failure, detail: []const u8) Failure {
+    fn withDetail(f: Sentence, detail: []const u8) Sentence {
         if (detail.len == 0) return f;
         return .{
             .english = f.english,
@@ -164,7 +168,15 @@ const Failure = struct {
         };
     }
 
-    fn emit(f: Failure) u8 {
+    fn emitNote(sentence: Sentence) void {
+        if (getenv("SWZ_FIT_RECORDS") != null) {
+            out("note-record {s}", .{sentence.record});
+        } else {
+            out("note {s}", .{sentence.english});
+        }
+    }
+
+    fn emitRefusal(f: Sentence) u8 {
         outBytes("refused-record ");
         outBytes(f.record);
         outBytes("\n");
@@ -180,6 +192,31 @@ fn onSignal(_: c_int) callconv(.c) void {
 }
 
 const Rung = struct { ops: u32, bytes: u32, label: []const u8 };
+
+fn labelNumber(label: []const u8) ?u32 {
+    for (fit_messages.step_labels) |known| {
+        if (std.mem.eql(u8, known, label)) return msg.numberOf(known);
+    }
+    return null;
+}
+
+fn emitRung(k: u32, rung: Rung, tag: []const u8, tag_record: []const u8) bool {
+    if (getenv("SWZ_FIT_RECORDS") == null) return false;
+    const number = labelNumber(rung.label) orelse return false;
+    var detail: [10]u8 = undefined;
+    const label = std.fmt.bufPrint(&detail, "{d}", .{number}) catch unreachable;
+    const note = Sentence.make(fit_messages.rung_readout, .{ k, rung.ops, rung.bytes, rung.label })
+        .withContext(tag, tag_record).withDetail(label);
+    out("note-record {s}", .{note.record});
+    return true;
+}
+
+fn emitStep(k: usize, ops: u32, bytes: u32, file: []const u8, label: Sentence) void {
+    if (getenv("SWZ_FIT_RECORDS") != null and label.record.len != 0) {
+        out("step-label {d} {s}", .{ k, label.record });
+    }
+    out("step 0 {d} {d} {d} {s} {s}", .{ k, ops, bytes, file, label.english });
+}
 
 /// "rung K: LABEL: N operators, B bytes"
 fn rungOf(line: []const u8) ?struct { k: u32, r: Rung } {
@@ -342,7 +379,7 @@ const Job = struct {
     }
 
     fn setTag(j: *Job, comptime fmt: []const u8, args: anytype) void {
-        const tag = Failure.make(fmt, args);
+        const tag = Sentence.make(fmt, args);
         j.tag = tag.english;
         j.tag_record = tag.record;
     }
@@ -404,13 +441,15 @@ const Job = struct {
                     j.line.clearRetainingCapacity();
                     continue;
                 }
-                if (!j.quiet and !j.next_line_has_record) {
+                const rung = rungOf(text);
+                const recorded = !j.quiet and (if (rung) |x| emitRung(x.k, x.r, j.tag, j.tag_record) else false);
+                if (!j.quiet and !j.next_line_has_record and !recorded) {
                     if (j.tag.len != 0) out("note {s}: {s}", .{ j.tag, text }) else out("note {s}", .{text});
                 }
                 j.next_line_has_record = false;
                 j.last_len = @min(text.len, j.last_line.len);
                 @memcpy(j.last_line[0..j.last_len], text[0..j.last_len]);
-                if (rungOf(text)) |x| {
+                if (rung) |x| {
                     if (x.k < j.rungs.len) j.rungs[x.k] = .{ .ops = x.r.ops, .bytes = x.r.bytes, .label = gpa.dupe(u8, x.r.label) catch "" };
                 }
             }
@@ -427,30 +466,30 @@ const Job = struct {
     }
 
     /// null when it ended well; else its numbered refusal with the fitter's detail when available.
-    fn fault(j: *const Job, program: []const u8) ?Failure {
+    fn fault(j: *const Job, program: []const u8) ?Sentence {
         const sig = j.status & 0x7f;
         const code = (j.status >> 8) & 0xff;
-        if (sig != 0) return Failure.make(fit_messages.child_signal, .{sig}).withContext(j.tag, j.tag_record);
-        if (code == 127) return Failure.make(fit_messages.child_exec, .{program});
+        if (sig != 0) return Sentence.make(fit_messages.child_signal, .{sig}).withContext(j.tag, j.tag_record);
+        if (code == 127) return Sentence.make(fit_messages.child_exec, .{program});
         if (code != 0) {
             const detail = j.last_line[0..j.last_len];
-            return Failure.make(fit_messages.child_failed, .{detail}).withContext(j.tag, j.tag_record).withDetail(j.refusal_record);
+            return Sentence.make(fit_messages.child_failed, .{detail}).withContext(j.tag, j.tag_record).withDetail(j.refusal_record);
         }
         return null;
     }
 };
 
 /// Runs the jobs, at most `par` at a time. The first fault's sentence, or null.
-fn runAll(jobs: []Job, par: usize, program: []const u8) ?Failure {
+fn runAll(jobs: []Job, par: usize, program: []const u8) ?Sentence {
     var next: usize = 0;
     var running: [max_jobs]?*Job = [_]?*Job{null} ** max_jobs;
     var live: usize = 0;
-    var bad: ?Failure = null;
+    var bad: ?Sentence = null;
     while (true) {
         while (bad == null and next < jobs.len and live < par) {
             var slot: usize = 0;
             while (running[slot] != null) slot += 1;
-            if (!jobs[next].start(slot)) return Failure.make(fit_messages.child_pipe, .{});
+            if (!jobs[next].start(slot)) return Sentence.make(fit_messages.child_pipe, .{});
             running[slot] = &jobs[next];
             next += 1;
             live += 1;
@@ -524,16 +563,16 @@ fn errorOf(su: *const Setup, script: []const u8, picture: []const u8, rx: f32, r
 
 /// Of a tile's two procedures, the one without glyph seeds and the one the fitter made with them, the one that
 /// draws closer to the tile's own pixels. Says which and by how much. `with` may not exist (no glyph was found).
-fn closerOf(su: *const Setup, what: []const u8, without: []const u8, with: []const u8, picture: []const u8, rx: f32, ry: f32) []const u8 {
+fn closerOf(su: *const Setup, what: Sentence, without: []const u8, with: []const u8, picture: []const u8, rx: f32, ry: f32) []const u8 {
     fitted_tiles += 1;
     if (!exists(with)) {
-        out("note {s}: no glyph seed (no glyph of the fonts lies over its ink); its procedure is the one fitted without seeds", .{what});
+        Sentence.make(fit_messages.no_glyph_seed, .{}).withContext(what.english, what.record).emitNote();
         return without;
     }
     const ea = errorOf(su, without, picture, rx, ry);
     const eb = errorOf(su, with, picture, rx, ry);
     if (ea == null or eb == null) {
-        out("note {s}: the two procedures could not be compared with the picture; the one fitted without seeds is kept", .{what});
+        Sentence.make(fit_messages.glyph_compare_failed, .{}).withContext(what.english, what.record).emitNote();
         return without;
     }
     // closer by a quarter or more: a glyph over a texture's blobs often draws a little closer by this plain
@@ -541,10 +580,10 @@ fn closerOf(su: *const Setup, what: []const u8, without: []const u8, with: []con
     // of glyphs draws closer by two thirds and more (8.18 against 29.20)
     if (eb.? <= 0.75 * ea.?) {
         seeded_tiles += 1;
-        out("note {s}: glyph seeds placed: the procedure with them draws closer to the pixels (a colour value differs by {d:.2} on average, against {d:.2} without them)", .{ what, eb.?, ea.? });
+        Sentence.make(fit_messages.glyph_compare_kept, .{ eb.?, ea.? }).withContext(what.english, what.record).emitNote();
         return with;
     }
-    out("note {s}: a glyph lies over its ink, but the procedure with it does not draw closer to the pixels by a quarter ({d:.2} on average, against {d:.2} without it); the one fitted without seeds is kept", .{ what, eb.?, ea.? });
+    Sentence.make(fit_messages.glyph_compare_rejected, .{ eb.?, ea.? }).withContext(what.english, what.record).emitNote();
     return without;
 }
 
@@ -558,13 +597,13 @@ fn exists(path: []const u8) bool {
 }
 
 /// The one-procedure fit of the whole picture, as milestone 7 ran it. Its job is returned for its kept steps.
-fn fitWhole(su: *const Setup, job: *Job) ?Failure {
+fn fitWhole(su: *const Setup, job: *Job) ?Sentence {
     job.* = .{};
-    const prefix = std.fmt.allocPrint(gpa, "{s}/fit", .{su.dir}) catch return Failure.make(fit_messages.memory, .{});
+    const prefix = std.fmt.allocPrint(gpa, "{s}/fit", .{su.dir}) catch return Sentence.make(fit_messages.memory, .{});
     var ok = job.add(su.program) and job.add("mfit") and job.add(su.picture) and job.add(prefix);
-    if (su.full) |f| ok = ok and job.add(std.fmt.allocPrint(gpa, "full={s}", .{f}) catch return Failure.make(fit_messages.memory, .{}));
+    if (su.full) |f| ok = ok and job.add(std.fmt.allocPrint(gpa, "full={s}", .{f}) catch return Sentence.make(fit_messages.memory, .{}));
     for (su.options) |o| ok = ok and job.add(o);
-    if (!ok) return Failure.make(fit_messages.child_options, .{});
+    if (!ok) return Sentence.make(fit_messages.child_options, .{});
     if (!su.glyphs) {
         var one = [1]Job{job.*};
         const bad = runAll(&one, 1, su.program);
@@ -575,18 +614,18 @@ fn fitWhole(su: *const Setup, job: *Job) ?Failure {
     var gj: Job = .{};
     gj.setTag(fit_messages.seeded_tag, .{});
     gj.glyphs = true;
-    const gprefix = std.fmt.allocPrint(gpa, "{s}/fitg", .{su.dir}) catch return Failure.make(fit_messages.memory, .{});
+    const gprefix = std.fmt.allocPrint(gpa, "{s}/fitg", .{su.dir}) catch return Sentence.make(fit_messages.memory, .{});
     var gok = gj.add(su.program) and gj.add("mfit") and gj.add(su.picture) and gj.add(gprefix) and gj.add("seeds=auto");
-    if (su.full) |f| gok = gok and gj.add(std.fmt.allocPrint(gpa, "full={s}", .{f}) catch return Failure.make(fit_messages.memory, .{}));
+    if (su.full) |f| gok = gok and gj.add(std.fmt.allocPrint(gpa, "full={s}", .{f}) catch return Sentence.make(fit_messages.memory, .{}));
     for (su.options) |o| gok = gok and gj.add(o);
-    if (!gok) return Failure.make(fit_messages.child_options, .{});
+    if (!gok) return Sentence.make(fit_messages.child_options, .{});
     var two = [2]Job{ job.*, gj };
     const bad = runAll(&two, su.par, su.program);
     job.* = two[0];
     if (bad != null) return bad;
-    const a = std.fmt.allocPrint(gpa, "{s}.script", .{prefix}) catch return Failure.make(fit_messages.memory, .{});
-    const b = std.fmt.allocPrint(gpa, "{s}.script", .{gprefix}) catch return Failure.make(fit_messages.memory, .{});
-    const kept = closerOf(su, "the picture", a, b, su.picture, 1, 1);
+    const a = std.fmt.allocPrint(gpa, "{s}.script", .{prefix}) catch return Sentence.make(fit_messages.memory, .{});
+    const b = std.fmt.allocPrint(gpa, "{s}.script", .{gprefix}) catch return Sentence.make(fit_messages.memory, .{});
+    const kept = closerOf(su, Sentence.make(fit_messages.whole_tag, .{}), a, b, su.picture, 1, 1);
     if (kept.ptr == b.ptr) {
         // the steps are the seeded fit's
         job.* = two[1];
@@ -599,22 +638,22 @@ fn fitWhole(su: *const Setup, job: *Job) ?Failure {
 var whole_prefix: []const u8 = "";
 
 /// Fits the picture as cols by rows procedures and joins them: the script's path, or null with the sentence in `why`.
-fn fitTiles(su: *const Setup, c: Count, why: *Failure) ?[]const u8 {
+fn fitTiles(su: *const Setup, c: Count, why: *Sentence) ?[]const u8 {
     const cols: usize = c.cols;
     const rows: usize = c.rows;
     const src_path = su.full orelse su.picture;
     const src = readPpm(src_path) orelse {
-        why.* = Failure.make(fit_messages.source_ppm, .{src_path});
+        why.* = Sentence.make(fit_messages.source_ppm, .{src_path});
         return null;
     };
     if (src.w != src.h or !powerOfTwo(src.w) or src.w / @max(cols, rows) < 16) {
-        why.* = Failure.make(fit_messages.tile_size, .{ cols, rows, 16 * @max(cols, rows), src.w, src.h });
+        why.* = Sentence.make(fit_messages.tile_size, .{ cols, rows, 16 * @max(cols, rows), src.w, src.h });
         return null;
     }
     const quad = cols == 2 and rows == 2;
     const nt = cols * rows;
     const jobs = gpa.alloc(Job, if (su.glyphs) 2 * nt else nt) catch {
-        why.* = Failure.make(fit_messages.memory, .{});
+        why.* = Sentence.make(fit_messages.memory, .{});
         return null;
     };
     // the tile's own part of the square the fitter reads (the rest is its mirror image)
@@ -628,18 +667,18 @@ fn fitTiles(su: *const Setup, c: Count, why: *Failure) ?[]const u8 {
         for (0..cols) |col| {
             const q = r * cols + col;
             const sq = tileSquare(src, cols, rows, col, r) orelse {
-                why.* = Failure.make(fit_messages.memory, .{});
+                why.* = Sentence.make(fit_messages.memory, .{});
                 return null;
             };
             const base = std.fmt.allocPrint(gpa, "{s}/{s}{d}-{d}", .{ su.dir, tag, r, col }) catch "";
             const full_path = std.fmt.allocPrint(gpa, "{s}.full.ppm", .{base}) catch "";
             const fit_path = std.fmt.allocPrint(gpa, "{s}.ppm", .{base}) catch "";
             const small = if (sq.w > 512) (boxReduce(sq, 512) orelse {
-                why.* = Failure.make(fit_messages.memory, .{});
+                why.* = Sentence.make(fit_messages.memory, .{});
                 return null;
             }) else sq;
             if (!writePpm(full_path, sq.w, sq.h, sq.px) or !writePpm(fit_path, small.w, small.h, small.px)) {
-                why.* = Failure.make(fit_messages.tile_write, .{su.dir});
+                why.* = Sentence.make(fit_messages.tile_write, .{su.dir});
                 return null;
             }
             var j: Job = .{};
@@ -652,7 +691,7 @@ fn fitTiles(su: *const Setup, c: Count, why: *Failure) ?[]const u8 {
             if (!quad) ok = ok and j.add("struct=none");
             for (su.options) |o| ok = ok and j.add(o);
             if (!ok) {
-                why.* = Failure.make(fit_messages.child_options, .{});
+                why.* = Sentence.make(fit_messages.child_options, .{});
                 return null;
             }
             jobs[q] = j;
@@ -668,7 +707,7 @@ fn fitTiles(su: *const Setup, c: Count, why: *Failure) ?[]const u8 {
                 if (!quad) gok = gok and gj.add("struct=none");
                 for (su.options) |o| gok = gok and gj.add(o);
                 if (!gok) {
-                    why.* = Failure.make(fit_messages.child_options, .{});
+                    why.* = Sentence.make(fit_messages.child_options, .{});
                     return null;
                 }
                 jobs[nt + q] = gj;
@@ -691,13 +730,13 @@ fn fitTiles(su: *const Setup, c: Count, why: *Failure) ?[]const u8 {
         for (0..cols) |col| {
             var part: []const u8 = std.fmt.allocPrint(gpa, "{s}/{s}{d}-{d}.{s}script", .{ su.dir, tag, r, col, if (quad) "whole." else "" }) catch "";
             if (!exists(part)) {
-                why.* = Failure.make(fit_messages.tile_missing, .{ r * cols + col + 1, nt });
+                why.* = Sentence.make(fit_messages.tile_missing, .{ r * cols + col + 1, nt });
                 return null;
             }
             if (su.glyphs) {
                 const with = std.fmt.allocPrint(gpa, "{s}/{s}{d}-{d}g.{s}script", .{ su.dir, tag, r, col, if (quad) "whole." else "" }) catch "";
                 const pic = std.fmt.allocPrint(gpa, "{s}/{s}{d}-{d}.ppm", .{ su.dir, tag, r, col }) catch "";
-                const what = std.fmt.allocPrint(gpa, "tile {d} of {d}", .{ r * cols + col + 1, nt }) catch "tile";
+                const what = Sentence.make(fit_messages.short_tile_tag, .{ r * cols + col + 1, nt });
                 part = closerOf(su, what, part, with, pic, rx, ry);
             }
             ok = ok and jj.add(part);
@@ -705,7 +744,7 @@ fn fitTiles(su: *const Setup, c: Count, why: *Failure) ?[]const u8 {
     }
     ok = ok and jj.add(std.fmt.allocPrint(gpa, "seam={s}", .{su.seam}) catch "") and jj.add(std.fmt.allocPrint(gpa, "band={s}", .{su.band}) catch "");
     if (!ok) {
-        why.* = Failure.make(fit_messages.tile_options, .{});
+        why.* = Sentence.make(fit_messages.tile_options, .{});
         return null;
     }
     var one = [1]Job{jj};
@@ -714,7 +753,7 @@ fn fitTiles(su: *const Setup, c: Count, why: *Failure) ?[]const u8 {
         return null;
     }
     if (!exists(joined)) {
-        why.* = Failure.make(fit_messages.tile_join_missing, .{});
+        why.* = Sentence.make(fit_messages.tile_join_missing, .{});
         return null;
     }
     const t = tally(&one[0]);
@@ -972,7 +1011,7 @@ pub fn main(init: std.process.Init.Minimal) u8 {
             var one = [1]Job{mj};
             if (runAll(&one, 1, program)) |bad| {
                 _ = unlink(tmp);
-                return Failure.make(fit_messages.glyph_make_failed, .{ fi, bad.english }).withDetail(bad.record).emit();
+                return Sentence.make(fit_messages.glyph_make_failed, .{ fi, bad.english }).withDetail(bad.record).emitRefusal();
             }
             if (rename(tmp, glyph_index_z) != 0 or !writeText(stamp, want)) return refusedWithRecord(fit_messages.unwritable_glyph_index, .{gi});
         }
@@ -982,14 +1021,16 @@ pub fn main(init: std.process.Init.Minimal) u8 {
     // one procedure for the whole picture: every kept step is said, the last one is the procedure
     if (nlayers == 0 and count.one()) {
         var job: Job = .{};
-        if (fitWhole(&su, &job)) |bad| return bad.emit();
+        if (fitWhole(&su, &job)) |bad| return bad.emitRefusal();
         prefix = whole_prefix;
         var last: ?usize = null;
         for (job.rungs, 0..) |r, k| {
             const rung = r orelse break;
             const file = std.fmt.allocPrintSentinel(gpa, "{s}.r{d:0>2}.script", .{ prefix, k }, 0) catch return refusedWithRecord(fit_messages.memory, .{});
             if (access(file, 4) != 0) return refusedWithRecord(fit_messages.no_step_file, .{ k, file });
-            out("step 0 {d} {d} {d} {s} {s}", .{ k, rung.ops, rung.bytes, file, rung.label });
+            var record: [10]u8 = undefined;
+            const label = if (labelNumber(rung.label)) |number| std.fmt.bufPrint(&record, "{d}", .{number}) catch unreachable else "";
+            emitStep(k, rung.ops, rung.bytes, file, .{ .english = rung.label, .record = label });
             last = k;
         }
         const k = last orelse return refusedWithRecord(fit_messages.no_procedure, .{});
@@ -1021,7 +1062,7 @@ pub fn main(init: std.process.Init.Minimal) u8 {
         if (c.one()) {
             if (whole_job == null) {
                 var job: Job = .{};
-                if (fitWhole(&su, &job)) |bad| return bad.emit();
+                if (fitWhole(&su, &job)) |bad| return bad.emitRefusal();
                 whole_job = job;
                 prefix = whole_prefix;
             }
@@ -1036,12 +1077,11 @@ pub fn main(init: std.process.Init.Minimal) u8 {
             scripts[l] = std.fmt.allocPrint(gpa, "{s}.r{d:0>2}.script", .{ prefix, k }) catch return refusedWithRecord(fit_messages.memory, .{});
             if (!exists(scripts[l])) return refusedWithRecord(fit_messages.no_step_file, .{ k, scripts[l] });
         } else {
-            var why: Failure = undefined;
-            scripts[l] = fitTiles(&su, c, &why) orelse return why.emit();
+            var why: Sentence = undefined;
+            scripts[l] = fitTiles(&su, c, &why) orelse return why.emitRefusal();
         }
     }
     var result = scripts[0];
-    const names = [_][]const u8{ "the bottom result", "the second result", "the third result", "the fourth result" };
     if (nlayers > 1) {
         result = std.fmt.allocPrint(gpa, "{s}/laid.script", .{rest[1]}) catch return refusedWithRecord(fit_messages.memory, .{});
         var sj: Job = .{};
@@ -1054,15 +1094,20 @@ pub fn main(init: std.process.Init.Minimal) u8 {
         }
         if (!ok) return refusedWithRecord(fit_messages.too_many_layers, .{});
         var one = [1]Job{sj};
-        if (runAll(&one, 1, program)) |bad| return bad.emit();
+        if (runAll(&one, 1, program)) |bad| return bad.emitRefusal();
         if (!exists(result)) return refusedWithRecord(fit_messages.no_stack_procedure, .{});
         // each layer alone is a kept step, then the whole
-        for (scripts[0..nlayers], 0..) |sc, l| out("step 0 {d} {d} 0 {s} {s} alone", .{ l, scriptOps(sc), sc, names[l] });
+        const labels = [_][]const u8{ fit_messages.step_bottom_alone, fit_messages.step_second_alone, fit_messages.step_third_alone, fit_messages.step_fourth_alone };
+        inline for (labels, 0..) |label, l| {
+            if (l < nlayers) emitStep(l, scriptOps(scripts[l]), 0, scripts[l], Sentence.make(label, .{}));
+        }
         const t = tally(&one[0]);
-        out("step 0 {d} {d} {d} {s} {d} results laid over each other by {s}", .{ nlayers, if (t.ops != 0) t.ops else scriptOps(result), t.bytes, result, nlayers, mask });
+        const label = Sentence.make(fit_messages.step_stack_results, .{ nlayers, msg.Word{ .english = mask } });
+        emitStep(nlayers, if (t.ops != 0) t.ops else scriptOps(result), t.bytes, result, label);
     } else {
         const c = layers[0];
-        out("step 0 0 {d} {d} {s} {d} procedures, {d} across and {d} down", .{ if (last_join.ops != 0) last_join.ops else scriptOps(result), last_join.bytes, result, @as(u32, c.cols) * c.rows, c.cols, c.rows });
+        const label = Sentence.make(fit_messages.step_tile_results, .{ @as(u32, c.cols) * c.rows, c.cols, c.rows });
+        emitStep(0, if (last_join.ops != 0) last_join.ops else scriptOps(result), last_join.bytes, result, label);
     }
     if (glyphs) {
         noteWithRecord(fit_messages.glyph_result, .{ seeded_tiles, fitted_tiles });
