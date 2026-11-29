@@ -109,6 +109,25 @@ pub fn set(comptime fmt: []const u8, args: anytype) void {
 
 threadlocal var note_template: [*:0]const u8 = "";
 
+/// Serialize a sentence as the catalogue number followed by tab-delimited values.
+pub fn recordText(a: std.mem.Allocator, comptime fmt: []const u8, args: anytype) error{OutOfMemory}![]u8 {
+    var out: std.ArrayList(u8) = .empty;
+    errdefer out.deinit(a);
+    try out.print(a, "{d}", .{number(fmt)});
+    const sp = comptime specs(fmt);
+    const fields = @typeInfo(@TypeOf(args)).@"struct".fields;
+    if (sp.len != fields.len) @compileError("a template whose places and values differ in number: " ++ fmt);
+    inline for (fields, 0..) |field, i| {
+        try out.append(a, '\t');
+        const start = out.items.len;
+        try out.print(a, "{" ++ sp[i] ++ "}", .{@field(args, field.name)});
+        for (out.items[start..]) |*byte| {
+            if (byte.* == '\t' or byte.* == '\r' or byte.* == '\n') byte.* = ' ';
+        }
+    }
+    return out.toOwnedSlice(a);
+}
+
 /// A note: a sentence said beside a result, not a refusal. Its English text is written into `out`, its number
 /// and values into `r`; the template joins the catalogue like every other. The last refusal is left as it is.
 pub fn note(comptime fmt: []const u8, args: anytype, out: []u8, r: *Rec) []const u8 {

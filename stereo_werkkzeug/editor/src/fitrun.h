@@ -66,14 +66,14 @@ Q_SIGNALS:
     void glyphIndexBeingMade(int fonts);
     /// A fit with glyph seeds ended: `placed` of the picture's `procedures` procedures carry seeds the fitter placed.
     void glyphSeedsPlaced(int placed, int procedures);
-    /// The fit ended: with procedures, or with the reason (in the person's language, and in English for a partner).
-    void finished(bool ok, const QString &refusal, const QString &refusalEnglish);
+    /// The fit ended: with procedures, or with the reason for the window and for a partner.
+    void finished(bool ok, const QString &refusal, const QString &partnerRefusal);
 
 private:
     void read();
     void line(const QByteArray &line);
     void ended(int exitCode, bool crashed);
-    void fail(const QString &refusal, const QString &english);
+    void fail(const QString &refusal, const QString &partnerRefusal);
 
     QProcess *m_process = nullptr;
     std::unique_ptr<QTemporaryDir> m_dir;
@@ -82,5 +82,7 @@ private:
     QList<FitProcedure> m_procedures;
     double m_seconds = 0;
     bool m_done = false;
+    bool m_receivedRefusalRecord = false;
     QString m_refusedEnglish;
+    QString m_refusedLocalized;
 };

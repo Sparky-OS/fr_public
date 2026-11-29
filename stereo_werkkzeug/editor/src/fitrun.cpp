@@ -1,5 +1,6 @@
 // Licence: BSD 2-clause, see ../../LICENSE.txt.
 #include "fitrun.h"
+#include "core.h"
 #include "fonts.h"
 
 #include <KLocalizedString>
@@ -8,6 +9,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QProcess>
+#include <QProcessEnvironment>
 #include <QTemporaryDir>
 
 #include "config-stereowerkkzeug.h"
@@ -73,6 +75,21 @@ QImage FitRun::readable(const QImage &picture, QString *said)
 
 namespace
 {
+QString recordText(const QByteArray &record)
+{
+    const QList<QByteArray> parts = record.split('\t');
+    bool valid = false;
+    const quint32 number = parts.first().toUInt(&valid);
+    if (!valid) {
+        return {};
+    }
+    QStringList values;
+    for (qsizetype i = 1; i < parts.size(); ++i) {
+        values << QString::fromUtf8(parts[i]);
+    }
+    return Core::sentence(number, values, QString());
+}
+
 bool writePpm(const QString &path, const QImage &rgb888)
 {
     QFile f(path);
@@ -102,10 +119,10 @@ void FitRun::stop()
     m_dir.reset();
 }
 
-void FitRun::fail(const QString &refusal, const QString &english)
+void FitRun::fail(const QString &refusal, const QString &partnerRefusal)
 {
     m_dir.reset();
-    Q_EMIT finished(false, refusal, english);
+    Q_EMIT finished(false, refusal, partnerRefusal);
 }
 
 void FitRun::start(const QImage &square, const QStringList &ask)
@@ -116,6 +133,8 @@ void FitRun::start(const QImage &square, const QStringList &ask)
     m_pending.clear();
     m_done = false;
     m_refusedEnglish.clear();
+    m_refusedLocalized.clear();
+    m_receivedRefusalRecord = false;
     m_seconds = 0;
     const QString path = program();
     if (path.isEmpty()) {
@@ -153,6 +172,9 @@ void FitRun::start(const QImage &square, const QStringList &ask)
     }
     args << wholePath << m_dir->path();
     m_process = new QProcess(this);
+    QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
+    environment.insert(QStringLiteral("SWZ_FIT_RECORDS"), QStringLiteral("1"));
+    m_process->setProcessEnvironment(environment);
     m_process->setProcessChannelMode(QProcess::ForwardedErrorChannel);
     connect(m_process, &QProcess::readyReadStandardOutput, this, &FitRun::read);
     connect(m_process, &QProcess::finished, this, [this](int code, QProcess::ExitStatus status) {
@@ -184,7 +206,12 @@ void FitRun::line(const QByteArray &l)
         QFile f(QString::fromLocal8Bit(path));
         return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
     };
-    if (l.startsWith("note ")) {
+    if (l.startsWith("note-record ")) {
+        const QString said = recordText(l.mid(12));
+        if (!said.isEmpty()) {
+            Q_EMIT note(said);
+        }
+    } else if (l.startsWith("note ")) {
         Q_EMIT note(QString::fromUtf8(l.mid(5)));
     } else if (l.startsWith("step ")) {
         // step P K OPERATORS BYTES FILE LABEL
@@ -226,6 +253,9 @@ void FitRun::line(const QByteArray &l)
     } else if (l.startsWith("done ")) {
         m_seconds = l.mid(5).toDouble();
         m_done = true;
+    } else if (l.startsWith("refused-record ")) {
+        m_receivedRefusalRecord = true;
+        m_refusedLocalized = recordText(l.mid(15));
     } else if (l.startsWith("refused ")) {
         m_refusedEnglish = QString::fromUtf8(l.mid(8));
     }
@@ -240,9 +270,11 @@ void FitRun::ended(int exitCode, bool crashed)
     if (crashed) {
         fail(i18nc("@info", "The fit program ended on a fault of its own. It ran in a process of its own, so the project and the window are unharmed; nothing was placed."),
              QStringLiteral("The fit program ended on a fault of its own; nothing was placed."));
-    } else if (!m_refusedEnglish.isEmpty()) {
+    } else if (!m_refusedLocalized.isEmpty()) {
+        fail(i18nc("@info %1 is the fitter's own sentence", "The fit was not made. The fitter says: %1", m_refusedLocalized), m_refusedLocalized);
+    } else if (!m_receivedRefusalRecord && !m_refusedEnglish.isEmpty()) {
         // the fitter's reason is its own sentence, in the words it was written in
-        fail(i18nc("@info %1 is the fitter's own sentence, in English", "The fit was not made. The fitter says: %1", m_refusedEnglish), m_refusedEnglish);
+        fail(i18nc("@info %1 is the fitter's own sentence", "The fit was not made. The fitter says: %1", m_refusedEnglish), m_refusedEnglish);
     } else if (exitCode != 0 || !m_done || m_procedures.isEmpty()) {
         fail(i18nc("@info %1 is a number", "The fit program ended without a procedure (exit status %1); nothing was placed.", exitCode), QStringLiteral("The fit program ended without a procedure (exit status %1).").arg(exitCode));
     } else {

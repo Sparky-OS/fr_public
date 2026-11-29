@@ -2629,7 +2629,7 @@ msgstr ""
 "nichts wurde abgelegt."
 
 #, kde-format
-msgctxt "@info %1 is the fitter's own sentence, in English"
+msgctxt "@info %1 is the fitter's own sentence"
 msgid "The fit was not made. The fitter says: %1"
 msgstr "Die Anpassung wurde nicht gemacht. Der Anpasser sagt: %1"
 
@@ -5843,3 +5843,93 @@ msgstr ""
 #~ msgstr ""
 #~ "„%1“ braucht nichts Geschriebenes: Eine MPO-Datei sagt selbst, welches "
 #~ "Bild zu welchem Auge gehört, und Sie haben keinen Tausch für sie gewählt."
+
+msgid "--band %1: a part of the picture, 0 to 0.25"
+msgstr "--band %1: Anteil des Bildes zwischen 0 und 0,25"
+
+msgid "--glyphs %1: glyph seeds are placed by none (no glyph is looked for) or by fitter (the fitter places them by itself)"
+msgstr "--glyphs %1: Wählen Sie none (keine Glyphensuche) oder fitter (automatische Platzierung der Glyphen)"
+
+msgid "--jobs %1: 1 to %2 tiles are fitted at a time"
+msgstr "--jobs %1: Es werden 1 bis %2 Kacheln gleichzeitig angepasst"
+
+msgid "--layers names kept step %1 of the one-procedure fit, which kept steps 0 to %2"
+msgstr "--layers nennt Schritt %1 der Anpassung mit einer Prozedur. Gespeichert sind die Schritte 0 bis %2"
+
+msgid "--layers %1: a Stack lays two to four results"
+msgstr "--layers %1: Der Operator Stack legt zwei bis vier Ergebnisse übereinander"
+
+msgid "--layers %1: each layer is 1, 1@STEP, 4, 4x2, 2x4 or 16"
+msgstr "--layers %1: Geben Sie für jede Ebene 1, 1@STEP, 4, 4x2, 2x4 oder 16 an"
+
+msgid "--mask %1: a layer is laid by alpha, height, dark or light"
+msgstr "--mask %1: Legen Sie die Ebene mit alpha, height, dark oder light auf"
+
+msgid "--procedures and --layers are two ways to say the same thing; name the counts in --layers"
+msgstr "--procedures und --layers legen dasselbe fest. Geben Sie die Anzahlen der Prozeduren in --layers an"
+
+msgid "--procedures %1: a picture gets 1, 4, 4x2, 2x4 or 16 procedures"
+msgstr "--procedures %1: Wählen Sie 1, 4, 4x2, 2x4 oder 16 Prozeduren für das Bild"
+
+msgid "--seam %1: the tiles meet by cut, mix, keep or smooth"
+msgstr "--seam %1: Verbinden Sie die Kacheln mit cut, mix, keep oder smooth"
+
+msgid "more than %1 options"
+msgstr "Es wurden mehr als %1 Optionen angegeben"
+
+msgid "out of memory"
+msgstr "Der Arbeitsspeicher reicht nicht aus"
+
+msgid "the fitter ended without a procedure"
+msgstr "Die Anpassung endete ohne Prozedur"
+
+msgid "the fitter laid the results over each other and wrote no procedure"
+msgstr "Das Werkzeug hat die Ergebnisse übereinandergelegt und keine Prozedur geschrieben"
+
+msgid "the fitter named its step %1 and did not write %2"
+msgstr "Das Werkzeug hat Schritt %1 gemeldet und die Datei %2 nicht geschrieben"
+
+msgid "the path to the fitter is too long"
+msgstr "Der Pfad zum Anpassungswerkzeug ist zu lang"
+
+msgid "too many layers for the fitter's command"
+msgstr "Zu viele Ebenen für den Anpassungsbefehl"
+
+msgid "%1 %2: a number"
+msgstr "%1 %2: Geben Sie eine Zahl an"
+
+msgid "%1 procedures for this picture (%2 across, %3 down), each fitted to its own tile, %4 at a time"
+msgstr "Das Bild erhält %1 Prozeduren (%2 nebeneinander, %3 untereinander). Jede wird an ihre Kachel angepasst, jeweils %4 gleichzeitig"
+
+msgid "glyph seeds: the glyphs' shapes of %1 fonts are read once and kept in %2; this takes a few minutes the first time"
+msgstr "Glyphensamen: Die Glyphenformen aus %1 Schriften werden einmal eingelesen und in %2 gespeichert. Das dauert beim ersten Mal einige Minuten"
+
+msgid "glyph seeds: the fitter may place glyphs of the %1 fonts of %2 by itself, where one lies over the picture's ink"
+msgstr "Glyphensamen: Das Werkzeug kann Glyphen aus den %1 Schriften in %2 automatisch dort platzieren, wo ihre Form zu einer Kontur im Bild passt"
+
+msgid "glyph seeds: %1 of the picture's %2 procedures carry glyph seeds the fitter placed"
+msgstr "Glyphensamen: Das Werkzeug hat in %1 der %2 Prozeduren des Bildes Glyphensamen platziert"
+
+msgid "swz-fit is started as: %1"
+msgstr "Starten Sie swz-fit mit: %1"
+
+msgid "the fitter was not named (--fitter, or SWZ_FITTER), and this program cannot find its own place to look beside it"
+msgstr "Es wurde kein Anpassungswerkzeug angegeben und swz-fit findet sein eigenes Verzeichnis nicht. Geben Sie --fitter oder SWZ_FITTER an"
+
+msgid "the fitter program %1 is not there or cannot be run. It is built by fitter/pixels/build.sh and installed as swz-p2p beside swz-fit; SWZ_FITTER names another place."
+msgstr "Das Anpassungswerkzeug %1 fehlt oder lässt sich nicht ausführen. Bauen Sie es mit fitter/pixels/build.sh und installieren Sie es als swz-p2p neben swz-fit. Einen anderen Pfad geben Sie über SWZ_FITTER an"
+
+msgid "glyph seeds were asked for (--glyphs fitter) and no font index was named: --font-index names the file `wz fontindex` writes. Nothing was fitted."
+msgstr "Glyphensamen wurden angefordert (--glyphs fitter), aber kein Schriftindex wurde angegeben. Geben Sie die von wz fontindex erzeugte Datei mit --font-index an. Die Anpassung wurde nicht ausgeführt"
+
+msgid "glyph seeds were asked for (--glyphs fitter) and no place for the glyph index was named: --glyph-index names the file the glyphs' shapes are kept in (it is made when it is not there). Nothing was fitted."
+msgstr "Glyphensamen wurden angefordert (--glyphs fitter), aber der Pfad zum Glyphenindex fehlt. Geben Sie mit --glyph-index die Datei für die Glyphenformen an. Sie wird bei Bedarf angelegt. Die Anpassung wurde nicht ausgeführt"
+
+msgid "glyph seeds were asked for, and the font index %1 cannot be read. Nothing was fitted; fit without glyph seeds, or make the index again (wz fontindex)."
+msgstr "Glyphensamen wurden angefordert, aber der Schriftindex %1 ist nicht lesbar. Die Anpassung wurde nicht ausgeführt. Passen Sie ohne Glyphensamen an oder erstellen Sie den Index mit wz fontindex neu"
+
+msgid "glyph seeds were asked for, and the font index %1 names no font, so the fitter has no glyph to lay over the picture. Nothing was fitted; fit without glyph seeds, or make the index again where fonts are installed (wz fontindex)."
+msgstr "Glyphensamen wurden angefordert, aber der Index %1 enthält keine Schriften und bietet keine Glyphen zum Anpassen. Die Anpassung wurde nicht ausgeführt. Passen Sie ohne Glyphensamen an oder installieren Sie Schriften und erstellen Sie den Index mit wz fontindex neu"
+
+msgid "glyph seeds were asked for, and the glyph index could not be written as %1. Nothing was fitted."
+msgstr "Glyphensamen wurden angefordert, aber der Glyphenindex konnte nicht in %1 geschrieben werden. Die Anpassung wurde nicht ausgeführt"

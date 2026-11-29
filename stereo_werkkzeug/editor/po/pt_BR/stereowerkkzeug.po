@@ -2604,7 +2604,7 @@ msgstr ""
 "foi colocado."
 
 #, kde-format
-msgctxt "@info %1 is the fitter's own sentence, in English"
+msgctxt "@info %1 is the fitter's own sentence"
 msgid "The fit was not made. The fitter says: %1"
 msgstr "O ajuste não foi feito. O ajustador diz: %1"
 
@@ -5772,3 +5772,93 @@ msgstr ""
 #~ msgstr ""
 #~ "“%1” não precisa de nada gravado: um arquivo MPO diz ele mesmo qual "
 #~ "imagem é de qual olho, e você não escolheu troca para ele."
+
+msgid "--band %1: a part of the picture, 0 to 0.25"
+msgstr "--band %1: fração da imagem, de 0 a 0,25"
+
+msgid "--glyphs %1: glyph seeds are placed by none (no glyph is looked for) or by fitter (the fitter places them by itself)"
+msgstr "--glyphs %1: escolha none (sem procurar glifos) ou fitter (o ajuste posiciona os glifos automaticamente)"
+
+msgid "--jobs %1: 1 to %2 tiles are fitted at a time"
+msgstr "--jobs %1: ajuste de 1 a %2 ladrilhos por vez"
+
+msgid "--layers names kept step %1 of the one-procedure fit, which kept steps 0 to %2"
+msgstr "--layers indica a etapa %1 do ajuste de uma única procedimento, que guardou as etapas de 0 a %2"
+
+msgid "--layers %1: a Stack lays two to four results"
+msgstr "--layers %1: o operador Stack sobrepõe de dois a quatro resultados"
+
+msgid "--layers %1: each layer is 1, 1@STEP, 4, 4x2, 2x4 or 16"
+msgstr "--layers %1: use 1, 1@STEP, 4, 4x2, 2x4 ou 16 para cada camada"
+
+msgid "--mask %1: a layer is laid by alpha, height, dark or light"
+msgstr "--mask %1: aplique a camada com alpha, height, dark ou light"
+
+msgid "--procedures and --layers are two ways to say the same thing; name the counts in --layers"
+msgstr "--procedures e --layers definem a mesma coisa. Indique as contagens em --layers"
+
+msgid "--procedures %1: a picture gets 1, 4, 4x2, 2x4 or 16 procedures"
+msgstr "--procedures %1: a imagem recebe 1, 4, 4x2, 2x4 ou 16 procedimentos"
+
+msgid "--seam %1: the tiles meet by cut, mix, keep or smooth"
+msgstr "--seam %1: una os ladrilhos com cut, mix, keep ou smooth"
+
+msgid "more than %1 options"
+msgstr "Foram informadas mais de %1 opções"
+
+msgid "out of memory"
+msgstr "Memória insuficiente"
+
+msgid "the fitter ended without a procedure"
+msgstr "O ajuste terminou sem produzir uma procedimento"
+
+msgid "the fitter laid the results over each other and wrote no procedure"
+msgstr "A ferramenta sobrepôs os resultados, mas não gravou uma procedimento"
+
+msgid "the fitter named its step %1 and did not write %2"
+msgstr "A ferramenta anunciou a etapa %1, mas não gravou %2"
+
+msgid "the path to the fitter is too long"
+msgstr "O caminho da ferramenta de ajuste é longo demais"
+
+msgid "too many layers for the fitter's command"
+msgstr "Camadas demais para o comando de ajuste"
+
+msgid "%1 %2: a number"
+msgstr "%1 %2: informe um número"
+
+msgid "%1 procedures for this picture (%2 across, %3 down), each fitted to its own tile, %4 at a time"
+msgstr "A imagem terá %1 procedimentos (%2 na horizontal e %3 na vertical). Cada procedimento é ajustado ao seu ladrilho, %4 por vez"
+
+msgid "glyph seeds: the glyphs' shapes of %1 fonts are read once and kept in %2; this takes a few minutes the first time"
+msgstr "Sementes de glifos: as formas dos glifos de %1 fontes são lidas uma vez e guardadas em %2. A primeira leitura leva alguns minutos"
+
+msgid "glyph seeds: the fitter may place glyphs of the %1 fonts of %2 by itself, where one lies over the picture's ink"
+msgstr "Sementes de glifos: a ferramenta pode posicionar automaticamente glifos das %1 fontes de %2 onde um glifo coincidir com um traço da imagem"
+
+msgid "glyph seeds: %1 of the picture's %2 procedures carry glyph seeds the fitter placed"
+msgstr "Sementes de glifos: a ferramenta colocou sementes em %1 dos %2 procedimentos da imagem"
+
+msgid "swz-fit is started as: %1"
+msgstr "Execute swz-fit com: %1"
+
+msgid "the fitter was not named (--fitter, or SWZ_FITTER), and this program cannot find its own place to look beside it"
+msgstr "A ferramenta de ajuste não foi indicada e o swz-fit não consegue localizar a própria pasta. Indique --fitter ou SWZ_FITTER"
+
+msgid "the fitter program %1 is not there or cannot be run. It is built by fitter/pixels/build.sh and installed as swz-p2p beside swz-fit; SWZ_FITTER names another place."
+msgstr "A ferramenta de ajuste %1 não foi encontrada ou não pode ser executada. Compile-a com fitter/pixels/build.sh e instale-a como swz-p2p ao lado de swz-fit ou indique outro caminho em SWZ_FITTER"
+
+msgid "glyph seeds were asked for (--glyphs fitter) and no font index was named: --font-index names the file `wz fontindex` writes. Nothing was fitted."
+msgstr "Foram pedidas sementes de glifos (--glyphs fitter), mas o índice de fontes não foi informado. Indique com --font-index o arquivo criado por wz fontindex. O ajuste não foi executado"
+
+msgid "glyph seeds were asked for (--glyphs fitter) and no place for the glyph index was named: --glyph-index names the file the glyphs' shapes are kept in (it is made when it is not there). Nothing was fitted."
+msgstr "Foram pedidas sementes de glifos (--glyphs fitter), mas não foi indicado onde guardar o índice de glifos. Use --glyph-index para indicar o arquivo das formas dos glifos. Ele será criado se não existir. O ajuste não foi executado"
+
+msgid "glyph seeds were asked for, and the font index %1 cannot be read. Nothing was fitted; fit without glyph seeds, or make the index again (wz fontindex)."
+msgstr "Foram pedidas sementes de glifos, mas não foi possível ler o índice de fontes %1. O ajuste não foi executado. Ajuste sem sementes ou recrie o índice com wz fontindex"
+
+msgid "glyph seeds were asked for, and the font index %1 names no font, so the fitter has no glyph to lay over the picture. Nothing was fitted; fit without glyph seeds, or make the index again where fonts are installed (wz fontindex)."
+msgstr "Foram pedidas sementes de glifos, mas o índice %1 não contém fontes, então não há glifos para ajustar. O ajuste não foi executado. Ajuste sem sementes ou instale fontes e recrie o índice com wz fontindex"
+
+msgid "glyph seeds were asked for, and the glyph index could not be written as %1. Nothing was fitted."
+msgstr "Foram pedidas sementes de glifos, mas não foi possível gravar o índice de glifos em %1. O ajuste não foi executado"

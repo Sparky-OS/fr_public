@@ -2582,7 +2582,7 @@ msgstr ""
 "配置されていません。"
 
 #, kde-format
-msgctxt "@info %1 is the fitter's own sentence, in English"
+msgctxt "@info %1 is the fitter's own sentence"
 msgid "The fit was not made. The fitter says: %1"
 msgstr "フィットは行われませんでした。フィッターの説明: %1"
 
@@ -5751,3 +5751,93 @@ msgstr ""
 #~ msgstr ""
 #~ "「%1」には何も書き込む必要がありません。MPO ファイルは、どの画像がどちらの"
 #~ "目のものかを自分で示しており、あなたは入れ替えを選んでいません。"
+
+msgid "--band %1: a part of the picture, 0 to 0.25"
+msgstr "--band %1: 画像に対する割合を 0〜0.25 で指定してください"
+
+msgid "--glyphs %1: glyph seeds are placed by none (no glyph is looked for) or by fitter (the fitter places them by itself)"
+msgstr "--glyphs %1: none（グリフを探さない）または fitter（グリフを自動配置）を指定してください"
+
+msgid "--jobs %1: 1 to %2 tiles are fitted at a time"
+msgstr "--jobs %1: 同時に調整するタイル数を 1〜%2 で指定してください"
+
+msgid "--layers names kept step %1 of the one-procedure fit, which kept steps 0 to %2"
+msgstr "--layers で単一プロシージャの調整の手順 %1 が指定されました。保存された手順は 0〜%2 です"
+
+msgid "--layers %1: a Stack lays two to four results"
+msgstr "--layers %1: Stack は 2〜4 個の結果を重ねます"
+
+msgid "--layers %1: each layer is 1, 1@STEP, 4, 4x2, 2x4 or 16"
+msgstr "--layers %1: 各レイヤーに 1、1@STEP、4、4x2、2x4、16 のいずれかを指定してください"
+
+msgid "--mask %1: a layer is laid by alpha, height, dark or light"
+msgstr "--mask %1: レイヤーの合成には alpha、height、dark、light のいずれかを指定してください"
+
+msgid "--procedures and --layers are two ways to say the same thing; name the counts in --layers"
+msgstr "--procedures と --layers は同じ設定を指定します。数は --layers で指定してください"
+
+msgid "--procedures %1: a picture gets 1, 4, 4x2, 2x4 or 16 procedures"
+msgstr "--procedures %1: 画像のプロシージャ数に 1、4、4x2、2x4、16 のいずれかを指定してください"
+
+msgid "--seam %1: the tiles meet by cut, mix, keep or smooth"
+msgstr "--seam %1: タイルの接合方法に cut、mix、keep、smooth のいずれかを指定してください"
+
+msgid "more than %1 options"
+msgstr "オプションが %1 個を超えています"
+
+msgid "out of memory"
+msgstr "メモリが不足しています"
+
+msgid "the fitter ended without a procedure"
+msgstr "調整は終了しましたが、プロシージャは作成されませんでした"
+
+msgid "the fitter laid the results over each other and wrote no procedure"
+msgstr "結果は重ね合わせられましたが、プロシージャは書き込まれませんでした"
+
+msgid "the fitter named its step %1 and did not write %2"
+msgstr "手順 %1 が報告されましたが、%2 は書き込まれませんでした"
+
+msgid "the path to the fitter is too long"
+msgstr "調整プログラムへのパスが長すぎます"
+
+msgid "too many layers for the fitter's command"
+msgstr "調整コマンドに指定したレイヤーが多すぎます"
+
+msgid "%1 %2: a number"
+msgstr "%1 %2: 数値を指定してください"
+
+msgid "%1 procedures for this picture (%2 across, %3 down), each fitted to its own tile, %4 at a time"
+msgstr "画像に %1 個のプロシージャ（横 %2、縦 %3）を作成します。各タイルを個別に、一度に %4 個ずつ調整します"
+
+msgid "glyph seeds: the glyphs' shapes of %1 fonts are read once and kept in %2; this takes a few minutes the first time"
+msgstr "グリフのシード: %1 個のフォントからグリフ形状を一度読み取り、%2 に保存します。初回は数分かかります"
+
+msgid "glyph seeds: the fitter may place glyphs of the %1 fonts of %2 by itself, where one lies over the picture's ink"
+msgstr "グリフのシード: 画像の描線と形が合う箇所に、%2 の %1 個のフォントからグリフを自動で配置できます"
+
+msgid "glyph seeds: %1 of the picture's %2 procedures carry glyph seeds the fitter placed"
+msgstr "グリフのシード: 画像の %2 個のプロシージャのうち %1 個にシードを配置しました"
+
+msgid "swz-fit is started as: %1"
+msgstr "swz-fit は次のように起動します: %1"
+
+msgid "the fitter was not named (--fitter, or SWZ_FITTER), and this program cannot find its own place to look beside it"
+msgstr "調整プログラムが指定されておらず、swz-fit は自分の格納先を見つけられません。--fitter または SWZ_FITTER で指定してください"
+
+msgid "the fitter program %1 is not there or cannot be run. It is built by fitter/pixels/build.sh and installed as swz-p2p beside swz-fit; SWZ_FITTER names another place."
+msgstr "調整プログラム %1 が見つからないか実行できません。fitter/pixels/build.sh でビルドし、swz-p2p として swz-fit の隣に置くか、SWZ_FITTER で別の場所を指定してください"
+
+msgid "glyph seeds were asked for (--glyphs fitter) and no font index was named: --font-index names the file `wz fontindex` writes. Nothing was fitted."
+msgstr "グリフシードを要求しましたが（--glyphs fitter）、フォント索引が指定されていません。wz fontindex が作成するファイルを --font-index で指定してください。調整は行われませんでした"
+
+msgid "glyph seeds were asked for (--glyphs fitter) and no place for the glyph index was named: --glyph-index names the file the glyphs' shapes are kept in (it is made when it is not there). Nothing was fitted."
+msgstr "グリフシードを要求しましたが（--glyphs fitter）、グリフ索引の保存先が指定されていません。グリフ形状を保存するファイルを --glyph-index で指定してください。ファイルがなければ作成されます。調整は行われませんでした"
+
+msgid "glyph seeds were asked for, and the font index %1 cannot be read. Nothing was fitted; fit without glyph seeds, or make the index again (wz fontindex)."
+msgstr "グリフシードを要求しましたが、フォント索引 %1 を読み取れません。調整は行われませんでした。シードなしで調整するか、wz fontindex で索引を作り直してください"
+
+msgid "glyph seeds were asked for, and the font index %1 names no font, so the fitter has no glyph to lay over the picture. Nothing was fitted; fit without glyph seeds, or make the index again where fonts are installed (wz fontindex)."
+msgstr "グリフシードを要求しましたが、索引 %1 にフォントがなく、調整に使えるグリフがありません。調整は行われませんでした。シードなしで調整するか、フォントを導入して wz fontindex で索引を作り直してください"
+
+msgid "glyph seeds were asked for, and the glyph index could not be written as %1. Nothing was fitted."
+msgstr "グリフシードを要求しましたが、グリフ索引を %1 に書き込めませんでした。調整は行われませんでした"

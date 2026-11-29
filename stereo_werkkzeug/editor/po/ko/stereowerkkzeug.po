@@ -2551,7 +2551,7 @@ msgstr ""
 "않았습니다."
 
 #, kde-format
-msgctxt "@info %1 is the fitter's own sentence, in English"
+msgctxt "@info %1 is the fitter's own sentence"
 msgid "The fit was not made. The fitter says: %1"
 msgstr "맞추기가 이루어지지 않았습니다. 피터의 말: %1"
 
@@ -5606,3 +5606,93 @@ msgstr ""
 #~ msgstr ""
 #~ "“%1”에는 쓸 것이 없습니다. MPO 파일은 어느 그림이 어느 눈의 것인지 스스로 "
 #~ "말하며, 교환을 선택하지 않으셨습니다."
+
+msgid "--band %1: a part of the picture, 0 to 0.25"
+msgstr "--band %1: 그림의 비율을 0에서 0.25 사이로 지정하세요"
+
+msgid "--glyphs %1: glyph seeds are placed by none (no glyph is looked for) or by fitter (the fitter places them by itself)"
+msgstr "--glyphs %1: none(글리프를 찾지 않음) 또는 fitter(글리프 자동 배치)를 지정하세요"
+
+msgid "--jobs %1: 1 to %2 tiles are fitted at a time"
+msgstr "--jobs %1: 한 번에 맞출 타일 수를 1에서 %2 사이로 지정하세요"
+
+msgid "--layers names kept step %1 of the one-procedure fit, which kept steps 0 to %2"
+msgstr "--layers에서 단일 절차 맞춤의 %1단계를 지정했습니다. 저장된 단계는 0에서 %2까지입니다"
+
+msgid "--layers %1: a Stack lays two to four results"
+msgstr "--layers %1: Stack 연산자는 결과를 2개에서 4개까지 겹칩니다"
+
+msgid "--layers %1: each layer is 1, 1@STEP, 4, 4x2, 2x4 or 16"
+msgstr "--layers %1: 각 레이어에 1, 1@STEP, 4, 4x2, 2x4 또는 16을 지정하세요"
+
+msgid "--mask %1: a layer is laid by alpha, height, dark or light"
+msgstr "--mask %1: 레이어 합성 방식으로 alpha, height, dark 또는 light를 지정하세요"
+
+msgid "--procedures and --layers are two ways to say the same thing; name the counts in --layers"
+msgstr "--procedures와 --layers는 같은 설정을 지정합니다. 절차 수는 --layers에 입력하세요"
+
+msgid "--procedures %1: a picture gets 1, 4, 4x2, 2x4 or 16 procedures"
+msgstr "--procedures %1: 그림의 절차 수로 1, 4, 4x2, 2x4 또는 16을 지정하세요"
+
+msgid "--seam %1: the tiles meet by cut, mix, keep or smooth"
+msgstr "--seam %1: 타일 연결 방식으로 cut, mix, keep 또는 smooth를 지정하세요"
+
+msgid "more than %1 options"
+msgstr "옵션이 %1개를 초과했습니다"
+
+msgid "out of memory"
+msgstr "메모리가 부족합니다"
+
+msgid "the fitter ended without a procedure"
+msgstr "맞춤이 끝났지만 절차를 만들지 못했습니다"
+
+msgid "the fitter laid the results over each other and wrote no procedure"
+msgstr "결과를 겹쳤지만 절차를 기록하지 못했습니다"
+
+msgid "the fitter named its step %1 and did not write %2"
+msgstr "%1단계를 알렸지만 %2 파일을 기록하지 못했습니다"
+
+msgid "the path to the fitter is too long"
+msgstr "맞춤 프로그램의 경로가 너무 깁니다"
+
+msgid "too many layers for the fitter's command"
+msgstr "맞춤 명령에 지정한 레이어가 너무 많습니다"
+
+msgid "%1 %2: a number"
+msgstr "%1 %2: 숫자를 지정하세요"
+
+msgid "%1 procedures for this picture (%2 across, %3 down), each fitted to its own tile, %4 at a time"
+msgstr "그림에 절차 %1개(가로 %2, 세로 %3)를 만듭니다. 각 타일을 개별적으로 한 번에 %4개씩 맞춥니다"
+
+msgid "glyph seeds: the glyphs' shapes of %1 fonts are read once and kept in %2; this takes a few minutes the first time"
+msgstr "글리프 시드: 글꼴 %1개의 글리프 모양을 한 번 읽어 %2에 저장합니다. 처음에는 몇 분 정도 걸립니다"
+
+msgid "glyph seeds: the fitter may place glyphs of the %1 fonts of %2 by itself, where one lies over the picture's ink"
+msgstr "글리프 시드: 그림의 획과 모양이 맞는 곳에 %2의 글꼴 %1개에서 글리프를 자동으로 배치할 수 있습니다"
+
+msgid "glyph seeds: %1 of the picture's %2 procedures carry glyph seeds the fitter placed"
+msgstr "글리프 시드: 맞춤 도구가 그림의 절차 %2개 중 %1개에 시드를 배치했습니다"
+
+msgid "swz-fit is started as: %1"
+msgstr "swz-fit을 다음과 같이 실행하세요: %1"
+
+msgid "the fitter was not named (--fitter, or SWZ_FITTER), and this program cannot find its own place to look beside it"
+msgstr "맞춤 프로그램이 지정되지 않았으며 swz-fit이 자체 폴더를 찾을 수 없습니다. --fitter 또는 SWZ_FITTER로 지정하세요"
+
+msgid "the fitter program %1 is not there or cannot be run. It is built by fitter/pixels/build.sh and installed as swz-p2p beside swz-fit; SWZ_FITTER names another place."
+msgstr "맞춤 프로그램 %1이 없거나 실행할 수 없습니다. fitter/pixels/build.sh로 빌드해 swz-fit 옆에 swz-p2p로 설치하거나 SWZ_FITTER에 다른 경로를 지정하세요"
+
+msgid "glyph seeds were asked for (--glyphs fitter) and no font index was named: --font-index names the file `wz fontindex` writes. Nothing was fitted."
+msgstr "글리프 시드를 요청했지만(--glyphs fitter) 글꼴 색인을 지정하지 않았습니다. wz fontindex가 만드는 파일을 --font-index로 지정하세요. 맞춤은 실행되지 않았습니다"
+
+msgid "glyph seeds were asked for (--glyphs fitter) and no place for the glyph index was named: --glyph-index names the file the glyphs' shapes are kept in (it is made when it is not there). Nothing was fitted."
+msgstr "글리프 시드를 요청했지만(--glyphs fitter) 글리프 색인의 저장 위치를 지정하지 않았습니다. 모양을 저장할 파일을 --glyph-index로 지정하세요. 파일이 없으면 만들어집니다. 맞춤은 실행되지 않았습니다"
+
+msgid "glyph seeds were asked for, and the font index %1 cannot be read. Nothing was fitted; fit without glyph seeds, or make the index again (wz fontindex)."
+msgstr "글리프 시드를 요청했지만 글꼴 색인 %1을 읽을 수 없습니다. 맞춤은 실행되지 않았습니다. 시드 없이 맞추거나 wz fontindex로 색인을 다시 만드세요"
+
+msgid "glyph seeds were asked for, and the font index %1 names no font, so the fitter has no glyph to lay over the picture. Nothing was fitted; fit without glyph seeds, or make the index again where fonts are installed (wz fontindex)."
+msgstr "글리프 시드를 요청했지만 색인 %1에 글꼴이 없어 맞춤에 쓸 글리프가 없습니다. 맞춤은 실행되지 않았습니다. 시드 없이 맞추거나 글꼴을 설치한 후 wz fontindex로 색인을 다시 만드세요"
+
+msgid "glyph seeds were asked for, and the glyph index could not be written as %1. Nothing was fitted."
+msgstr "글리프 시드를 요청했지만 글리프 색인을 %1에 기록할 수 없었습니다. 맞춤은 실행되지 않았습니다"

@@ -43,11 +43,14 @@
 //!   glyphs placed N OF                      at the end of a fit with glyph seeds: N of the picture's OF procedures
 //!                                           carry glyph seeds the fitter placed
 //!   done SECONDS                            the fit ended; exit status 0
+//!   refused-record NUMBER[\tVALUE...]       the catalogue number and values of a refusal
 //!   refused SENTENCE                        the fit could not be made; exit status 1
 //!
 //! The fitter runs as a child; ending this program (SIGTERM, SIGINT) ends the fitter with it.
 //! Licence: BSD 2-clause, see LICENSE.txt.
 const std = @import("std");
+const msg = @import("msg.zig");
+const fit_messages = @import("fit_messages.zig");
 
 extern "c" fn fork() c_int;
 extern "c" fn pipe(fds: *[2]c_int) c_int;
@@ -92,6 +95,10 @@ fn now() f64 {
 fn out(comptime fmt: []const u8, args: anytype) void {
     var buf: [2400]u8 = undefined;
     const s = std.fmt.bufPrint(&buf, fmt ++ "\n", args) catch return;
+    outBytes(s);
+}
+
+fn outBytes(s: []const u8) void {
     var done: usize = 0;
     while (done < s.len) {
         const r = write(1, s.ptr + done, s.len - done);
@@ -103,6 +110,30 @@ fn out(comptime fmt: []const u8, args: anytype) void {
 fn refused(comptime fmt: []const u8, args: anytype) u8 {
     out("refused " ++ fmt, args);
     return 1;
+}
+
+fn sendRecord(comptime kind: []const u8, comptime fmt: []const u8, args: anytype) void {
+    const record = msg.recordText(gpa, fmt, args) catch {
+        out(kind ++ " {d}", .{msg.number(fit_messages.memory)});
+        return;
+    };
+    defer gpa.free(record);
+    outBytes(kind ++ " ");
+    outBytes(record);
+    outBytes("\n");
+}
+
+fn refusedWithRecord(comptime fmt: []const u8, args: anytype) u8 {
+    sendRecord("refused-record", fmt, args);
+    return refused(fmt, args);
+}
+
+fn noteWithRecord(comptime fmt: []const u8, args: anytype) void {
+    if (getenv("SWZ_FIT_RECORDS") != null) {
+        sendRecord("note-record", fmt, args);
+    } else {
+        out("note " ++ fmt, args);
+    }
 }
 
 fn onSignal(_: c_int) callconv(.c) void {
@@ -128,7 +159,7 @@ fn rungOf(line: []const u8) ?struct { k: u32, r: Rung } {
     return .{ .k = k, .r = .{ .ops = n, .bytes = b, .label = std.mem.trim(u8, line[colon + 1 .. last], " ") } };
 }
 
-const usage = "swz-fit is started as: swz-fit [--fitter PROGRAM] [--full FULL.ppm] [--procedures 1|4|4x2|2x4|16] [--layers COUNT,COUNT...] [--seam cut|mix|keep|smooth] [--band PARTS] [--mask alpha|height|dark|light] [--amount A] [--lo L] [--hi H] [--jobs N] [--glyphs none|fitter] [--font-index FILE] [--glyph-index FILE] [--option NAME=VALUE]... PICTURE.ppm OUTDIR";
+const usage = "swz-fit [--fitter PROGRAM] [--full FULL.ppm] [--procedures 1|4|4x2|2x4|16] [--layers COUNT,COUNT...] [--seam cut|mix|keep|smooth] [--band PARTS] [--mask alpha|height|dark|light] [--amount A] [--lo L] [--hi H] [--jobs N] [--glyphs none|fitter] [--font-index FILE] [--glyph-index FILE] [--option NAME=VALUE]... PICTURE.ppm OUTDIR";
 
 /// How many procedures a result holds: cols by rows tiles, and for one procedure the kept step taken (null: the last).
 const Count = struct {
@@ -580,7 +611,7 @@ fn fitTiles(su: *const Setup, c: Count, err: []u8, why: *[]const u8) ?[]const u8
             }
         }
     }
-    out("note {d} procedures for this picture ({d} across, {d} down), each fitted to its own tile, {d} at a time", .{ nt, cols, rows, @min(su.par, nt) });
+    noteWithRecord(fit_messages.tile_progress, .{ nt, cols, rows, @min(su.par, nt) });
     if (runAll(jobs, su.par, su.program, err)) |bad| {
         why.* = bad;
         return null;
@@ -773,55 +804,55 @@ pub fn main(init: std.process.Init.Minimal) u8 {
                 2 => if (nopt < options.len) {
                     options[nopt] = v;
                     nopt += 1;
-                } else return refused("more than {d} options", .{options.len}),
-                3 => count = Count.parse(v) orelse return refused("--procedures {s}: a picture gets 1, 4, 4x2, 2x4 or 16 procedures", .{v}),
+                } else return refusedWithRecord(fit_messages.option_count, .{options.len}),
+                3 => count = Count.parse(v) orelse return refusedWithRecord(fit_messages.procedures, .{v}),
                 4 => {
                     var it = std.mem.splitScalar(u8, v, ',');
                     while (it.next()) |t| {
-                        if (nlayers == layers.len) return refused("--layers {s}: a Stack lays two to four results", .{v});
-                        layers[nlayers] = Count.parse(t) orelse return refused("--layers {s}: each layer is 1, 1@STEP, 4, 4x2, 2x4 or 16", .{v});
+                        if (nlayers == layers.len) return refusedWithRecord(fit_messages.layer_count, .{v});
+                        layers[nlayers] = Count.parse(t) orelse return refusedWithRecord(fit_messages.layer_kind, .{v});
                         nlayers += 1;
                     }
-                    if (nlayers < 2) return refused("--layers {s}: a Stack lays two to four results", .{v});
+                    if (nlayers < 2) return refusedWithRecord(fit_messages.layer_count, .{v});
                 },
                 5 => {
                     if (!(std.mem.eql(u8, v, "cut") or std.mem.eql(u8, v, "mix") or std.mem.eql(u8, v, "keep") or std.mem.eql(u8, v, "smooth")))
-                        return refused("--seam {s}: the tiles meet by cut, mix, keep or smooth", .{v});
+                        return refusedWithRecord(fit_messages.seam, .{v});
                     seam = v;
                 },
                 6 => {
-                    const b = std.fmt.parseFloat(f32, v) catch return refused("--band {s}: a part of the picture, 0 to 0.25", .{v});
-                    if (!(b >= 0 and b <= 0.25)) return refused("--band {s}: a part of the picture, 0 to 0.25", .{v});
+                    const b = std.fmt.parseFloat(f32, v) catch return refusedWithRecord(fit_messages.band, .{v});
+                    if (!(b >= 0 and b <= 0.25)) return refusedWithRecord(fit_messages.band, .{v});
                     band = v;
                 },
                 7 => {
                     if (!(std.mem.eql(u8, v, "alpha") or std.mem.eql(u8, v, "height") or std.mem.eql(u8, v, "dark") or std.mem.eql(u8, v, "light")))
-                        return refused("--mask {s}: a layer is laid by alpha, height, dark or light", .{v});
+                        return refusedWithRecord(fit_messages.mask, .{v});
                     mask = v;
                 },
                 8, 9, 10 => {
-                    _ = std.fmt.parseFloat(f32, v) catch return refused("{s} {s}: a number", .{ a, v });
+                    _ = std.fmt.parseFloat(f32, v) catch return refusedWithRecord(fit_messages.number_expected, .{ a, v });
                     if (which.? == 8) amount = v else if (which.? == 9) lo = v else hi = v;
                 },
                 11 => {
                     par = std.fmt.parseInt(usize, v, 10) catch 0;
-                    if (par < 1 or par > max_jobs) return refused("--jobs {s}: 1 to {d} tiles are fitted at a time", .{ v, max_jobs });
+                    if (par < 1 or par > max_jobs) return refusedWithRecord(fit_messages.jobs, .{ v, max_jobs });
                 },
                 12 => {
-                    if (std.mem.eql(u8, v, "fitter")) glyphs = true else if (std.mem.eql(u8, v, "none")) glyphs = false else return refused("--glyphs {s}: glyph seeds are placed by none (no glyph is looked for) or by fitter (the fitter places them by itself)", .{v});
+                    if (std.mem.eql(u8, v, "fitter")) glyphs = true else if (std.mem.eql(u8, v, "none")) glyphs = false else return refusedWithRecord(fit_messages.glyphs, .{v});
                 },
                 13 => font_index = v,
                 else => glyph_index = v,
             }
         } else if (std.mem.startsWith(u8, a, "--") or nrest == 2) {
-            return refused(usage, .{});
+            return refusedWithRecord(fit_messages.usage, .{usage});
         } else {
             rest[nrest] = a;
             nrest += 1;
         }
     }
-    if (nrest != 2) return refused(usage, .{});
-    if (nlayers != 0 and !count.one()) return refused("--procedures and --layers are two ways to say the same thing; name the counts in --layers", .{});
+    if (nrest != 2) return refusedWithRecord(fit_messages.usage, .{usage});
+    if (nlayers != 0 and !count.one()) return refusedWithRecord(fit_messages.two_counts, .{});
 
     // the fitter: named, or beside this program
     var self_buf: [4096]u8 = undefined;
@@ -833,14 +864,14 @@ pub fn main(init: std.process.Init.Minimal) u8 {
         program = std.mem.sliceTo(e, 0);
     } else {
         const n = readlink("/proc/self/exe", &self_buf, self_buf.len);
-        if (n <= 0) return refused("the fitter was not named (--fitter, or SWZ_FITTER), and this program cannot find its own place to look beside it", .{});
+        if (n <= 0) return refusedWithRecord(fit_messages.unnamed_fitter, .{});
         const self = self_buf[0..@intCast(n)];
         const dir = self[0 .. std.mem.lastIndexOfScalar(u8, self, '/') orelse 0];
-        program = std.fmt.bufPrint(&path_buf, "{s}/swz-p2p", .{dir}) catch return refused("the path to the fitter is too long", .{});
+        program = std.fmt.bufPrint(&path_buf, "{s}/swz-p2p", .{dir}) catch return refusedWithRecord(fit_messages.fitter_path, .{});
     }
-    const program_z = gpa.dupeZ(u8, program) catch return refused("out of memory", .{});
+    const program_z = gpa.dupeZ(u8, program) catch return refusedWithRecord(fit_messages.memory, .{});
     if (access(program_z, 1) != 0)
-        return refused("the fitter program {s} is not there or cannot be run. It is built by fitter/pixels/build.sh and installed as swz-p2p beside swz-fit; SWZ_FITTER names another place.", .{program});
+        return refusedWithRecord(fit_messages.missing_fitter, .{program});
 
     // the fitter's environment is this program's, without a font map or a glyph index (a fit without seeds needs
     // neither, and the fitter looks for them when they are named)
@@ -852,37 +883,37 @@ pub fn main(init: std.process.Init.Minimal) u8 {
     const t0 = now();
     const su: Setup = .{ .program = program, .program_z = program_z, .picture = rest[0], .full = full, .dir = rest[1], .options = options[0..nopt], .seam = seam, .band = band, .par = par, .glyphs = glyphs };
     var err: [600]u8 = undefined;
-    var prefix: []const u8 = std.fmt.allocPrint(gpa, "{s}/fit", .{rest[1]}) catch return refused("out of memory", .{});
+    var prefix: []const u8 = std.fmt.allocPrint(gpa, "{s}/fit", .{rest[1]}) catch return refusedWithRecord(fit_messages.memory, .{});
     whole_prefix = prefix;
     if (glyphs) {
         // the fonts whose glyphs may be placed, and their shapes; without them the fit that was asked for cannot
         // be made, and it is not made without the seeds instead
-        const fi = font_index orelse return refused("glyph seeds were asked for (--glyphs fitter) and no font index was named: --font-index names the file `wz fontindex` writes. Nothing was fitted.", .{});
-        const gi = glyph_index orelse return refused("glyph seeds were asked for (--glyphs fitter) and no place for the glyph index was named: --glyph-index names the file the glyphs' shapes are kept in (it is made when it is not there). Nothing was fitted.", .{});
-        const faces = indexFaces(fi) orelse return refused("glyph seeds were asked for, and the font index {s} cannot be read. Nothing was fitted; fit without glyph seeds, or make the index again (wz fontindex).", .{fi});
-        if (faces == 0) return refused("glyph seeds were asked for, and the font index {s} names no font, so the fitter has no glyph to lay over the picture. Nothing was fitted; fit without glyph seeds, or make the index again where fonts are installed (wz fontindex).", .{fi});
-        font_index_z = gpa.dupeZ(u8, fi) catch return refused("out of memory", .{});
-        glyph_index_z = gpa.dupeZ(u8, gi) catch return refused("out of memory", .{});
+        const fi = font_index orelse return refusedWithRecord(fit_messages.missing_font_index, .{});
+        const gi = glyph_index orelse return refusedWithRecord(fit_messages.missing_glyph_index, .{});
+        const faces = indexFaces(fi) orelse return refusedWithRecord(fit_messages.unreadable_font_index, .{fi});
+        if (faces == 0) return refusedWithRecord(fit_messages.empty_font_index, .{fi});
+        font_index_z = gpa.dupeZ(u8, fi) catch return refusedWithRecord(fit_messages.memory, .{});
+        glyph_index_z = gpa.dupeZ(u8, gi) catch return refusedWithRecord(fit_messages.memory, .{});
         // the glyph index belongs to one font index: beside it lies that index's checksum
-        const stamp = std.fmt.allocPrint(gpa, "{s}.of", .{gi}) catch return refused("out of memory", .{});
-        const want = std.fmt.allocPrint(gpa, "{x:0>16}\n", .{checksumOf(fi) orelse 0}) catch return refused("out of memory", .{});
+        const stamp = std.fmt.allocPrint(gpa, "{s}.of", .{gi}) catch return refusedWithRecord(fit_messages.memory, .{});
+        const want = std.fmt.allocPrint(gpa, "{x:0>16}\n", .{checksumOf(fi) orelse 0}) catch return refusedWithRecord(fit_messages.memory, .{});
         const have = exists(gi) and sameText(stamp, want);
         if (!have) {
             out("glyphs index {d}", .{faces});
-            out("note glyph seeds: the glyphs' shapes of {d} fonts are read once and kept in {s}; this takes a few minutes the first time", .{ faces, gi });
-            const tmp = std.fmt.allocPrintSentinel(gpa, "{s}.making", .{gi}, 0) catch return refused("out of memory", .{});
+            noteWithRecord(fit_messages.glyph_index, .{ faces, gi });
+            const tmp = std.fmt.allocPrintSentinel(gpa, "{s}.making", .{gi}, 0) catch return refusedWithRecord(fit_messages.memory, .{});
             var mj: Job = .{};
             mj.tag = "glyph index";
             mj.glyphs = true;
-            if (!(mj.add(program) and mj.add("glyphindex") and mj.add(tmp))) return refused("out of memory", .{});
+            if (!(mj.add(program) and mj.add("glyphindex") and mj.add(tmp))) return refusedWithRecord(fit_messages.memory, .{});
             var one = [1]Job{mj};
             if (runAll(&one, 1, program, &err)) |bad| {
                 _ = unlink(tmp);
                 return refused("glyph seeds were asked for, and the glyph index could not be made from the font index {s}: {s}. Nothing was fitted.", .{ fi, bad });
             }
-            if (rename(tmp, glyph_index_z) != 0 or !writeText(stamp, want)) return refused("glyph seeds were asked for, and the glyph index could not be written as {s}. Nothing was fitted.", .{gi});
+            if (rename(tmp, glyph_index_z) != 0 or !writeText(stamp, want)) return refusedWithRecord(fit_messages.unwritable_glyph_index, .{gi});
         }
-        out("note glyph seeds: the fitter may place glyphs of the {d} fonts of {s} by itself, where one lies over the picture's ink", .{ faces, fi });
+        noteWithRecord(fit_messages.glyph_search, .{ faces, fi });
     }
 
     // one procedure for the whole picture: every kept step is said, the last one is the procedure
@@ -893,14 +924,14 @@ pub fn main(init: std.process.Init.Minimal) u8 {
         var last: ?usize = null;
         for (job.rungs, 0..) |r, k| {
             const rung = r orelse break;
-            const file = std.fmt.allocPrintSentinel(gpa, "{s}.r{d:0>2}.script", .{ prefix, k }, 0) catch return refused("out of memory", .{});
-            if (access(file, 4) != 0) return refused("the fitter named its step {d} and did not write {s}", .{ k, file });
+            const file = std.fmt.allocPrintSentinel(gpa, "{s}.r{d:0>2}.script", .{ prefix, k }, 0) catch return refusedWithRecord(fit_messages.memory, .{});
+            if (access(file, 4) != 0) return refusedWithRecord(fit_messages.no_step_file, .{ k, file });
             out("step 0 {d} {d} {d} {s} {s}", .{ k, rung.ops, rung.bytes, file, rung.label });
             last = k;
         }
-        const k = last orelse return refused("the fitter ended without a procedure", .{});
+        const k = last orelse return refusedWithRecord(fit_messages.no_procedure, .{});
         if (glyphs) {
-            out("note glyph seeds: {d} of the picture's {d} procedures carry glyph seeds the fitter placed", .{ seeded_tiles, fitted_tiles });
+            noteWithRecord(fit_messages.glyph_result, .{ seeded_tiles, fitted_tiles });
             out("glyphs placed {d} {d}", .{ seeded_tiles, fitted_tiles });
         }
         out("procedure 0 0 0 1 {s}.r{d:0>2}.script", .{ prefix, k });
@@ -936,11 +967,11 @@ pub fn main(init: std.process.Init.Minimal) u8 {
                 if (r == null) break;
                 last = k;
             }
-            const have = last orelse return refused("the fitter ended without a procedure", .{});
+            const have = last orelse return refusedWithRecord(fit_messages.no_procedure, .{});
             const k: usize = c.rung orelse have;
-            if (k > have) return refused("--layers names kept step {d} of the one-procedure fit, which kept steps 0 to {d}", .{ k, have });
-            scripts[l] = std.fmt.allocPrint(gpa, "{s}.r{d:0>2}.script", .{ prefix, k }) catch return refused("out of memory", .{});
-            if (!exists(scripts[l])) return refused("the fitter named its step {d} and did not write {s}", .{ k, scripts[l] });
+            if (k > have) return refusedWithRecord(fit_messages.layer_step, .{ k, have });
+            scripts[l] = std.fmt.allocPrint(gpa, "{s}.r{d:0>2}.script", .{ prefix, k }) catch return refusedWithRecord(fit_messages.memory, .{});
+            if (!exists(scripts[l])) return refusedWithRecord(fit_messages.no_step_file, .{ k, scripts[l] });
         } else {
             var why: []const u8 = "";
             scripts[l] = fitTiles(&su, c, &err, &why) orelse return refused("{s}", .{why});
@@ -949,7 +980,7 @@ pub fn main(init: std.process.Init.Minimal) u8 {
     var result = scripts[0];
     const names = [_][]const u8{ "the bottom result", "the second result", "the third result", "the fourth result" };
     if (nlayers > 1) {
-        result = std.fmt.allocPrint(gpa, "{s}/laid.script", .{rest[1]}) catch return refused("out of memory", .{});
+        result = std.fmt.allocPrint(gpa, "{s}/laid.script", .{rest[1]}) catch return refusedWithRecord(fit_messages.memory, .{});
         var sj: Job = .{};
         sj.tag = "Stack";
         sj.glyphs = glyphs;
@@ -958,10 +989,10 @@ pub fn main(init: std.process.Init.Minimal) u8 {
             ok = ok and sj.add(std.fmt.allocPrint(gpa, "mask={s}", .{mask}) catch "") and sj.add(std.fmt.allocPrint(gpa, "amount={s}", .{amount}) catch "") and
                 sj.add(std.fmt.allocPrint(gpa, "lo={s}", .{lo}) catch "") and sj.add(std.fmt.allocPrint(gpa, "hi={s}", .{hi}) catch "") and sj.add(sc);
         }
-        if (!ok) return refused("too many layers for the fitter's command", .{});
+        if (!ok) return refusedWithRecord(fit_messages.too_many_layers, .{});
         var one = [1]Job{sj};
         if (runAll(&one, 1, program, &err)) |bad| return refused("{s}", .{bad});
-        if (!exists(result)) return refused("the fitter laid the results over each other and wrote no procedure", .{});
+        if (!exists(result)) return refusedWithRecord(fit_messages.no_stack_procedure, .{});
         // each layer alone is a kept step, then the whole
         for (scripts[0..nlayers], 0..) |sc, l| out("step 0 {d} {d} 0 {s} {s} alone", .{ l, scriptOps(sc), sc, names[l] });
         const t = tally(&one[0]);
@@ -971,7 +1002,7 @@ pub fn main(init: std.process.Init.Minimal) u8 {
         out("step 0 0 {d} {d} {s} {d} procedures, {d} across and {d} down", .{ if (last_join.ops != 0) last_join.ops else scriptOps(result), last_join.bytes, result, @as(u32, c.cols) * c.rows, c.cols, c.rows });
     }
     if (glyphs) {
-        out("note glyph seeds: {d} of the picture's {d} procedures carry glyph seeds the fitter placed", .{ seeded_tiles, fitted_tiles });
+        noteWithRecord(fit_messages.glyph_result, .{ seeded_tiles, fitted_tiles });
         out("glyphs placed {d} {d}", .{ seeded_tiles, fitted_tiles });
     }
     out("procedure 0 0 0 1 {s}", .{result});

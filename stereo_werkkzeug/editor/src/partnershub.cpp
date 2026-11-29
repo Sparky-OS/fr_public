@@ -652,12 +652,12 @@ void PartnersHub::handleFit(QLocalSocket *socket, const QString &partner, const 
     const QString name = partner.isEmpty() ? i18nc("a partner that gave no name", "an unnamed partner") : partner;
     m_waiting.insert(socket);
     log(i18nc("@info activity line", "%1 started the fitter on the picture you chose.", name));
-    m_fitTool->startForPartner(name, begun.which == SWZ_FIT_PHOTOGRAPH, QString::fromLatin1(begun.name), FitOptions::fromPartner(begun.args, begun.args_len), [this, socket, partner, args, generation](bool ok, const QString &refusalEnglish, const QString &fitName, const QList<QByteArray> &scripts) {
+    m_fitTool->startForPartner(name, begun.which == SWZ_FIT_PHOTOGRAPH, QString::fromLatin1(begun.name), FitOptions::fromPartner(begun.args, begun.args_len), [this, socket, partner, args, generation](bool ok, const QString &refusal, const QString &fitName, const QList<QByteArray> &scripts) {
         if (!m_waiting.contains(socket)) {
             return; // the partner left meanwhile
         }
         if (!ok) {
-            answer(socket, true, refusalEnglish.toUtf8(), QByteArray());
+            answer(socket, true, refusal.toUtf8(), QByteArray());
         } else if (generation != m_doc->generation() || !m_doc->isOpen()) {
             answer(socket, true, "The person opened another project while the picture was being fitted; nothing was placed.", QByteArray());
         } else {

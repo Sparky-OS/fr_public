@@ -2612,7 +2612,7 @@ msgstr ""
 "zostało umieszczone."
 
 #, kde-format
-msgctxt "@info %1 is the fitter's own sentence, in English"
+msgctxt "@info %1 is the fitter's own sentence"
 msgid "The fit was not made. The fitter says: %1"
 msgstr "Dopasowanie nie zostało wykonane. Program dopasowujący mówi: %1"
 
@@ -5767,3 +5767,93 @@ msgstr ""
 #~ msgstr ""
 #~ "„%1” nie wymaga żadnego zapisu: plik MPO sam mówi, który obraz należy do "
 #~ "którego oka, a nie wybrałeś dla niego zamiany."
+
+msgid "--band %1: a part of the picture, 0 to 0.25"
+msgstr "--band %1: część obrazu, od 0 do 0,25"
+
+msgid "--glyphs %1: glyph seeds are placed by none (no glyph is looked for) or by fitter (the fitter places them by itself)"
+msgstr "--glyphs %1: wybierz none (bez wyszukiwania glifów) albo fitter (automatyczne rozmieszczanie glifów)"
+
+msgid "--jobs %1: 1 to %2 tiles are fitted at a time"
+msgstr "--jobs %1: można dopasować od 1 do %2 kafelków jednocześnie"
+
+msgid "--layers names kept step %1 of the one-procedure fit, which kept steps 0 to %2"
+msgstr "--layers wskazuje zachowany krok %1 dopasowania jednej procedury. Zachowano kroki od 0 do %2"
+
+msgid "--layers %1: a Stack lays two to four results"
+msgstr "--layers %1: operator Stack nakłada od dwóch do czterech wyników"
+
+msgid "--layers %1: each layer is 1, 1@STEP, 4, 4x2, 2x4 or 16"
+msgstr "--layers %1: dla każdej warstwy podaj 1, 1@STEP, 4, 4x2, 2x4 lub 16"
+
+msgid "--mask %1: a layer is laid by alpha, height, dark or light"
+msgstr "--mask %1: warstwę można nałożyć w trybie alpha, height, dark lub light"
+
+msgid "--procedures and --layers are two ways to say the same thing; name the counts in --layers"
+msgstr "--procedures i --layers określają to samo. Podaj liczby procedur w --layers"
+
+msgid "--procedures %1: a picture gets 1, 4, 4x2, 2x4 or 16 procedures"
+msgstr "--procedures %1: obraz otrzymuje 1, 4, 4x2, 2x4 lub 16 procedur"
+
+msgid "--seam %1: the tiles meet by cut, mix, keep or smooth"
+msgstr "--seam %1: do łączenia kafelków wybierz cut, mix, keep lub smooth"
+
+msgid "more than %1 options"
+msgstr "Podano więcej niż %1 opcji"
+
+msgid "out of memory"
+msgstr "Brak pamięci"
+
+msgid "the fitter ended without a procedure"
+msgstr "Dopasowanie zakończyło się bez procedury"
+
+msgid "the fitter laid the results over each other and wrote no procedure"
+msgstr "Narzędzie nałożyło wyniki, ale nie zapisało procedury"
+
+msgid "the fitter named its step %1 and did not write %2"
+msgstr "Narzędzie zgłosiło krok %1, ale nie zapisało pliku %2"
+
+msgid "the path to the fitter is too long"
+msgstr "Ścieżka do programu dopasowującego jest za długa"
+
+msgid "too many layers for the fitter's command"
+msgstr "Za dużo warstw dla polecenia dopasowania"
+
+msgid "%1 %2: a number"
+msgstr "%1 %2: podaj liczbę"
+
+msgid "%1 procedures for this picture (%2 across, %3 down), each fitted to its own tile, %4 at a time"
+msgstr "Obraz otrzyma %1 procedur (%2 w poprzek, %3 w dół). Każda jest dopasowywana do własnego kafelka, po %4 naraz"
+
+msgid "glyph seeds: the glyphs' shapes of %1 fonts are read once and kept in %2; this takes a few minutes the first time"
+msgstr "Nasiona glifów: kształty glifów z %1 czcionek są odczytywane jeden raz i zapisywane w %2. Za pierwszym razem trwa to kilka minut"
+
+msgid "glyph seeds: the fitter may place glyphs of the %1 fonts of %2 by itself, where one lies over the picture's ink"
+msgstr "Nasiona glifów: narzędzie może automatycznie umieszczać glify z %1 czcionek zapisanych w %2, gdy pasują do kształtów na obrazie"
+
+msgid "glyph seeds: %1 of the picture's %2 procedures carry glyph seeds the fitter placed"
+msgstr "Nasiona glifów: %1 z %2 procedur obrazu zawiera nasiona rozmieszczone przez narzędzie dopasowania"
+
+msgid "swz-fit is started as: %1"
+msgstr "Uruchom swz-fit poleceniem: %1"
+
+msgid "the fitter was not named (--fitter, or SWZ_FITTER), and this program cannot find its own place to look beside it"
+msgstr "Nie wskazano programu dopasowującego, a swz-fit nie zna własnego położenia, by szukać obok siebie. Podaj --fitter lub SWZ_FITTER"
+
+msgid "the fitter program %1 is not there or cannot be run. It is built by fitter/pixels/build.sh and installed as swz-p2p beside swz-fit; SWZ_FITTER names another place."
+msgstr "Nie znaleziono programu dopasowującego %1 lub nie można go uruchomić. Zbuduj go przez fitter/pixels/build.sh i zainstaluj jako swz-p2p obok swz-fit albo wskaż inną ścieżkę w SWZ_FITTER"
+
+msgid "glyph seeds were asked for (--glyphs fitter) and no font index was named: --font-index names the file `wz fontindex` writes. Nothing was fitted."
+msgstr "Wybrano nasiona glifów (--glyphs fitter), ale nie wskazano indeksu czcionek. Podaj przez --font-index plik utworzony przez wz fontindex. Nie wykonano dopasowania"
+
+msgid "glyph seeds were asked for (--glyphs fitter) and no place for the glyph index was named: --glyph-index names the file the glyphs' shapes are kept in (it is made when it is not there). Nothing was fitted."
+msgstr "Wybrano nasiona glifów (--glyphs fitter), ale nie wskazano indeksu glifów. Podaj przez --glyph-index plik, w którym mają być zapisane kształty glifów. Plik zostanie utworzony, jeśli go nie ma. Nie wykonano dopasowania"
+
+msgid "glyph seeds were asked for, and the font index %1 cannot be read. Nothing was fitted; fit without glyph seeds, or make the index again (wz fontindex)."
+msgstr "Wybrano nasiona glifów, ale nie można odczytać indeksu czcionek %1. Nie wykonano dopasowania. Spróbuj bez nasion glifów lub odtwórz indeks poleceniem wz fontindex"
+
+msgid "glyph seeds were asked for, and the font index %1 names no font, so the fitter has no glyph to lay over the picture. Nothing was fitted; fit without glyph seeds, or make the index again where fonts are installed (wz fontindex)."
+msgstr "Wybrano nasiona glifów, ale indeks %1 nie zawiera czcionek i nie ma glifów do dopasowania. Nie wykonano dopasowania. Spróbuj bez nasion lub zainstaluj czcionki i odtwórz indeks poleceniem wz fontindex"
+
+msgid "glyph seeds were asked for, and the glyph index could not be written as %1. Nothing was fitted."
+msgstr "Wybrano nasiona glifów, ale nie można zapisać indeksu glifów w %1. Nie wykonano dopasowania"

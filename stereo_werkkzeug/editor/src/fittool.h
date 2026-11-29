@@ -47,8 +47,8 @@ public:
     bool busy() const { return m_run.busy() || m_queue > 0; }
 
     /// What a partner's fit_picture gets back: the name and the fitter's answers (one, or two with the left
-    /// eye's first), or the reason in English.
-    using PartnerDone = std::function<void(bool ok, const QString &refusalEnglish, const QString &name, const QList<QByteArray> &scripts)>;
+    /// eye's first), or the reason the fit process gave.
+    using PartnerDone = std::function<void(bool ok, const QString &refusal, const QString &name, const QList<QByteArray> &scripts)>;
     /// The same fit started by a partner: nothing is placed here, the answers go to `done`.
     /// `ask` is what the partner asked of the fit, as the core checked it (swz-fit's arguments).
     void startForPartner(const QString &partner, bool photograph, const QString &name, const QStringList &ask, const PartnerDone &done);
@@ -98,7 +98,7 @@ Q_SIGNALS:
 private:
     void begin(const QList<QImage> &pictures);
     void next();
-    void runFinished(bool ok, const QString &refusal, const QString &english);
+    void runFinished(bool ok, const QString &refusal, const QString &partnerRefusal);
     void place();
     void refreshButtons();
     void showCompare();

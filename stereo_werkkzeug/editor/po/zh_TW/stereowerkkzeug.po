@@ -2472,7 +2472,7 @@ msgid ""
 msgstr "擬合程式結束時沒有給出程序（退出狀態 %1）；未放置任何內容。"
 
 #, kde-format
-msgctxt "@info %1 is the fitter's own sentence, in English"
+msgctxt "@info %1 is the fitter's own sentence"
 msgid "The fit was not made. The fitter says: %1"
 msgstr "擬合未完成。擬合器說：%1"
 
@@ -5348,3 +5348,93 @@ msgstr ""
 #~ msgstr ""
 #~ "「%1」無需寫入任何內容：MPO 檔案自己說明了哪張影像屬於哪隻眼睛，而您沒有為"
 #~ "它選擇交換。"
+
+msgid "--band %1: a part of the picture, 0 to 0.25"
+msgstr "--band %1：請輸入影像比例，範圍為 0 到 0.25"
+
+msgid "--glyphs %1: glyph seeds are placed by none (no glyph is looked for) or by fitter (the fitter places them by itself)"
+msgstr "--glyphs %1：請選擇 none（不尋找字形）或 fitter（自動放置字形）"
+
+msgid "--jobs %1: 1 to %2 tiles are fitted at a time"
+msgstr "--jobs %1：每次可擬合 1 到 %2 個圖塊"
+
+msgid "--layers names kept step %1 of the one-procedure fit, which kept steps 0 to %2"
+msgstr "--layers 指定了單一程序擬合的第 %1 步。實際保留的是第 0 步到第 %2 步"
+
+msgid "--layers %1: a Stack lays two to four results"
+msgstr "--layers %1：Stack 運算子可疊加 2 到 4 個結果"
+
+msgid "--layers %1: each layer is 1, 1@STEP, 4, 4x2, 2x4 or 16"
+msgstr "--layers %1：請為每層指定 1、1@STEP、4、4x2、2x4 或 16"
+
+msgid "--mask %1: a layer is laid by alpha, height, dark or light"
+msgstr "--mask %1：請使用 alpha、height、dark 或 light 疊加圖層"
+
+msgid "--procedures and --layers are two ways to say the same thing; name the counts in --layers"
+msgstr "--procedures 和 --layers 指定的是同一設定。請在 --layers 中指定程序數量"
+
+msgid "--procedures %1: a picture gets 1, 4, 4x2, 2x4 or 16 procedures"
+msgstr "--procedures %1：請為影像指定 1、4、4x2、2x4 或 16 個程序"
+
+msgid "--seam %1: the tiles meet by cut, mix, keep or smooth"
+msgstr "--seam %1：請使用 cut、mix、keep 或 smooth 拼接圖塊"
+
+msgid "more than %1 options"
+msgstr "指定的選項超過 %1 個"
+
+msgid "out of memory"
+msgstr "記憶體不足"
+
+msgid "the fitter ended without a procedure"
+msgstr "擬合已結束，但未產生程序"
+
+msgid "the fitter laid the results over each other and wrote no procedure"
+msgstr "擬合工具已疊加結果，但未寫入程序"
+
+msgid "the fitter named its step %1 and did not write %2"
+msgstr "擬合工具回報了第 %1 步，但沒有寫入 %2"
+
+msgid "the path to the fitter is too long"
+msgstr "擬合程式的路徑過長"
+
+msgid "too many layers for the fitter's command"
+msgstr "指定的圖層過多，擬合命令無法處理"
+
+msgid "%1 %2: a number"
+msgstr "%1 %2：請輸入數字"
+
+msgid "%1 procedures for this picture (%2 across, %3 down), each fitted to its own tile, %4 at a time"
+msgstr "為影像產生 %1 個程序（橫向 %2 個，縱向 %3 個）。每個程序擬合自己的圖塊，每次處理 %4 個"
+
+msgid "glyph seeds: the glyphs' shapes of %1 fonts are read once and kept in %2; this takes a few minutes the first time"
+msgstr "字形種子：從 %1 種字型中讀取一次字形形狀，並儲存在 %2 中。首次讀取需要幾分鐘"
+
+msgid "glyph seeds: the fitter may place glyphs of the %1 fonts of %2 by itself, where one lies over the picture's ink"
+msgstr "字形種子：如果字形與影像中的圖案吻合，擬合工具可以自動放置 %2 中 %1 種字型的字形"
+
+msgid "glyph seeds: %1 of the picture's %2 procedures carry glyph seeds the fitter placed"
+msgstr "字形種子：擬合工具在影像的 %2 個程序中為 %1 個程序放置了字形種子"
+
+msgid "swz-fit is started as: %1"
+msgstr "請依下列方式啟動 swz-fit：%1"
+
+msgid "the fitter was not named (--fitter, or SWZ_FITTER), and this program cannot find its own place to look beside it"
+msgstr "未指定擬合程式，且 swz-fit 找不到自己的資料夾。請使用 --fitter 或 SWZ_FITTER 指定"
+
+msgid "the fitter program %1 is not there or cannot be run. It is built by fitter/pixels/build.sh and installed as swz-p2p beside swz-fit; SWZ_FITTER names another place."
+msgstr "找不到擬合程式 %1，或無法執行它。請用 fitter/pixels/build.sh 建置，將其作為 swz-p2p 安裝在 swz-fit 同一資料夾，或用 SWZ_FITTER 指定其他路徑"
+
+msgid "glyph seeds were asked for (--glyphs fitter) and no font index was named: --font-index names the file `wz fontindex` writes. Nothing was fitted."
+msgstr "已要求字形種子（--glyphs fitter），但未指定字型索引。請用 --font-index 指定 wz fontindex 產生的檔案。未執行擬合"
+
+msgid "glyph seeds were asked for (--glyphs fitter) and no place for the glyph index was named: --glyph-index names the file the glyphs' shapes are kept in (it is made when it is not there). Nothing was fitted."
+msgstr "已要求字形種子（--glyphs fitter），但未指定字形索引的儲存位置。請用 --glyph-index 指定儲存字形形狀的檔案。檔案不存在時會建立。未執行擬合"
+
+msgid "glyph seeds were asked for, and the font index %1 cannot be read. Nothing was fitted; fit without glyph seeds, or make the index again (wz fontindex)."
+msgstr "已要求字形種子，但無法讀取字型索引 %1。未執行擬合。請關閉字形種子後擬合，或用 wz fontindex 重建索引"
+
+msgid "glyph seeds were asked for, and the font index %1 names no font, so the fitter has no glyph to lay over the picture. Nothing was fitted; fit without glyph seeds, or make the index again where fonts are installed (wz fontindex)."
+msgstr "已要求字形種子，但索引 %1 中沒有字型，無法找到用於擬合的字形。未執行擬合。請關閉種子後擬合，或安裝字型並用 wz fontindex 重建索引"
+
+msgid "glyph seeds were asked for, and the glyph index could not be written as %1. Nothing was fitted."
+msgstr "已要求字形種子，但無法將字形索引寫入 %1。未執行擬合"

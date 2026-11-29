@@ -2627,7 +2627,7 @@ msgstr ""
 "rien n'a été placé."
 
 #, kde-format
-msgctxt "@info %1 is the fitter's own sentence, in English"
+msgctxt "@info %1 is the fitter's own sentence"
 msgid "The fit was not made. The fitter says: %1"
 msgstr "L'ajustement n'a pas été fait. L'ajusteur dit : %1"
 
@@ -5867,3 +5867,93 @@ msgstr ""
 #~ "« %1 » n'a besoin de rien d'écrit : un fichier MPO dit lui-même quelle "
 #~ "image est celle de quel œil, et vous n'avez choisi aucune inversion pour "
 #~ "lui."
+
+msgid "--band %1: a part of the picture, 0 to 0.25"
+msgstr "--band %1 : fraction de l’image, de 0 à 0,25"
+
+msgid "--glyphs %1: glyph seeds are placed by none (no glyph is looked for) or by fitter (the fitter places them by itself)"
+msgstr "--glyphs %1 : choisissez none (aucune recherche de glyphes) ou fitter (placement automatique des glyphes)"
+
+msgid "--jobs %1: 1 to %2 tiles are fitted at a time"
+msgstr "--jobs %1 : de 1 à %2 tuiles sont ajustées en parallèle"
+
+msgid "--layers names kept step %1 of the one-procedure fit, which kept steps 0 to %2"
+msgstr "--layers indique l’étape %1 de l’ajustement à une seule procédure. Les étapes conservées vont de 0 à %2"
+
+msgid "--layers %1: a Stack lays two to four results"
+msgstr "--layers %1 : l’opérateur Stack superpose de deux à quatre résultats"
+
+msgid "--layers %1: each layer is 1, 1@STEP, 4, 4x2, 2x4 or 16"
+msgstr "--layers %1 : indiquez 1, 1@STEP, 4, 4x2, 2x4 ou 16 pour chaque couche"
+
+msgid "--mask %1: a layer is laid by alpha, height, dark or light"
+msgstr "--mask %1 : appliquez la couche avec alpha, height, dark ou light"
+
+msgid "--procedures and --layers are two ways to say the same thing; name the counts in --layers"
+msgstr "--procedures et --layers définissent la même chose. Indiquez les nombres de procédures dans --layers"
+
+msgid "--procedures %1: a picture gets 1, 4, 4x2, 2x4 or 16 procedures"
+msgstr "--procedures %1 : choisissez 1, 4, 4x2, 2x4 ou 16 procédures pour l’image"
+
+msgid "--seam %1: the tiles meet by cut, mix, keep or smooth"
+msgstr "--seam %1 : raccordez les tuiles avec cut, mix, keep ou smooth"
+
+msgid "more than %1 options"
+msgstr "Plus de %1 options ont été fournies"
+
+msgid "out of memory"
+msgstr "Mémoire insuffisante"
+
+msgid "the fitter ended without a procedure"
+msgstr "L’ajustement s’est terminé sans produire de procédure"
+
+msgid "the fitter laid the results over each other and wrote no procedure"
+msgstr "L’outil a superposé les résultats sans écrire de procédure"
+
+msgid "the fitter named its step %1 and did not write %2"
+msgstr "L’outil a annoncé l’étape %1 sans écrire le fichier %2"
+
+msgid "the path to the fitter is too long"
+msgstr "Le chemin de l’outil d’ajustement est trop long"
+
+msgid "too many layers for the fitter's command"
+msgstr "Trop de couches pour la commande d’ajustement"
+
+msgid "%1 %2: a number"
+msgstr "%1 %2 : indiquez un nombre"
+
+msgid "%1 procedures for this picture (%2 across, %3 down), each fitted to its own tile, %4 at a time"
+msgstr "L’image reçoit %1 procédures (%2 en largeur, %3 en hauteur). Chacune est ajustée à sa propre tuile, par groupes de %4"
+
+msgid "glyph seeds: the glyphs' shapes of %1 fonts are read once and kept in %2; this takes a few minutes the first time"
+msgstr "Germes de glyphes : les formes des glyphes de %1 polices sont lues une fois et enregistrées dans %2. La première lecture prend quelques minutes"
+
+msgid "glyph seeds: the fitter may place glyphs of the %1 fonts of %2 by itself, where one lies over the picture's ink"
+msgstr "Germes de glyphes : l’outil peut placer automatiquement des glyphes des %1 polices de %2, aux endroits où un glyphe correspond à un tracé de l’image"
+
+msgid "glyph seeds: %1 of the picture's %2 procedures carry glyph seeds the fitter placed"
+msgstr "Germes de glyphes : l’outil a placé des germes dans %1 des %2 procédures de l’image"
+
+msgid "swz-fit is started as: %1"
+msgstr "Lancez swz-fit avec : %1"
+
+msgid "the fitter was not named (--fitter, or SWZ_FITTER), and this program cannot find its own place to look beside it"
+msgstr "L’outil d’ajustement n’a pas été indiqué et swz-fit ne trouve pas son propre dossier. Indiquez --fitter ou SWZ_FITTER"
+
+msgid "the fitter program %1 is not there or cannot be run. It is built by fitter/pixels/build.sh and installed as swz-p2p beside swz-fit; SWZ_FITTER names another place."
+msgstr "L’outil d’ajustement %1 est introuvable ou ne peut pas être lancé. Compilez-le avec fitter/pixels/build.sh et installez-le sous le nom swz-p2p à côté de swz-fit, ou indiquez un autre chemin dans SWZ_FITTER"
+
+msgid "glyph seeds were asked for (--glyphs fitter) and no font index was named: --font-index names the file `wz fontindex` writes. Nothing was fitted."
+msgstr "Des germes de glyphes ont été demandés (--glyphs fitter), sans préciser d’index de polices. Donnez à --font-index le fichier créé par wz fontindex. L’ajustement n’a pas été exécuté"
+
+msgid "glyph seeds were asked for (--glyphs fitter) and no place for the glyph index was named: --glyph-index names the file the glyphs' shapes are kept in (it is made when it is not there). Nothing was fitted."
+msgstr "Des germes de glyphes ont été demandés (--glyphs fitter), sans indiquer où conserver l’index de glyphes. Utilisez --glyph-index pour nommer le fichier des formes. Il sera créé s’il manque. L’ajustement n’a pas été exécuté"
+
+msgid "glyph seeds were asked for, and the font index %1 cannot be read. Nothing was fitted; fit without glyph seeds, or make the index again (wz fontindex)."
+msgstr "Des germes de glyphes ont été demandés, mais l’index de polices %1 est illisible. L’ajustement n’a pas été exécuté. Essayez sans germes ou recréez l’index avec wz fontindex"
+
+msgid "glyph seeds were asked for, and the font index %1 names no font, so the fitter has no glyph to lay over the picture. Nothing was fitted; fit without glyph seeds, or make the index again where fonts are installed (wz fontindex)."
+msgstr "Des germes de glyphes ont été demandés, mais l’index %1 ne contient aucune police. Il n’y a aucun glyphe à ajuster. Essayez sans germes ou installez des polices et recréez l’index avec wz fontindex"
+
+msgid "glyph seeds were asked for, and the glyph index could not be written as %1. Nothing was fitted."
+msgstr "Des germes de glyphes ont été demandés, mais l’index de glyphes n’a pas pu être écrit dans %1. L’ajustement n’a pas été exécuté"

@@ -2370,7 +2370,7 @@ msgid ""
 msgstr ""
 
 #, kde-format
-msgctxt "@info %1 is the fitter's own sentence, in English"
+msgctxt "@info %1 is the fitter's own sentence"
 msgid "The fit was not made. The fitter says: %1"
 msgstr ""
 
@@ -5020,4 +5020,94 @@ msgctxt "@info %1 is a file"
 msgid ""
 "“%1” was written, and read back it is not the stereo picture that was "
 "exported. Do not rely on that file; export again."
+msgstr ""
+
+msgid "--band %1: a part of the picture, 0 to 0.25"
+msgstr ""
+
+msgid "--glyphs %1: glyph seeds are placed by none (no glyph is looked for) or by fitter (the fitter places them by itself)"
+msgstr ""
+
+msgid "--jobs %1: 1 to %2 tiles are fitted at a time"
+msgstr ""
+
+msgid "--layers names kept step %1 of the one-procedure fit, which kept steps 0 to %2"
+msgstr ""
+
+msgid "--layers %1: a Stack lays two to four results"
+msgstr ""
+
+msgid "--layers %1: each layer is 1, 1@STEP, 4, 4x2, 2x4 or 16"
+msgstr ""
+
+msgid "--mask %1: a layer is laid by alpha, height, dark or light"
+msgstr ""
+
+msgid "--procedures and --layers are two ways to say the same thing; name the counts in --layers"
+msgstr ""
+
+msgid "--procedures %1: a picture gets 1, 4, 4x2, 2x4 or 16 procedures"
+msgstr ""
+
+msgid "--seam %1: the tiles meet by cut, mix, keep or smooth"
+msgstr ""
+
+msgid "more than %1 options"
+msgstr ""
+
+msgid "out of memory"
+msgstr ""
+
+msgid "the fitter ended without a procedure"
+msgstr ""
+
+msgid "the fitter laid the results over each other and wrote no procedure"
+msgstr ""
+
+msgid "the fitter named its step %1 and did not write %2"
+msgstr ""
+
+msgid "the path to the fitter is too long"
+msgstr ""
+
+msgid "too many layers for the fitter's command"
+msgstr ""
+
+msgid "%1 %2: a number"
+msgstr ""
+
+msgid "%1 procedures for this picture (%2 across, %3 down), each fitted to its own tile, %4 at a time"
+msgstr ""
+
+msgid "glyph seeds: the glyphs' shapes of %1 fonts are read once and kept in %2; this takes a few minutes the first time"
+msgstr ""
+
+msgid "glyph seeds: the fitter may place glyphs of the %1 fonts of %2 by itself, where one lies over the picture's ink"
+msgstr ""
+
+msgid "glyph seeds: %1 of the picture's %2 procedures carry glyph seeds the fitter placed"
+msgstr ""
+
+msgid "swz-fit is started as: %1"
+msgstr ""
+
+msgid "the fitter was not named (--fitter, or SWZ_FITTER), and this program cannot find its own place to look beside it"
+msgstr ""
+
+msgid "the fitter program %1 is not there or cannot be run. It is built by fitter/pixels/build.sh and installed as swz-p2p beside swz-fit; SWZ_FITTER names another place."
+msgstr ""
+
+msgid "glyph seeds were asked for (--glyphs fitter) and no font index was named: --font-index names the file `wz fontindex` writes. Nothing was fitted."
+msgstr ""
+
+msgid "glyph seeds were asked for (--glyphs fitter) and no place for the glyph index was named: --glyph-index names the file the glyphs' shapes are kept in (it is made when it is not there). Nothing was fitted."
+msgstr ""
+
+msgid "glyph seeds were asked for, and the font index %1 cannot be read. Nothing was fitted; fit without glyph seeds, or make the index again (wz fontindex)."
+msgstr ""
+
+msgid "glyph seeds were asked for, and the font index %1 names no font, so the fitter has no glyph to lay over the picture. Nothing was fitted; fit without glyph seeds, or make the index again where fonts are installed (wz fontindex)."
+msgstr ""
+
+msgid "glyph seeds were asked for, and the glyph index could not be written as %1. Nothing was fitted."
 msgstr ""

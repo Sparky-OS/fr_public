@@ -126,6 +126,7 @@ pub export fn swz_catalogue(out: *?[*]u8, len: *usize) c_int {
         return 1;
     }
     inline for (@typeInfo(graph.Why).@"enum".fields) |f| cx.each(comptime @as(graph.Why, @enumFromInt(f.value)).text());
+    for (@import("fit_messages.zig").templates) |template| cx.each(template);
     std.mem.sort(Entry, cx.list.items, {}, struct {
         fn less(_: void, x: Entry, y: Entry) bool {
             return x.number < y.number;

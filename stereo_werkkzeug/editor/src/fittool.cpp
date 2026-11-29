@@ -494,7 +494,7 @@ void FitTool::stopFit()
     Q_EMIT settled();
 }
 
-void FitTool::runFinished(bool ok, const QString &refusal, const QString &english)
+void FitTool::runFinished(bool ok, const QString &refusal, const QString &partnerRefusal)
 {
     if (!ok) {
         m_queue = 0;
@@ -504,7 +504,7 @@ void FitTool::runFinished(bool ok, const QString &refusal, const QString &englis
         if (m_forPartner && m_partnerDone) {
             const PartnerDone done = m_partnerDone;
             m_partnerDone = nullptr;
-            done(false, english, QString(), {});
+            done(false, partnerRefusal, QString(), {});
         } else {
             Q_EMIT said(refusal, true);
         }
