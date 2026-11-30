@@ -1100,6 +1100,8 @@ fn toolSetPictureDepth(cx: *Ctx, g: Args) Refusal!void {
 /// A partner names no file and types no procedure: the picture is the person's, the procedure comes from the
 /// picture's pixels. The fit runs in the person's editor (the holder with a window), outside its thread.
 fn toolFitPicture(cx: *Ctx, g: Args) Refusal!void {
+    // what the picture shows (swz-fit --kind) is the person's to say, in How to Fit; a partner never says it (row 1022)
+    if (g.get("kind") != null) return cx.fail("fit_picture cannot say what the picture shows (\"kind\"): only the person says it, in How to Fit", .{});
     try g.only(&.{ "picture", "name", "procedures", "under", "laid_by", "amount", "seam", "bands", "thin_joints", "ask_for", "glyph_seeds", "why" });
     var v: c.swz_stereo_t = undefined;
     c.swz_stereo(st.doc, &v);
