@@ -7276,9 +7276,6 @@ msgstr "Pogrubienie, kursywa i symbole pochodzą z Werkkzeug4. Operator Text w w
 msgid "--kind %1: the picture shows none (the procedure's own relief), bark or brick"
 msgstr "--kind %1: obraz przedstawia none (własny relief procedury), bark (korę) lub brick (cegły)"
 
-msgid "--kind gives the relief of one procedure for the whole picture; over tiles or results laid over each other it is not built yet"
-msgstr "--kind daje relief jednej procedury dla całego obrazu; dla kafli lub wyników nałożonych na siebie jeszcze go nie zbudowano"
-
 msgid "bark: fissures are the parts darker than their neighbourhood (%1 of the picture each way): %2 of the picture by Otsu's threshold on that darkness; the drawing's fissures are cut from darkness %3 (nothing) to %4 (the whole depth)"
 msgstr "Kora: szczeliny to miejsca ciemniejsze od otoczenia (%1 obrazu w każdą stronę): %2 obrazu według progu Otsu dla tej ciemności; szczeliny rysunku są wcinane od ciemności %3 (nic) do %4 (pełna głębia)"
 
@@ -7345,8 +7342,8 @@ msgstr "Mur z cegieł: cegły wysunięte, zaokrąglony stopień do zaprawy"
 
 #, kde-format
 msgctxt "@info:tooltip"
-msgid "Say what the picture shows, and the procedure's relief, the depth of its stereo picture, is that kind's. Bark: its dark fissures sink as deep as they are dark, each wall as its shading shows it, its knots stand out, the rest of the bark stays at the surface. A brick wall: each brick stands out, its edge rounds over into the mortar, and only the bottom of the mortar's hollow sinks. Only you say it; the fitter never guesses it from the pixels. For one procedure for the whole picture."
-msgstr "Powiedz, co przedstawia obraz, a relief procedury, czyli głębia jej obrazu stereo, będzie reliefem tego rodzaju. Kora: ciemne szczeliny zapadają się tak głęboko, jak są ciemne, każda ściana tak, jak pokazuje jej cieniowanie, sęki się wysuwają, reszta kory zostaje na powierzchni. Mur z cegieł: każda cegła się wysuwa, jej krawędź zaokrągla się ku zaprawie, a zapada się tylko dno wgłębienia zaprawy. Mówisz to tylko Ty; dopasowywacz nigdy nie zgaduje tego z pikseli. Dla jednej procedury całego obrazu."
+msgid "Say what the picture shows, and the procedure's relief, the depth of its stereo picture, is that kind's. Bark: its dark fissures sink as deep as they are dark, each wall as its shading shows it, its knots stand out, the rest of the bark stays at the surface. A brick wall: each brick stands out, its edge rounds over into the mortar, and only the bottom of the mortar's hollow sinks. Only you say it; the fitter never guesses it from the pixels. In tiles, every tile draws its relief from its own pixels; a brick wall's tiles keep the whole picture's bricks, which takes 4 or 16 square tiles and no margin."
+msgstr "Powiedz, co przedstawia obraz, a relief procedury, czyli głębia jej obrazu stereo, będzie reliefem tego rodzaju. Kora: ciemne szczeliny zapadają się tak głęboko, jak są ciemne, każda ściana tak, jak pokazuje jej cieniowanie, sęki się wysuwają, reszta kory zostaje na powierzchni. Mur z cegieł: każda cegła się wysuwa, jej krawędź zaokrągla się ku zaprawie, a zapada się tylko dno wgłębienia zaprawy. Mówisz to tylko Ty; dopasowywacz nigdy nie zgaduje tego z pikseli. W kaflach każdy kafel rysuje relief z własnych pikseli; kafle muru z cegieł zachowują cegły całego obrazu, co wymaga 4 lub 16 kwadratowych kafli i braku marginesu."
 
 #, kde-format
 msgctxt "@label:listbox"
@@ -7362,3 +7359,21 @@ msgstr "Obraz przedstawia korę: jej szczeliny się zapadają, a sęki wysuwają
 msgctxt "@info"
 msgid "The picture shows a brick wall: the bricks stand out over the mortar."
 msgstr "Obraz przedstawia mur z cegieł: cegły wysuwają się nad zaprawę."
+
+msgid "--kind brick in tiles keeps the whole picture's bricks in every tile, which takes square tiles: ask 4 or 16 procedures, not %1 by %2"
+msgstr "--kind brick w kaflach zachowuje w każdym kaflu cegły całego obrazu, co wymaga kwadratowych kafli: poproś o 4 lub 16 procedur, nie %1 na %2"
+
+msgid "--kind brick in tiles keeps the whole picture's bricks in every tile, and a margin of the neighbours' pixels cannot hold whole bricks: ask --overlap 0, not %1"
+msgstr "--kind brick w kaflach zachowuje w każdym kaflu cegły całego obrazu, a margines pikseli sąsiadów nie pomieści całych cegieł: poproś o --overlap 0, nie %1"
+
+msgid "brick: every tile keeps the whole picture's layout of bricks and is fitted on its own pixels, without a margin (a margin cannot hold whole bricks)"
+msgstr "brick: każdy kafel zachowuje układ cegieł całego obrazu i jest dopasowywany do własnych pikseli, bez marginesu (margines nie pomieści całych cegieł)"
+
+msgid "brick: the whole picture's fit read no layout of bricks, so its tiles have none to keep"
+msgstr "brick: dopasowanie całego obrazu nie odczytało układu cegieł, więc jego kafle nie mają czego zachować"
+
+msgid "tile %1 of %2 drew no relief of its kind, so the procedure has no relief to give"
+msgstr "kafel %1 z %2 nie narysował reliefu swojego rodzaju, więc procedura nie ma reliefu do podania"
+
+msgid "--kind brick in tiles keeps the whole picture's bricks in every tile, and its %1 by %2 bricks do not divide into %3 by %4 tiles: fit it as one procedure, or in tiles its bricks divide into"
+msgstr "--kind brick w kaflach zachowuje w każdym kaflu cegły całego obrazu, a jego %1 na %2 cegieł nie dzieli się na %3 na %4 kafli: dopasuj go jako jedną procedurę albo w kaflach, na które jego cegły się dzielą"

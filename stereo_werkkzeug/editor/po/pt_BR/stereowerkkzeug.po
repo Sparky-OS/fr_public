@@ -7281,9 +7281,6 @@ msgstr "Negrito, itálico e símbolos são do Werkkzeug4. O operador Text do wer
 msgid "--kind %1: the picture shows none (the procedure's own relief), bark or brick"
 msgstr "--kind %1: a imagem mostra none (o relevo próprio do procedimento), bark (casca) ou brick (tijolos)"
 
-msgid "--kind gives the relief of one procedure for the whole picture; over tiles or results laid over each other it is not built yet"
-msgstr "--kind dá o relevo de um procedimento para a imagem inteira; sobre ladrilhos ou resultados sobrepostos ainda não foi construído"
-
 msgid "bark: fissures are the parts darker than their neighbourhood (%1 of the picture each way): %2 of the picture by Otsu's threshold on that darkness; the drawing's fissures are cut from darkness %3 (nothing) to %4 (the whole depth)"
 msgstr "Casca: fissuras são as partes mais escuras que a vizinhança (%1 da imagem para cada lado): %2 da imagem pelo limiar de Otsu sobre esse escuro; as fissuras do desenho são cortadas da escuridão %3 (nada) até %4 (a profundidade toda)"
 
@@ -7350,8 +7347,8 @@ msgstr "Um muro de tijolos: os tijolos saltados, um degrau arredondado até a ar
 
 #, kde-format
 msgctxt "@info:tooltip"
-msgid "Say what the picture shows, and the procedure's relief, the depth of its stereo picture, is that kind's. Bark: its dark fissures sink as deep as they are dark, each wall as its shading shows it, its knots stand out, the rest of the bark stays at the surface. A brick wall: each brick stands out, its edge rounds over into the mortar, and only the bottom of the mortar's hollow sinks. Only you say it; the fitter never guesses it from the pixels. For one procedure for the whole picture."
-msgstr "Diga o que a imagem mostra, e o relevo do procedimento, a profundidade da sua imagem estéreo, será o daquele tipo. Casca: as fissuras escuras afundam tanto quanto são escuras, cada parede como o sombreado a mostra, os nós saltam, o resto da casca fica na superfície. Muro de tijolos: cada tijolo salta, sua borda se arredonda até a argamassa, e só o fundo do sulco da argamassa afunda. Só você diz isso; o ajustador nunca o adivinha pelos pixels. Para um procedimento da imagem inteira."
+msgid "Say what the picture shows, and the procedure's relief, the depth of its stereo picture, is that kind's. Bark: its dark fissures sink as deep as they are dark, each wall as its shading shows it, its knots stand out, the rest of the bark stays at the surface. A brick wall: each brick stands out, its edge rounds over into the mortar, and only the bottom of the mortar's hollow sinks. Only you say it; the fitter never guesses it from the pixels. In tiles, every tile draws its relief from its own pixels; a brick wall's tiles keep the whole picture's bricks, which takes 4 or 16 square tiles and no margin."
+msgstr "Diga o que a imagem mostra, e o relevo do procedimento, a profundidade da sua imagem estéreo, será o daquele tipo. Casca: as fissuras escuras afundam tanto quanto são escuras, cada parede como o sombreado a mostra, os nós saltam, o resto da casca fica na superfície. Muro de tijolos: cada tijolo salta, sua borda se arredonda até a argamassa, e só o fundo do sulco da argamassa afunda. Só você diz isso; o ajustador nunca o adivinha pelos pixels. Em ladrilhos, cada ladrilho desenha seu relevo a partir dos próprios pixels; os ladrilhos de um muro de tijolos mantêm os tijolos da imagem inteira, o que exige 4 ou 16 ladrilhos quadrados e nenhuma margem."
 
 #, kde-format
 msgctxt "@label:listbox"
@@ -7367,3 +7364,21 @@ msgstr "A imagem mostra casca: suas fissuras afundam e seus nós saltam."
 msgctxt "@info"
 msgid "The picture shows a brick wall: the bricks stand out over the mortar."
 msgstr "A imagem mostra um muro de tijolos: os tijolos saltam sobre a argamassa."
+
+msgid "--kind brick in tiles keeps the whole picture's bricks in every tile, which takes square tiles: ask 4 or 16 procedures, not %1 by %2"
+msgstr "--kind brick em ladrilhos mantém em cada ladrilho os tijolos da imagem inteira, o que exige ladrilhos quadrados: peça 4 ou 16 procedimentos, não %1 por %2"
+
+msgid "--kind brick in tiles keeps the whole picture's bricks in every tile, and a margin of the neighbours' pixels cannot hold whole bricks: ask --overlap 0, not %1"
+msgstr "--kind brick em ladrilhos mantém em cada ladrilho os tijolos da imagem inteira, e uma margem dos pixels vizinhos não comporta tijolos inteiros: peça --overlap 0, não %1"
+
+msgid "brick: every tile keeps the whole picture's layout of bricks and is fitted on its own pixels, without a margin (a margin cannot hold whole bricks)"
+msgstr "brick: cada ladrilho mantém o arranjo de tijolos da imagem inteira e é ajustado aos próprios pixels, sem margem (uma margem não comporta tijolos inteiros)"
+
+msgid "brick: the whole picture's fit read no layout of bricks, so its tiles have none to keep"
+msgstr "brick: o ajuste da imagem inteira não leu nenhum arranjo de tijolos, então seus ladrilhos não têm nenhum a manter"
+
+msgid "tile %1 of %2 drew no relief of its kind, so the procedure has no relief to give"
+msgstr "o ladrilho %1 de %2 não desenhou o relevo do seu tipo, então o procedimento não tem relevo a dar"
+
+msgid "--kind brick in tiles keeps the whole picture's bricks in every tile, and its %1 by %2 bricks do not divide into %3 by %4 tiles: fit it as one procedure, or in tiles its bricks divide into"
+msgstr "--kind brick em ladrilhos mantém em cada ladrilho os tijolos da imagem inteira, e seus %1 por %2 tijolos não se dividem em %3 por %4 ladrilhos: ajuste-a como um procedimento, ou em ladrilhos em que seus tijolos se dividam"

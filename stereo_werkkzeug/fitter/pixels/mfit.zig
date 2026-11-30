@@ -952,7 +952,7 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
     var second_col = [3]f32{ 0, 0, 0 };
     const second_asked = CL.refused(opt.on, "second") and rd.off >= 0.003 and rd.off_coh >= 0.5 and !(rd.off >= 0.01 and rd.off_coh >= 0.8);
     if (second_asked) note(fit_messages.second_threshold ++ "\n", .{ rd.off, rd.off_coh });
-    if ((rd.off >= 0.01 and rd.off_coh >= 0.8) or second_asked) {
+    if ((rd.off >= 0.01 and rd.off_coh >= 0.8) or second_asked) second: {
         second_col = rgbOfWord(rd.off_col);
         const sel = alloc.alloc(bool, n * n) catch unreachable;
         defer alloc.free(sel);
@@ -966,6 +966,10 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
         const cells: i32 = @max(1, @as(i32, @intFromFloat(@as(f32, @floatFromInt(n)) / (2.5 * cl))));
         const epa_pic = R.edgePerArea(mask, n, 0.5);
         note(fit_messages.second_material ++ "\n", .{ rd.off_col & 0xffffff, share, cl, cells, epa_pic });
+        // a second material that covers fewer pixels here than a Ramp reads its colours from (16; a tile of a picture
+        // whose readings found one elsewhere) is not drawn: its note above says its share of the pixels, and no step of
+        // it follows (row 1022: the Ramp refused it in two tiles of sixteen, with 0 and 1 pixels)
+        if (share * @as(f32, @floatFromInt(n * n)) < 16.0) break :second;
         var bw: f32 = 0;
         var bdd: f32 = 1e9;
         var lo: f32 = 0.5;
@@ -1254,6 +1258,8 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
         _ = &ndiff;
     }
     // row 1022: the relief by the kind the person said the picture shows; the colour stays as fitted
+    const before_kind = colour;
+    const before_n = g.n;
     switch (opt.kind) {
         .none => {},
         .bark => colour = KD.bark(&g, colour, if (opt.full) |fp| P.readPpm(fp) else img, prefix, &rungs),
@@ -1281,6 +1287,21 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
     P.writeFile(std.fmt.bufPrint(&name, "{s}.script", .{prefix}) catch unreachable, P.scriptText(&fin, &buf));
     var wg = g;
     wg.root = whole_root;
+    // a Quad joins every tile's whole procedure (before its own Tints): it carries the kind's relief too, the same
+    // operators laid over it, each input that was the coloured procedure now the whole one (row 1022, continuation 2)
+    if (opt.kind != .none and g.root != before_kind and before_kind != whole_root) {
+        var map: [P.MAXN]usize = undefined;
+        var k: usize = before_n;
+        while (k < g.n) : (k += 1) {
+            var nd = g.nodes[k];
+            for (0..nd.nin) |q| {
+                const v: usize = nd.in[q];
+                nd.in[q] = @intCast(if (v == before_kind) whole_root else if (v >= before_n) map[v] else v);
+            }
+            map[k] = add(&wg, nd);
+        }
+        wg.root = map[g.root];
+    } else if (opt.kind != .none and before_kind == whole_root) wg.root = g.root;
     wg.prune();
     P.writeFile(std.fmt.bufPrint(&name, "{s}.whole.script", .{prefix}) catch unreachable, P.scriptText(&wg, &buf));
     note(fit_messages.final_fit ++ "\n", .{ wg.n, wg.bytes(), fin.n, fin.bytes(), P.seconds() - t0 });
@@ -2023,8 +2044,15 @@ fn structFrom(g: *P.Graph, path: [*:0]const u8, opt: MOpt) Struct {
     if (@mod(nx, s) != 0 or @mod(ny, s) != 0) P.die(fit_messages.structure_scale, .{ path, nx, ny, s });
     const fc: f32 = @floatFromInt(opt.struct_cols);
     const fr: f32 = @floatFromInt(opt.struct_rows);
-    const phx = @as(f32, @bitCast(nd.w[15])) - @as(f32, @floatFromInt(opt.struct_col)) * @as(f32, @floatFromInt(nx)) / fc;
-    const phy = @as(f32, @bitCast(nd.w[16])) - @as(f32, @floatFromInt(opt.struct_row)) * @as(f32, @floatFromInt(ny)) / fr;
+    // the tile's canvas repeats every nx/s and ny/s pieces, so its phase is kept within one repeat of them: the same
+    // drawing, and within Tiles' own range of -4..4 however far down the wall the tile lies (row 1022: 24 rows of
+    // bricks put the second row of tiles at -11.8)
+    const tx: f32 = @floatFromInt(@divExact(nx, s));
+    const ty: f32 = @floatFromInt(@divExact(ny, s));
+    const rawx = @as(f32, @bitCast(nd.w[15])) - @as(f32, @floatFromInt(opt.struct_col)) * @as(f32, @floatFromInt(nx)) / fc;
+    const rawy = @as(f32, @bitCast(nd.w[16])) - @as(f32, @floatFromInt(opt.struct_row)) * @as(f32, @floatFromInt(ny)) / fr;
+    const phx = rawx - tx * @round(rawx / tx);
+    const phy = rawy - ty * @round(rawy / ty);
     nd.w[2] = @bitCast(@divExact(nx, s));
     nd.w[3] = @bitCast(@divExact(ny, s));
     nd.w[15] = @bitCast(phx);

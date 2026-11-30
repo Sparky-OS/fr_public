@@ -7332,9 +7332,6 @@ msgstr "La negrita, la cursiva y los símbolos son de Werkkzeug4. El operador Te
 msgid "--kind %1: the picture shows none (the procedure's own relief), bark or brick"
 msgstr "--kind %1: la imagen muestra none (el relieve propio del procedimiento), bark (corteza) o brick (ladrillos)"
 
-msgid "--kind gives the relief of one procedure for the whole picture; over tiles or results laid over each other it is not built yet"
-msgstr "--kind da el relieve de un procedimiento para toda la imagen; sobre baldosas o resultados superpuestos aún no está construido"
-
 msgid "bark: fissures are the parts darker than their neighbourhood (%1 of the picture each way): %2 of the picture by Otsu's threshold on that darkness; the drawing's fissures are cut from darkness %3 (nothing) to %4 (the whole depth)"
 msgstr "Corteza: las fisuras son las partes más oscuras que su entorno (%1 de la imagen a cada lado): %2 de la imagen según el umbral de Otsu sobre esa oscuridad; las fisuras del dibujo se tallan desde la oscuridad %3 (nada) hasta %4 (toda la profundidad)"
 
@@ -7401,8 +7398,8 @@ msgstr "Un muro de ladrillos: los ladrillos salientes, un escalón redondeado ha
 
 #, kde-format
 msgctxt "@info:tooltip"
-msgid "Say what the picture shows, and the procedure's relief, the depth of its stereo picture, is that kind's. Bark: its dark fissures sink as deep as they are dark, each wall as its shading shows it, its knots stand out, the rest of the bark stays at the surface. A brick wall: each brick stands out, its edge rounds over into the mortar, and only the bottom of the mortar's hollow sinks. Only you say it; the fitter never guesses it from the pixels. For one procedure for the whole picture."
-msgstr "Diga lo que muestra la imagen, y el relieve del procedimiento, la profundidad de su imagen estéreo, será el de ese tipo. Corteza: sus fisuras oscuras se hunden tanto como son oscuras, cada pared como la muestra su sombreado, sus nudos sobresalen, el resto de la corteza queda en la superficie. Un muro de ladrillos: cada ladrillo sobresale, su borde se redondea hacia el mortero y solo el fondo del hueco del mortero se hunde. Solo usted lo dice; el ajustador nunca lo adivina a partir de los píxeles. Para un procedimiento de toda la imagen."
+msgid "Say what the picture shows, and the procedure's relief, the depth of its stereo picture, is that kind's. Bark: its dark fissures sink as deep as they are dark, each wall as its shading shows it, its knots stand out, the rest of the bark stays at the surface. A brick wall: each brick stands out, its edge rounds over into the mortar, and only the bottom of the mortar's hollow sinks. Only you say it; the fitter never guesses it from the pixels. In tiles, every tile draws its relief from its own pixels; a brick wall's tiles keep the whole picture's bricks, which takes 4 or 16 square tiles and no margin."
+msgstr "Diga lo que muestra la imagen, y el relieve del procedimiento, la profundidad de su imagen estéreo, será el de ese tipo. Corteza: sus fisuras oscuras se hunden tanto como son oscuras, cada pared como la muestra su sombreado, sus nudos sobresalen, el resto de la corteza queda en la superficie. Un muro de ladrillos: cada ladrillo sobresale, su borde se redondea hacia el mortero y solo el fondo del hueco del mortero se hunde. Solo usted lo dice; el ajustador nunca lo adivina a partir de los píxeles. En baldosas, cada baldosa dibuja su relieve a partir de sus propios píxeles; las baldosas de un muro de ladrillos conservan los ladrillos de toda la imagen, lo que exige 4 o 16 baldosas cuadradas y ningún margen."
 
 #, kde-format
 msgctxt "@label:listbox"
@@ -7418,3 +7415,21 @@ msgstr "La imagen muestra corteza: sus fisuras se hunden y sus nudos sobresalen.
 msgctxt "@info"
 msgid "The picture shows a brick wall: the bricks stand out over the mortar."
 msgstr "La imagen muestra un muro de ladrillos: los ladrillos sobresalen sobre el mortero."
+
+msgid "--kind brick in tiles keeps the whole picture's bricks in every tile, which takes square tiles: ask 4 or 16 procedures, not %1 by %2"
+msgstr "--kind brick en baldosas conserva en cada baldosa los ladrillos de toda la imagen, lo que exige baldosas cuadradas: pida 4 o 16 procedimientos, no %1 por %2"
+
+msgid "--kind brick in tiles keeps the whole picture's bricks in every tile, and a margin of the neighbours' pixels cannot hold whole bricks: ask --overlap 0, not %1"
+msgstr "--kind brick en baldosas conserva en cada baldosa los ladrillos de toda la imagen, y un margen de píxeles vecinos no puede contener ladrillos enteros: pida --overlap 0, no %1"
+
+msgid "brick: every tile keeps the whole picture's layout of bricks and is fitted on its own pixels, without a margin (a margin cannot hold whole bricks)"
+msgstr "brick: cada baldosa conserva la disposición de ladrillos de toda la imagen y se ajusta a sus propios píxeles, sin margen (un margen no puede contener ladrillos enteros)"
+
+msgid "brick: the whole picture's fit read no layout of bricks, so its tiles have none to keep"
+msgstr "brick: el ajuste de toda la imagen no leyó ninguna disposición de ladrillos, así que sus baldosas no tienen ninguna que conservar"
+
+msgid "tile %1 of %2 drew no relief of its kind, so the procedure has no relief to give"
+msgstr "la baldosa %1 de %2 no dibujó el relieve de su tipo, así que el procedimiento no tiene relieve que dar"
+
+msgid "--kind brick in tiles keeps the whole picture's bricks in every tile, and its %1 by %2 bricks do not divide into %3 by %4 tiles: fit it as one procedure, or in tiles its bricks divide into"
+msgstr "--kind brick en baldosas conserva en cada baldosa los ladrillos de toda la imagen, y sus %1 por %2 ladrillos no se dividen en %3 por %4 baldosas: ajústela como un procedimiento, o en baldosas en que sus ladrillos se dividan"

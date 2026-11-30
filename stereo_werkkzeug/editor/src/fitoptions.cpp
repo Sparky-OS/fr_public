@@ -172,7 +172,7 @@ FitOptionsDialog::FitOptionsDialog(const FitOptions &o, QWidget *parent)
     m_kind->addItem(i18nc("@item:inlistbox what the picture shows, said by the person", "Not said: the procedure's own relief"), QStringLiteral("none"));
     m_kind->addItem(i18nc("@item:inlistbox", "Bark: fissures sunk, knots popped"), QStringLiteral("bark"));
     m_kind->addItem(i18nc("@item:inlistbox", "A brick wall: the bricks popped, a rounded step into the mortar"), QStringLiteral("brick"));
-    m_kind->setToolTip(i18nc("@info:tooltip", "Say what the picture shows, and the procedure's relief, the depth of its stereo picture, is that kind's. Bark: its dark fissures sink as deep as they are dark, each wall as its shading shows it, its knots stand out, the rest of the bark stays at the surface. A brick wall: each brick stands out, its edge rounds over into the mortar, and only the bottom of the mortar's hollow sinks. Only you say it; the fitter never guesses it from the pixels. For one procedure for the whole picture."));
+    m_kind->setToolTip(i18nc("@info:tooltip", "Say what the picture shows, and the procedure's relief, the depth of its stereo picture, is that kind's. Bark: its dark fissures sink as deep as they are dark, each wall as its shading shows it, its knots stand out, the rest of the bark stays at the surface. A brick wall: each brick stands out, its edge rounds over into the mortar, and only the bottom of the mortar's hollow sinks. Only you say it; the fitter never guesses it from the pixels. In tiles, every tile draws its relief from its own pixels; a brick wall's tiles keep the whole picture's bricks, which takes 4 or 16 square tiles and no margin."));
     form->addRow(i18nc("@label:listbox", "The picture shows:"), m_kind);
     layout->addLayout(form);
     auto *asks = new QGroupBox(i18nc("@title:group", "Ask the fitter for"), this);
@@ -232,12 +232,9 @@ void FitOptionsDialog::refresh()
     const bool tiled = count != QLatin1String("1") || (layered && m_under->currentData().toString() != QLatin1String("1"));
     m_seam->setEnabled(tiled);
     m_overlap->setEnabled(tiled);
-    // a relief by its kind is drawn for one procedure for the whole picture (swz-fit refuses it otherwise)
-    const bool whole = count == QLatin1String("1") && !layered;
-    if (!whole) {
-        m_kind->setCurrentIndex(0);
-    }
-    m_kind->setEnabled(whole);
+    // a relief by its kind is drawn for every procedure, in tiles and in layers too (row 1022); what swz-fit cannot
+    // draw (a brick wall in tiles that are not square, or with a margin) it refuses with its sentence, and the tool
+    // shows that sentence
 }
 
 FitOptions FitOptionsDialog::options() const

@@ -7115,9 +7115,6 @@ msgstr "굵게, 기울임꼴, 기호는 Werkkzeug4 기능입니다. werkkzeug3�
 msgid "--kind %1: the picture shows none (the procedure's own relief), bark or brick"
 msgstr "--kind %1: 그림이 보여 주는 것은 none(프로시저 자체의 릴리프), bark(나무껍질), brick(벽돌) 중 하나"
 
-msgid "--kind gives the relief of one procedure for the whole picture; over tiles or results laid over each other it is not built yet"
-msgstr "--kind는 그림 전체에 대한 프로시저 하나의 릴리프를 줍니다. 타일이나 겹쳐 놓은 결과에는 아직 만들어지지 않았습니다"
-
 msgid "bark: fissures are the parts darker than their neighbourhood (%1 of the picture each way): %2 of the picture by Otsu's threshold on that darkness; the drawing's fissures are cut from darkness %3 (nothing) to %4 (the whole depth)"
 msgstr "나무껍질: 갈라진 틈은 주변(각 방향으로 그림의 %1)보다 어두운 부분입니다. 그 어두움에 대한 오츠 임계값으로 그림의 %2. 그림의 틈은 어두움 %3(없음)에서 %4(전체 깊이)까지 파입니다"
 
@@ -7184,8 +7181,8 @@ msgstr "벽돌 벽: 벽돌은 튀어나오고 모르타르로 둥근 단"
 
 #, kde-format
 msgctxt "@info:tooltip"
-msgid "Say what the picture shows, and the procedure's relief, the depth of its stereo picture, is that kind's. Bark: its dark fissures sink as deep as they are dark, each wall as its shading shows it, its knots stand out, the rest of the bark stays at the surface. A brick wall: each brick stands out, its edge rounds over into the mortar, and only the bottom of the mortar's hollow sinks. Only you say it; the fitter never guesses it from the pixels. For one procedure for the whole picture."
-msgstr "그림이 무엇을 보여 주는지 말하면, 프로시저의 릴리프(스테레오 그림의 깊이)가 그 종류의 것이 됩니다. 나무껍질: 어두운 틈은 어두운 만큼 깊이 가라앉고, 각 벽은 음영이 보여 주는 대로, 옹이는 튀어나오며, 나머지 껍질은 표면에 머뭅니다. 벽돌 벽: 각 벽돌은 튀어나오고 모서리는 모르타르 쪽으로 둥글게 내려가며, 모르타르 오목부의 바닥만 가라앉습니다. 이것은 사용자만 정하며, 피터가 픽셀에서 추측하지 않습니다. 그림 전체에 프로시저가 하나일 때 쓸 수 있습니다."
+msgid "Say what the picture shows, and the procedure's relief, the depth of its stereo picture, is that kind's. Bark: its dark fissures sink as deep as they are dark, each wall as its shading shows it, its knots stand out, the rest of the bark stays at the surface. A brick wall: each brick stands out, its edge rounds over into the mortar, and only the bottom of the mortar's hollow sinks. Only you say it; the fitter never guesses it from the pixels. In tiles, every tile draws its relief from its own pixels; a brick wall's tiles keep the whole picture's bricks, which takes 4 or 16 square tiles and no margin."
+msgstr "그림이 무엇을 보여 주는지 말하면, 프로시저의 릴리프(스테레오 그림의 깊이)가 그 종류의 것이 됩니다. 나무껍질: 어두운 틈은 어두운 만큼 깊이 가라앉고, 각 벽은 음영이 보여 주는 대로, 옹이는 튀어나오며, 나머지 껍질은 표면에 머뭅니다. 벽돌 벽: 각 벽돌은 튀어나오고 모서리는 모르타르 쪽으로 둥글게 내려가며, 모르타르 오목부의 바닥만 가라앉습니다. 이것은 사용자만 정하며, 피터가 픽셀에서 추측하지 않습니다. 타일에서는 모든 타일이 자신의 픽셀로 릴리프를 그립니다. 벽돌 벽의 타일은 그림 전체의 벽돌을 유지하므로 정사각형 타일 4개나 16개와 여백 없음이 필요합니다."
 
 #, kde-format
 msgctxt "@label:listbox"
@@ -7201,3 +7198,21 @@ msgstr "그림은 나무껍질입니다: 틈은 가라앉고 옹이는 튀어나
 msgctxt "@info"
 msgid "The picture shows a brick wall: the bricks stand out over the mortar."
 msgstr "그림은 벽돌 벽입니다: 벽돌이 모르타르 위로 튀어나옵니다."
+
+msgid "--kind brick in tiles keeps the whole picture's bricks in every tile, which takes square tiles: ask 4 or 16 procedures, not %1 by %2"
+msgstr "--kind brick을 타일에 쓰면 모든 타일이 그림 전체의 벽돌을 유지하므로 정사각형 타일이 필요합니다. %1 × %2가 아니라 4 또는 16개의 프로시저를 요청하세요"
+
+msgid "--kind brick in tiles keeps the whole picture's bricks in every tile, and a margin of the neighbours' pixels cannot hold whole bricks: ask --overlap 0, not %1"
+msgstr "--kind brick을 타일에 쓰면 모든 타일이 그림 전체의 벽돌을 유지하는데, 이웃 픽셀의 여백에는 온전한 벽돌이 들어갈 수 없습니다. %1이 아니라 --overlap 0을 요청하세요"
+
+msgid "brick: every tile keeps the whole picture's layout of bricks and is fitted on its own pixels, without a margin (a margin cannot hold whole bricks)"
+msgstr "brick: 모든 타일이 그림 전체의 벽돌 배치를 유지하며 여백 없이 자신의 픽셀에 맞춥니다(여백에는 온전한 벽돌이 들어갈 수 없습니다)"
+
+msgid "brick: the whole picture's fit read no layout of bricks, so its tiles have none to keep"
+msgstr "brick: 그림 전체의 맞춤에서 벽돌 배치를 읽지 못해 타일이 유지할 배치가 없습니다"
+
+msgid "tile %1 of %2 drew no relief of its kind, so the procedure has no relief to give"
+msgstr "타일 %1/%2가 종류에 맞는 릴리프를 그리지 않아 프로시저가 줄 릴리프가 없습니다"
+
+msgid "--kind brick in tiles keeps the whole picture's bricks in every tile, and its %1 by %2 bricks do not divide into %3 by %4 tiles: fit it as one procedure, or in tiles its bricks divide into"
+msgstr "--kind brick을 타일에 쓰면 모든 타일이 그림 전체의 벽돌을 유지하는데, %1 × %2개의 벽돌은 %3 × %4개의 타일로 나누어떨어지지 않습니다. 프로시저 하나로 맞추거나 벽돌이 나누어떨어지는 타일로 맞추세요"

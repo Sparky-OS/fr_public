@@ -6532,9 +6532,6 @@ msgstr ""
 msgid "--kind %1: the picture shows none (the procedure's own relief), bark or brick"
 msgstr ""
 
-msgid "--kind gives the relief of one procedure for the whole picture; over tiles or results laid over each other it is not built yet"
-msgstr ""
-
 msgid "bark: fissures are the parts darker than their neighbourhood (%1 of the picture each way): %2 of the picture by Otsu's threshold on that darkness; the drawing's fissures are cut from darkness %3 (nothing) to %4 (the whole depth)"
 msgstr ""
 
@@ -6601,7 +6598,7 @@ msgstr ""
 
 #, kde-format
 msgctxt "@info:tooltip"
-msgid "Say what the picture shows, and the procedure's relief, the depth of its stereo picture, is that kind's. Bark: its dark fissures sink as deep as they are dark, each wall as its shading shows it, its knots stand out, the rest of the bark stays at the surface. A brick wall: each brick stands out, its edge rounds over into the mortar, and only the bottom of the mortar's hollow sinks. Only you say it; the fitter never guesses it from the pixels. For one procedure for the whole picture."
+msgid "Say what the picture shows, and the procedure's relief, the depth of its stereo picture, is that kind's. Bark: its dark fissures sink as deep as they are dark, each wall as its shading shows it, its knots stand out, the rest of the bark stays at the surface. A brick wall: each brick stands out, its edge rounds over into the mortar, and only the bottom of the mortar's hollow sinks. Only you say it; the fitter never guesses it from the pixels. In tiles, every tile draws its relief from its own pixels; a brick wall's tiles keep the whole picture's bricks, which takes 4 or 16 square tiles and no margin."
 msgstr ""
 
 #, kde-format
@@ -6617,4 +6614,22 @@ msgstr ""
 #, kde-format
 msgctxt "@info"
 msgid "The picture shows a brick wall: the bricks stand out over the mortar."
+msgstr ""
+
+msgid "--kind brick in tiles keeps the whole picture's bricks in every tile, which takes square tiles: ask 4 or 16 procedures, not %1 by %2"
+msgstr ""
+
+msgid "--kind brick in tiles keeps the whole picture's bricks in every tile, and a margin of the neighbours' pixels cannot hold whole bricks: ask --overlap 0, not %1"
+msgstr ""
+
+msgid "brick: every tile keeps the whole picture's layout of bricks and is fitted on its own pixels, without a margin (a margin cannot hold whole bricks)"
+msgstr ""
+
+msgid "brick: the whole picture's fit read no layout of bricks, so its tiles have none to keep"
+msgstr ""
+
+msgid "tile %1 of %2 drew no relief of its kind, so the procedure has no relief to give"
+msgstr ""
+
+msgid "--kind brick in tiles keeps the whole picture's bricks in every tile, and its %1 by %2 bricks do not divide into %3 by %4 tiles: fit it as one procedure, or in tiles its bricks divide into"
 msgstr ""

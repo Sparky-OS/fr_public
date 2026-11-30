@@ -7376,9 +7376,6 @@ msgstr "Le gras, l’italique et les symboles proviennent de Werkkzeug4. Le modu
 msgid "--kind %1: the picture shows none (the procedure's own relief), bark or brick"
 msgstr "--kind %1 : l’image montre none (le relief propre de la procédure), bark (écorce) ou brick (briques)"
 
-msgid "--kind gives the relief of one procedure for the whole picture; over tiles or results laid over each other it is not built yet"
-msgstr "--kind donne le relief d’une procédure pour toute l’image ; sur des tuiles ou des résultats superposés, il n’est pas encore construit"
-
 msgid "bark: fissures are the parts darker than their neighbourhood (%1 of the picture each way): %2 of the picture by Otsu's threshold on that darkness; the drawing's fissures are cut from darkness %3 (nothing) to %4 (the whole depth)"
 msgstr "Écorce : les fissures sont les parties plus sombres que leur voisinage (%1 de l’image de chaque côté) : %2 de l’image selon le seuil d’Otsu sur cette obscurité ; les fissures du dessin sont creusées de l’obscurité %3 (rien) à %4 (toute la profondeur)"
 
@@ -7445,8 +7442,8 @@ msgstr "Un mur de briques : les briques en saillie, une marche arrondie vers le 
 
 #, kde-format
 msgctxt "@info:tooltip"
-msgid "Say what the picture shows, and the procedure's relief, the depth of its stereo picture, is that kind's. Bark: its dark fissures sink as deep as they are dark, each wall as its shading shows it, its knots stand out, the rest of the bark stays at the surface. A brick wall: each brick stands out, its edge rounds over into the mortar, and only the bottom of the mortar's hollow sinks. Only you say it; the fitter never guesses it from the pixels. For one procedure for the whole picture."
-msgstr "Dites ce que l’image montre, et le relief de la procédure, la profondeur de son image stéréo, sera celui de ce genre. Écorce : ses fissures sombres s’enfoncent autant qu’elles sont sombres, chaque paroi comme son ombrage la montre, ses nœuds ressortent, le reste de l’écorce reste à la surface. Mur de briques : chaque brique ressort, son arête s’arrondit vers le mortier, et seul le fond du creux du mortier s’enfonce. Vous seul le dites ; l’ajusteur ne le devine jamais à partir des pixels. Pour une procédure de toute l’image."
+msgid "Say what the picture shows, and the procedure's relief, the depth of its stereo picture, is that kind's. Bark: its dark fissures sink as deep as they are dark, each wall as its shading shows it, its knots stand out, the rest of the bark stays at the surface. A brick wall: each brick stands out, its edge rounds over into the mortar, and only the bottom of the mortar's hollow sinks. Only you say it; the fitter never guesses it from the pixels. In tiles, every tile draws its relief from its own pixels; a brick wall's tiles keep the whole picture's bricks, which takes 4 or 16 square tiles and no margin."
+msgstr "Dites ce que l’image montre, et le relief de la procédure, la profondeur de son image stéréo, sera celui de ce genre. Écorce : ses fissures sombres s’enfoncent autant qu’elles sont sombres, chaque paroi comme son ombrage la montre, ses nœuds ressortent, le reste de l’écorce reste à la surface. Mur de briques : chaque brique ressort, son arête s’arrondit vers le mortier, et seul le fond du creux du mortier s’enfonce. Vous seul le dites ; l’ajusteur ne le devine jamais à partir des pixels. En tuiles, chaque tuile dessine son relief à partir de ses propres pixels ; les tuiles d’un mur de briques gardent les briques de l’image entière, ce qui demande 4 ou 16 tuiles carrées et aucune marge."
 
 #, kde-format
 msgctxt "@label:listbox"
@@ -7462,3 +7459,21 @@ msgstr "L’image montre de l’écorce : ses fissures s’enfoncent et ses nœu
 msgctxt "@info"
 msgid "The picture shows a brick wall: the bricks stand out over the mortar."
 msgstr "L’image montre un mur de briques : les briques ressortent au-dessus du mortier."
+
+msgid "--kind brick in tiles keeps the whole picture's bricks in every tile, which takes square tiles: ask 4 or 16 procedures, not %1 by %2"
+msgstr "--kind brick en tuiles garde dans chaque tuile les briques de l’image entière, ce qui demande des tuiles carrées : demandez 4 ou 16 procédures, pas %1 sur %2"
+
+msgid "--kind brick in tiles keeps the whole picture's bricks in every tile, and a margin of the neighbours' pixels cannot hold whole bricks: ask --overlap 0, not %1"
+msgstr "--kind brick en tuiles garde dans chaque tuile les briques de l’image entière, et une marge des pixels voisins ne peut pas contenir des briques entières : demandez --overlap 0, pas %1"
+
+msgid "brick: every tile keeps the whole picture's layout of bricks and is fitted on its own pixels, without a margin (a margin cannot hold whole bricks)"
+msgstr "brick : chaque tuile garde la disposition des briques de l’image entière et est ajustée sur ses propres pixels, sans marge (une marge ne peut pas contenir des briques entières)"
+
+msgid "brick: the whole picture's fit read no layout of bricks, so its tiles have none to keep"
+msgstr "brick : l’ajustement de l’image entière n’a lu aucune disposition de briques, ses tuiles n’en ont donc aucune à garder"
+
+msgid "tile %1 of %2 drew no relief of its kind, so the procedure has no relief to give"
+msgstr "la tuile %1 sur %2 n’a dessiné aucun relief de son genre, la procédure n’a donc aucun relief à donner"
+
+msgid "--kind brick in tiles keeps the whole picture's bricks in every tile, and its %1 by %2 bricks do not divide into %3 by %4 tiles: fit it as one procedure, or in tiles its bricks divide into"
+msgstr "--kind brick en tuiles garde dans chaque tuile les briques de l’image entière, et ses %1 sur %2 briques ne se divisent pas en %3 sur %4 tuiles : ajustez-la en une procédure, ou en tuiles entre lesquelles ses briques se divisent"

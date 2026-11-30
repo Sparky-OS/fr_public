@@ -25,7 +25,11 @@
 //! --kind (row 1022) says what the picture shows, so its procedure's height is that kind's relief: bark (fissures
 //! sunk as deep as they are dark, knots popped, ordinary bark at the surface) or brick (the brick popped, its edge
 //! rounded over into the mortar, the mortar a u whose bottom alone is sunk). none, the default, is the fit as it was.
-//! The person says it; the fitter never guesses it from the pixels. Only for one procedure for the whole picture.
+//! The person says it; the fitter never guesses it from the pixels. In tiles and in layers every procedure draws its
+//! kind's relief from its own pixels by the same readings, and the join mixes the heights across a seam as it mixes
+//! the colour. A brick wall's tiles keep the whole picture's layout of bricks (the whole picture is fitted first, and
+//! each tile takes its layout, struct=WHOLE), so its joints and its relief run on across the tiles; that takes square
+//! tiles (4 or 16) and no margin (--overlap 0, the default for a brick wall in tiles; another margin is refused).
 //! --glyphs says whether the fitter may place glyph seeds by itself. none (the default): no glyph is looked for,
 //! the fit is what it was before this option existed. fitter: for the picture, or for each of its tiles, the fitter
 //! also lays the tile's ink over the glyphs of the fonts in the font index (--font-index, the file `wz fontindex`
@@ -52,7 +56,8 @@
 //!   glyphs placed N OF                      at the end of a fit with glyph seeds: N of the picture's OF procedures
 //!                                           carry glyph seeds the fitter placed
 //!   relief BLACK SURFACE WHITE              with --kind: the relief's three levels (brightness 0 to 255): the
-//!                                           deepest point, the surface (no parallax) and the highest point
+//!                                           deepest point, the surface (no parallax) and the highest point; in
+//!                                           tiles or layers, when every procedure joined drew its relief
 //!   done SECONDS                            the fit ended; exit status 0
 //!   refused-record NUMBER[\tVALUE...]       the catalogue number and values of a refusal
 //!   refused SENTENCE                        the fit could not be made; exit status 1
@@ -635,6 +640,8 @@ const Setup = struct {
     par: usize = 4,
     /// the fitter may place glyph seeds by itself
     glyphs: bool = false,
+    /// --kind brick in tiles: the whole picture's procedure, whose layout of bricks every tile keeps (struct=)
+    struct_whole: ?[]const u8 = null,
 };
 
 /// A tile's own part of the square the fitter reads, in shares of its side: from its top left corner (a tile laid
@@ -787,6 +794,10 @@ fn fitTiles(su: *const Setup, c: Count, why: *Sentence) ?[]const u8 {
                 return null;
             };
             const base = std.fmt.allocPrint(gpa, "{s}/{s}{d}-{d}", .{ su.dir, tag, r, col }) catch "";
+            // a relief's levels left by an earlier fit in this folder are never said for this one
+            if (std.fmt.allocPrintSentinel(gpa, "{s}.relief", .{base}, 0)) |old| {
+                _ = unlink(old);
+            } else |_| {}
             const full_path = std.fmt.allocPrint(gpa, "{s}.full.ppm", .{base}) catch "";
             const fit_path = std.fmt.allocPrint(gpa, "{s}.ppm", .{base}) catch "";
             // the square the fitter reads: 512, or a smaller tile's own side; the fitter takes only a side that is a
@@ -825,7 +836,11 @@ fn fitTiles(su: *const Setup, c: Count, why: *Sentence) ?[]const u8 {
             // margin, whose square holds its neighbours' pixels (rust_coarse_01's first quarter read a 1 by 2 repeat
             // there that the tile alone does not have, and drew it as a dark block with straight joints)
             ok = ok and j.add("close=0") and j.add(std.fmt.allocPrint(gpa, "seed={d}", .{1000 * q}) catch "");
-            if (!quad or mpx > 0) ok = ok and j.add("struct=none");
+            // a brick wall's tiles keep the whole picture's layout of bricks, so the joints run on across the tiles
+            // and so does the relief drawn from them (row 1022): struct=WHOLE,COLS,ROWS,COL,ROW, milestone 2e's
+            if (su.struct_whole) |w| {
+                ok = ok and j.add(std.fmt.allocPrint(gpa, "struct={s},{d},{d},{d},{d}", .{ w, cols, rows, col, r }) catch "");
+            } else if (!quad or mpx > 0) ok = ok and j.add("struct=none");
             for (su.options) |o| ok = ok and j.add(o);
             if (!ok) {
                 why.* = Sentence.make(fit_messages.child_options, .{});
@@ -841,7 +856,9 @@ fn fitTiles(su: *const Setup, c: Count, why: *Sentence) ?[]const u8 {
                     gj.add(own.option() orelse "");
                 if (fsq.w > 512) gok = gok and gj.add(std.fmt.allocPrint(gpa, "full={s}", .{full_path}) catch "");
                 gok = gok and gj.add("close=0") and gj.add(std.fmt.allocPrint(gpa, "seed={d}", .{1000 * q}) catch "");
-                if (!quad or mpx > 0) gok = gok and gj.add("struct=none");
+                if (su.struct_whole) |w| {
+                    gok = gok and gj.add(std.fmt.allocPrint(gpa, "struct={s},{d},{d},{d},{d}", .{ w, cols, rows, col, r }) catch "");
+                } else if (!quad or mpx > 0) gok = gok and gj.add("struct=none");
                 for (su.options) |o| gok = gok and gj.add(o);
                 if (!gok) {
                     why.* = Sentence.make(fit_messages.child_options, .{});
@@ -1031,6 +1048,7 @@ pub fn main(init: std.process.Init.Minimal) u8 {
     var font_index: ?[]const u8 = null;
     var glyph_index: ?[]const u8 = null;
     var kind: []const u8 = "none";
+    var overlap_given = false;
     const valued = [_][]const u8{ "--fitter", "--full", "--option", "--procedures", "--layers", "--seam", "--band", "--mask", "--amount", "--lo", "--hi", "--jobs", "--glyphs", "--font-index", "--glyph-index", "--overlap", "--kind" };
     while (i < argv.len) : (i += 1) {
         const a = std.mem.sliceTo(argv[i], 0);
@@ -1095,6 +1113,7 @@ pub fn main(init: std.process.Init.Minimal) u8 {
                     const o = std.fmt.parseFloat(f32, v) catch return refusedWithRecord(fit_messages.overlap, .{v});
                     if (!(o >= 0 and o <= 0.5)) return refusedWithRecord(fit_messages.overlap, .{v});
                     overlap = o;
+                    overlap_given = true;
                 },
             }
         } else if (std.mem.startsWith(u8, a, "--") or nrest == 2) {
@@ -1107,7 +1126,22 @@ pub fn main(init: std.process.Init.Minimal) u8 {
     if (nrest != 2) return refusedWithRecord(fit_messages.usage, .{usage});
     if (nlayers != 0 and !count.one()) return refusedWithRecord(fit_messages.two_counts, .{});
     const has_kind = !std.mem.eql(u8, kind, "none");
-    if (has_kind and (nlayers != 0 or !count.one())) return refusedWithRecord(fit_messages.kind_one, .{});
+    // a kind in tiles (row 1022): every tile's relief from its own pixels by the same readings, joined as its colour
+    // is; a brick wall's tiles keep the whole picture's layout of bricks, which takes square tiles and no margin
+    const brick = std.mem.eql(u8, kind, "brick");
+    var brick_tiles = false;
+    if (brick) {
+        const counts = if (nlayers != 0) layers[0..nlayers] else (&count)[0..1];
+        for (counts) |c| {
+            if (c.one()) continue;
+            if (c.cols != c.rows) return refusedWithRecord(fit_messages.kind_brick_square, .{ c.cols, c.rows });
+            brick_tiles = true;
+        }
+        if (brick_tiles) {
+            if (overlap_given and overlap > 0) return refusedWithRecord(fit_messages.kind_brick_margin, .{overlap});
+            overlap = 0;
+        }
+    }
     if (has_kind) {
         if (nopt >= options.len) return refusedWithRecord(fit_messages.option_count, .{options.len});
         options[nopt] = std.fmt.allocPrint(gpa, "kind={s}", .{kind}) catch return refusedWithRecord(fit_messages.memory, .{});
@@ -1223,6 +1257,34 @@ pub fn main(init: std.process.Init.Minimal) u8 {
     }
     var scripts: [4][]const u8 = undefined;
     var whole_job: ?Job = null;
+    // a brick wall in tiles: the whole picture is fitted first, and its layout of bricks is every tile's (row 1022)
+    const layers_or_count: []const Count = if (nlayers != 0) layers[0..nlayers] else (&count)[0..1];
+    const n_or_one = layers_or_count.len;
+    var su_tiles = su;
+    if (brick_tiles) {
+        const old = std.fmt.allocPrintSentinel(gpa, "{s}.relief", .{whole_prefix}, 0) catch return refusedWithRecord(fit_messages.memory, .{});
+        _ = unlink(old);
+        var job: Job = .{};
+        if (fitWhole(&su, &job)) |bad| return bad.emitRefusal();
+        whole_job = job;
+        prefix = whole_prefix;
+        var last: ?usize = null;
+        for (job.rungs, 0..) |r, k| {
+            if (r == null) break;
+            last = k;
+        }
+        const k = last orelse return refusedWithRecord(fit_messages.no_procedure, .{});
+        const lv = std.fmt.allocPrintSentinel(gpa, "{s}.relief", .{prefix}, 0) catch return refusedWithRecord(fit_messages.memory, .{});
+        if (access(lv, 4) != 0) return refusedWithRecord(fit_messages.kind_brick_no_layout, .{});
+        su_tiles.struct_whole = std.fmt.allocPrint(gpa, "{s}.r{d:0>2}.script", .{ prefix, k }) catch return refusedWithRecord(fit_messages.memory, .{});
+        // a tile draws whole bricks only: the whole picture's count of bricks each way must divide into the tiles
+        const nb = bricksOf(su_tiles.struct_whole.?) orelse return refusedWithRecord(fit_messages.kind_brick_no_layout, .{});
+        for (layers_or_count[0..n_or_one]) |c| {
+            if (c.one()) continue;
+            if (nb[0] % c.cols != 0 or nb[1] % c.rows != 0) return refusedWithRecord(fit_messages.kind_brick_divide, .{ nb[0], nb[1], c.cols, c.rows });
+        }
+        noteWithRecord(fit_messages.kind_brick_tiles, .{});
+    }
     for (layers[0..nlayers], 0..) |c, l| {
         var found: ?usize = null;
         for (layers[0..l], 0..) |b, k| {
@@ -1251,7 +1313,7 @@ pub fn main(init: std.process.Init.Minimal) u8 {
             if (!exists(scripts[l])) return refusedWithRecord(fit_messages.no_step_file, .{ k, scripts[l] });
         } else {
             var why: Sentence = undefined;
-            scripts[l] = fitTiles(&su, c, &why) orelse return why.emitRefusal();
+            scripts[l] = fitTiles(&su_tiles, c, &why) orelse return why.emitRefusal();
         }
     }
     var result = scripts[0];
@@ -1287,6 +1349,67 @@ pub fn main(init: std.process.Init.Minimal) u8 {
         out("glyphs placed {d} {d}", .{ seeded_tiles, fitted_tiles });
     }
     out("procedure 0 0 0 1 {s}", .{result});
+    if (has_kind) {
+        // every procedure joined here wrote its kind's levels beside it; they are said when each one did
+        if (joinedRelief(rest[1], whole_prefix, layers[0..nlayers])) |lv| out("relief {s}", .{lv});
+    }
     out("done {d:.1}", .{now() - t0});
     return 0;
+}
+
+/// the pieces across and down of the first Tiles in a fitter's script (its words 2 and 3, written in hex)
+fn bricksOf(path: []const u8) ?[2]u32 {
+    const z = gpa.dupeZ(u8, path) catch return null;
+    const f = fopen(z, "rb") orelse return null;
+    defer _ = fclose(f);
+    const buf = gpa.alloc(u8, 1 << 20) catch return null;
+    const n = fread(buf.ptr, 1, buf.len, f);
+    var lines = std.mem.splitScalar(u8, buf[0..n], '\n');
+    while (lines.next()) |line| {
+        var it = std.mem.tokenizeScalar(u8, line, ' ');
+        _ = it.next() orelse continue;
+        const op = it.next() orelse continue;
+        if (!std.mem.eql(u8, op, "Tiles")) continue;
+        _ = it.next(); // its inputs
+        _ = it.next(); // version
+        _ = it.next(); // layout
+        const a = std.fmt.parseInt(u32, it.next() orelse return null, 16) catch return null;
+        const b = std.fmt.parseInt(u32, it.next() orelse return null, 16) catch return null;
+        return .{ a, b };
+    }
+    return null;
+}
+
+/// the relief's three levels of a kind in tiles or in layers: every procedure joined wrote the same levels beside its
+/// script (the whole picture's at PREFIX.relief, a tile's at its own name's); a tile that drew none is said, and then
+/// there are none to give
+fn joinedRelief(dir: []const u8, whole: []const u8, layers: []const Count) ?[]const u8 {
+    var first: ?[]const u8 = null;
+    var all = true;
+    for (layers) |c| {
+        const nt: usize = @as(usize, c.cols) * c.rows;
+        for (0..nt) |q| {
+            const r = q / c.cols;
+            const col = q % c.cols;
+            const quad = c.cols == 2 and c.rows == 2;
+            const tag: []const u8 = if (quad) "q" else std.fmt.allocPrint(gpa, "t{d}x{d}-", .{ c.cols, c.rows }) catch "t";
+            const path = if (c.one()) std.fmt.allocPrintSentinel(gpa, "{s}.relief", .{whole}, 0) catch return null else std.fmt.allocPrintSentinel(gpa, "{s}/{s}{d}-{d}.relief", .{ dir, tag, r, col }, 0) catch return null;
+            var buf: [64]u8 = undefined;
+            const got: ?[]const u8 = blk: {
+                const f = fopen(path, "rb") orelse break :blk null;
+                const n = fread(&buf, 1, buf.len, f);
+                _ = fclose(f);
+                break :blk gpa.dupe(u8, std.mem.trimEnd(u8, buf[0..n], "\n")) catch null;
+            };
+            if (got) |g| {
+                if (first) |f| {
+                    if (!std.mem.eql(u8, f, g)) all = false;
+                } else first = g;
+            } else {
+                if (!c.one()) noteWithRecord(fit_messages.kind_tile_no_relief, .{ q + 1, nt });
+                all = false;
+            }
+        }
+    }
+    return if (all) first else null;
 }

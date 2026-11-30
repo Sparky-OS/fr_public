@@ -483,6 +483,7 @@
 2033061121	the font's name is too long: %1
 2033736319	there is no operator at place %1; the document has %2
 2033896517	bold, italics and symbols are werkkzeug4's; werkkzeug3's Text has none and this module does not draw them
+2043286834	--kind brick in tiles keeps the whole picture's bricks in every tile, which takes square tiles: ask 4 or 16 procedures, not %1 by %2
 2050739783	operator %1 (%2) lays whole procedures, each on its own canvas, and stands %3; it is a procedure's last operator (a Stack may lay Quads and Grids)
 2051418476	knots
 2052503302	%1: %2 glyph(s) drawn from colour bitmaps (CBDT or sbix)
@@ -504,6 +505,7 @@
 2172381729	glyphindex: %1 glyphs with ink (%2 from colour fonts), %3 fonts not opened
 2172563962	the fourth result alone
 2174778080	the font file for "%1" cannot be read as a font: %2
+2178548161	tile %1 of %2 drew no relief of its kind, so the procedure has no relief to give
 2180381042	+ mortar's own colours (Noise, Ramp, Layer)
 2198592637	out of memory for an operator's parameters
 2200958271	glyph index: %1 glyphs of %2 fonts
@@ -694,7 +696,6 @@
 2948388049	the place at column %1, row %2, %3 wide, is outside the page: a page has %4 columns and %5 rows
 2950736084	close up: the picture is %1 pixels; the close-up readings need 1024 or more, so none is read
 2954155570	the stereo drawing was asked for with values that do not fit
-2965378012	--kind gives the relief of one procedure for the whole picture; over tiles or results laid over each other it is not built yet
 2967793040	  stretch %1: across against down %2 (the picture's %3)
 2970303343	line %1: bad padding
 2971826042	the quality is 1 or 2, not %1
@@ -718,6 +719,7 @@
 3030940893	the file ends inside an operator's parameters (at byte %1, %2 words wanted)
 3033904541	insert colour %1 (the picture's mean where the drawing has its inserts)
 3038987106	too many tiles for the fitter's command
+3042558956	brick: the whole picture's fit read no layout of bricks, so its tiles have none to keep
 3044290730	line %1: an odd number of hexadecimal digits
 3045223355	a change needs an open step, so that it has an author and can be undone
 3048657226	script too long
@@ -768,6 +770,7 @@
 3299554104	line %1: "%2" is not a colour (#aarrggbb)
 3305560019	the file's picture depth is written in form %1; this program reads form %2
 3306038250	the fitter laid the results over each other and wrote no procedure
+3307963244	--kind brick in tiles keeps the whole picture's bricks in every tile, and its %1 by %2 bricks do not divide into %3 by %4 tiles: fit it as one procedure, or in tiles its bricks divide into
 3310681833	struct=WHOLE.script,COLS,ROWS,COL,ROW
 3312377082	pairs: not tried (pairs=0)
 3316845402	pits: in the whole at %1 %2 dark compact marks of about %3 pixels, drawn %4 (pits: 3 or more, of 40 pixels or more each, twice the drawn)
@@ -851,6 +854,7 @@
 3681168613	a placed procedure needs a name
 3683035742	chips: none (the picture's joints are not more ragged than drawn: %1 against %2; chips from 1.2 times)
 3686729368	line %1: %2 does not fit 32 bits
+3693122593	brick: every tile keeps the whole picture's layout of bricks and is fitted on its own pixels, without a margin (a margin cannot hold whole bricks)
 3696775112	motif: U+%1 of %2 (chosen from the pixels: it lies over the ink by %3), turned by %4 degrees, %5 by %6 over the picture, %7 by %8 of the picture at %9, %10: Text, Transform, Scatter
 3699702258	the font "%1" is not on this machine, and the document keeps no record of where it came from. Choose another font for the text, or install the font and look for fonts again
 3702986190	operator #%1: the number %2 is not an operator
@@ -861,6 +865,7 @@
 3715998251	the file ends inside an operator's splines (at byte %1)
 3716715221	a stereo photograph as the source needs the photograph's file name
 3722937391	  texture %1 in the faces: %2 of the faces' variation between pieces (the picture's %3)
+3726560045	--kind brick in tiles keeps the whole picture's bricks in every tile, and a margin of the neighbours' pixels cannot hold whole bricks: ask --overlap 0, not %1
 3732367685	dark
 3733910466	%1: %2 glyph(s) not drawn; the first is U+%3, whose outline could not be drawn
 3737914893	glyph seeds: over the picture's %1 cells themselves the glyph lies by %2 on average (over their mean cell by %3)

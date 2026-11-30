@@ -159,7 +159,12 @@ pub const step_pits_shaded = "+ pits (Scatter, Shade)";
 // row 1022: a fitted texture's relief by its kind (Daniel Campos Ramos, 30 November 2026: bark's fissures sunk and
 // knots popped, the brick's rounded step), chosen by the person (swz-fit --kind), never guessed from the pixels
 pub const kind = "--kind {s}: the picture shows none (the procedure's own relief), bark or brick";
-pub const kind_one = "--kind gives the relief of one procedure for the whole picture; over tiles or results laid over each other it is not built yet";
+pub const kind_brick_square = "--kind brick in tiles keeps the whole picture's bricks in every tile, which takes square tiles: ask 4 or 16 procedures, not {d} by {d}";
+pub const kind_brick_margin = "--kind brick in tiles keeps the whole picture's bricks in every tile, and a margin of the neighbours' pixels cannot hold whole bricks: ask --overlap 0, not {d:.3}";
+pub const kind_brick_tiles = "brick: every tile keeps the whole picture's layout of bricks and is fitted on its own pixels, without a margin (a margin cannot hold whole bricks)";
+pub const kind_brick_no_layout = "brick: the whole picture's fit read no layout of bricks, so its tiles have none to keep";
+pub const kind_brick_divide = "--kind brick in tiles keeps the whole picture's bricks in every tile, and its {d} by {d} bricks do not divide into {d} by {d} tiles: fit it as one procedure, or in tiles its bricks divide into";
+pub const kind_tile_no_relief = "tile {d} of {d} drew no relief of its kind, so the procedure has no relief to give";
 pub const kind_bark_fissures = "bark: fissures are the parts darker than their neighbourhood ({d:.3} of the picture each way): {d:.3} of the picture by Otsu's threshold on that darkness; the drawing's fissures are cut from darkness {d:.3} (nothing) to {d:.3} (the whole depth)";
 pub const kind_bark_surface = "bark: the relief's surface at height {d:.2}; a fissure sinks below it as far as it is dark, by {d:.2} at most, each of its walls with the slope of the shading on that side";
 pub const kind_bark_knot = "bark: a knot at {d:.3}, {d:.3} of the picture, {d:.3} across and {d:.3} down, where the picture's lines turn {d:.2} from their own direction (the picture's middle {d:.2})";
@@ -570,7 +575,12 @@ pub const templates = [_][]const u8{
     band,
     overlap,
     kind,
-    kind_one,
+    kind_brick_square,
+    kind_brick_margin,
+    kind_brick_tiles,
+    kind_brick_no_layout,
+    kind_brick_divide,
+    kind_tile_no_relief,
     kind_bark_fissures,
     kind_bark_surface,
     kind_bark_knot,

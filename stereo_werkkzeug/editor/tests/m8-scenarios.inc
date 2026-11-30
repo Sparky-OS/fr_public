@@ -357,8 +357,8 @@ int fitOptions(MainWindow *w, const QString &)
     QTest::qWait(400);
     check(QStringLiteral("the kind said before is shown"), dialog->kindBox()->currentData().toString() == QLatin1String("bark"));
     dialog->proceduresBox()->setCurrentIndex(dialog->proceduresBox()->findData(QStringLiteral("4")));
-    check(QStringLiteral("four procedures: the margin opens, the kind goes back to not said and closes (swz-fit draws a kind's relief for one procedure only)"),
-          dialog->overlapBox()->isEnabled() && !dialog->kindBox()->isEnabled() && dialog->kindBox()->currentData().toString() == QLatin1String("none"));
+    check(QStringLiteral("four procedures: the margin opens, and the kind said before stays open and said (a kind's relief is drawn in tiles too)"),
+          dialog->overlapBox()->isEnabled() && dialog->kindBox()->isEnabled() && dialog->kindBox()->currentData().toString() == QLatin1String("bark"));
     dialog->overlapBox()->setValue(0);
     dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok)->setFocus();
     runInput([&](RealInput &in) {
@@ -366,10 +366,10 @@ int fitOptions(MainWindow *w, const QString &)
         in.wait(300);
     });
     const bool bareSaid = waitFor([&] { return fit->options().procedures == QLatin1String("4") && fit->options().overlap == 0; }, 5000);
-    check(QStringLiteral("a margin of 0 asked for four procedures: each tile fitted on its own pixels alone, as before"),
-          bareSaid && fit->options().arguments() == QStringList({QStringLiteral("--procedures"), QStringLiteral("4"), QStringLiteral("--overlap"), QStringLiteral("0.000")}),
+    check(QStringLiteral("a margin of 0 asked for four procedures of bark: each tile fitted on its own pixels alone, and its relief by its kind"),
+          bareSaid && fit->options().arguments() == QStringList({QStringLiteral("--procedures"), QStringLiteral("4"), QStringLiteral("--overlap"), QStringLiteral("0.000"), QStringLiteral("--kind"), QStringLiteral("bark")}),
           fit->options().arguments().join(QLatin1Char(' ')));
-    const bool fittedBare = clickWidget(fit->startButton()) && waitFor([&] { return !fit->busy() && fit->lastAsk().contains(QStringLiteral("--overlap")) && fit->placedFirst() != 0; }, 60000);
+    const bool fittedBare = clickWidget(fit->startButton()) && waitFor([&] { return !fit->busy() && fit->lastAsk().contains(QStringLiteral("--overlap")) && fit->lastAsk().contains(QStringLiteral("--kind")) && fit->placedFirst() != 0; }, 60000);
     check(QStringLiteral("Fit the Picture with a margin of 0: the adapter is asked for it and the procedure is placed"), fittedBare,
           fit->lastAsk().join(QLatin1Char(' ')) + QStringLiteral(" | ") + fit->stateLabel()->text());
     return 0;

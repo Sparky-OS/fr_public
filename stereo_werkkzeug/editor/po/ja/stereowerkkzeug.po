@@ -7260,9 +7260,6 @@ msgstr "太字、斜体、記号は Werkkzeug4 の機能です。werkkzeug3 の 
 msgid "--kind %1: the picture shows none (the procedure's own relief), bark or brick"
 msgstr "--kind %1: 画像に写るのは none（プロシージャ自身のレリーフ）、bark（樹皮）、brick（れんが）のいずれか"
 
-msgid "--kind gives the relief of one procedure for the whole picture; over tiles or results laid over each other it is not built yet"
-msgstr "--kind は画像全体に 1 つのプロシージャのレリーフを与えます。タイルや重ねた結果についてはまだ作られていません"
-
 msgid "bark: fissures are the parts darker than their neighbourhood (%1 of the picture each way): %2 of the picture by Otsu's threshold on that darkness; the drawing's fissures are cut from darkness %3 (nothing) to %4 (the whole depth)"
 msgstr "樹皮: 割れ目とは周囲（各方向に画像の %1）より暗い部分: その暗さに対する大津の閾値で画像の %2。描画の割れ目は暗さ %3（なし）から %4（最大の深さ）まで彫られます"
 
@@ -7329,8 +7326,8 @@ msgstr "れんが壁: れんがは手前に、目地材へ丸い段差"
 
 #, kde-format
 msgctxt "@info:tooltip"
-msgid "Say what the picture shows, and the procedure's relief, the depth of its stereo picture, is that kind's. Bark: its dark fissures sink as deep as they are dark, each wall as its shading shows it, its knots stand out, the rest of the bark stays at the surface. A brick wall: each brick stands out, its edge rounds over into the mortar, and only the bottom of the mortar's hollow sinks. Only you say it; the fitter never guesses it from the pixels. For one procedure for the whole picture."
-msgstr "画像に何が写っているかを伝えると、プロシージャのレリーフ（ステレオ画像の奥行き）がその種類のものになります。樹皮: 暗い割れ目は暗いほど深く沈み、各壁は陰影が示すとおりに、節は手前に出て、ほかの樹皮は表面にとどまります。れんが壁: れんがはそれぞれ手前に出て、縁は目地材へ丸く下り、目地材のくぼみの底だけが沈みます。これを決めるのはあなただけで、フィッターがピクセルから推測することはありません。画像全体に 1 つのプロシージャのときに使えます。"
+msgid "Say what the picture shows, and the procedure's relief, the depth of its stereo picture, is that kind's. Bark: its dark fissures sink as deep as they are dark, each wall as its shading shows it, its knots stand out, the rest of the bark stays at the surface. A brick wall: each brick stands out, its edge rounds over into the mortar, and only the bottom of the mortar's hollow sinks. Only you say it; the fitter never guesses it from the pixels. In tiles, every tile draws its relief from its own pixels; a brick wall's tiles keep the whole picture's bricks, which takes 4 or 16 square tiles and no margin."
+msgstr "画像に何が写っているかを伝えると、プロシージャのレリーフ（ステレオ画像の奥行き）がその種類のものになります。樹皮: 暗い割れ目は暗いほど深く沈み、各壁は陰影が示すとおりに、節は手前に出て、ほかの樹皮は表面にとどまります。れんが壁: れんがはそれぞれ手前に出て、縁は目地材へ丸く下り、目地材のくぼみの底だけが沈みます。これを決めるのはあなただけで、フィッターがピクセルから推測することはありません。タイルでは、各タイルが自分のピクセルからレリーフを描きます。れんが壁のタイルは画像全体のれんがを保つため、正方形のタイル 4 か 16 と余白なしが必要です。"
 
 #, kde-format
 msgctxt "@label:listbox"
@@ -7346,3 +7343,21 @@ msgstr "画像は樹皮です: 割れ目は沈み、節は手前に出ます。"
 msgctxt "@info"
 msgid "The picture shows a brick wall: the bricks stand out over the mortar."
 msgstr "画像はれんが壁です: れんがは目地材より手前に出ます。"
+
+msgid "--kind brick in tiles keeps the whole picture's bricks in every tile, which takes square tiles: ask 4 or 16 procedures, not %1 by %2"
+msgstr "--kind brick をタイルで使うと各タイルが画像全体のれんがを保つため、正方形のタイルが必要です。%1 × %2 ではなく 4 か 16 のプロシージャを指定してください"
+
+msgid "--kind brick in tiles keeps the whole picture's bricks in every tile, and a margin of the neighbours' pixels cannot hold whole bricks: ask --overlap 0, not %1"
+msgstr "--kind brick をタイルで使うと各タイルが画像全体のれんがを保ちますが、隣のピクセルの余白には丸ごとのれんがが入りません。%1 ではなく --overlap 0 を指定してください"
+
+msgid "brick: every tile keeps the whole picture's layout of bricks and is fitted on its own pixels, without a margin (a margin cannot hold whole bricks)"
+msgstr "brick: 各タイルは画像全体のれんがの配置を保ち、余白なしで自分のピクセルに合わせます（余白には丸ごとのれんがが入りません）"
+
+msgid "brick: the whole picture's fit read no layout of bricks, so its tiles have none to keep"
+msgstr "brick: 画像全体の当てはめでれんがの配置が読み取れなかったため、タイルが保つ配置がありません"
+
+msgid "tile %1 of %2 drew no relief of its kind, so the procedure has no relief to give"
+msgstr "タイル %1 / %2 はその種類のレリーフを描かなかったため、プロシージャに渡すレリーフがありません"
+
+msgid "--kind brick in tiles keeps the whole picture's bricks in every tile, and its %1 by %2 bricks do not divide into %3 by %4 tiles: fit it as one procedure, or in tiles its bricks divide into"
+msgstr "--kind brick をタイルで使うと各タイルが画像全体のれんがを保ちますが、%1 × %2 のれんがは %3 × %4 のタイルに割り切れません。1 つのプロシージャで当てはめるか、れんがが割り切れるタイル数にしてください"

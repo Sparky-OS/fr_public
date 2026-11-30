@@ -6855,9 +6855,6 @@ msgstr "粗体、斜体和符号是 Werkkzeug4 的功能。werkkzeug3 的 Text �
 msgid "--kind %1: the picture shows none (the procedure's own relief), bark or brick"
 msgstr "--kind %1：图像所示为 none（过程自身的浮雕）、bark（树皮）或 brick（砖墙）"
 
-msgid "--kind gives the relief of one procedure for the whole picture; over tiles or results laid over each other it is not built yet"
-msgstr "--kind 给出整幅图像一个过程的浮雕；用于瓷砖或叠放的结果时尚未实现"
-
 msgid "bark: fissures are the parts darker than their neighbourhood (%1 of the picture each way): %2 of the picture by Otsu's threshold on that darkness; the drawing's fissures are cut from darkness %3 (nothing) to %4 (the whole depth)"
 msgstr "树皮：裂缝是比周围（每边图像的 %1）更暗的部分：按大津阈值，占图像的 %2；绘图中的裂缝从暗度 %3（不刻）刻到 %4（全部深度）"
 
@@ -6924,8 +6921,8 @@ msgstr "砖墙：砖块凸出，以圆角台阶落入砂浆"
 
 #, kde-format
 msgctxt "@info:tooltip"
-msgid "Say what the picture shows, and the procedure's relief, the depth of its stereo picture, is that kind's. Bark: its dark fissures sink as deep as they are dark, each wall as its shading shows it, its knots stand out, the rest of the bark stays at the surface. A brick wall: each brick stands out, its edge rounds over into the mortar, and only the bottom of the mortar's hollow sinks. Only you say it; the fitter never guesses it from the pixels. For one procedure for the whole picture."
-msgstr "说明图像所示的内容，过程的浮雕（其立体图像的深度）就按这一类来做。树皮：暗色裂缝越暗沉得越深，每面侧壁按其明暗所示，木节凸出，其余树皮留在表面。砖墙：每块砖凸出，边缘圆滑地落入砂浆，只有砂浆凹槽的底部下沉。只由您来说明；拟合器从不根据像素猜测。适用于整幅图像一个过程的情况。"
+msgid "Say what the picture shows, and the procedure's relief, the depth of its stereo picture, is that kind's. Bark: its dark fissures sink as deep as they are dark, each wall as its shading shows it, its knots stand out, the rest of the bark stays at the surface. A brick wall: each brick stands out, its edge rounds over into the mortar, and only the bottom of the mortar's hollow sinks. Only you say it; the fitter never guesses it from the pixels. In tiles, every tile draws its relief from its own pixels; a brick wall's tiles keep the whole picture's bricks, which takes 4 or 16 square tiles and no margin."
+msgstr "说明图像所示的内容，过程的浮雕（其立体图像的深度）就按这一类来做。树皮：暗色裂缝越暗沉得越深，每面侧壁按其明暗所示，木节凸出，其余树皮留在表面。砖墙：每块砖凸出，边缘圆滑地落入砂浆，只有砂浆凹槽的底部下沉。只由您来说明；拟合器从不根据像素猜测。在瓷砖中，每块瓷砖都根据自己的像素画出浮雕；砖墙的瓷砖沿用整幅图像的砖块，因此需要 4 或 16 块正方形瓷砖且不带边距。"
 
 #, kde-format
 msgctxt "@label:listbox"
@@ -6941,3 +6938,21 @@ msgstr "图像为树皮：裂缝下沉，木节凸出。"
 msgctxt "@info"
 msgid "The picture shows a brick wall: the bricks stand out over the mortar."
 msgstr "图像为砖墙：砖块高出砂浆。"
+
+msgid "--kind brick in tiles keeps the whole picture's bricks in every tile, which takes square tiles: ask 4 or 16 procedures, not %1 by %2"
+msgstr "--kind brick 用于瓷砖时，每块瓷砖都沿用整幅图像的砖块，因此需要正方形瓷砖：请指定 4 或 16 个过程，而不是 %1 × %2"
+
+msgid "--kind brick in tiles keeps the whole picture's bricks in every tile, and a margin of the neighbours' pixels cannot hold whole bricks: ask --overlap 0, not %1"
+msgstr "--kind brick 用于瓷砖时，每块瓷砖都沿用整幅图像的砖块，而相邻像素的边距容纳不下完整的砖块：请指定 --overlap 0，而不是 %1"
+
+msgid "brick: every tile keeps the whole picture's layout of bricks and is fitted on its own pixels, without a margin (a margin cannot hold whole bricks)"
+msgstr "brick：每块瓷砖都沿用整幅图像的砖块布局，并在不带边距的情况下拟合自己的像素（边距容纳不下完整的砖块）"
+
+msgid "brick: the whole picture's fit read no layout of bricks, so its tiles have none to keep"
+msgstr "brick：整幅图像的拟合没有读出砖块布局，因此其瓷砖没有可沿用的布局"
+
+msgid "tile %1 of %2 drew no relief of its kind, so the procedure has no relief to give"
+msgstr "第 %1 块瓷砖（共 %2 块）没有画出其类型的浮雕，因此该过程没有可给出的浮雕"
+
+msgid "--kind brick in tiles keeps the whole picture's bricks in every tile, and its %1 by %2 bricks do not divide into %3 by %4 tiles: fit it as one procedure, or in tiles its bricks divide into"
+msgstr "--kind brick 用于瓷砖时，每块瓷砖都沿用整幅图像的砖块，而它的 %1 × %2 块砖不能均分到 %3 × %4 块瓷砖：请作为一个过程拟合，或使用砖块能均分的瓷砖数"
