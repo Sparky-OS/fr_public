@@ -307,5 +307,70 @@ int fitOptions(MainWindow *w, const QString &)
     check(QStringLiteral("Undo walks back: the sixteen alone stand on the page, a Grid"), doc->undo() && doc->op(doc->pageOps(pageNamed(doc, fit->lastName())).constLast().id, &top), top.className);
     check(QStringLiteral("picture: the layered result"), capture(QStringLiteral("f03-sixteen-over-one")));
     out << "said: " << fit->optionsButton()->text() << " | " << fit->optionsLabel()->text() << "\n";
+    // row 1022: the neighbours' margin each tile is fitted with (swz-fit --overlap) and what the picture shows (swz-fit
+    // --kind), in the same window, by real input
+    fit->setOptions(FitOptions());
+    const QString plainSaid = fit->optionsLabel()->text();
+    // the dialog that is shown (a closed one deletes itself later)
+    auto shownDialog = [&]() -> FitOptionsDialog * {
+        const QList<FitOptionsDialog *> all = w->findChildren<FitOptionsDialog *>();
+        for (FitOptionsDialog *d : all) {
+            if (d->isVisible()) {
+                return d;
+            }
+        }
+        return nullptr;
+    };
+    // a check's detail is read after its condition (the arguments of a call are evaluated in no set order)
+    const bool idle = waitFor([&] { return !fit->busy() && !fit->comparing() && fit->optionsButton()->isEnabled(); }, 120000);
+    check(QStringLiteral("the tool is idle again: its How to Fit button can be pressed"), idle, fit->stateLabel()->text());
+    // the layered fit, Undo and the capture leave another dock in front: the Fit tool is raised again, as at the start
+    raiseDock(w->fitDock());
+    QTest::qWait(200);
+    const QString buttonSeen = QStringLiteral("button visible %1, enabled %2, %3 dialogs before").arg(fit->optionsButton()->isVisible()).arg(fit->optionsButton()->isEnabled()).arg(w->findChildren<FitOptionsDialog *>().size());
+    check(QStringLiteral("How to Fit again, by a click: its window opens"), clickWidget(fit->optionsButton()) && waitFor([&] { return shownDialog() != nullptr; }, 5000), buttonSeen);
+    dialog = shownDialog();
+    if (!dialog) {
+        return 1;
+    }
+    QTest::qWait(400);
+    check(QStringLiteral("the neighbours' margin starts as the fitter starts, 0.125, and waits for tiles; what the picture shows starts not said, three choices, open for one procedure; the dialog still fits the screen"),
+          qAbs(dialog->overlapBox()->value() - 0.125) < 1e-9 && !dialog->overlapBox()->isEnabled() && dialog->kindBox()->count() == 3 && dialog->kindBox()->currentData().toString() == QLatin1String("none")
+              && dialog->kindBox()->isEnabled() && dialog->height() <= 800 && dialog->width() <= 1280,
+          QStringLiteral("%1x%2, margin %3").arg(dialog->width()).arg(dialog->height()).arg(dialog->overlapBox()->value()));
+    check(QStringLiteral("picture: How to Fit with the margin and the kind"), capture(QStringLiteral("f04-how-to-fit-margin-kind")));
+    dialog->kindBox()->setCurrentIndex(dialog->kindBox()->findData(QStringLiteral("bark")));
+    dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok)->setFocus();
+    runInput([&](RealInput &in) {
+        in.key({RealInput::Enter});
+        in.wait(300);
+    });
+    const bool barkSaid = waitFor([&] { return fit->options().kind == QLatin1String("bark"); }, 5000);
+    check(QStringLiteral("Bark chosen; OK by the Enter key: the fit will be asked for bark's relief, and the tool says so"),
+          barkSaid && fit->options().arguments() == QStringList({QStringLiteral("--kind"), QStringLiteral("bark")}) && fit->optionsLabel()->text() != plainSaid,
+          fit->options().arguments().join(QLatin1Char(' ')) + QStringLiteral(" | ") + fit->optionsLabel()->text());
+    check(QStringLiteral("How to Fit once more, by a click"), waitFor([&] { return shownDialog() == nullptr && fit->optionsButton()->isEnabled(); }, 5000) && clickWidget(fit->optionsButton()) && waitFor([&] { return shownDialog() != nullptr; }, 5000));
+    dialog = shownDialog();
+    if (!dialog) {
+        return 1;
+    }
+    QTest::qWait(400);
+    check(QStringLiteral("the kind said before is shown"), dialog->kindBox()->currentData().toString() == QLatin1String("bark"));
+    dialog->proceduresBox()->setCurrentIndex(dialog->proceduresBox()->findData(QStringLiteral("4")));
+    check(QStringLiteral("four procedures: the margin opens, the kind goes back to not said and closes (swz-fit draws a kind's relief for one procedure only)"),
+          dialog->overlapBox()->isEnabled() && !dialog->kindBox()->isEnabled() && dialog->kindBox()->currentData().toString() == QLatin1String("none"));
+    dialog->overlapBox()->setValue(0);
+    dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok)->setFocus();
+    runInput([&](RealInput &in) {
+        in.key({RealInput::Enter});
+        in.wait(300);
+    });
+    const bool bareSaid = waitFor([&] { return fit->options().procedures == QLatin1String("4") && fit->options().overlap == 0; }, 5000);
+    check(QStringLiteral("a margin of 0 asked for four procedures: each tile fitted on its own pixels alone, as before"),
+          bareSaid && fit->options().arguments() == QStringList({QStringLiteral("--procedures"), QStringLiteral("4"), QStringLiteral("--overlap"), QStringLiteral("0.000")}),
+          fit->options().arguments().join(QLatin1Char(' ')));
+    const bool fittedBare = clickWidget(fit->startButton()) && waitFor([&] { return !fit->busy() && fit->lastAsk().contains(QStringLiteral("--overlap")) && fit->placedFirst() != 0; }, 60000);
+    check(QStringLiteral("Fit the Picture with a margin of 0: the adapter is asked for it and the procedure is placed"), fittedBare,
+          fit->lastAsk().join(QLatin1Char(' ')) + QStringLiteral(" | ") + fit->stateLabel()->text());
     return 0;
 }

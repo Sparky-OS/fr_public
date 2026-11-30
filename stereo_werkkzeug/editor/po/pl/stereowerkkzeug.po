@@ -7272,3 +7272,93 @@ msgstr "U+%1: nie udało się narysować formy %2"
 
 msgid "bold, italics and symbols are werkkzeug4's; werkkzeug3's Text has none and this module does not draw them"
 msgstr "Pogrubienie, kursywa i symbole pochodzą z Werkkzeug4. Operator Text w werkkzeug3 ich nie obsługuje i moduł ich nie rysuje."
+
+msgid "--kind %1: the picture shows none (the procedure's own relief), bark or brick"
+msgstr "--kind %1: obraz przedstawia none (własny relief procedury), bark (korę) lub brick (cegły)"
+
+msgid "--kind gives the relief of one procedure for the whole picture; over tiles or results laid over each other it is not built yet"
+msgstr "--kind daje relief jednej procedury dla całego obrazu; dla kafli lub wyników nałożonych na siebie jeszcze go nie zbudowano"
+
+msgid "bark: fissures are the parts darker than their neighbourhood (%1 of the picture each way): %2 of the picture by Otsu's threshold on that darkness; the drawing's fissures are cut from darkness %3 (nothing) to %4 (the whole depth)"
+msgstr "Kora: szczeliny to miejsca ciemniejsze od otoczenia (%1 obrazu w każdą stronę): %2 obrazu według progu Otsu dla tej ciemności; szczeliny rysunku są wcinane od ciemności %3 (nic) do %4 (pełna głębia)"
+
+msgid "bark: the relief's surface at height %1; a fissure sinks below it as far as it is dark, by %2 at most, each of its walls with the slope of the shading on that side"
+msgstr "Kora: powierzchnia reliefu na wysokości %1; szczelina zapada się pod nią tak głęboko, jak jest ciemna, najwyżej o %2, a każda z jej ścian ma nachylenie cieniowania po tej stronie"
+
+msgid "bark: a knot at %1, %2 of the picture, %3 across and %4 down, where the picture's lines turn %5 from their own direction (the picture's middle %6)"
+msgstr "Kora: sęk w %1, %2 obrazu, %3 wszerz i %4 wzdłuż, gdzie linie obrazu odchylają się o %5 od własnego kierunku (mediana obrazu %6)"
+
+msgid "  knot turned %1 of a turn: the drawing's lines turn %2 there (the picture's %3)"
+msgstr "  sęk obrócony o %1 obrotu: linie rysunku odchylają się tam o %2 (na obrazie %3)"
+
+msgid "bark: the knot drawn turned %1 of a turn and raised %2 at its centre (Swirl)"
+msgstr "Kora: sęk narysowany z obrotem %1 obrotu i wyniesiony o %2 w środku (Swirl)"
+
+msgid "bark: no knot (no place where the picture's lines turn from their own direction more than at its 99th hundredth, %1)"
+msgstr "Kora: brak sęków (nigdzie linie obrazu nie odchylają się od własnego kierunku bardziej niż na jego 99. centylu, %1)"
+
+msgid "brick: the joint's hollow asked for (Daniel: \"u-u-u\", the brick popped, the mortar's upper half at the screen level and only its deepest valley sunk)"
+msgstr "Cegły: zażądano wgłębienia spoiny (Daniel: „u-u-u”, cegła wysunięta, górna połowa zaprawy na poziomie ekranu i zapadnięta tylko najgłębsza dolina)"
+
+msgid "brick: the relief drawn by a Tiles of its own: the fitted layout, the joint a u (hollow 1), the bricks' edges rounded over %1 of a piece, the width of the earlier brick's smooth corner; the colour's Tiles unchanged"
+msgstr "Cegły: relief rysuje osobny Tiles: dopasowany układ, spoina w kształcie u (hollow 1), krawędzie cegieł zaokrąglone na %1 kafla, szerokość łagodnego narożnika wcześniejszej cegły; Tiles koloru bez zmian"
+
+msgid "brick: the mortar's own colours read where its joint is lit (the lighter half of its core, %1 pixels); the shadow under each brick is the hollow's light"
+msgstr "Cegły: własne kolory zaprawy odczytane tam, gdzie spoina jest oświetlona (jaśniejsza połowa jej środka, %1 pikseli); cień pod każdą cegłą daje światło wgłębienia"
+
+msgid "the relief's three levels: the deepest point at %1, the surface at %2, the highest point at %3 (brightness 0 to 255)"
+msgstr "Trzy poziomy reliefu: najgłębszy punkt przy %1, powierzchnia przy %2, najwyższy punkt przy %3 (jasność od 0 do 255)"
+
+msgid "+ the bark's relief: fissures sunk (Carve)"
+msgstr "+ relief kory: zapadnięte szczeliny (Carve)"
+
+msgid "+ knots popped (Swirl)"
+msgstr "+ wysunięte sęki (Swirl)"
+
+msgid "+ the bricks' relief: a rounded step and a u (Tiles, Ramp, Layer)"
+msgstr "+ relief cegieł: zaokrąglony stopień i u (Tiles, Ramp, Layer)"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Each tile is fitted together with this much of its neighbours' own pixels on every side, a part of the tile, so that where two tiles meet, both procedures were fitted to the same pixels. 0 fits each tile on its own pixels alone, as before. The fitter starts at 0.125."
+msgstr "Każdy kafel jest dopasowywany razem z tyloma pikselami sąsiadów z każdej strony (część kafla), aby tam, gdzie dwa kafle się spotykają, obie procedury były dopasowane do tych samych pikseli. 0 dopasowuje każdy kafel tylko do jego własnych pikseli, jak dawniej. Dopasowywacz zaczyna od 0,125."
+
+#, kde-format
+msgctxt "@label:spinbox a part of a tile, 0 to 0.5"
+msgid "Neighbours' margin (part of a tile):"
+msgstr "Margines sąsiadów (część kafla):"
+
+#, kde-format
+msgctxt "@item:inlistbox what the picture shows, said by the person"
+msgid "Not said: the procedure's own relief"
+msgstr "Nie podano: własny relief procedury"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Bark: fissures sunk, knots popped"
+msgstr "Kora: szczeliny zapadnięte, sęki wysunięte"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "A brick wall: the bricks popped, a rounded step into the mortar"
+msgstr "Mur z cegieł: cegły wysunięte, zaokrąglony stopień do zaprawy"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Say what the picture shows, and the procedure's relief, the depth of its stereo picture, is that kind's. Bark: its dark fissures sink as deep as they are dark, each wall as its shading shows it, its knots stand out, the rest of the bark stays at the surface. A brick wall: each brick stands out, its edge rounds over into the mortar, and only the bottom of the mortar's hollow sinks. Only you say it; the fitter never guesses it from the pixels. For one procedure for the whole picture."
+msgstr "Powiedz, co przedstawia obraz, a relief procedury, czyli głębia jej obrazu stereo, będzie reliefem tego rodzaju. Kora: ciemne szczeliny zapadają się tak głęboko, jak są ciemne, każda ściana tak, jak pokazuje jej cieniowanie, sęki się wysuwają, reszta kory zostaje na powierzchni. Mur z cegieł: każda cegła się wysuwa, jej krawędź zaokrągla się ku zaprawie, a zapada się tylko dno wgłębienia zaprawy. Mówisz to tylko Ty; dopasowywacz nigdy nie zgaduje tego z pikseli. Dla jednej procedury całego obrazu."
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "The picture shows:"
+msgstr "Obraz przedstawia:"
+
+#, kde-format
+msgctxt "@info"
+msgid "The picture shows bark: its fissures sink and its knots stand out."
+msgstr "Obraz przedstawia korę: jej szczeliny się zapadają, a sęki wysuwają."
+
+#, kde-format
+msgctxt "@info"
+msgid "The picture shows a brick wall: the bricks stand out over the mortar."
+msgstr "Obraz przedstawia mur z cegieł: cegły wysuwają się nad zaprawę."

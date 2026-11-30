@@ -7256,3 +7256,93 @@ msgstr "U+%1 の形式 %2 を描画できませんでした"
 
 msgid "bold, italics and symbols are werkkzeug4's; werkkzeug3's Text has none and this module does not draw them"
 msgstr "太字、斜体、記号は Werkkzeug4 の機能です。werkkzeug3 の Text はこれらに対応していないため、このモジュールでは描画できません。"
+
+msgid "--kind %1: the picture shows none (the procedure's own relief), bark or brick"
+msgstr "--kind %1: 画像に写るのは none（プロシージャ自身のレリーフ）、bark（樹皮）、brick（れんが）のいずれか"
+
+msgid "--kind gives the relief of one procedure for the whole picture; over tiles or results laid over each other it is not built yet"
+msgstr "--kind は画像全体に 1 つのプロシージャのレリーフを与えます。タイルや重ねた結果についてはまだ作られていません"
+
+msgid "bark: fissures are the parts darker than their neighbourhood (%1 of the picture each way): %2 of the picture by Otsu's threshold on that darkness; the drawing's fissures are cut from darkness %3 (nothing) to %4 (the whole depth)"
+msgstr "樹皮: 割れ目とは周囲（各方向に画像の %1）より暗い部分: その暗さに対する大津の閾値で画像の %2。描画の割れ目は暗さ %3（なし）から %4（最大の深さ）まで彫られます"
+
+msgid "bark: the relief's surface at height %1; a fissure sinks below it as far as it is dark, by %2 at most, each of its walls with the slope of the shading on that side"
+msgstr "樹皮: レリーフの表面は高さ %1。割れ目は暗いほど深く沈み（最大 %2）、両側の壁はそれぞれの側の陰影の傾きを持ちます"
+
+msgid "bark: a knot at %1, %2 of the picture, %3 across and %4 down, where the picture's lines turn %5 from their own direction (the picture's middle %6)"
+msgstr "樹皮: 節が画像の %1、%2 の位置に、横 %3、縦 %4 の大きさであります。そこで画像の線は本来の向きから %5 曲がります（画像の中央値 %6）"
+
+msgid "  knot turned %1 of a turn: the drawing's lines turn %2 there (the picture's %3)"
+msgstr "  節を %1 回転ひねると、描画の線はそこで %2 曲がります（画像では %3）"
+
+msgid "bark: the knot drawn turned %1 of a turn and raised %2 at its centre (Swirl)"
+msgstr "樹皮: 節を %1 回転ひねり、中心で %2 持ち上げて描きました（Swirl）"
+
+msgid "bark: no knot (no place where the picture's lines turn from their own direction more than at its 99th hundredth, %1)"
+msgstr "樹皮: 節なし（画像の線が本来の向きから 99 パーセンタイル %1 を超えて曲がる場所はありません）"
+
+msgid "brick: the joint's hollow asked for (Daniel: \"u-u-u\", the brick popped, the mortar's upper half at the screen level and only its deepest valley sunk)"
+msgstr "れんが: 目地のくぼみを指定（Daniel:「u-u-u」、れんがは手前に、目地材の上半分は画面の高さ、最も深い谷だけが沈む）"
+
+msgid "brick: the relief drawn by a Tiles of its own: the fitted layout, the joint a u (hollow 1), the bricks' edges rounded over %1 of a piece, the width of the earlier brick's smooth corner; the colour's Tiles unchanged"
+msgstr "れんが: レリーフは専用の Tiles で描きます。合わせた配置、u 字の目地（hollow 1）、れんがの縁は一片の %1 にわたって丸め、これは以前のれんがのなめらかな角の幅です。色の Tiles はそのまま"
+
+msgid "brick: the mortar's own colours read where its joint is lit (the lighter half of its core, %1 pixels); the shadow under each brick is the hollow's light"
+msgstr "れんが: 目地材自身の色は目地の明るい側（中央部の明るい半分、%1 ピクセル）で読みます。各れんがの下の影はくぼみの光が描きます"
+
+msgid "the relief's three levels: the deepest point at %1, the surface at %2, the highest point at %3 (brightness 0 to 255)"
+msgstr "レリーフの 3 つの高さ: 最も深い点は %1、表面は %2、最も高い点は %3（明るさ 0〜255）"
+
+msgid "+ the bark's relief: fissures sunk (Carve)"
+msgstr "+ 樹皮のレリーフ: 沈んだ割れ目（Carve）"
+
+msgid "+ knots popped (Swirl)"
+msgstr "+ 手前に出た節（Swirl）"
+
+msgid "+ the bricks' relief: a rounded step and a u (Tiles, Ramp, Layer)"
+msgstr "+ れんがのレリーフ: 丸い段差と u 字（Tiles、Ramp、Layer）"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Each tile is fitted together with this much of its neighbours' own pixels on every side, a part of the tile, so that where two tiles meet, both procedures were fitted to the same pixels. 0 fits each tile on its own pixels alone, as before. The fitter starts at 0.125."
+msgstr "各タイルは四方の隣のピクセルをこの割合（タイルに対する比）だけ含めてフィットします。2 つのタイルが接する所では、両方のプロシージャが同じピクセルにフィットしたことになります。0 は以前のように各タイルを自分のピクセルだけでフィットします。フィッターの初期値は 0.125 です。"
+
+#, kde-format
+msgctxt "@label:spinbox a part of a tile, 0 to 0.5"
+msgid "Neighbours' margin (part of a tile):"
+msgstr "隣の余白（タイルに対する割合）:"
+
+#, kde-format
+msgctxt "@item:inlistbox what the picture shows, said by the person"
+msgid "Not said: the procedure's own relief"
+msgstr "指定なし: プロシージャ自身のレリーフ"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Bark: fissures sunk, knots popped"
+msgstr "樹皮: 割れ目は沈み、節は手前に"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "A brick wall: the bricks popped, a rounded step into the mortar"
+msgstr "れんが壁: れんがは手前に、目地材へ丸い段差"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Say what the picture shows, and the procedure's relief, the depth of its stereo picture, is that kind's. Bark: its dark fissures sink as deep as they are dark, each wall as its shading shows it, its knots stand out, the rest of the bark stays at the surface. A brick wall: each brick stands out, its edge rounds over into the mortar, and only the bottom of the mortar's hollow sinks. Only you say it; the fitter never guesses it from the pixels. For one procedure for the whole picture."
+msgstr "画像に何が写っているかを伝えると、プロシージャのレリーフ（ステレオ画像の奥行き）がその種類のものになります。樹皮: 暗い割れ目は暗いほど深く沈み、各壁は陰影が示すとおりに、節は手前に出て、ほかの樹皮は表面にとどまります。れんが壁: れんがはそれぞれ手前に出て、縁は目地材へ丸く下り、目地材のくぼみの底だけが沈みます。これを決めるのはあなただけで、フィッターがピクセルから推測することはありません。画像全体に 1 つのプロシージャのときに使えます。"
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "The picture shows:"
+msgstr "画像に写っているもの:"
+
+#, kde-format
+msgctxt "@info"
+msgid "The picture shows bark: its fissures sink and its knots stand out."
+msgstr "画像は樹皮です: 割れ目は沈み、節は手前に出ます。"
+
+#, kde-format
+msgctxt "@info"
+msgid "The picture shows a brick wall: the bricks stand out over the mortar."
+msgstr "画像はれんが壁です: れんがは目地材より手前に出ます。"

@@ -7348,3 +7348,93 @@ msgstr "U+%1: Form %2 konnte nicht gezeichnet werden"
 
 msgid "bold, italics and symbols are werkkzeug4's; werkkzeug3's Text has none and this module does not draw them"
 msgstr "Fett, Kursiv und Symbole gehören zu Werkkzeug4. Der Text-Operator von werkkzeug3 unterstützt sie nicht, und dieses Modul zeichnet sie nicht."
+
+msgid "--kind %1: the picture shows none (the procedure's own relief), bark or brick"
+msgstr "--kind %1: das Bild zeigt none (das eigene Relief der Prozedur), bark (Rinde) oder brick (Ziegel)"
+
+msgid "--kind gives the relief of one procedure for the whole picture; over tiles or results laid over each other it is not built yet"
+msgstr "--kind gibt das Relief einer Prozedur für das ganze Bild; über Kacheln oder übereinandergelegten Ergebnissen ist es noch nicht gebaut"
+
+msgid "bark: fissures are the parts darker than their neighbourhood (%1 of the picture each way): %2 of the picture by Otsu's threshold on that darkness; the drawing's fissures are cut from darkness %3 (nothing) to %4 (the whole depth)"
+msgstr "Rinde: Risse sind die Stellen, die dunkler als ihre Umgebung sind (%1 des Bildes nach jeder Seite): %2 des Bildes nach Otsus Schwelle auf dieser Dunkelheit; die Risse der Zeichnung werden von Dunkelheit %3 (nichts) bis %4 (die ganze Tiefe) eingeschnitten"
+
+msgid "bark: the relief's surface at height %1; a fissure sinks below it as far as it is dark, by %2 at most, each of its walls with the slope of the shading on that side"
+msgstr "Rinde: die Oberfläche des Reliefs auf Höhe %1; ein Riss sinkt so tief darunter, wie er dunkel ist, höchstens um %2, jede seiner Wände mit dem Gefälle der Schattierung auf dieser Seite"
+
+msgid "bark: a knot at %1, %2 of the picture, %3 across and %4 down, where the picture's lines turn %5 from their own direction (the picture's middle %6)"
+msgstr "Rinde: ein Ast bei %1, %2 des Bildes, %3 breit und %4 hoch, wo die Linien des Bildes um %5 von ihrer eigenen Richtung abbiegen (der Median des Bildes %6)"
+
+msgid "  knot turned %1 of a turn: the drawing's lines turn %2 there (the picture's %3)"
+msgstr "  Ast um %1 einer Umdrehung gedreht: die Linien der Zeichnung biegen dort um %2 ab (die des Bildes %3)"
+
+msgid "bark: the knot drawn turned %1 of a turn and raised %2 at its centre (Swirl)"
+msgstr "Rinde: der Ast gezeichnet, um %1 einer Umdrehung gedreht und in der Mitte um %2 erhöht (Swirl)"
+
+msgid "bark: no knot (no place where the picture's lines turn from their own direction more than at its 99th hundredth, %1)"
+msgstr "Rinde: kein Ast (keine Stelle, an der die Linien des Bildes stärker von ihrer Richtung abbiegen als an seinem 99. Perzentil, %1)"
+
+msgid "brick: the joint's hollow asked for (Daniel: \"u-u-u\", the brick popped, the mortar's upper half at the screen level and only its deepest valley sunk)"
+msgstr "Ziegel: Vertiefung der Fuge verlangt (Daniel: „u-u-u“, der Ziegel tritt hervor, die obere Hälfte des Mörtels auf Bildschirmebene und nur das tiefste Tal versenkt)"
+
+msgid "brick: the relief drawn by a Tiles of its own: the fitted layout, the joint a u (hollow 1), the bricks' edges rounded over %1 of a piece, the width of the earlier brick's smooth corner; the colour's Tiles unchanged"
+msgstr "Ziegel: das Relief von einem eigenen Tiles gezeichnet: die angepasste Anordnung, die Fuge ein u (hollow 1), die Kanten der Ziegel über %1 eines Stücks gerundet, die Breite der weichen Ecke des früheren Ziegels; das Tiles der Farbe unverändert"
+
+msgid "brick: the mortar's own colours read where its joint is lit (the lighter half of its core, %1 pixels); the shadow under each brick is the hollow's light"
+msgstr "Ziegel: die eigenen Farben des Mörtels dort gelesen, wo die Fuge beleuchtet ist (die hellere Hälfte ihres Kerns, %1 Pixel); den Schatten unter jedem Ziegel gibt das Licht der Vertiefung"
+
+msgid "the relief's three levels: the deepest point at %1, the surface at %2, the highest point at %3 (brightness 0 to 255)"
+msgstr "Die drei Ebenen des Reliefs: der tiefste Punkt bei %1, die Oberfläche bei %2, der höchste Punkt bei %3 (Helligkeit 0 bis 255)"
+
+msgid "+ the bark's relief: fissures sunk (Carve)"
+msgstr "+ das Relief der Rinde: versenkte Risse (Carve)"
+
+msgid "+ knots popped (Swirl)"
+msgstr "+ hervortretende Äste (Swirl)"
+
+msgid "+ the bricks' relief: a rounded step and a u (Tiles, Ramp, Layer)"
+msgstr "+ das Relief der Ziegel: eine gerundete Stufe und ein u (Tiles, Ramp, Layer)"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Each tile is fitted together with this much of its neighbours' own pixels on every side, a part of the tile, so that where two tiles meet, both procedures were fitted to the same pixels. 0 fits each tile on its own pixels alone, as before. The fitter starts at 0.125."
+msgstr "Jede Kachel wird zusammen mit so viel von den Pixeln ihrer Nachbarn auf jeder Seite angepasst (ein Teil der Kachel), dass dort, wo zwei Kacheln sich treffen, beide Prozeduren an dieselben Pixel angepasst wurden. 0 passt jede Kachel nur an ihre eigenen Pixel an, wie bisher. Der Anpasser beginnt bei 0,125."
+
+#, kde-format
+msgctxt "@label:spinbox a part of a tile, 0 to 0.5"
+msgid "Neighbours' margin (part of a tile):"
+msgstr "Rand der Nachbarn (Teil der Kachel):"
+
+#, kde-format
+msgctxt "@item:inlistbox what the picture shows, said by the person"
+msgid "Not said: the procedure's own relief"
+msgstr "Nicht angegeben: das eigene Relief der Prozedur"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Bark: fissures sunk, knots popped"
+msgstr "Rinde: Risse versenkt, Äste hervortretend"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "A brick wall: the bricks popped, a rounded step into the mortar"
+msgstr "Eine Ziegelwand: die Ziegel hervortretend, eine gerundete Stufe in den Mörtel"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Say what the picture shows, and the procedure's relief, the depth of its stereo picture, is that kind's. Bark: its dark fissures sink as deep as they are dark, each wall as its shading shows it, its knots stand out, the rest of the bark stays at the surface. A brick wall: each brick stands out, its edge rounds over into the mortar, and only the bottom of the mortar's hollow sinks. Only you say it; the fitter never guesses it from the pixels. For one procedure for the whole picture."
+msgstr "Sagen Sie, was das Bild zeigt, dann ist das Relief der Prozedur, die Tiefe ihres Stereobilds, das dieser Art. Rinde: ihre dunklen Risse sinken so tief, wie sie dunkel sind, jede Wand so, wie ihre Schattierung sie zeigt, ihre Äste treten hervor, die übrige Rinde bleibt an der Oberfläche. Eine Ziegelwand: jeder Ziegel tritt hervor, seine Kante rundet sich zum Mörtel hin, und nur der Grund der Mörtelvertiefung sinkt. Nur Sie sagen es; der Anpasser errät es nie aus den Pixeln. Für eine Prozedur für das ganze Bild."
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "The picture shows:"
+msgstr "Das Bild zeigt:"
+
+#, kde-format
+msgctxt "@info"
+msgid "The picture shows bark: its fissures sink and its knots stand out."
+msgstr "Das Bild zeigt Rinde: ihre Risse sinken ein und ihre Äste treten hervor."
+
+#, kde-format
+msgctxt "@info"
+msgid "The picture shows a brick wall: the bricks stand out over the mortar."
+msgstr "Das Bild zeigt eine Ziegelwand: die Ziegel treten über den Mörtel hervor."

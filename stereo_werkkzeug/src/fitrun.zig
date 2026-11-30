@@ -2,7 +2,7 @@
 //!
 //!   swz-fit [--fitter PROGRAM] [--full FULL.ppm] [--procedures COUNT] [--layers COUNT,COUNT...]
 //!           [--seam cut|mix|keep|smooth] [--band PARTS] [--overlap PARTS] [--mask alpha|height|dark|light] [--amount A] [--lo L] [--hi H]
-//!           [--jobs N] [--glyphs none|fitter] [--font-index FILE] [--glyph-index FILE] [--option NAME=VALUE]...
+//!           [--jobs N] [--glyphs none|fitter] [--font-index FILE] [--glyph-index FILE] [--kind none|bark|brick] [--option NAME=VALUE]...
 //!           PICTURE.ppm OUTDIR
 //!
 //! PICTURE.ppm is the picture the fitter reads whole: a square binary PPM (P6) whose side is a power of two.
@@ -22,6 +22,10 @@
 //! kept step K of the one-procedure fit (--layers 1,4 lays the four procedures over the one). --mask, --amount,
 //! --lo and --hi say how every upper layer is laid (alpha, 0.5, 0.4 and 0.6 when not given).
 //! --option hands NAME=VALUE to the fitter itself (bands=7, jointwarp=keep, on=bevel,shadow ...).
+//! --kind (row 1022) says what the picture shows, so its procedure's height is that kind's relief: bark (fissures
+//! sunk as deep as they are dark, knots popped, ordinary bark at the surface) or brick (the brick popped, its edge
+//! rounded over into the mortar, the mortar a u whose bottom alone is sunk). none, the default, is the fit as it was.
+//! The person says it; the fitter never guesses it from the pixels. Only for one procedure for the whole picture.
 //! --glyphs says whether the fitter may place glyph seeds by itself. none (the default): no glyph is looked for,
 //! the fit is what it was before this option existed. fitter: for the picture, or for each of its tiles, the fitter
 //! also lays the tile's ink over the glyphs of the fonts in the font index (--font-index, the file `wz fontindex`
@@ -47,6 +51,8 @@
 //!                                           being read into the glyph index first (once; it takes minutes)
 //!   glyphs placed N OF                      at the end of a fit with glyph seeds: N of the picture's OF procedures
 //!                                           carry glyph seeds the fitter placed
+//!   relief BLACK SURFACE WHITE              with --kind: the relief's three levels (brightness 0 to 255): the
+//!                                           deepest point, the surface (no parallax) and the highest point
 //!   done SECONDS                            the fit ended; exit status 0
 //!   refused-record NUMBER[\tVALUE...]       the catalogue number and values of a refusal
 //!   refused SENTENCE                        the fit could not be made; exit status 1
@@ -238,7 +244,7 @@ fn rungOf(line: []const u8) ?struct { k: u32, r: Rung } {
     return .{ .k = k, .r = .{ .ops = n, .bytes = b, .label = std.mem.trim(u8, line[colon + 1 .. last], " ") } };
 }
 
-const usage = "swz-fit [--fitter PROGRAM] [--full FULL.ppm] [--procedures 1|4|4x2|2x4|16] [--layers COUNT,COUNT...] [--seam cut|mix|keep|smooth] [--band PARTS] [--overlap PARTS] [--mask alpha|height|dark|light] [--amount A] [--lo L] [--hi H] [--jobs N] [--glyphs none|fitter] [--font-index FILE] [--glyph-index FILE] [--option NAME=VALUE]... PICTURE.ppm OUTDIR";
+const usage = "swz-fit [--fitter PROGRAM] [--full FULL.ppm] [--procedures 1|4|4x2|2x4|16] [--layers COUNT,COUNT...] [--seam cut|mix|keep|smooth] [--band PARTS] [--overlap PARTS] [--mask alpha|height|dark|light] [--amount A] [--lo L] [--hi H] [--jobs N] [--glyphs none|fitter] [--font-index FILE] [--glyph-index FILE] [--kind none|bark|brick] [--option NAME=VALUE]... PICTURE.ppm OUTDIR";
 
 /// How many procedures a result holds: cols by rows tiles, and for one procedure the kept step taken (null: the last).
 const Count = struct {
@@ -1024,7 +1030,8 @@ pub fn main(init: std.process.Init.Minimal) u8 {
     var glyphs = false;
     var font_index: ?[]const u8 = null;
     var glyph_index: ?[]const u8 = null;
-    const valued = [_][]const u8{ "--fitter", "--full", "--option", "--procedures", "--layers", "--seam", "--band", "--mask", "--amount", "--lo", "--hi", "--jobs", "--glyphs", "--font-index", "--glyph-index", "--overlap" };
+    var kind: []const u8 = "none";
+    const valued = [_][]const u8{ "--fitter", "--full", "--option", "--procedures", "--layers", "--seam", "--band", "--mask", "--amount", "--lo", "--hi", "--jobs", "--glyphs", "--font-index", "--glyph-index", "--overlap", "--kind" };
     while (i < argv.len) : (i += 1) {
         const a = std.mem.sliceTo(argv[i], 0);
         var which: ?usize = null;
@@ -1079,6 +1086,11 @@ pub fn main(init: std.process.Init.Minimal) u8 {
                 },
                 13 => font_index = v,
                 14 => glyph_index = v,
+                16 => {
+                    if (!(std.mem.eql(u8, v, "none") or std.mem.eql(u8, v, "bark") or std.mem.eql(u8, v, "brick")))
+                        return refusedWithRecord(fit_messages.kind, .{v});
+                    kind = v;
+                },
                 else => {
                     const o = std.fmt.parseFloat(f32, v) catch return refusedWithRecord(fit_messages.overlap, .{v});
                     if (!(o >= 0 and o <= 0.5)) return refusedWithRecord(fit_messages.overlap, .{v});
@@ -1094,6 +1106,13 @@ pub fn main(init: std.process.Init.Minimal) u8 {
     }
     if (nrest != 2) return refusedWithRecord(fit_messages.usage, .{usage});
     if (nlayers != 0 and !count.one()) return refusedWithRecord(fit_messages.two_counts, .{});
+    const has_kind = !std.mem.eql(u8, kind, "none");
+    if (has_kind and (nlayers != 0 or !count.one())) return refusedWithRecord(fit_messages.kind_one, .{});
+    if (has_kind) {
+        if (nopt >= options.len) return refusedWithRecord(fit_messages.option_count, .{options.len});
+        options[nopt] = std.fmt.allocPrint(gpa, "kind={s}", .{kind}) catch return refusedWithRecord(fit_messages.memory, .{});
+        nopt += 1;
+    }
 
     // the fitter: named, or beside this program
     var self_buf: [4096]u8 = undefined;
@@ -1158,6 +1177,11 @@ pub fn main(init: std.process.Init.Minimal) u8 {
 
     // one procedure for the whole picture: every kept step is said, the last one is the procedure
     if (nlayers == 0 and count.one()) {
+        if (has_kind) {
+            // a relief's levels left by an earlier fit in this folder are never said for this one
+            const old = std.fmt.allocPrintSentinel(gpa, "{s}.relief", .{prefix}, 0) catch return refusedWithRecord(fit_messages.memory, .{});
+            _ = unlink(old);
+        }
         var job: Job = .{};
         if (fitWhole(&su, &job)) |bad| return bad.emitRefusal();
         prefix = whole_prefix;
@@ -1177,6 +1201,17 @@ pub fn main(init: std.process.Init.Minimal) u8 {
             out("glyphs placed {d} {d}", .{ seeded_tiles, fitted_tiles });
         }
         out("procedure 0 0 0 1 {s}.r{d:0>2}.script", .{ prefix, k });
+        if (has_kind) {
+            // the fitter writes the kind's three levels beside the procedure; a kind it could not draw (a brick
+            // wall where no bricks were read) writes none, and its note says why
+            var lv_buf: [64]u8 = undefined;
+            const lv_path = std.fmt.allocPrintSentinel(gpa, "{s}.relief", .{prefix}, 0) catch return refusedWithRecord(fit_messages.memory, .{});
+            if (fopen(lv_path, "rb")) |f| {
+                const got = fread(&lv_buf, 1, lv_buf.len, f);
+                _ = fclose(f);
+                out("relief {s}", .{std.mem.trimEnd(u8, lv_buf[0..got], "\n")});
+            }
+        }
         out("done {d:.1}", .{now() - t0});
         return 0;
     }

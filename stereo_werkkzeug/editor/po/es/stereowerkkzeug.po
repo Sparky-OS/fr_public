@@ -7328,3 +7328,93 @@ msgstr "U+%1: no se pudo dibujar la forma %2"
 
 msgid "bold, italics and symbols are werkkzeug4's; werkkzeug3's Text has none and this module does not draw them"
 msgstr "La negrita, la cursiva y los símbolos son de Werkkzeug4. El operador Text de werkkzeug3 carece de esas funciones y el módulo no las dibuja."
+
+msgid "--kind %1: the picture shows none (the procedure's own relief), bark or brick"
+msgstr "--kind %1: la imagen muestra none (el relieve propio del procedimiento), bark (corteza) o brick (ladrillos)"
+
+msgid "--kind gives the relief of one procedure for the whole picture; over tiles or results laid over each other it is not built yet"
+msgstr "--kind da el relieve de un procedimiento para toda la imagen; sobre teselas o resultados superpuestos aún no está construido"
+
+msgid "bark: fissures are the parts darker than their neighbourhood (%1 of the picture each way): %2 of the picture by Otsu's threshold on that darkness; the drawing's fissures are cut from darkness %3 (nothing) to %4 (the whole depth)"
+msgstr "Corteza: las fisuras son las partes más oscuras que su entorno (%1 de la imagen a cada lado): %2 de la imagen según el umbral de Otsu sobre esa oscuridad; las fisuras del dibujo se tallan desde la oscuridad %3 (nada) hasta %4 (toda la profundidad)"
+
+msgid "bark: the relief's surface at height %1; a fissure sinks below it as far as it is dark, by %2 at most, each of its walls with the slope of the shading on that side"
+msgstr "Corteza: la superficie del relieve a la altura %1; una fisura se hunde bajo ella tanto como es oscura, como mucho %2, cada una de sus paredes con la pendiente del sombreado de ese lado"
+
+msgid "bark: a knot at %1, %2 of the picture, %3 across and %4 down, where the picture's lines turn %5 from their own direction (the picture's middle %6)"
+msgstr "Corteza: un nudo en %1, %2 de la imagen, %3 de ancho y %4 de alto, donde las líneas de la imagen giran %5 respecto de su propia dirección (la mediana de la imagen %6)"
+
+msgid "  knot turned %1 of a turn: the drawing's lines turn %2 there (the picture's %3)"
+msgstr "  nudo girado %1 de vuelta: las líneas del dibujo giran allí %2 (las de la imagen %3)"
+
+msgid "bark: the knot drawn turned %1 of a turn and raised %2 at its centre (Swirl)"
+msgstr "Corteza: el nudo dibujado girado %1 de vuelta y elevado %2 en su centro (Swirl)"
+
+msgid "bark: no knot (no place where the picture's lines turn from their own direction more than at its 99th hundredth, %1)"
+msgstr "Corteza: ningún nudo (ningún lugar donde las líneas de la imagen giren respecto de su dirección más que en su percentil 99, %1)"
+
+msgid "brick: the joint's hollow asked for (Daniel: \"u-u-u\", the brick popped, the mortar's upper half at the screen level and only its deepest valley sunk)"
+msgstr "Ladrillos: se pide el hueco de la junta (Daniel: «u-u-u», el ladrillo saliente, la mitad superior del mortero al nivel de la pantalla y solo el valle más hondo hundido)"
+
+msgid "brick: the relief drawn by a Tiles of its own: the fitted layout, the joint a u (hollow 1), the bricks' edges rounded over %1 of a piece, the width of the earlier brick's smooth corner; the colour's Tiles unchanged"
+msgstr "Ladrillos: el relieve dibujado por un Tiles propio: la disposición ajustada, la junta en u (hollow 1), los bordes de los ladrillos redondeados sobre %1 de una pieza, el ancho de la esquina suave del ladrillo anterior; el Tiles del color sin cambios"
+
+msgid "brick: the mortar's own colours read where its joint is lit (the lighter half of its core, %1 pixels); the shadow under each brick is the hollow's light"
+msgstr "Ladrillos: los colores propios del mortero leídos donde la junta está iluminada (la mitad más clara de su centro, %1 píxeles); la sombra bajo cada ladrillo viene de la luz del hueco"
+
+msgid "the relief's three levels: the deepest point at %1, the surface at %2, the highest point at %3 (brightness 0 to 255)"
+msgstr "Los tres niveles del relieve: el punto más hondo en %1, la superficie en %2, el punto más alto en %3 (brillo de 0 a 255)"
+
+msgid "+ the bark's relief: fissures sunk (Carve)"
+msgstr "+ el relieve de la corteza: fisuras hundidas (Carve)"
+
+msgid "+ knots popped (Swirl)"
+msgstr "+ nudos salientes (Swirl)"
+
+msgid "+ the bricks' relief: a rounded step and a u (Tiles, Ramp, Layer)"
+msgstr "+ el relieve de los ladrillos: un escalón redondeado y una u (Tiles, Ramp, Layer)"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Each tile is fitted together with this much of its neighbours' own pixels on every side, a part of the tile, so that where two tiles meet, both procedures were fitted to the same pixels. 0 fits each tile on its own pixels alone, as before. The fitter starts at 0.125."
+msgstr "Cada baldosa se ajusta junto con esta parte de los píxeles de sus vecinas a cada lado (una fracción de la baldosa), para que donde dos baldosas se encuentran, ambos procedimientos se hayan ajustado a los mismos píxeles. 0 ajusta cada baldosa solo con sus propios píxeles, como antes. El ajustador empieza en 0,125."
+
+#, kde-format
+msgctxt "@label:spinbox a part of a tile, 0 to 0.5"
+msgid "Neighbours' margin (part of a tile):"
+msgstr "Margen de las vecinas (parte de la baldosa):"
+
+#, kde-format
+msgctxt "@item:inlistbox what the picture shows, said by the person"
+msgid "Not said: the procedure's own relief"
+msgstr "Sin indicar: el relieve propio del procedimiento"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Bark: fissures sunk, knots popped"
+msgstr "Corteza: fisuras hundidas, nudos salientes"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "A brick wall: the bricks popped, a rounded step into the mortar"
+msgstr "Un muro de ladrillos: los ladrillos salientes, un escalón redondeado hacia el mortero"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Say what the picture shows, and the procedure's relief, the depth of its stereo picture, is that kind's. Bark: its dark fissures sink as deep as they are dark, each wall as its shading shows it, its knots stand out, the rest of the bark stays at the surface. A brick wall: each brick stands out, its edge rounds over into the mortar, and only the bottom of the mortar's hollow sinks. Only you say it; the fitter never guesses it from the pixels. For one procedure for the whole picture."
+msgstr "Diga lo que muestra la imagen, y el relieve del procedimiento, la profundidad de su imagen estéreo, será el de ese tipo. Corteza: sus fisuras oscuras se hunden tanto como son oscuras, cada pared como la muestra su sombreado, sus nudos sobresalen, el resto de la corteza queda en la superficie. Un muro de ladrillos: cada ladrillo sobresale, su borde se redondea hacia el mortero y solo el fondo del hueco del mortero se hunde. Solo usted lo dice; el ajustador nunca lo adivina a partir de los píxeles. Para un procedimiento de toda la imagen."
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "The picture shows:"
+msgstr "La imagen muestra:"
+
+#, kde-format
+msgctxt "@info"
+msgid "The picture shows bark: its fissures sink and its knots stand out."
+msgstr "La imagen muestra corteza: sus fisuras se hunden y sus nudos sobresalen."
+
+#, kde-format
+msgctxt "@info"
+msgid "The picture shows a brick wall: the bricks stand out over the mortar."
+msgstr "La imagen muestra un muro de ladrillos: los ladrillos sobresalen sobre el mortero."

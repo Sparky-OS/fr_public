@@ -1,5 +1,6 @@
 // Stereo Werkkzeug, the KDE editor: what the person asks of a fit. How many procedures the picture gets (one, or
-// one for each of four, eight or sixteen tiles), a result laid underneath, how the tiles meet, and the choices
+// one for each of four, eight or sixteen tiles), a result laid underneath, how the tiles meet and how much of its
+// neighbours' pixels each tile is fitted with, what the picture shows (its relief by its kind), and the choices
 // the fitter itself has. Each starts as the fitter starts it; this file only turns the choices into the
 // arguments of the fitter's adapter (swz-fit) and into one sentence that says them.
 // Licence: BSD 2-clause, see ../../LICENSE.txt.
@@ -23,6 +24,8 @@ struct FitOptions {
     bool jointsAsRead = false;                // a thin joint's wobble as the fitter reads it
     QStringList asks;                         // bevel, shadow, hue, darkjoint, finegrain, second, hollow, framed
     bool glyphSeeds = false;                  // the fitter may place glyph seeds by itself (off: the fit as it was)
+    double overlap = 0.125;                   // row 1022: each tile fitted with this part of its neighbours' pixels (swz-fit --overlap)
+    QString kind = QStringLiteral("none");    // row 1022: what the picture shows, said by the person: none, bark, brick (swz-fit --kind)
 
     /// The arguments for swz-fit; none for a fit as the adapter starts it.
     QStringList arguments() const;
@@ -47,6 +50,8 @@ public:
     QComboBox *bandsBox() const { return m_bands; }
     QComboBox *jointsBox() const { return m_joints; }
     QComboBox *glyphSeedsBox() const { return m_glyphSeeds; }
+    QDoubleSpinBox *overlapBox() const { return m_overlap; }
+    QComboBox *kindBox() const { return m_kind; }
     QList<QCheckBox *> askBoxes() const { return m_asks; }
 
 private:
@@ -60,5 +65,7 @@ private:
     QComboBox *m_bands;
     QComboBox *m_joints;
     QComboBox *m_glyphSeeds;
+    QDoubleSpinBox *m_overlap;
+    QComboBox *m_kind;
     QList<QCheckBox *> m_asks;
 };

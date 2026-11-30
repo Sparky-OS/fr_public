@@ -7277,3 +7277,93 @@ msgstr "U+%1: não foi possível renderizar a forma %2"
 
 msgid "bold, italics and symbols are werkkzeug4's; werkkzeug3's Text has none and this module does not draw them"
 msgstr "Negrito, itálico e símbolos são do Werkkzeug4. O operador Text do werkkzeug3 não oferece esses recursos e o módulo não os desenha."
+
+msgid "--kind %1: the picture shows none (the procedure's own relief), bark or brick"
+msgstr "--kind %1: a imagem mostra none (o relevo próprio do procedimento), bark (casca) ou brick (tijolos)"
+
+msgid "--kind gives the relief of one procedure for the whole picture; over tiles or results laid over each other it is not built yet"
+msgstr "--kind dá o relevo de um procedimento para a imagem inteira; sobre blocos ou resultados sobrepostos ainda não foi construído"
+
+msgid "bark: fissures are the parts darker than their neighbourhood (%1 of the picture each way): %2 of the picture by Otsu's threshold on that darkness; the drawing's fissures are cut from darkness %3 (nothing) to %4 (the whole depth)"
+msgstr "Casca: fissuras são as partes mais escuras que a vizinhança (%1 da imagem para cada lado): %2 da imagem pelo limiar de Otsu sobre esse escuro; as fissuras do desenho são cortadas da escuridão %3 (nada) até %4 (a profundidade toda)"
+
+msgid "bark: the relief's surface at height %1; a fissure sinks below it as far as it is dark, by %2 at most, each of its walls with the slope of the shading on that side"
+msgstr "Casca: a superfície do relevo na altura %1; uma fissura afunda abaixo dela tanto quanto é escura, no máximo %2, cada uma de suas paredes com a inclinação do sombreado daquele lado"
+
+msgid "bark: a knot at %1, %2 of the picture, %3 across and %4 down, where the picture's lines turn %5 from their own direction (the picture's middle %6)"
+msgstr "Casca: um nó em %1, %2 da imagem, %3 de largura e %4 de altura, onde as linhas da imagem se desviam %5 de sua própria direção (a mediana da imagem %6)"
+
+msgid "  knot turned %1 of a turn: the drawing's lines turn %2 there (the picture's %3)"
+msgstr "  nó girado %1 de volta: as linhas do desenho se desviam ali %2 (as da imagem %3)"
+
+msgid "bark: the knot drawn turned %1 of a turn and raised %2 at its centre (Swirl)"
+msgstr "Casca: o nó desenhado com giro de %1 de volta e elevado %2 no centro (Swirl)"
+
+msgid "bark: no knot (no place where the picture's lines turn from their own direction more than at its 99th hundredth, %1)"
+msgstr "Casca: nenhum nó (nenhum lugar onde as linhas da imagem se desviem de sua direção mais do que no seu 99º centésimo, %1)"
+
+msgid "brick: the joint's hollow asked for (Daniel: \"u-u-u\", the brick popped, the mortar's upper half at the screen level and only its deepest valley sunk)"
+msgstr "Tijolos: pedido o sulco da junta (Daniel: “u-u-u”, o tijolo saltado, a metade superior da argamassa no nível da tela e só o vale mais fundo afundado)"
+
+msgid "brick: the relief drawn by a Tiles of its own: the fitted layout, the joint a u (hollow 1), the bricks' edges rounded over %1 of a piece, the width of the earlier brick's smooth corner; the colour's Tiles unchanged"
+msgstr "Tijolos: o relevo desenhado por um Tiles próprio: o arranjo ajustado, a junta em u (hollow 1), as bordas dos tijolos arredondadas sobre %1 da peça, a largura do canto suave do tijolo anterior; o Tiles da cor inalterado"
+
+msgid "brick: the mortar's own colours read where its joint is lit (the lighter half of its core, %1 pixels); the shadow under each brick is the hollow's light"
+msgstr "Tijolos: as cores próprias da argamassa lidas onde a junta está iluminada (a metade mais clara do seu centro, %1 pixels); a sombra sob cada tijolo vem da luz do sulco"
+
+msgid "the relief's three levels: the deepest point at %1, the surface at %2, the highest point at %3 (brightness 0 to 255)"
+msgstr "Os três níveis do relevo: o ponto mais fundo em %1, a superfície em %2, o ponto mais alto em %3 (brilho de 0 a 255)"
+
+msgid "+ the bark's relief: fissures sunk (Carve)"
+msgstr "+ o relevo da casca: fissuras afundadas (Carve)"
+
+msgid "+ knots popped (Swirl)"
+msgstr "+ nós saltados (Swirl)"
+
+msgid "+ the bricks' relief: a rounded step and a u (Tiles, Ramp, Layer)"
+msgstr "+ o relevo dos tijolos: um degrau arredondado e um u (Tiles, Ramp, Layer)"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Each tile is fitted together with this much of its neighbours' own pixels on every side, a part of the tile, so that where two tiles meet, both procedures were fitted to the same pixels. 0 fits each tile on its own pixels alone, as before. The fitter starts at 0.125."
+msgstr "Cada ladrilho é ajustado junto com esta parte dos pixels dos vizinhos em cada lado (uma fração do ladrilho), para que, onde dois ladrilhos se encontram, os dois procedimentos tenham sido ajustados aos mesmos pixels. 0 ajusta cada ladrilho só com os próprios pixels, como antes. O ajustador começa em 0,125."
+
+#, kde-format
+msgctxt "@label:spinbox a part of a tile, 0 to 0.5"
+msgid "Neighbours' margin (part of a tile):"
+msgstr "Margem dos vizinhos (parte do ladrilho):"
+
+#, kde-format
+msgctxt "@item:inlistbox what the picture shows, said by the person"
+msgid "Not said: the procedure's own relief"
+msgstr "Não informado: o relevo próprio do procedimento"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Bark: fissures sunk, knots popped"
+msgstr "Casca: fissuras afundadas, nós saltados"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "A brick wall: the bricks popped, a rounded step into the mortar"
+msgstr "Um muro de tijolos: os tijolos saltados, um degrau arredondado até a argamassa"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Say what the picture shows, and the procedure's relief, the depth of its stereo picture, is that kind's. Bark: its dark fissures sink as deep as they are dark, each wall as its shading shows it, its knots stand out, the rest of the bark stays at the surface. A brick wall: each brick stands out, its edge rounds over into the mortar, and only the bottom of the mortar's hollow sinks. Only you say it; the fitter never guesses it from the pixels. For one procedure for the whole picture."
+msgstr "Diga o que a imagem mostra, e o relevo do procedimento, a profundidade da sua imagem estéreo, será o daquele tipo. Casca: as fissuras escuras afundam tanto quanto são escuras, cada parede como o sombreado a mostra, os nós saltam, o resto da casca fica na superfície. Muro de tijolos: cada tijolo salta, sua borda se arredonda até a argamassa, e só o fundo do sulco da argamassa afunda. Só você diz isso; o ajustador nunca o adivinha pelos pixels. Para um procedimento da imagem inteira."
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "The picture shows:"
+msgstr "A imagem mostra:"
+
+#, kde-format
+msgctxt "@info"
+msgid "The picture shows bark: its fissures sink and its knots stand out."
+msgstr "A imagem mostra casca: suas fissuras afundam e seus nós saltam."
+
+#, kde-format
+msgctxt "@info"
+msgid "The picture shows a brick wall: the bricks stand out over the mortar."
+msgstr "A imagem mostra um muro de tijolos: os tijolos saltam sobre a argamassa."

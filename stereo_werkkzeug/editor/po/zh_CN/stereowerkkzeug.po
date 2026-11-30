@@ -6851,3 +6851,93 @@ msgstr "U+%1：无法绘制其 %2 形式"
 
 msgid "bold, italics and symbols are werkkzeug4's; werkkzeug3's Text has none and this module does not draw them"
 msgstr "粗体、斜体和符号是 Werkkzeug4 的功能。werkkzeug3 的 Text 不支持这些功能，此模块也不会绘制它们。"
+
+msgid "--kind %1: the picture shows none (the procedure's own relief), bark or brick"
+msgstr "--kind %1：图像所示为 none（过程自身的浮雕）、bark（树皮）或 brick（砖墙）"
+
+msgid "--kind gives the relief of one procedure for the whole picture; over tiles or results laid over each other it is not built yet"
+msgstr "--kind 给出整幅图像一个过程的浮雕；用于瓦片或叠放的结果时尚未实现"
+
+msgid "bark: fissures are the parts darker than their neighbourhood (%1 of the picture each way): %2 of the picture by Otsu's threshold on that darkness; the drawing's fissures are cut from darkness %3 (nothing) to %4 (the whole depth)"
+msgstr "树皮：裂缝是比周围（每边图像的 %1）更暗的部分：按大津阈值，占图像的 %2；绘图中的裂缝从暗度 %3（不刻）刻到 %4（全部深度）"
+
+msgid "bark: the relief's surface at height %1; a fissure sinks below it as far as it is dark, by %2 at most, each of its walls with the slope of the shading on that side"
+msgstr "树皮：浮雕表面在高度 %1；裂缝越暗沉得越深，最多 %2，两侧壁各随该侧明暗的坡度"
+
+msgid "bark: a knot at %1, %2 of the picture, %3 across and %4 down, where the picture's lines turn %5 from their own direction (the picture's middle %6)"
+msgstr "树皮：木节位于图像的 %1、%2，横 %3、纵 %4，此处图像的线条偏离其本来方向 %5（图像中位数 %6）"
+
+msgid "  knot turned %1 of a turn: the drawing's lines turn %2 there (the picture's %3)"
+msgstr "  木节旋转 %1 圈：绘图的线条在此偏转 %2（原图为 %3）"
+
+msgid "bark: the knot drawn turned %1 of a turn and raised %2 at its centre (Swirl)"
+msgstr "树皮：木节按 %1 圈旋转绘制，中心抬高 %2（Swirl）"
+
+msgid "bark: no knot (no place where the picture's lines turn from their own direction more than at its 99th hundredth, %1)"
+msgstr "树皮：无木节（图像的线条偏离本来方向超过其第 99 百分位 %1 的地方不存在）"
+
+msgid "brick: the joint's hollow asked for (Daniel: \"u-u-u\", the brick popped, the mortar's upper half at the screen level and only its deepest valley sunk)"
+msgstr "砖墙：要求接缝凹陷（Daniel：“u-u-u”，砖块凸出，砂浆上半部在屏幕层，只有最深的谷底下沉）"
+
+msgid "brick: the relief drawn by a Tiles of its own: the fitted layout, the joint a u (hollow 1), the bricks' edges rounded over %1 of a piece, the width of the earlier brick's smooth corner; the colour's Tiles unchanged"
+msgstr "砖墙：浮雕由单独的 Tiles 绘制：拟合的排列、u 形接缝（hollow 1），砖边在一块的 %1 范围内倒圆，即先前砖墙的平滑转角宽度；颜色的 Tiles 不变"
+
+msgid "brick: the mortar's own colours read where its joint is lit (the lighter half of its core, %1 pixels); the shadow under each brick is the hollow's light"
+msgstr "砖墙：砂浆自身的颜色在接缝受光处读取（其中心较亮的一半，%1 像素）；每块砖下的阴影由凹槽的光形成"
+
+msgid "the relief's three levels: the deepest point at %1, the surface at %2, the highest point at %3 (brightness 0 to 255)"
+msgstr "浮雕的三个层级：最深点在 %1，表面在 %2，最高点在 %3（亮度 0 到 255）"
+
+msgid "+ the bark's relief: fissures sunk (Carve)"
+msgstr "+ 树皮的浮雕：下沉的裂缝（Carve）"
+
+msgid "+ knots popped (Swirl)"
+msgstr "+ 凸出的木节（Swirl）"
+
+msgid "+ the bricks' relief: a rounded step and a u (Tiles, Ramp, Layer)"
+msgstr "+ 砖块的浮雕：圆角台阶与 u 形（Tiles、Ramp、Layer）"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Each tile is fitted together with this much of its neighbours' own pixels on every side, a part of the tile, so that where two tiles meet, both procedures were fitted to the same pixels. 0 fits each tile on its own pixels alone, as before. The fitter starts at 0.125."
+msgstr "每块瓷砖在每一边都连同这么多相邻瓷砖的像素（瓷砖的一部分）一起拟合，这样两块瓷砖相接处，两个过程拟合的是同样的像素。0 表示像以前一样，每块瓷砖只用自己的像素拟合。拟合器的初始值为 0.125。"
+
+#, kde-format
+msgctxt "@label:spinbox a part of a tile, 0 to 0.5"
+msgid "Neighbours' margin (part of a tile):"
+msgstr "相邻边距（占瓷砖的比例）："
+
+#, kde-format
+msgctxt "@item:inlistbox what the picture shows, said by the person"
+msgid "Not said: the procedure's own relief"
+msgstr "未说明：过程自身的浮雕"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Bark: fissures sunk, knots popped"
+msgstr "树皮：裂缝下沉，木节凸出"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "A brick wall: the bricks popped, a rounded step into the mortar"
+msgstr "砖墙：砖块凸出，以圆角台阶落入砂浆"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Say what the picture shows, and the procedure's relief, the depth of its stereo picture, is that kind's. Bark: its dark fissures sink as deep as they are dark, each wall as its shading shows it, its knots stand out, the rest of the bark stays at the surface. A brick wall: each brick stands out, its edge rounds over into the mortar, and only the bottom of the mortar's hollow sinks. Only you say it; the fitter never guesses it from the pixels. For one procedure for the whole picture."
+msgstr "说明图像所示的内容，过程的浮雕（其立体图像的深度）就按这一类来做。树皮：暗色裂缝越暗沉得越深，每面侧壁按其明暗所示，木节凸出，其余树皮留在表面。砖墙：每块砖凸出，边缘圆滑地落入砂浆，只有砂浆凹槽的底部下沉。只由您来说明；拟合器从不根据像素猜测。适用于整幅图像一个过程的情况。"
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "The picture shows:"
+msgstr "图像所示："
+
+#, kde-format
+msgctxt "@info"
+msgid "The picture shows bark: its fissures sink and its knots stand out."
+msgstr "图像为树皮：裂缝下沉，木节凸出。"
+
+#, kde-format
+msgctxt "@info"
+msgid "The picture shows a brick wall: the bricks stand out over the mortar."
+msgstr "图像为砖墙：砖块高出砂浆。"

@@ -34,6 +34,7 @@ const fit_messages = @import("fit_messages");
 const builtin = @import("builtin");
 const modern = @import("modern.zig");
 const mfit = @import("mfit.zig");
+const relief_kind = @import("kind.zig");
 
 extern "c" fn wzb_init() void;
 extern "c" fn wzb_set_limit(bytes: usize) void;
@@ -7560,7 +7561,9 @@ pub fn mainC(argc: c_int, argv: [*]const [*:0]const u8) callconv(.c) c_int {
                 mo.bands_all = true;
             } else if (std.mem.eql(u8, a, "grainfit=cap")) {
                 mo.grain_cap = true;
-            } else die(fit_messages.fitter_unknown_option, .{ "mfit", a, "full=FULL.ppm, tile=SIDE, seeds=CHOSEN|auto, region=RX,RY[,X0,Y0], turn=0|1, seedlike=L, light=0|1, close=0|1, off=LAYER,..., grainat=colour|field, seed=N, joints=full|scan, pairs=0|1, framed=0|1, grainfit=cap|closest, on=LAYER,..., marks=read|fixed, bands=all|7, struct=WHOLE.script,COLS,ROWS,COL,ROW, jointwarp=quarter|keep" });
+            } else if (std.mem.startsWith(u8, a, "kind=")) {
+                mo.kind = relief_kind.parse(a[5..]) orelse die(fit_messages.bad_fitter_value, .{a});
+            } else die(fit_messages.fitter_unknown_option, .{ "mfit", a, "full=FULL.ppm, tile=SIDE, seeds=CHOSEN|auto, region=RX,RY[,X0,Y0], turn=0|1, seedlike=L, light=0|1, close=0|1, off=LAYER,..., grainat=colour|field, seed=N, joints=full|scan, pairs=0|1, framed=0|1, grainfit=cap|closest, on=LAYER,..., marks=read|fixed, bands=all|7, struct=WHOLE.script,COLS,ROWS,COL,ROW, jointwarp=quarter|keep, kind=none|bark|brick" });
         }
         mfit.run(argv[2], argStr(argv, 3), mo);
         return 0;

@@ -22,6 +22,12 @@ QStringList FitOptions::arguments() const
     if (seam != QLatin1String("smooth")) {
         a << QStringLiteral("--seam") << seam;
     }
+    if (qAbs(overlap - 0.125) > 1e-9) {
+        a << QStringLiteral("--overlap") << QString::number(overlap, 'f', 3);
+    }
+    if (kind != QLatin1String("none")) {
+        a << QStringLiteral("--kind") << kind;
+    }
     if (sevenBands) {
         a << QStringLiteral("--option") << QStringLiteral("bands=7");
     }
@@ -59,12 +65,17 @@ QString FitOptions::said() const
 {
     QString text = under.isEmpty() ? i18nc("@info %1 is a count such as 'four procedures, one for each quarter'", "The picture gets %1.", countSaid(procedures))
                                    : i18nc("@info %1 and %2 are counts such as 'one procedure for the whole picture'", "The picture gets %1, laid over %2.", countSaid(procedures), countSaid(under));
-    const int more = (seam != QLatin1String("smooth")) + sevenBands + jointsAsRead + int(asks.size());
+    const int more = (seam != QLatin1String("smooth")) + (qAbs(overlap - 0.125) > 1e-9) + sevenBands + jointsAsRead + int(asks.size());
     if (more > 0) {
         text += QLatin1Char(' ') + i18nc("@info %1 is a number", "Choices that are not as the fitter starts: %1.", more);
     }
     if (glyphSeeds) {
         text += QLatin1Char(' ') + i18nc("@info", "The fitter may place glyph seeds by itself.");
+    }
+    if (kind == QLatin1String("bark")) {
+        text += QLatin1Char(' ') + i18nc("@info", "The picture shows bark: its fissures sink and its knots stand out.");
+    } else if (kind == QLatin1String("brick")) {
+        text += QLatin1Char(' ') + i18nc("@info", "The picture shows a brick wall: the bricks stand out over the mortar.");
     }
     return text;
 }
@@ -115,6 +126,13 @@ FitOptionsDialog::FitOptionsDialog(const FitOptions &o, QWidget *parent)
     m_seam->addItem(i18nc("@item:inlistbox", "Mix (mixed across a band)"), QStringLiteral("mix"));
     m_seam->addItem(i18nc("@item:inlistbox", "Cut (each tile up to its border)"), QStringLiteral("cut"));
     form->addRow(i18nc("@label:listbox", "Where tiles meet:"), m_seam);
+    m_overlap = new QDoubleSpinBox(this);
+    m_overlap->setObjectName(QStringLiteral("fitOverlap"));
+    m_overlap->setRange(0, 0.5);
+    m_overlap->setSingleStep(0.025);
+    m_overlap->setDecimals(3);
+    m_overlap->setToolTip(i18nc("@info:tooltip", "Each tile is fitted together with this much of its neighbours' own pixels on every side, a part of the tile, so that where two tiles meet, both procedures were fitted to the same pixels. 0 fits each tile on its own pixels alone, as before. The fitter starts at 0.125."));
+    form->addRow(i18nc("@label:spinbox a part of a tile, 0 to 0.5", "Neighbours' margin (part of a tile):"), m_overlap);
     m_under = new QComboBox(this);
     m_under->setObjectName(QStringLiteral("fitUnder"));
     addCounts(m_under, true);
@@ -149,6 +167,13 @@ FitOptionsDialog::FitOptionsDialog(const FitOptions &o, QWidget *parent)
     m_glyphSeeds->addItem(i18nc("@item:inlistbox", "The fitter, by itself"), true);
     m_glyphSeeds->setToolTip(i18nc("@info:tooltip", "A glyph of a font is a small, exact drawing that a procedure calls in a few bytes. With “The fitter, by itself”, the fitter lays the ink of the picture, or of each of its tiles, over the glyphs of this machine's fonts, and where a glyph lies over it, tries a procedure with that glyph as its seed. A tile keeps that procedure only when it draws closer to the tile's own pixels than the procedure without a seed. The glyph is chosen from the pixels alone. The first such fit reads the shapes of every font's glyphs once, which takes a few minutes."));
     form->addRow(i18nc("@label:listbox", "Glyph seeds are placed by:"), m_glyphSeeds);
+    m_kind = new QComboBox(this);
+    m_kind->setObjectName(QStringLiteral("fitKind"));
+    m_kind->addItem(i18nc("@item:inlistbox what the picture shows, said by the person", "Not said: the procedure's own relief"), QStringLiteral("none"));
+    m_kind->addItem(i18nc("@item:inlistbox", "Bark: fissures sunk, knots popped"), QStringLiteral("bark"));
+    m_kind->addItem(i18nc("@item:inlistbox", "A brick wall: the bricks popped, a rounded step into the mortar"), QStringLiteral("brick"));
+    m_kind->setToolTip(i18nc("@info:tooltip", "Say what the picture shows, and the procedure's relief, the depth of its stereo picture, is that kind's. Bark: its dark fissures sink as deep as they are dark, each wall as its shading shows it, its knots stand out, the rest of the bark stays at the surface. A brick wall: each brick stands out, its edge rounds over into the mortar, and only the bottom of the mortar's hollow sinks. Only you say it; the fitter never guesses it from the pixels. For one procedure for the whole picture."));
+    form->addRow(i18nc("@label:listbox", "The picture shows:"), m_kind);
     layout->addLayout(form);
     auto *asks = new QGroupBox(i18nc("@title:group", "Ask the fitter for"), this);
     asks->setToolTip(i18nc("@info:tooltip", "Layers the fitter leaves out when its own readings are too weak. Ask for one when your eye sees it in the picture."));
@@ -186,6 +211,8 @@ FitOptionsDialog::FitOptionsDialog(const FitOptions &o, QWidget *parent)
     m_bands->setCurrentIndex(o.sevenBands ? 1 : 0);
     m_joints->setCurrentIndex(o.jointsAsRead ? 1 : 0);
     m_glyphSeeds->setCurrentIndex(o.glyphSeeds ? 1 : 0);
+    m_overlap->setValue(o.overlap);
+    m_kind->setCurrentIndex(qMax(0, m_kind->findData(o.kind)));
     connect(m_procedures, &QComboBox::currentIndexChanged, this, &FitOptionsDialog::refresh);
     connect(m_under, &QComboBox::currentIndexChanged, this, &FitOptionsDialog::refresh);
     refresh();
@@ -202,7 +229,15 @@ void FitOptionsDialog::refresh()
     const bool layered = !m_under->currentData().toString().isEmpty();
     m_laidBy->setEnabled(layered);
     m_amount->setEnabled(layered);
-    m_seam->setEnabled(count != QLatin1String("1") || (layered && m_under->currentData().toString() != QLatin1String("1")));
+    const bool tiled = count != QLatin1String("1") || (layered && m_under->currentData().toString() != QLatin1String("1"));
+    m_seam->setEnabled(tiled);
+    m_overlap->setEnabled(tiled);
+    // a relief by its kind is drawn for one procedure for the whole picture (swz-fit refuses it otherwise)
+    const bool whole = count == QLatin1String("1") && !layered;
+    if (!whole) {
+        m_kind->setCurrentIndex(0);
+    }
+    m_kind->setEnabled(whole);
 }
 
 FitOptions FitOptionsDialog::options() const
@@ -216,6 +251,8 @@ FitOptions FitOptionsDialog::options() const
     o.sevenBands = m_bands->currentData().toBool();
     o.jointsAsRead = m_joints->currentData().toBool();
     o.glyphSeeds = m_glyphSeeds->currentData().toBool();
+    o.overlap = m_overlap->value();
+    o.kind = m_kind->currentData().toString();
     for (QCheckBox *box : m_asks) {
         if (box->isChecked()) {
             o.asks << box->property("fitAsk").toString();

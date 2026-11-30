@@ -22,6 +22,7 @@ const fit_messages = @import("fit_messages");
 const R = @import("readings.zig");
 const M = @import("modern.zig");
 const CL = @import("close.zig");
+const KD = @import("kind.zig");
 const alloc = std.heap.c_allocator;
 
 extern "c" fn wzb_data(p: ?*anyopaque) [*]u16;
@@ -35,6 +36,9 @@ pub const K_SHADE = 5;
 pub const K_SCATTER = 6;
 pub const K_WEAR = 7;
 pub const K_TINT = 8;
+/// row 1022: the fitter's later operators (modern.later), after Stack
+pub const K_CARVE = 12;
+pub const K_SWIRL = 13;
 
 var logbuf: std.ArrayList(u8) = .empty;
 pub fn note(comptime fmt: []const u8, args: anytype) void {
@@ -740,6 +744,7 @@ pub const MOpt = struct {
     struct_row: usize = 0,
     struct_none: bool = false, // struct=none: no structure read (a tile of a picture whose whole has none: a tile laid beside its mirror image would read the mirror as a repeat)
     joint_wobble: bool = true, // jointwarp=keep: the joints' warp and the pieces' jitter as milestone 2d wrote them; else no wider than a quarter of a thin joint read at 1:1
+    kind: KD.Kind = .none, // kind=bark|brick (row 1022): what the picture shows, said by the person; its relief by its kind
 };
 
 pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
@@ -794,7 +799,8 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
     } else if (st.ok and opt.full != null) {
         joint_wobble = opt.joint_wobble;
         joint_dark = CL.refused(opt.on, "darkjoint");
-        if (opt.joints_full) jointsAtFull(&g, &st, opt.full.?, opt.framed, CL.refused(opt.on, "framed"), CL.refused(opt.on, "hollow")) else note(fit_messages.joints_scan ++ "\n", .{});
+        if (opt.kind == .brick) note(fit_messages.kind_brick_hollow ++ "\n", .{});
+        if (opt.joints_full) jointsAtFull(&g, &st, opt.full.?, opt.framed, CL.refused(opt.on, "framed"), CL.refused(opt.on, "hollow") or opt.kind == .brick) else note(fit_messages.joints_scan ++ "\n", .{});
     }
     if (opt.seeds != null and !motif) note(fit_messages.structure_motif ++ "\n", .{});
     var colour: usize = 0;
@@ -1168,7 +1174,7 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
     // 7. close up (milestone 2c): what the eye misses at 1:1, each layer by its own reading of the full-size picture
     if (opt.close and opt.full != null) {
         const fimg0 = P.readPpm(opt.full.?);
-        var cx = CL.Ctx{ .g = &g, .rd = &rd, .st = st, .nb = nb, .root = colour, .main_ramp = main_ramp, .face_layer = face_layer, .second = second_mask != null, .second_layer = second_layer, .motif = opt.seeds != null, .rungs = &rungs, .off = opt.off, .on = opt.on, .joints_full = st.full, .marks_soft = opt.marks_soft, .grain_cap = opt.grain_cap, .full = fimg0.rgb, .N = fimg0.w, .grain_in_field = opt.grain_in_field };
+        var cx = CL.Ctx{ .g = &g, .rd = &rd, .st = st, .nb = nb, .root = colour, .main_ramp = main_ramp, .face_layer = face_layer, .second = second_mask != null, .second_layer = second_layer, .motif = opt.seeds != null, .rungs = &rungs, .off = opt.off, .on = opt.on, .joints_full = st.full, .marks_soft = opt.marks_soft, .grain_cap = opt.grain_cap, .full = fimg0.rgb, .N = fimg0.w, .grain_in_field = opt.grain_in_field, .mortar_lit = opt.kind == .brick };
         colour = CL.run(&cx);
         st = cx.st;
     } else if (!opt.close) note(fit_messages.close_disabled ++ "\n", .{});
@@ -1246,6 +1252,14 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
         note(fit_messages.tile_tint_count ++ "\n", .{ ntint, nt * nt });
         if (ntint > 0) rungs.append(alloc, .{ .root = colour, .label = fit_messages.step_tint }) catch unreachable;
         _ = &ndiff;
+    }
+    // row 1022: the relief by the kind the person said the picture shows; the colour stays as fitted
+    switch (opt.kind) {
+        .none => {},
+        .bark => colour = KD.bark(&g, colour, if (opt.full) |fp| P.readPpm(fp) else img, prefix, &rungs),
+        .brick => if (st.ok) {
+            colour = KD.brick(&g, colour, st.tiles, prefix, &rungs);
+        } else note(fit_messages.structure_absent ++ "\n", .{}),
     }
     g.root = colour;
     // the rungs, each a thinner version of the final procedure (its operators up to there)

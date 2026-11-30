@@ -7111,3 +7111,93 @@ msgstr "U+%1: %2 형태를 그릴 수 없습니다"
 
 msgid "bold, italics and symbols are werkkzeug4's; werkkzeug3's Text has none and this module does not draw them"
 msgstr "굵게, 기울임꼴, 기호는 Werkkzeug4 기능입니다. werkkzeug3의 Text는 이를 지원하지 않아 이 모듈은 그리지 않습니다."
+
+msgid "--kind %1: the picture shows none (the procedure's own relief), bark or brick"
+msgstr "--kind %1: 그림이 보여 주는 것은 none(프로시저 자체의 릴리프), bark(나무껍질), brick(벽돌) 중 하나"
+
+msgid "--kind gives the relief of one procedure for the whole picture; over tiles or results laid over each other it is not built yet"
+msgstr "--kind는 그림 전체에 대한 프로시저 하나의 릴리프를 줍니다. 타일이나 겹쳐 놓은 결과에는 아직 만들어지지 않았습니다"
+
+msgid "bark: fissures are the parts darker than their neighbourhood (%1 of the picture each way): %2 of the picture by Otsu's threshold on that darkness; the drawing's fissures are cut from darkness %3 (nothing) to %4 (the whole depth)"
+msgstr "나무껍질: 갈라진 틈은 주변(각 방향으로 그림의 %1)보다 어두운 부분입니다. 그 어두움에 대한 오츠 임계값으로 그림의 %2. 그림의 틈은 어두움 %3(없음)에서 %4(전체 깊이)까지 파입니다"
+
+msgid "bark: the relief's surface at height %1; a fissure sinks below it as far as it is dark, by %2 at most, each of its walls with the slope of the shading on that side"
+msgstr "나무껍질: 릴리프의 표면은 높이 %1. 틈은 어두운 만큼 그 아래로 가라앉으며(최대 %2), 양쪽 벽은 각 쪽 음영의 기울기를 따릅니다"
+
+msgid "bark: a knot at %1, %2 of the picture, %3 across and %4 down, where the picture's lines turn %5 from their own direction (the picture's middle %6)"
+msgstr "나무껍질: 그림의 %1, %2 위치에 가로 %3, 세로 %4의 옹이가 있습니다. 그곳에서 그림의 선이 본래 방향에서 %5만큼 꺾입니다(그림의 중앙값 %6)"
+
+msgid "  knot turned %1 of a turn: the drawing's lines turn %2 there (the picture's %3)"
+msgstr "  옹이를 %1바퀴 비틀면 그림의 선이 그곳에서 %2 꺾입니다(원본 그림은 %3)"
+
+msgid "bark: the knot drawn turned %1 of a turn and raised %2 at its centre (Swirl)"
+msgstr "나무껍질: 옹이를 %1바퀴 비틀고 중심에서 %2 들어 올려 그렸습니다(Swirl)"
+
+msgid "bark: no knot (no place where the picture's lines turn from their own direction more than at its 99th hundredth, %1)"
+msgstr "나무껍질: 옹이 없음(그림의 선이 본래 방향에서 99번째 백분위수 %1보다 더 꺾이는 곳이 없음)"
+
+msgid "brick: the joint's hollow asked for (Daniel: \"u-u-u\", the brick popped, the mortar's upper half at the screen level and only its deepest valley sunk)"
+msgstr "벽돌: 줄눈의 오목부를 요청함(Daniel: \"u-u-u\", 벽돌은 튀어나오고 모르타르의 위쪽 절반은 화면 높이, 가장 깊은 골만 가라앉음)"
+
+msgid "brick: the relief drawn by a Tiles of its own: the fitted layout, the joint a u (hollow 1), the bricks' edges rounded over %1 of a piece, the width of the earlier brick's smooth corner; the colour's Tiles unchanged"
+msgstr "벽돌: 릴리프는 별도의 Tiles로 그립니다. 맞춘 배치, u자 줄눈(hollow 1), 벽돌 모서리를 조각의 %1에 걸쳐 둥글게(이전 벽돌의 부드러운 모서리 폭). 색의 Tiles는 그대로"
+
+msgid "brick: the mortar's own colours read where its joint is lit (the lighter half of its core, %1 pixels); the shadow under each brick is the hollow's light"
+msgstr "벽돌: 모르타르 자체의 색은 줄눈이 밝은 곳(중심부의 밝은 절반, %1픽셀)에서 읽습니다. 벽돌 아래 그림자는 오목부의 빛이 만듭니다"
+
+msgid "the relief's three levels: the deepest point at %1, the surface at %2, the highest point at %3 (brightness 0 to 255)"
+msgstr "릴리프의 세 단계: 가장 깊은 점 %1, 표면 %2, 가장 높은 점 %3(밝기 0~255)"
+
+msgid "+ the bark's relief: fissures sunk (Carve)"
+msgstr "+ 나무껍질의 릴리프: 가라앉은 틈(Carve)"
+
+msgid "+ knots popped (Swirl)"
+msgstr "+ 튀어나온 옹이(Swirl)"
+
+msgid "+ the bricks' relief: a rounded step and a u (Tiles, Ramp, Layer)"
+msgstr "+ 벽돌의 릴리프: 둥근 단과 u자(Tiles, Ramp, Layer)"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Each tile is fitted together with this much of its neighbours' own pixels on every side, a part of the tile, so that where two tiles meet, both procedures were fitted to the same pixels. 0 fits each tile on its own pixels alone, as before. The fitter starts at 0.125."
+msgstr "각 타일은 사방의 이웃 픽셀을 이만큼(타일에 대한 비율) 함께 넣어 맞춥니다. 두 타일이 만나는 곳에서 두 프로시저가 같은 픽셀에 맞춰지도록 하기 위해서입니다. 0이면 예전처럼 각 타일을 자기 픽셀만으로 맞춥니다. 피터의 시작값은 0.125입니다."
+
+#, kde-format
+msgctxt "@label:spinbox a part of a tile, 0 to 0.5"
+msgid "Neighbours' margin (part of a tile):"
+msgstr "이웃 여백 (타일에 대한 비율):"
+
+#, kde-format
+msgctxt "@item:inlistbox what the picture shows, said by the person"
+msgid "Not said: the procedure's own relief"
+msgstr "지정 안 함: 프로시저 자체의 릴리프"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Bark: fissures sunk, knots popped"
+msgstr "나무껍질: 틈은 가라앉고 옹이는 튀어나옴"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "A brick wall: the bricks popped, a rounded step into the mortar"
+msgstr "벽돌 벽: 벽돌은 튀어나오고 모르타르로 둥근 단"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Say what the picture shows, and the procedure's relief, the depth of its stereo picture, is that kind's. Bark: its dark fissures sink as deep as they are dark, each wall as its shading shows it, its knots stand out, the rest of the bark stays at the surface. A brick wall: each brick stands out, its edge rounds over into the mortar, and only the bottom of the mortar's hollow sinks. Only you say it; the fitter never guesses it from the pixels. For one procedure for the whole picture."
+msgstr "그림이 무엇을 보여 주는지 말하면, 프로시저의 릴리프(스테레오 그림의 깊이)가 그 종류의 것이 됩니다. 나무껍질: 어두운 틈은 어두운 만큼 깊이 가라앉고, 각 벽은 음영이 보여 주는 대로, 옹이는 튀어나오며, 나머지 껍질은 표면에 머뭅니다. 벽돌 벽: 각 벽돌은 튀어나오고 모서리는 모르타르 쪽으로 둥글게 내려가며, 모르타르 오목부의 바닥만 가라앉습니다. 이것은 사용자만 정하며, 피터가 픽셀에서 추측하지 않습니다. 그림 전체에 프로시저가 하나일 때 쓸 수 있습니다."
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "The picture shows:"
+msgstr "그림이 보여 주는 것:"
+
+#, kde-format
+msgctxt "@info"
+msgid "The picture shows bark: its fissures sink and its knots stand out."
+msgstr "그림은 나무껍질입니다: 틈은 가라앉고 옹이는 튀어나옵니다."
+
+#, kde-format
+msgctxt "@info"
+msgid "The picture shows a brick wall: the bricks stand out over the mortar."
+msgstr "그림은 벽돌 벽입니다: 벽돌이 모르타르 위로 튀어나옵니다."

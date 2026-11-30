@@ -410,6 +410,7 @@ pub const Ctx = struct {
     marks_soft: bool = true, // milestone 2d: the spots' softness and blend read (marks=fixed: milestone 2c's)
     joints_full: bool = false, // milestone 2d: the structure's joints were read again at 1:1
     grain_cap: bool = true, // milestone 2d: a piece's grain may not exceed the picture's faces in any band
+    mortar_lit: bool = false, // row 1022 (kind=brick; Daniel: "no white, use light gray instead"): the mortar's colours read on the lit half of its joint's core
     full: []const f32,
     N: usize,
 };
@@ -849,12 +850,36 @@ fn mortarLayers(cx: *Ctx, C: *const View) void {
     defer alloc.free(jb);
     const jcore = alloc.alloc(bool, n * n) catch unreachable;
     defer alloc.free(jcore);
+    var lit_owned: ?[]bool = null;
     var ncore: usize = 0;
     for (0..n * n) |i| {
         jcore[i] = jm[i] and (!cx.joints_full or jb[i] > 0.99);
         if (jcore[i]) ncore += 1;
     }
-    const jmm = if (ncore > 200) jcore else jm;
+    var jmm = if (ncore > 200) jcore else jm;
+    if (cx.mortar_lit) {
+        // row 1022 (kind=brick): the joint's core holds the mortar lit from above and the shadow under each brick;
+        // its colours are read on the lighter half, where the mortar's own colour is, and the shadow is left to the
+        // hollow's light, so the mortar is not drawn as the shadow's dark and the lime's white strewn as grain
+        var ts: std.ArrayList(f32) = .empty;
+        defer ts.deinit(alloc);
+        for (0..n * n) |i| {
+            if (jmm[i]) ts.append(alloc, C.pic.t[i]) catch unreachable;
+        }
+        if (ts.items.len > 400) {
+            const mid = R.quantile(ts.items, 0.5);
+            const lit = alloc.alloc(bool, n * n) catch unreachable;
+            var nl: usize = 0;
+            for (0..n * n) |i| {
+                lit[i] = jmm[i] and C.pic.t[i] >= mid;
+                if (lit[i]) nl += 1;
+            }
+            jmm = lit;
+            lit_owned = lit;
+            F.note(fit_messages.kind_brick_mortar ++ "\n", .{nl});
+        }
+    }
+    defer if (lit_owned) |l| alloc.free(l);
     const pj = maskedSd(C.pic.t, jmm);
     const dj = maskedSd(kd, jmm);
     note(fit_messages.mortar_noise_threshold ++ "\n", .{ pj, dj });

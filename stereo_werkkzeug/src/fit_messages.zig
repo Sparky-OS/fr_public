@@ -155,6 +155,24 @@ pub const step_furrows = "+ furrows (Cells, Ramp, Layer)";
 pub const step_knots = "+ knots (Scatter)";
 pub const step_stones_shaded = "+ stones (Scatter, Shade)";
 pub const step_pits_shaded = "+ pits (Scatter, Shade)";
+
+// row 1022: a fitted texture's relief by its kind (Daniel Campos Ramos, 30 November 2026: bark's fissures sunk and
+// knots popped, the brick's rounded step), chosen by the person (swz-fit --kind), never guessed from the pixels
+pub const kind = "--kind {s}: the picture shows none (the procedure's own relief), bark or brick";
+pub const kind_one = "--kind gives the relief of one procedure for the whole picture; over tiles or results laid over each other it is not built yet";
+pub const kind_bark_fissures = "bark: fissures are the parts darker than their neighbourhood ({d:.3} of the picture each way): {d:.3} of the picture by Otsu's threshold on that darkness; the drawing's fissures are cut from darkness {d:.3} (nothing) to {d:.3} (the whole depth)";
+pub const kind_bark_surface = "bark: the relief's surface at height {d:.2}; a fissure sinks below it as far as it is dark, by {d:.2} at most, each of its walls with the slope of the shading on that side";
+pub const kind_bark_knot = "bark: a knot at {d:.3}, {d:.3} of the picture, {d:.3} across and {d:.3} down, where the picture's lines turn {d:.2} from their own direction (the picture's middle {d:.2})";
+pub const kind_bark_knot_turn = "  knot turned {d:.2} of a turn: the drawing's lines turn {d:.2} there (the picture's {d:.2})";
+pub const kind_bark_knot_drawn = "bark: the knot drawn turned {d:.2} of a turn and raised {d:.2} at its centre (Swirl)";
+pub const kind_bark_no_knot = "bark: no knot (no place where the picture's lines turn from their own direction more than at its 99th hundredth, {d:.2})";
+pub const kind_brick_hollow = "brick: the joint's hollow asked for (Daniel: \"u-u-u\", the brick popped, the mortar's upper half at the screen level and only its deepest valley sunk)";
+pub const kind_brick_relief = "brick: the relief drawn by a Tiles of its own: the fitted layout, the joint a u (hollow 1), the bricks' edges rounded over {d:.3} of a piece, the width of the earlier brick's smooth corner; the colour's Tiles unchanged";
+pub const kind_brick_mortar = "brick: the mortar's own colours read where its joint is lit (the lighter half of its core, {d} pixels); the shadow under each brick is the hollow's light";
+pub const kind_levels = "the relief's three levels: the deepest point at {d}, the surface at {d}, the highest point at {d} (brightness 0 to 255)";
+pub const step_bark_relief = "+ the bark's relief: fissures sunk (Carve)";
+pub const step_bark_knots = "+ knots popped (Swirl)";
+pub const step_brick_relief = "+ the bricks' relief: a rounded step and a u (Tiles, Ramp, Layer)";
 pub const rung_readout = "step {d}: {d} operators, {d} bytes — {f}";
 
 pub const ridges_light = "ridged, ridges light";
@@ -551,6 +569,18 @@ pub const templates = [_][]const u8{
     "bold, italics and symbols are werkkzeug4's; werkkzeug3's Text has none and this module does not draw them",
     band,
     overlap,
+    kind,
+    kind_one,
+    kind_bark_fissures,
+    kind_bark_surface,
+    kind_bark_knot,
+    kind_bark_knot_turn,
+    kind_bark_knot_drawn,
+    kind_bark_no_knot,
+    kind_brick_hollow,
+    kind_brick_relief,
+    kind_brick_mortar,
+    kind_levels,
     glyphs,
     jobs,
     layer_step,
@@ -987,6 +1017,9 @@ pub const step_labels = [_][]const u8{
     step_knots,
     step_stones_shaded,
     step_pits_shaded,
+    step_bark_relief,
+    step_bark_knots,
+    step_brick_relief,
 };
 
 pub fn contains(comptime text: []const u8) bool {
