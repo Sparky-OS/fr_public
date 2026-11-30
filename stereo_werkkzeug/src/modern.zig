@@ -17,9 +17,10 @@ pub const ops = @import("modernops");
 const gen = @import("optable");
 const own = @import("ops/own.zig");
 
-/// Every modern operator: the fitter's list in its own order, then this tree's own. An operator keeps its place
-/// for good (its class id is its place), so new ones are added at the end.
-pub const all = ops.list ++ own.list;
+/// Every modern operator: the fitter's list in its own order, then this tree's own, then the fitter's later ones
+/// (row 1022: Carve, Swirl). An operator keeps its place for good (its class id is its place), so new ones are
+/// added at the end.
+pub const all = ops.list ++ own.list ++ ops.later;
 
 /// The first class id; the operators follow in the order of `all`.
 pub const base: u32 = 0x5300;

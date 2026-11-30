@@ -236,7 +236,7 @@ check("tools/list: no tool saves, chooses the partner mode, or answers a suggest
       not any(re.search(r"save|mode|take|drop|accept|redo", n) for n in names))
 classes_wz = [l.split(" ", 1)[1].split(":")[0] for l in wz("classes").stdout.decode("latin-1").splitlines()[1:] if re.match(r"0x[0-9a-f]+ ", l)]
 enum = [t for t in tools if t["name"] == "add_operator"][0]["inputSchema"]["properties"]["class"]["enum"]
-check("tools/list: add_operator's class list is the operator table (265 names, the ones `wz classes` prints: werkkzeug3's 218, the 17 modern operators and the 30 of pull request #108)", len(enum) == 265 and enum == classes_wz, "%d and %d" % (len(enum), len(classes_wz)))
+check("tools/list: add_operator's class list is the operator table (267 names, the ones `wz classes` prints: werkkzeug3's 218, the 19 modern operators and the 30 of pull request #108)", len(enum) == 267 and enum == classes_wz, "%d and %d" % (len(enum), len(classes_wz)))
 check("tools/list: reading tools are marked read-only, changing tools are not",
       all(t["annotations"]["readOnlyHint"] == (t["name"] in ("project_info", "list_pages", "list_operators", "read_operator", "list_textures", "list_classes", "describe_class", "draw_texture", "export_texture", "export_project_text", "journal", "read_stereo", "draw_stereo", "draw_material", "list_fonts", "list_glyphs")) for t in tools))
 r = s.rpc("tools/list", {"cursor": "abc"})
@@ -374,7 +374,7 @@ for cl in all_classes:
     ns = [q["name"] for q in dc.get("parameters", [])]
     if len(set(ns)) != len(ns) or sorted(ns) != sorted(dc.get("values_schema", {}).get("properties", {})) or "" in ns:
         wrong.append(cl["class"])
-check("describe_class: all 265 classes: every parameter name is one line of the panel, and the schema names the same", len(all_classes) == 265 and not wrong and not t.bad_lines, wrong or t.bad_lines)
+check("describe_class: all 267 classes: every parameter name is one line of the panel, and the schema names the same", len(all_classes) == 267 and not wrong and not t.bad_lines, wrong or t.bad_lines)
 blur = t.data("describe_class", {"class": "Blur"})
 passes = [q for q in blur["parameters"] if q["name"] == "Passes"]
 check("describe_class: a label the panel has twice for one word (Blur's Passes) is one parameter, and the second line is said", len(passes) == 1 and passes[0].get("further_panel_lines_for_the_same_words") == 1, passes)

@@ -698,8 +698,8 @@ int build(MainWindow *w, const QString &fr)
         swz_class_info_t ci;
         named += swz_class_at(i, &ci) == 0 && QString::fromLatin1(ci.name).contains(QLatin1String("perlin"), Qt::CaseInsensitive);
     }
-    check(QStringLiteral("the list holds werkkzeug3's 218 classes, the 17 modern operators and the 30 of pull request #108; typing \"perlin\" leaves the ones the core's table has with that word"),
-          pal->classCount() == 265 && named > 0 && named < 10 && pal->shownCount() == named && pal->searchLine()->text() == QLatin1String("perlin"),
+    check(QStringLiteral("the list holds werkkzeug3's 218 classes, the 19 modern operators and the 30 of pull request #108; typing \"perlin\" leaves the ones the core's table has with that word"),
+          pal->classCount() == 267 && named > 0 && named < 10 && pal->shownCount() == named && pal->searchLine()->text() == QLatin1String("perlin"),
           QStringLiteral("%1 classes, %2 shown, %3 in the table, \"%4\"").arg(pal->classCount()).arg(pal->shownCount()).arg(named).arg(pal->searchLine()->text()));
     int midState = -1;
     QString midSentence;

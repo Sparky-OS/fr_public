@@ -117,7 +117,7 @@ int main(int argc, char **argv)
   }
 
   /* ---- the operator table ---- */
-  CHECK(swz_class_count() == 265);   /* werkkzeug3's 218 classes, then the 17 modern operators and the 30 of pull request #108 */
+  CHECK(swz_class_count() == 267);   /* werkkzeug3's 218 classes, then the 19 modern operators and the 30 of pull request #108 */
   {
     swz_class_info_t ci;
     int perlin = -1, text = -1;
@@ -892,7 +892,7 @@ int main(int argc, char **argv)
       "v3 Ramp v2 1 8 0 ff7c726b 3ebd597b ff34231b 3ef2c5e5 ff5c3e36 3f082910 ff63463d 3f14c72a ff684b43 3f21af43 ff6d5048 3f302d60 ff73574e 3f493b93 ff806f66\n"
       "out v3\n"
 ;
-    CHECK(swz_class_count() == 265);   /* werkkzeug3's 218, the 17 modern operators and the 30 of pull request #108 */
+    CHECK(swz_class_count() == 267);   /* werkkzeug3's 218, the 19 modern operators and the 30 of pull request #108 */
     int seen = 0;
     for (uint32_t i = 0; i < swz_class_count(); i++) {
       swz_class_info_t ci;

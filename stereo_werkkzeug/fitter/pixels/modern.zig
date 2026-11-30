@@ -16,15 +16,21 @@ pub const tint = @import("ops/tint.zig");
 pub const quad = @import("ops/quad.zig");
 pub const grid = @import("ops/grid.zig");
 pub const stack = @import("ops/stack.zig");
+pub const carve = @import("ops/carve.zig");
+pub const swirl = @import("ops/swirl.zig");
 
 pub const list = .{ noise, cells, tiles, ramp, layer, shade, scatter, wear, tint, quad, grid, stack };
+/// Row 1022: operators added after the core's own (src/ops), so that no class id moves there: the core lays its
+/// classes as `list`, then its own, then `later`; the fitter knows them as `all`, in that order of its own.
+pub const later = .{ carve, swirl };
+pub const all = list ++ later;
 /// Quad's place in the list: a procedure whose last operator is a Quad draws its four inputs each on its own canvas
 pub const K_QUAD = 9;
 /// Grid (milestone 2e): cols by rows procedures per picture, each on its own canvas, the procedure's last operator
 pub const K_GRID = 10;
 /// Stack (milestone 2e): whole procedures laid over each other, the procedure's last operator
 pub const K_STACK = 11;
-pub const count = list.len;
+pub const count = all.len;
 
 /// i whole number, f decimal, c colour: the packing p2p's operator table uses
 pub fn kindsOf(comptime P: []const c.Param) []const u8 {
@@ -41,7 +47,7 @@ pub fn kindsOf(comptime P: []const c.Param) []const u8 {
 }
 
 pub fn paramsOf(k: usize) []const c.Param {
-    inline for (list, 0..) |m, i| {
+    inline for (all, 0..) |m, i| {
         if (i == k) return &m.params;
     }
     unreachable;
@@ -50,7 +56,7 @@ pub fn paramsOf(k: usize) []const c.Param {
 /// the words operator k stores at a version: its own wordCount where a later version added words (Tiles, Scatter,
 /// Cells, milestone 2c), else its whole table
 pub fn wordsFor(k: usize, ver: u32) usize {
-    inline for (list, 0..) |m, i| {
+    inline for (all, 0..) |m, i| {
         if (i == k) {
             if (@hasDecl(m, "wordCount")) return m.wordCount(ver);
             return m.params.len;
@@ -60,14 +66,14 @@ pub fn wordsFor(k: usize, ver: u32) usize {
 }
 
 pub fn inputsOf(k: usize) u8 {
-    inline for (list, 0..) |m, i| {
+    inline for (all, 0..) |m, i| {
         if (i == k) return m.inputs;
     }
     unreachable;
 }
 
 pub fn nameOf(k: usize) [:0]const u8 {
-    inline for (list, 0..) |m, i| {
+    inline for (all, 0..) |m, i| {
         if (i == k) return m.name;
     }
     unreachable;
@@ -75,7 +81,7 @@ pub fn nameOf(k: usize) [:0]const u8 {
 
 /// the reach of a node's neighbourhood in parts of the picture (0 for an operator that reads only its own place)
 pub fn marginOf(k: usize, w: []const u32) f32 {
-    inline for (list, 0..) |m, i| {
+    inline for (all, 0..) |m, i| {
         if (i == k) return m.margin(w);
     }
     unreachable;
@@ -110,7 +116,7 @@ pub fn apply(k: usize, w: []const u32, inp: []const ?*anyopaque, out: *?*anyopaq
         }
     }
     var need: usize = 0;
-    inline for (list, 0..) |m, i| {
+    inline for (all, 0..) |m, i| {
         if (i == k) need = m.inputs;
     }
     if (inp.len < need) {
@@ -124,7 +130,7 @@ pub fn apply(k: usize, w: []const u32, inp: []const ?*anyopaque, out: *?*anyopaq
     };
     const po = pixOf(o);
     var r: error{Refused}!void = {};
-    inline for (list, 0..) |m, i| {
+    inline for (all, 0..) |m, i| {
         if (i == k) r = m.draw(po, pins[0..inp.len], w);
     }
     r catch {

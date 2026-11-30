@@ -2,7 +2,7 @@
 
 **For** whoever builds or replaces the fitter that Stereo Werkkzeug's Fit tool starts.
 
-This folder is a copy of the edition's "procedures from pixels" work: the program that reads a picture's pixels and finds a procedure that draws a picture like it, and the twelve modern operators it builds with (`pixels/ops/`: Noise, Cells, Tiles, Ramp, Layer, Shade, Scatter, Wear, Tint, and Quad, Grid and Stack, which lay whole procedures: four, eight or sixteen for one picture, or results over each other).
+This folder is a copy of the edition's "procedures from pixels" work: the program that reads a picture's pixels and finds a procedure that draws a picture like it, and the fourteen modern operators it builds with (`pixels/ops/`: Noise, Cells, Tiles, Ramp, Layer, Shade, Scatter, Wear, Tint, and Quad, Grid and Stack, which lay whole procedures: four, eight or sixteen for one picture, or results over each other; and since row 1022 Carve and Swirl, which draw a relief by its kind).
 This copy is the work at its tenth round (ORDER 508, milestone 2e; the skill's commit `dfb0eee`).
 It is carried as it was written, in the layout of its own home (the public skill `stereo-two-cameras`, folder `references/procedural-texture-fit`, of [Sparky Stereo OS](https://github.com/Sparky-OS/sparky-stereo-os)), so that its next version takes this one's place by replacing the folder.
 Not one file here is changed.

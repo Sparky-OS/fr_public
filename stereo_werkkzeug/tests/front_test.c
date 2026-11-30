@@ -173,7 +173,7 @@ int main(int argc, char **argv)
       CHECK(g >= 0 && g < SWZ_GROUP_COUNT);
       if (g >= 0 && g < SWZ_GROUP_COUNT) { groups[g]++; total++; }
     }
-    CHECK(total == 265 && swz_class_group(265) == -1);   /* werkkzeug3's 218 classes, the 17 modern operators and the 30 of pull request #108 */
+    CHECK(total == 267 && swz_class_group(267) == -1);   /* werkkzeug3's 218 classes, the 19 modern operators and the 30 of pull request #108 */
     CHECK(swz_class_group((uint32_t) class_named("Flat", 1)) == SWZ_GROUP_TEXTURE);
     for (int g = 0; g < SWZ_GROUP_COUNT; g++) CHECK(groups[g] > 0);
     printf("classes by werkkzeug3's menus: misc %d, texture %d, mesh %d, scene %d, ipp %d, minmesh %d\n", groups[0], groups[1], groups[2], groups[3], groups[4], groups[5]);
