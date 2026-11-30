@@ -5575,25 +5575,25 @@ msgid "%1 by %2 procedures need a square picture whose side is a power of two an
 msgstr "%1 × %2 个程序要求使用边长为 2 的幂且至少为 %3 像素的正方形图片。此图片为 %4 × %5。"
 
 msgid "the tiles could not be written into %1"
-msgstr "无法将瓦片写入 %1"
+msgstr "无法将瓷砖写入 %1"
 
 msgid "the fitter ended without a procedure for tile %1 of %2"
-msgstr "拟合器退出，未为第 %1 个瓦片生成程序（共 %2 个）"
+msgstr "拟合器退出，未为第 %1 块瓷砖生成程序（共 %2 块）"
 
 msgid "too many tiles for the fitter's command"
-msgstr "拟合器命令的瓦片过多"
+msgstr "拟合器命令的瓷砖过多"
 
 msgid "the fitter joined the tiles' procedures and wrote no procedure"
-msgstr "拟合器已合并各瓦片的程序，但未写入合并程序"
+msgstr "拟合器已合并各瓷砖的程序，但未写入合并程序"
 
 msgid "glyph seeds were asked for, and the glyph index could not be made from the font index %1: %2. Nothing was fitted."
 msgstr "已请求字形种子，但无法从字体索引 %1 建立字形索引：%2。未执行拟合。"
 
 msgid "tile %1 of %2 (row %3, column %4)"
-msgstr "第 %1 个瓦片，共 %2 个（第 %3 行，第 %4 列）"
+msgstr "第 %1 块瓷砖，共 %2 块（第 %3 行，第 %4 列）"
 
 msgid "tile %1 of %2 (row %3, column %4), with glyph seeds"
-msgstr "第 %1 个瓦片，共 %2 个（第 %3 行，第 %4 列），使用字形种子"
+msgstr "第 %1 块瓷砖，共 %2 块（第 %3 行，第 %4 列），使用字形种子"
 
 msgid "with glyph seeds"
 msgstr "使用字形种子"
@@ -5689,7 +5689,7 @@ msgid "close up: left out (close=0: milestone 2b's procedure)"
 msgstr "近景：已跳过（close=0：里程碑 2b 的程序）"
 
 msgid "done: the whole picture's procedure %1 operators, %2 bytes; with the tiles' Tints %3 operators, %4 bytes; %5 s"
-msgstr "已完成：整张图片的程序有 %1 个算子、%2 字节。含瓦片的 Tint 算子时为 %3 个算子、%4 字节。用时 %5 秒。"
+msgstr "已完成：整张图片的程序有 %1 个算子、%2 字节。含瓷砖的 Tint 算子时为 %3 个算子、%4 字节。用时 %5 秒。"
 
 msgid "ground: Noise, Ramp"
 msgstr "底色：Noise、Ramp"
@@ -5728,7 +5728,7 @@ msgid "+ light (Shade)"
 msgstr "+ 光照（Shade）"
 
 msgid "+ the tiles' own Tints"
-msgstr "+ 瓦片各自的 Tint"
+msgstr "+ 瓷砖各自的 Tint"
 
 msgid "+ the warmer hue's patches (Noise, Ramp, Layer)"
 msgstr "+ 暖色斑块（Noise、Ramp、Layer）"
@@ -5875,7 +5875,7 @@ msgid "the picture"
 msgstr "图片"
 
 msgid "tile %1 of %2"
-msgstr "第 %1 个瓦片（共 %2 个）"
+msgstr "第 %1 块瓷砖（共 %2 块）"
 
 msgid "no glyph seed (no glyph of the fonts lies over its ink); its procedure is the one fitted without seeds"
 msgstr "没有字形种子（字体中没有字形能与图形笔画重合）。保留不使用种子拟合出的程序。"
@@ -5971,16 +5971,16 @@ msgid "motif: U+%1 of %2 (chosen from the pixels: it lies over the ink by %3), t
 msgstr "图案：按像素选择 %2 的 U+%1（与笔画重合度 %3），旋转 %4°。重复 %5 × %6，大小为图像的 %7 × %8，位置 %9、%10。Text、Transform、Scatter。"
 
 msgid "tiles: %1 by %2 of %3 pixels at full size (%4)"
-msgstr "瓦片：在原始尺寸（%4）下为 %1 × %2 个，每个 %3 像素"
+msgstr "瓷砖：在原始尺寸（%4）下为 %1 × %2 块，每块 %3 像素"
 
 msgid "  tile %1,%2: brightness %3, saturation %4: Tint"
-msgstr "  瓦片 %1、%2：亮度 %3，饱和度 %4。Tint。"
+msgstr "  瓷砖 %1、%2：亮度 %3，饱和度 %4。Tint。"
 
 msgid "  tile %1,%2: brightness %3, saturation %4: the whole's procedure as it is"
-msgstr "  瓦片 %1、%2：亮度 %3，饱和度 %4。沿用整张图片的程序。"
+msgstr "  瓷砖 %1、%2：亮度 %3，饱和度 %4。沿用整张图片的程序。"
 
 msgid "tiles: %1 of %2 take a Tint of their own"
-msgstr "瓦片：%2 个中有 %1 个使用各自的 Tint"
+msgstr "瓷砖：%2 块中有 %1 块使用各自的 Tint"
 
 msgid "joints at 1:1: not read for this layout (its joints are not straight lines between pieces)"
 msgstr "1:1 接缝：此布局中部件之间的接缝不是直线，因而不测量"
@@ -6004,16 +6004,16 @@ msgid "joints at 1:1: the hollow not read (joints under 6 pixels at full size, o
 msgstr "1:1 接缝：未测量凹槽（原始尺寸下接缝不足 6 像素，或没有横向接缝）"
 
 msgid "framed tiles at 1:1: the inserts layout as a map of its parts agrees %1 with the picture"
-msgstr "1:1 带框瓦片：以部件图表示的嵌件布局与原图的相似度为 %1"
+msgstr "1:1 带框瓷砖：以部件图表示的嵌件布局与原图的相似度为 %1"
 
 msgid "  framed, a central square %1 of the tile: %2"
-msgstr "  带框，中央正方形为瓦片的 %1：%2"
+msgstr "  带框，中央正方形为瓷砖的 %1：%2"
 
 msgid "framed tiles at 1:1: chosen, a central square %1 of the tile and four trapezoids around it (they agree %2, the inserts layout %3)"
-msgstr "1:1 带框瓦片：选用瓦片的 %1 作为中央正方形，周围有四个梯形（相似度 %2，嵌件布局为 %3）"
+msgstr "1:1 带框瓷砖：选用瓷砖的 %1 作为中央正方形，周围有四个梯形（相似度 %2，嵌件布局为 %3）"
 
 msgid "framed tiles at 1:1: not chosen (none agrees 0.005 better than the inserts layout)"
-msgstr "1:1 带框瓦片：未选用（没有布局比嵌件布局的相似度提高 0.005）"
+msgstr "1:1 带框瓷砖：未选用（没有布局比嵌件布局的相似度提高 0.005）"
 
 msgid "joints at 1:1: a hollow asked for by eye (on=hollow; Daniel: \"mortar usually has a \"u\" shape to it in a depression\"): %1, the one whose profile agrees best (%2, flat %3), with a light at 0, %4 unless one is read on the relief"
 msgstr "1:1 接缝：按目视要求创建凹槽（on=hollow，Daniel：凹处的砂浆通常呈 U 形）。选用截面最相近的 %1（相似度 %2，平坦截面 %3），若未在浮雕上测得光，则设置光的位置为 0、%4。"
@@ -6022,7 +6022,7 @@ msgid "joints at 1:1: a hollow %1 (a u in a depression; with a light at 0, %2 it
 msgstr "1:1 接缝：U 形凹槽 %1（光位 0、%2 时相似度 %3，平坦时 %4）。稍后在整个浮雕上测量光照。"
 
 msgid "framed tiles at 1:1: asked for by eye (Daniel: \"one tiny centralized square with surrounding trapezoids\"); the central square's size read"
-msgstr "1:1 带框瓦片：按目视要求（Daniel：一个很小的中央正方形，周围是梯形）。已测量中央正方形的大小。"
+msgstr "1:1 带框瓷砖：按目视要求（Daniel：一个很小的中央正方形，周围是梯形）。已测量中央正方形的大小。"
 
 msgid "joints at 1:1: the inserts %1 of a piece across (their visible side kept as the scan read it)"
 msgstr "1:1 接缝：嵌件宽度为部件的 %1（可见一侧保留初次扫描读数）"
@@ -6046,7 +6046,7 @@ msgid "joints at 1:1: their colour %1 (the picture's mean in their core, %2 pixe
 msgstr "1:1 接缝：颜色 %1（接缝中心的原图平均值，%2 像素，%3）"
 
 msgid "framed tiles at 1:1: the joints %1 than the faces in the map (%2)"
-msgstr "1:1 带框瓦片：图中的接缝比表面%1（%2）"
+msgstr "1:1 带框瓷砖：图中的接缝比表面%1（%2）"
 
 msgid "hue: %1 pixels %2 of the picture (laid from 0.005): none"
 msgstr "色相：%1像素占图像的 %2（阈值 0.005）。未应用图层。"
@@ -6076,7 +6076,7 @@ msgid "light: from %1, %2 (across, down; up 0.8), depth %3, its cast shadow %4 o
 msgstr "光照：方向 %1、%2（横向、向下、向上 0.8），深度 %3。投影长度为图像的 %4，强度 %5（Shade 第 2 版，按目视要求，on=shadow）。"
 
 msgid "structure: the whole picture's (%1), %2 by %3 pieces here (the tile at column %4, row %5 of %6 by %7), phase %8, %9"
-msgstr "整张图像的结构（%1）：此处有 %2 × %3 个部件（%6 × %7 个瓦片中的第 %4 列、第 %5 行），相位 %8、%9"
+msgstr "整张图像的结构（%1）：此处有 %2 × %3 个部件（%6 × %7 块瓷砖中的第 %4 列、第 %5 行），相位 %8、%9"
 
 msgid "structure: the joints' colour %1, the whole's"
 msgstr "结构：沿用整张图像的接缝颜色 %1"
@@ -6118,7 +6118,7 @@ msgid "struct=%1: the procedure holds no Tiles"
 msgstr "struct=%1：程序没有 Tiles"
 
 msgid "struct=%1: %2 by %3 pieces do not divide by the tile's scale %4"
-msgstr "struct=%1：%2 × %3 个部件无法被瓦片的缩放比例 %4 整除"
+msgstr "struct=%1：%2 × %3 个部件无法被瓷砖的缩放比例 %4 整除"
 
 msgid "close up: the picture is %1 pixels; the close-up readings need 1024 or more, so none is read"
 msgstr "近景：图片为 %1 像素，近景测量至少需要 1024 像素，因而跳过。"
@@ -6442,7 +6442,7 @@ msgid "glyph seeds: %1 piece(s) have a glyph; they hold %2 of the ink%3"
 msgstr "字形种子：%1 个部件含字形，覆盖笔画的 %2%3"
 
 msgid "  all the ink: it reaches the tile's edge, so it is no whole glyph; its pieces are read on their own"
-msgstr "  全部笔画：达到瓦片边缘，未形成完整字形。各部件单独读取。"
+msgstr "  全部笔画：达到瓷砖边缘，未形成完整字形。各部件单独读取。"
 
 msgid "  all the ink: %1 by %2 pixels, too small to tell glyphs apart (the fitter reads pieces from %3 pixels on their longer side)"
 msgstr "  全部笔画：%1 × %2 像素，太小而无法区分字形（部件长边至少需 %3 像素）。"
@@ -6550,7 +6550,7 @@ msgid "%1: operator %2 is not known"
 msgstr "%1：未知算子 %2"
 
 msgid "grid: %1 by %2 tiles take %3 procedures, %4 given"
-msgstr "grid：%1 × %2 个瓦片需要 %3 个程序，已提供 %4 个"
+msgstr "grid：%1 × %2 块瓷砖需要 %3 个程序，已提供 %4 个"
 
 msgid "grid: %1 by %2, %3 operators, %4 bytes (seam %5, band %6)"
 msgstr "grid：%1 × %2，%3 个算子、%4 字节（拼接方式 %5，带宽 %6）"
@@ -6586,7 +6586,7 @@ msgid "stack: %1 is already a Stack"
 msgstr "stack：%1 已经是 Stack"
 
 msgid "tile %1 (row %2, column %3): %4 operators, %5 bytes, mean colour %6"
-msgstr "瓦片 %1（第 %2 行、第 %3 列）：%4 个算子、%5 字节，平均颜色 %6"
+msgstr "瓷砖 %1（第 %2 行、第 %3 列）：%4 个算子、%5 字节，平均颜色 %6"
 
 msgid "%1: the procedures hold more than %2 operators"
 msgstr "%1：程序的算子超过 %2 个"
@@ -6619,7 +6619,7 @@ msgid "bottom right"
 msgstr "右下"
 
 msgid "refused: a Grid of %1 by %2 tiles takes %3 procedures, the graph gives %4"
-msgstr "拒绝：%1 × %2 个瓦片的 Grid 需要 %3 个程序，图结构给出了 %4 个"
+msgstr "拒绝：%1 × %2 块瓷砖的 Grid 需要 %3 个程序，图结构给出了 %4 个"
 
 msgid "refused: a Grid's inputs hold a %1 (one Grid per procedure, its last operator; a Stack may lay Grids)"
 msgstr "拒绝：Grid 的输入包含 %1。每个程序只能有一个 Grid，且必须是末尾算子。Stack 可以叠加 Grid 结果。"
@@ -6856,7 +6856,7 @@ msgid "--kind %1: the picture shows none (the procedure's own relief), bark or b
 msgstr "--kind %1：图像所示为 none（过程自身的浮雕）、bark（树皮）或 brick（砖墙）"
 
 msgid "--kind gives the relief of one procedure for the whole picture; over tiles or results laid over each other it is not built yet"
-msgstr "--kind 给出整幅图像一个过程的浮雕；用于瓦片或叠放的结果时尚未实现"
+msgstr "--kind 给出整幅图像一个过程的浮雕；用于瓷砖或叠放的结果时尚未实现"
 
 msgid "bark: fissures are the parts darker than their neighbourhood (%1 of the picture each way): %2 of the picture by Otsu's threshold on that darkness; the drawing's fissures are cut from darkness %3 (nothing) to %4 (the whole depth)"
 msgstr "树皮：裂缝是比周围（每边图像的 %1）更暗的部分：按大津阈值，占图像的 %2；绘图中的裂缝从暗度 %3（不刻）刻到 %4（全部深度）"

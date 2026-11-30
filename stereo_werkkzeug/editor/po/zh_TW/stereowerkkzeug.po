@@ -5350,13 +5350,13 @@ msgid "--band %1: a part of the picture, 0 to 0.25"
 msgstr "--band %1：請輸入影像比例，範圍為 0 到 0.25"
 
 msgid "--overlap %1: the margin of its neighbours' pixels each tile is fitted with, a part of a tile from 0 to 0.5"
-msgstr "--overlap %1：請輸入每個圖塊擬合時包含的相鄰圖塊像素邊距，以圖塊比例表示，範圍為 0 到 0.5"
+msgstr "--overlap %1：請輸入每塊磁磚擬合時包含的相鄰磁磚像素邊距，以磁磚比例表示，範圍為 0 到 0.5"
 
 msgid "--glyphs %1: glyph seeds are placed by none (no glyph is looked for) or by fitter (the fitter places them by itself)"
 msgstr "--glyphs %1：請選擇 none（不尋找字形）或 fitter（自動放置字形）"
 
 msgid "--jobs %1: 1 to %2 tiles are fitted at a time"
-msgstr "--jobs %1：每次可擬合 1 到 %2 個圖塊"
+msgstr "--jobs %1：每次可擬合 1 到 %2 塊磁磚"
 
 msgid "--layers names kept step %1 of the one-procedure fit, which kept steps 0 to %2"
 msgstr "--layers 指定了單一程序擬合的第 %1 步。實際保留的是第 0 步到第 %2 步"
@@ -5377,7 +5377,7 @@ msgid "--procedures %1: a picture gets 1, 4, 4x2, 2x4 or 16 procedures"
 msgstr "--procedures %1：請為影像指定 1、4、4x2、2x4 或 16 個程序"
 
 msgid "--seam %1: the tiles meet by cut, mix, keep or smooth"
-msgstr "--seam %1：請使用 cut、mix、keep 或 smooth 拼接圖塊"
+msgstr "--seam %1：請使用 cut、mix、keep 或 smooth 拼接磁磚"
 
 msgid "more than %1 options"
 msgstr "指定的選項超過 %1 個"
@@ -5404,10 +5404,10 @@ msgid "%1 %2: a number"
 msgstr "%1 %2：請輸入數字"
 
 msgid "%1 procedures for this picture (%2 across, %3 down), each fitted to its own tile, %4 at a time"
-msgstr "為影像產生 %1 個程序（橫向 %2 個，縱向 %3 個）。每個程序擬合自己的圖塊，每次處理 %4 個"
+msgstr "為影像產生 %1 個程序（橫向 %2 個，縱向 %3 個）。每個程序擬合自己的磁磚，每次處理 %4 個"
 
 msgid "%1 procedures for this picture (%2 across, %3 down), each fitted to its own tile and %4 pixels of its neighbours' own on every side, %5 at a time"
-msgstr "為影像產生 %1 個程序（橫向 %2 個，縱向 %3 個）。每個程序擬合自己的圖塊及四周相鄰圖塊的 %4 個像素，每次處理 %5 個"
+msgstr "為影像產生 %1 個程序（橫向 %2 個，縱向 %3 個）。每個程序擬合自己的磁磚及四周相鄰磁磚的 %4 個像素，每次處理 %5 個"
 
 msgid "glyph seeds: the glyphs' shapes of %1 fonts are read once and kept in %2; this takes a few minutes the first time"
 msgstr "字形種子：從 %1 種字型中讀取一次字形形狀，並儲存在 %2 中。首次讀取需要幾分鐘"
@@ -5494,19 +5494,19 @@ msgid "structure: refused, no layout's cell agrees with the picture's by 0.25 or
 msgstr "結構：已拒絕。沒有任何版面配置單元與影像的吻合度達到 0.25（最佳為 %1）"
 
 msgid "framed tiles: not tried (framed=0)"
-msgstr "帶框圖塊：未嘗試（framed=0）"
+msgstr "帶框磁磚：未嘗試（framed=0）"
 
 msgid "framed tiles: the inserts layout laid as a map of its parts agrees %1"
-msgstr "帶框圖塊：嵌入塊版面配置的部件圖吻合度為 %1"
+msgstr "帶框磁磚：嵌入塊版面配置的部件圖吻合度為 %1"
 
 msgid "  framed, a central square %1 of the tile: the cells agree %2 at a shift of %3, %4 pixels"
-msgstr "帶框版面配置，中央正方形占圖塊的 %1：偏移 %3、%4 畫素時，單元吻合度為 %2"
+msgstr "帶框版面配置，中央正方形占磁磚的 %1：偏移 %3、%4 畫素時，單元吻合度為 %2"
 
 msgid "framed tiles: chosen, a central square %1 of the tile with four trapezoids around it"
-msgstr "帶框圖塊：採用中央正方形，占圖塊的 %1，四周有四個梯形"
+msgstr "帶框磁磚：採用中央正方形，占磁磚的 %1，四周有四個梯形"
 
 msgid "framed tiles: not chosen (none agrees 0.01 better than the inserts layout)"
-msgstr "帶框圖塊：未採用。沒有版面配置的吻合度比嵌入塊版面配置高 0.01"
+msgstr "帶框磁磚：未採用。沒有版面配置的吻合度比嵌入塊版面配置高 0.01"
 
 msgid "pairs: not tried (pairs=0)"
 msgstr "成對版面配置：未嘗試（pairs=0）"
@@ -5548,7 +5548,7 @@ msgid "structure: not read (struct=none: the whole picture has none)"
 msgstr "結構：未讀取（struct=none：整個影像沒有結構）"
 
 msgid "joints at 1:1: the whole picture's, kept (their place, width and colour: the tiles must meet where the whole lays its joints)"
-msgstr "1:1 接縫：保留整個影像的接縫位置、寬度和顏色，使圖塊的接縫對齊"
+msgstr "1:1 接縫：保留整個影像的接縫位置、寬度和顏色，使磁磚的接縫對齊"
 
 msgid "joints at 1:1: not read (joints=scan: the scan's width at 512 kept)"
 msgstr "1:1 接縫：未讀取（joints=scan：保留在 512 解析度下測得的寬度）"
@@ -5578,25 +5578,25 @@ msgid "%1 by %2 procedures need a square picture whose side is a power of two an
 msgstr "%1 × %2 個程序需要邊長為 2 的冪且至少 %3 像素的正方形圖片。這張圖片為 %4 × %5。"
 
 msgid "the tiles could not be written into %1"
-msgstr "無法將圖塊寫入 %1"
+msgstr "無法將磁磚寫入 %1"
 
 msgid "the fitter ended without a procedure for tile %1 of %2"
-msgstr "擬合器已結束，未為第 %1 個圖塊產生程序（共 %2 個）"
+msgstr "擬合器已結束，未為第 %1 塊磁磚產生程序（共 %2 塊）"
 
 msgid "too many tiles for the fitter's command"
-msgstr "擬合器命令的圖塊過多"
+msgstr "擬合器命令的磁磚過多"
 
 msgid "the fitter joined the tiles' procedures and wrote no procedure"
-msgstr "擬合器已合併各圖塊的程序，但未寫入合併後的程序"
+msgstr "擬合器已合併各磁磚的程序，但未寫入合併後的程序"
 
 msgid "glyph seeds were asked for, and the glyph index could not be made from the font index %1: %2. Nothing was fitted."
 msgstr "已要求字形種子，但無法從字型索引 %1 建立字形索引：%2。未執行擬合。"
 
 msgid "tile %1 of %2 (row %3, column %4)"
-msgstr "第 %1 個圖塊，共 %2 個（第 %3 列，第 %4 欄）"
+msgstr "第 %1 塊磁磚，共 %2 塊（第 %3 列，第 %4 欄）"
 
 msgid "tile %1 of %2 (row %3, column %4), with glyph seeds"
-msgstr "第 %1 個圖塊，共 %2 個（第 %3 列，第 %4 欄），使用字形種子"
+msgstr "第 %1 塊磁磚，共 %2 塊（第 %3 列，第 %4 欄），使用字形種子"
 
 msgid "with glyph seeds"
 msgstr "使用字形種子"
@@ -5692,7 +5692,7 @@ msgid "close up: left out (close=0: milestone 2b's procedure)"
 msgstr "近景：已略過（close=0：里程碑 2b 的程序）"
 
 msgid "done: the whole picture's procedure %1 operators, %2 bytes; with the tiles' Tints %3 operators, %4 bytes; %5 s"
-msgstr "已完成：整張圖片的程序有 %1 個運算子、%2 位元組。含圖塊的 Tint 運算子時為 %3 個運算子、%4 位元組。耗時 %5 秒。"
+msgstr "已完成：整張圖片的程序有 %1 個運算子、%2 位元組。含磁磚的 Tint 運算子時為 %3 個運算子、%4 位元組。耗時 %5 秒。"
 
 msgid "ground: Noise, Ramp"
 msgstr "底色：Noise、Ramp"
@@ -5731,7 +5731,7 @@ msgid "+ light (Shade)"
 msgstr "+ 光照（Shade）"
 
 msgid "+ the tiles' own Tints"
-msgstr "+ 圖塊各自的 Tint"
+msgstr "+ 磁磚各自的 Tint"
 
 msgid "+ the warmer hue's patches (Noise, Ramp, Layer)"
 msgstr "+ 暖色斑塊（Noise、Ramp、Layer）"
@@ -5878,7 +5878,7 @@ msgid "the picture"
 msgstr "圖片"
 
 msgid "tile %1 of %2"
-msgstr "第 %1 個圖塊（共 %2 個）"
+msgstr "第 %1 塊磁磚（共 %2 塊）"
 
 msgid "no glyph seed (no glyph of the fonts lies over its ink); its procedure is the one fitted without seeds"
 msgstr "沒有字形種子（字型中沒有字形能與圖形筆畫重合）。保留未使用種子擬合出的程序。"
@@ -5974,16 +5974,16 @@ msgid "motif: U+%1 of %2 (chosen from the pixels: it lies over the ink by %3), t
 msgstr "圖案：按像素選擇 %2 的 U+%1（與筆畫重合度 %3），旋轉 %4°。重複 %5 × %6，大小為圖片的 %7 × %8，位置 %9、%10。Text、Transform、Scatter。"
 
 msgid "tiles: %1 by %2 of %3 pixels at full size (%4)"
-msgstr "圖塊：在原始尺寸（%4）下為 %1 × %2 個，每個 %3 像素"
+msgstr "磁磚：在原始尺寸（%4）下為 %1 × %2 塊，每塊 %3 像素"
 
 msgid "  tile %1,%2: brightness %3, saturation %4: Tint"
-msgstr "  圖塊 %1、%2：亮度 %3，飽和度 %4。Tint。"
+msgstr "  磁磚 %1、%2：亮度 %3，飽和度 %4。Tint。"
 
 msgid "  tile %1,%2: brightness %3, saturation %4: the whole's procedure as it is"
-msgstr "  圖塊 %1、%2：亮度 %3，飽和度 %4。沿用整張圖片的程序。"
+msgstr "  磁磚 %1、%2：亮度 %3，飽和度 %4。沿用整張圖片的程序。"
 
 msgid "tiles: %1 of %2 take a Tint of their own"
-msgstr "圖塊：%2 個中有 %1 個使用各自的 Tint"
+msgstr "磁磚：%2 塊中有 %1 塊使用各自的 Tint"
 
 msgid "joints at 1:1: not read for this layout (its joints are not straight lines between pieces)"
 msgstr "1:1 接縫：此配置中部件之間的接縫並非直線，因而不測量"
@@ -6007,16 +6007,16 @@ msgid "joints at 1:1: the hollow not read (joints under 6 pixels at full size, o
 msgstr "1:1 接縫：未測量凹槽（原始尺寸下接縫不足 6 像素，或沒有橫向接縫）"
 
 msgid "framed tiles at 1:1: the inserts layout as a map of its parts agrees %1 with the picture"
-msgstr "1:1 帶框圖塊：以部件圖表示的嵌件配置與原圖的相似度為 %1"
+msgstr "1:1 帶框磁磚：以部件圖表示的嵌件配置與原圖的相似度為 %1"
 
 msgid "  framed, a central square %1 of the tile: %2"
-msgstr "  帶框，中央正方形為圖塊的 %1：%2"
+msgstr "  帶框，中央正方形為磁磚的 %1：%2"
 
 msgid "framed tiles at 1:1: chosen, a central square %1 of the tile and four trapezoids around it (they agree %2, the inserts layout %3)"
-msgstr "1:1 帶框圖塊：選用圖塊的 %1 作為中央正方形，周圍有四個梯形（相似度 %2，嵌件配置為 %3）"
+msgstr "1:1 帶框磁磚：選用磁磚的 %1 作為中央正方形，周圍有四個梯形（相似度 %2，嵌件配置為 %3）"
 
 msgid "framed tiles at 1:1: not chosen (none agrees 0.005 better than the inserts layout)"
-msgstr "1:1 帶框圖塊：未選用（沒有配置比嵌件配置的相似度提高 0.005）"
+msgstr "1:1 帶框磁磚：未選用（沒有配置比嵌件配置的相似度提高 0.005）"
 
 msgid "joints at 1:1: a hollow asked for by eye (on=hollow; Daniel: \"mortar usually has a \"u\" shape to it in a depression\"): %1, the one whose profile agrees best (%2, flat %3), with a light at 0, %4 unless one is read on the relief"
 msgstr "1:1 接縫：依目視要求建立凹槽（on=hollow，Daniel：凹處的砂漿通常呈 U 形）。選用截面最相近的 %1（相似度 %2，平坦截面 %3），若未在浮雕上測得光，則設定光的位置為 0、%4。"
@@ -6025,7 +6025,7 @@ msgid "joints at 1:1: a hollow %1 (a u in a depression; with a light at 0, %2 it
 msgstr "1:1 接縫：U 形凹槽 %1（光位 0、%2 時相似度 %3，平坦時 %4）。稍後在整個浮雕上測量光照。"
 
 msgid "framed tiles at 1:1: asked for by eye (Daniel: \"one tiny centralized square with surrounding trapezoids\"); the central square's size read"
-msgstr "1:1 帶框圖塊：依目視要求（Daniel：一個很小的中央正方形，周圍是梯形）。已測量中央正方形的大小。"
+msgstr "1:1 帶框磁磚：依目視要求（Daniel：一個很小的中央正方形，周圍是梯形）。已測量中央正方形的大小。"
 
 msgid "joints at 1:1: the inserts %1 of a piece across (their visible side kept as the scan read it)"
 msgstr "1:1 接縫：嵌件寬度為部件的 %1（可見一側保留初次掃描讀數）"
@@ -6049,7 +6049,7 @@ msgid "joints at 1:1: their colour %1 (the picture's mean in their core, %2 pixe
 msgstr "1:1 接縫：顏色 %1（接縫中心的原圖平均值，%2 像素，%3）"
 
 msgid "framed tiles at 1:1: the joints %1 than the faces in the map (%2)"
-msgstr "1:1 帶框圖塊：圖中的接縫比表面%1（%2）"
+msgstr "1:1 帶框磁磚：圖中的接縫比表面%1（%2）"
 
 msgid "hue: %1 pixels %2 of the picture (laid from 0.005): none"
 msgstr "色相：%1畫素占圖片的 %2（閾值 0.005）。未套用圖層。"
@@ -6079,7 +6079,7 @@ msgid "light: from %1, %2 (across, down; up 0.8), depth %3, its cast shadow %4 o
 msgstr "光照：方向 %1、%2（橫向、向下、向上 0.8），深度 %3。投影長度為圖片的 %4，強度 %5（Shade 第 2 版，依目視要求，on=shadow）。"
 
 msgid "structure: the whole picture's (%1), %2 by %3 pieces here (the tile at column %4, row %5 of %6 by %7), phase %8, %9"
-msgstr "整張圖片的結構（%1）：此處有 %2 × %3 個部件（%6 × %7 個圖塊中的第 %4 欄、第 %5 列），相位 %8、%9"
+msgstr "整張圖片的結構（%1）：此處有 %2 × %3 個部件（%6 × %7 塊磁磚中的第 %4 欄、第 %5 列），相位 %8、%9"
 
 msgid "structure: the joints' colour %1, the whole's"
 msgstr "結構：沿用整張圖片的接縫顏色 %1"
@@ -6121,7 +6121,7 @@ msgid "struct=%1: the procedure holds no Tiles"
 msgstr "struct=%1：程序沒有 Tiles"
 
 msgid "struct=%1: %2 by %3 pieces do not divide by the tile's scale %4"
-msgstr "struct=%1：%2 × %3 個部件無法被圖塊的縮放比例 %4 整除"
+msgstr "struct=%1：%2 × %3 個部件無法被磁磚的縮放比例 %4 整除"
 
 msgid "close up: the picture is %1 pixels; the close-up readings need 1024 or more, so none is read"
 msgstr "近景：圖片為 %1 像素，近景測量至少需要 1024 像素，因而略過。"
@@ -6445,7 +6445,7 @@ msgid "glyph seeds: %1 piece(s) have a glyph; they hold %2 of the ink%3"
 msgstr "字形種子：%1 個部件含字形，覆蓋筆畫的 %2%3"
 
 msgid "  all the ink: it reaches the tile's edge, so it is no whole glyph; its pieces are read on their own"
-msgstr "  全部筆畫：達到圖塊邊緣，未形成完整字形。各部件單獨讀取。"
+msgstr "  全部筆畫：達到磁磚邊緣，未形成完整字形。各部件單獨讀取。"
 
 msgid "  all the ink: %1 by %2 pixels, too small to tell glyphs apart (the fitter reads pieces from %3 pixels on their longer side)"
 msgstr "  全部筆畫：%1 × %2 像素，太小而無法區分字形（部件長邊至少需 %3 像素）。"
@@ -6553,7 +6553,7 @@ msgid "%1: operator %2 is not known"
 msgstr "%1：未知運算子 %2"
 
 msgid "grid: %1 by %2 tiles take %3 procedures, %4 given"
-msgstr "grid：%1 × %2 個圖塊需要 %3 個程序，已提供 %4 個"
+msgstr "grid：%1 × %2 塊磁磚需要 %3 個程序，已提供 %4 個"
 
 msgid "grid: %1 by %2, %3 operators, %4 bytes (seam %5, band %6)"
 msgstr "grid：%1 × %2，%3 個運算子、%4 位元組（拼接方式 %5，帶寬 %6）"
@@ -6589,7 +6589,7 @@ msgid "stack: %1 is already a Stack"
 msgstr "stack：%1 已經是 Stack"
 
 msgid "tile %1 (row %2, column %3): %4 operators, %5 bytes, mean colour %6"
-msgstr "圖塊 %1（第 %2 列、第 %3 欄）：%4 個運算子、%5 位元組，平均顏色 %6"
+msgstr "磁磚 %1（第 %2 列、第 %3 欄）：%4 個運算子、%5 位元組，平均顏色 %6"
 
 msgid "%1: the procedures hold more than %2 operators"
 msgstr "%1：程序的運算子超過 %2 個"
@@ -6622,7 +6622,7 @@ msgid "bottom right"
 msgstr "右下"
 
 msgid "refused: a Grid of %1 by %2 tiles takes %3 procedures, the graph gives %4"
-msgstr "拒絕：%1 × %2 個圖塊的 Grid 需要 %3 個程序，圖結構給出了 %4 個"
+msgstr "拒絕：%1 × %2 塊磁磚的 Grid 需要 %3 個程序，圖結構給出了 %4 個"
 
 msgid "refused: a Grid's inputs hold a %1 (one Grid per procedure, its last operator; a Stack may lay Grids)"
 msgstr "拒絕：Grid 的輸入包含 %1。每個程序只能有一個 Grid，且必須是末尾運算子。Stack 可以疊加 Grid 結果。"
@@ -6694,7 +6694,7 @@ msgid "%1 version %2 is not known (this module draws versions 1 to %3)"
 msgstr "不支援 %1 的版本 %2。請使用版本 1 至 %3。"
 
 msgid "Grid: %1 by %2 tiles take %3 procedures, the graph gives %4"
-msgstr "Grid：%1 × %2 個圖塊需要 %3 個程序，圖形提供了 %4 個"
+msgstr "Grid：%1 × %2 塊磁磚需要 %3 個程序，圖形提供了 %4 個"
 
 msgid "%1 version %2 holds %3 words, the graph gives %4"
 msgstr "%1 的版本 %2 有 %3 個字，圖形提供了 %4 個"
@@ -6859,7 +6859,7 @@ msgid "--kind %1: the picture shows none (the procedure's own relief), bark or b
 msgstr "--kind %1：影像所示為 none（程序自身的浮雕）、bark（樹皮）或 brick（磚牆）"
 
 msgid "--kind gives the relief of one procedure for the whole picture; over tiles or results laid over each other it is not built yet"
-msgstr "--kind 給出整幅影像一個程序的浮雕；用於圖塊或疊放的結果時尚未實作"
+msgstr "--kind 給出整幅影像一個程序的浮雕；用於磁磚或疊放的結果時尚未實作"
 
 msgid "bark: fissures are the parts darker than their neighbourhood (%1 of the picture each way): %2 of the picture by Otsu's threshold on that darkness; the drawing's fissures are cut from darkness %3 (nothing) to %4 (the whole depth)"
 msgstr "樹皮：裂縫是比周圍（每邊影像的 %1）更暗的部分：按大津閾值，占影像的 %2；繪圖中的裂縫從暗度 %3（不刻）刻到 %4（全部深度）"

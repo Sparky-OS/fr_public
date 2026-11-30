@@ -6001,25 +6001,25 @@ msgid "%1 by %2 procedures need a square picture whose side is a power of two an
 msgstr "Uma grade de %1 × %2 procedimentos exige uma imagem quadrada, com lado em potência de dois e de pelo menos %3 pixels. A imagem tem %4 × %5."
 
 msgid "the tiles could not be written into %1"
-msgstr "Não foi possível gravar os blocos em %1"
+msgstr "Não foi possível gravar os ladrilhos em %1"
 
 msgid "the fitter ended without a procedure for tile %1 of %2"
-msgstr "O ajustador terminou sem gerar um procedimento para o bloco %1 de %2"
+msgstr "O ajustador terminou sem gerar um procedimento para o ladrilho %1 de %2"
 
 msgid "too many tiles for the fitter's command"
-msgstr "Blocos demais no comando do ajustador"
+msgstr "Ladrilhos demais no comando do ajustador"
 
 msgid "the fitter joined the tiles' procedures and wrote no procedure"
-msgstr "O ajustador juntou os procedimentos dos blocos sem gravar o procedimento resultante"
+msgstr "O ajustador juntou os procedimentos dos ladrilhos sem gravar o procedimento resultante"
 
 msgid "glyph seeds were asked for, and the glyph index could not be made from the font index %1: %2. Nothing was fitted."
 msgstr "Foram solicitadas sementes de glifos, mas não foi possível criar seu índice a partir do índice de fontes %1: %2. Nada foi ajustado."
 
 msgid "tile %1 of %2 (row %3, column %4)"
-msgstr "bloco %1 de %2 (linha %3, coluna %4)"
+msgstr "ladrilho %1 de %2 (linha %3, coluna %4)"
 
 msgid "tile %1 of %2 (row %3, column %4), with glyph seeds"
-msgstr "bloco %1 de %2 (linha %3, coluna %4), com sementes de glifos"
+msgstr "ladrilho %1 de %2 (linha %3, coluna %4), com sementes de glifos"
 
 msgid "with glyph seeds"
 msgstr "com sementes de glifos"
@@ -6115,7 +6115,7 @@ msgid "close up: left out (close=0: milestone 2b's procedure)"
 msgstr "Detalhe ampliado: omitido (close=0: procedimento da etapa 2b)"
 
 msgid "done: the whole picture's procedure %1 operators, %2 bytes; with the tiles' Tints %3 operators, %4 bytes; %5 s"
-msgstr "Concluído: procedimento da imagem inteira com %1 operadores, %2 bytes. Com o Tint dos blocos: %3 operadores, %4 bytes. Tempo: %5 s."
+msgstr "Concluído: procedimento da imagem inteira com %1 operadores, %2 bytes. Com o Tint dos ladrilhos: %3 operadores, %4 bytes. Tempo: %5 s."
 
 msgid "ground: Noise, Ramp"
 msgstr "Fundo: Noise, Ramp"
@@ -6154,7 +6154,7 @@ msgid "+ light (Shade)"
 msgstr "+ iluminação (Shade)"
 
 msgid "+ the tiles' own Tints"
-msgstr "+ Tint próprio dos blocos"
+msgstr "+ Tint próprio dos ladrilhos"
 
 msgid "+ the warmer hue's patches (Noise, Ramp, Layer)"
 msgstr "+ manchas de matiz mais quente (Noise, Ramp, Layer)"
@@ -6301,7 +6301,7 @@ msgid "the picture"
 msgstr "imagem"
 
 msgid "tile %1 of %2"
-msgstr "bloco %1 de %2"
+msgstr "ladrilho %1 de %2"
 
 msgid "no glyph seed (no glyph of the fonts lies over its ink); its procedure is the one fitted without seeds"
 msgstr "Nenhuma semente de glifo (nenhum glifo das fontes se sobrepõe ao traço). Foi mantido o procedimento ajustado sem sementes."
@@ -6397,16 +6397,16 @@ msgid "motif: U+%1 of %2 (chosen from the pixels: it lies over the ink by %3), t
 msgstr "Motivo: U+%1 de %2, escolhido pelos pixels (sobreposição ao traço %3), rotação %4°. Repetições %5 × %6, tamanho %7 × %8 da imagem, posição %9, %10. Text, Transform, Scatter."
 
 msgid "tiles: %1 by %2 of %3 pixels at full size (%4)"
-msgstr "Blocos: %1 × %2 de %3 pixels em tamanho real (%4)"
+msgstr "Ladrilhos: %1 × %2 de %3 pixels em tamanho real (%4)"
 
 msgid "  tile %1,%2: brightness %3, saturation %4: Tint"
-msgstr "  Bloco %1,%2: brilho %3, saturação %4. Tint."
+msgstr "  Ladrilho %1,%2: brilho %3, saturação %4. Tint."
 
 msgid "  tile %1,%2: brightness %3, saturation %4: the whole's procedure as it is"
-msgstr "  Bloco %1,%2: brilho %3, saturação %4. Procedimento da imagem inteira mantido."
+msgstr "  Ladrilho %1,%2: brilho %3, saturação %4. Procedimento da imagem inteira mantido."
 
 msgid "tiles: %1 of %2 take a Tint of their own"
-msgstr "Blocos: %1 de %2 recebem Tint próprio"
+msgstr "Ladrilhos: %1 de %2 recebem Tint próprio"
 
 msgid "joints at 1:1: not read for this layout (its joints are not straight lines between pieces)"
 msgstr "Juntas em 1:1: não medidas neste arranjo, pois as juntas entre as peças não são retas"
@@ -6430,16 +6430,16 @@ msgid "joints at 1:1: the hollow not read (joints under 6 pixels at full size, o
 msgstr "Juntas em 1:1: sulco não medido (juntas com menos de 6 pixels em tamanho real ou sem junta horizontal)"
 
 msgid "framed tiles at 1:1: the inserts layout as a map of its parts agrees %1 with the picture"
-msgstr "Blocos com moldura em 1:1: a disposição de insertos em um mapa das peças coincide %1 com a imagem"
+msgstr "Ladrilhos com moldura em 1:1: a disposição de insertos em um mapa das peças coincide %1 com a imagem"
 
 msgid "  framed, a central square %1 of the tile: %2"
-msgstr "  Moldura, quadrado central de %1 do bloco: %2"
+msgstr "  Moldura, quadrado central de %1 do ladrilho: %2"
 
 msgid "framed tiles at 1:1: chosen, a central square %1 of the tile and four trapezoids around it (they agree %2, the inserts layout %3)"
-msgstr "Blocos com moldura em 1:1: quadrado central de %1 do bloco com quatro trapézios ao redor (semelhança %2, disposição com insertos %3)"
+msgstr "Ladrilhos com moldura em 1:1: quadrado central de %1 do ladrilho com quatro trapézios ao redor (semelhança %2, disposição com insertos %3)"
 
 msgid "framed tiles at 1:1: not chosen (none agrees 0.005 better than the inserts layout)"
-msgstr "Blocos com moldura em 1:1: descartados (nenhum melhora a semelhança em 0,005 sobre a disposição com insertos)"
+msgstr "Ladrilhos com moldura em 1:1: descartados (nenhum melhora a semelhança em 0,005 sobre a disposição com insertos)"
 
 msgid "joints at 1:1: a hollow asked for by eye (on=hollow; Daniel: \"mortar usually has a \"u\" shape to it in a depression\"): %1, the one whose profile agrees best (%2, flat %3), with a light at 0, %4 unless one is read on the relief"
 msgstr "Juntas em 1:1: sulco solicitado (on=hollow, Daniel: a argamassa em uma depressão geralmente tem forma de U). Escolhido %1 pelo melhor perfil (semelhança %2, plano %3), com luz em 0, %4 se nenhuma luz for medida no relevo."
@@ -6448,7 +6448,7 @@ msgid "joints at 1:1: a hollow %1 (a u in a depression; with a light at 0, %2 it
 msgstr "Juntas em 1:1: sulco %1 em U (com luz em 0, %2, semelhança %3, plano %4). A luz é medida depois no relevo inteiro."
 
 msgid "framed tiles at 1:1: asked for by eye (Daniel: \"one tiny centralized square with surrounding trapezoids\"); the central square's size read"
-msgstr "Blocos com moldura em 1:1: solicitados por inspeção visual (Daniel: um pequeno quadrado central rodeado de trapézios). Medido o tamanho do quadrado central."
+msgstr "Ladrilhos com moldura em 1:1: solicitados por inspeção visual (Daniel: um pequeno quadrado central rodeado de trapézios). Medido o tamanho do quadrado central."
 
 msgid "joints at 1:1: the inserts %1 of a piece across (their visible side kept as the scan read it)"
 msgstr "Juntas em 1:1: insertos com largura de %1 da peça (face visível conforme a leitura inicial)"
@@ -6472,7 +6472,7 @@ msgid "joints at 1:1: their colour %1 (the picture's mean in their core, %2 pixe
 msgstr "Juntas em 1:1: cor %1 (média da imagem no centro das juntas, %2 pixels, %3)"
 
 msgid "framed tiles at 1:1: the joints %1 than the faces in the map (%2)"
-msgstr "Blocos com moldura em 1:1: no mapa, as juntas são %1 que as faces (%2)"
+msgstr "Ladrilhos com moldura em 1:1: no mapa, as juntas são %1 que as faces (%2)"
 
 msgid "hue: %1 pixels %2 of the picture (laid from 0.005): none"
 msgstr "Matiz: pixels %1 ocupam %2 da imagem (limiar 0,005). Sem camada."
@@ -6502,7 +6502,7 @@ msgid "light: from %1, %2 (across, down; up 0.8), depth %3, its cast shadow %4 o
 msgstr "Luz: direção %1, %2 (horizontal, para baixo, para cima 0,8), profundidade %3. Sombra projetada com comprimento %4 da imagem e intensidade %5 (Shade versão 2, solicitado por inspeção visual, on=shadow)."
 
 msgid "structure: the whole picture's (%1), %2 by %3 pieces here (the tile at column %4, row %5 of %6 by %7), phase %8, %9"
-msgstr "Estrutura da imagem inteira (%1): %2 × %3 peças aqui (bloco na coluna %4, linha %5 de %6 × %7), fase %8, %9"
+msgstr "Estrutura da imagem inteira (%1): %2 × %3 peças aqui (ladrilho na coluna %4, linha %5 de %6 × %7), fase %8, %9"
 
 msgid "structure: the joints' colour %1, the whole's"
 msgstr "Estrutura: cor das juntas %1, da imagem inteira"
@@ -6544,7 +6544,7 @@ msgid "struct=%1: the procedure holds no Tiles"
 msgstr "struct=%1: o procedimento não contém Tiles"
 
 msgid "struct=%1: %2 by %3 pieces do not divide by the tile's scale %4"
-msgstr "struct=%1: %2 × %3 peças não são divisíveis pela escala do bloco %4"
+msgstr "struct=%1: %2 × %3 peças não são divisíveis pela escala do ladrilho %4"
 
 msgid "close up: the picture is %1 pixels; the close-up readings need 1024 or more, so none is read"
 msgstr "Detalhe ampliado: a imagem tem %1 pixels, mas a leitura exige pelo menos 1024. Nenhuma leitura feita."
@@ -6868,7 +6868,7 @@ msgid "glyph seeds: %1 piece(s) have a glyph; they hold %2 of the ink%3"
 msgstr "Sementes de glifos: %1 peças têm glifo e cobrem %2 do traço%3"
 
 msgid "  all the ink: it reaches the tile's edge, so it is no whole glyph; its pieces are read on their own"
-msgstr "  Traço inteiro: toca a borda do bloco, por isso não forma um glifo inteiro. As peças são lidas separadamente."
+msgstr "  Traço inteiro: toca a borda do ladrilho, por isso não forma um glifo inteiro. As peças são lidas separadamente."
 
 msgid "  all the ink: %1 by %2 pixels, too small to tell glyphs apart (the fitter reads pieces from %3 pixels on their longer side)"
 msgstr "  Traço inteiro: %1 × %2 pixels, pequeno para distinguir glifos (o lado maior da peça deve ter pelo menos %3 pixels)"
@@ -6976,7 +6976,7 @@ msgid "%1: operator %2 is not known"
 msgstr "%1: operador desconhecido %2"
 
 msgid "grid: %1 by %2 tiles take %3 procedures, %4 given"
-msgstr "grid: %1 × %2 blocos exigem %3 procedimentos, foram dados %4"
+msgstr "grid: %1 × %2 ladrilhos exigem %3 procedimentos, foram dados %4"
 
 msgid "grid: %1 by %2, %3 operators, %4 bytes (seam %5, band %6)"
 msgstr "grid: %1 × %2, %3 operadores, %4 bytes (junção %5, faixa %6)"
@@ -7012,7 +7012,7 @@ msgid "stack: %1 is already a Stack"
 msgstr "stack: %1 já é do tipo Stack"
 
 msgid "tile %1 (row %2, column %3): %4 operators, %5 bytes, mean colour %6"
-msgstr "Bloco %1 (linha %2, coluna %3): %4 operadores, %5 bytes, cor média %6"
+msgstr "Ladrilho %1 (linha %2, coluna %3): %4 operadores, %5 bytes, cor média %6"
 
 msgid "%1: the procedures hold more than %2 operators"
 msgstr "%1: os procedimentos têm mais de %2 operadores"
@@ -7045,7 +7045,7 @@ msgid "bottom right"
 msgstr "inferior direita"
 
 msgid "refused: a Grid of %1 by %2 tiles takes %3 procedures, the graph gives %4"
-msgstr "Recusa: Grid de %1 × %2 blocos requer %3 procedimentos, o grafo fornece %4"
+msgstr "Recusa: Grid de %1 × %2 ladrilhos requer %3 procedimentos, o grafo fornece %4"
 
 msgid "refused: a Grid's inputs hold a %1 (one Grid per procedure, its last operator; a Stack may lay Grids)"
 msgstr "Recusa: as entradas de Grid contêm %1. Há um Grid por procedimento, como último operador. Stack pode sobrepor resultados de Grid."
@@ -7117,7 +7117,7 @@ msgid "%1 version %2 is not known (this module draws versions 1 to %3)"
 msgstr "A versão %2 de %1 é desconhecida. Use versões de 1 a %3."
 
 msgid "Grid: %1 by %2 tiles take %3 procedures, the graph gives %4"
-msgstr "Grid: %1 × %2 blocos exigem %3 procedimentos e o grafo fornece %4"
+msgstr "Grid: %1 × %2 ladrilhos exigem %3 procedimentos e o grafo fornece %4"
 
 msgid "%1 version %2 holds %3 words, the graph gives %4"
 msgstr "A versão %2 de %1 tem %3 palavras e o grafo fornece %4"
@@ -7282,7 +7282,7 @@ msgid "--kind %1: the picture shows none (the procedure's own relief), bark or b
 msgstr "--kind %1: a imagem mostra none (o relevo próprio do procedimento), bark (casca) ou brick (tijolos)"
 
 msgid "--kind gives the relief of one procedure for the whole picture; over tiles or results laid over each other it is not built yet"
-msgstr "--kind dá o relevo de um procedimento para a imagem inteira; sobre blocos ou resultados sobrepostos ainda não foi construído"
+msgstr "--kind dá o relevo de um procedimento para a imagem inteira; sobre ladrilhos ou resultados sobrepostos ainda não foi construído"
 
 msgid "bark: fissures are the parts darker than their neighbourhood (%1 of the picture each way): %2 of the picture by Otsu's threshold on that darkness; the drawing's fissures are cut from darkness %3 (nothing) to %4 (the whole depth)"
 msgstr "Casca: fissuras são as partes mais escuras que a vizinhança (%1 da imagem para cada lado): %2 da imagem pelo limiar de Otsu sobre esse escuro; as fissuras do desenho são cortadas da escuridão %3 (nada) até %4 (a profundidade toda)"
