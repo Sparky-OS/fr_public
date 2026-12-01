@@ -59,7 +59,6 @@ PictureView::PictureView(QWidget *parent)
     setWidget(m_canvas);
     setAlignment(Qt::AlignCenter);
     setFrameShape(QFrame::NoFrame);
-    setMinimumSize(128, 128);
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     m_area = new StereoArea(this);
     m_follow.setInterval(100);
@@ -291,6 +290,17 @@ void PictureView::setShowAlpha(bool on)
 {
     m_showAlpha = on;
     layoutPicture();
+}
+
+void PictureView::setLeastSize(const QSize &size)
+{
+    m_least = size;
+    updateGeometry();
+}
+
+QSize PictureView::minimumSizeHint() const
+{
+    return m_least;
 }
 
 QRect PictureView::tileRect(int column, int row) const

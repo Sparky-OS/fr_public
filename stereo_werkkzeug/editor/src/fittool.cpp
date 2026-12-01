@@ -129,7 +129,7 @@ FitTool::FitTool(Document *doc, QWidget *parent)
         box->addWidget(label);
         auto *view = new PictureView(this);
         view->setObjectName(QLatin1String(name));
-        view->setMinimumHeight(110);
+        view->setLeastSize(QSize(128, 110));
         box->addWidget(view, 1);
         views->addLayout(box, 1);
         return view;

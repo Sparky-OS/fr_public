@@ -31,6 +31,12 @@ public:
     void setShowAlpha(bool on);
     /// The place of tile (column, row) inside this view's viewport, for a look from outside.
     QRect tileRect(int column, int row) const;
+    /// The room the view asks its layout for, at least: 128 by 128 unless set. It is asked for, never forced: where
+    /// a layout has less room (a line of text beside the view wraps to more lines than its window was sized for),
+    /// the view takes the room it is given and fits its picture into it. A least size forced on the widget would make
+    /// it larger than its room, and the picture, drawn or declared as the 3D area, would cover the text next to it.
+    void setLeastSize(const QSize &size);
+    QSize minimumSizeHint() const override;
 
     /// The picture's two eyes, each a whole picture of one size, or two null images for a picture that has one
     /// view. With two eyes the view shows them in 3D where the desktop takes a stereo declaration: one surface
@@ -80,6 +86,7 @@ private:
     bool m_tiled = false;
     bool m_showAlpha = false;
     double m_zoom = 1.0;
+    QSize m_least{128, 128};
     QImage m_left, m_right;
     StereoArea *m_area;
     QTimer m_follow; // the area's place in the window is looked at again: a dock moved, a window was covered

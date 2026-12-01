@@ -35,8 +35,8 @@ CompareView::CompareView(Document *doc, Preview *watched, bool buttons, QWidget 
     m_afterView->setObjectName(QStringLiteral("compareAfter"));
     m_afterView->setAccessibleName(i18nc("@info accessible name", "Picture after the step"));
     // each picture keeps a room of its own; the dock scrolls when it is smaller than the whole
-    m_beforeView->setMinimumSize(120, 120);
-    m_afterView->setMinimumSize(120, 120);
+    m_beforeView->setLeastSize(QSize(120, 120));
+    m_afterView->setLeastSize(QSize(120, 120));
     layout->addWidget(m_beforeView, 2, 0);
     layout->addWidget(m_afterView, 2, 1);
     layout->setRowStretch(2, 1);
