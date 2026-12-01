@@ -104,6 +104,7 @@ step "packed is the same from the file and from the text" 0 cmp "$T/bricks.stg" 
 "$B/wz" draw "$K" t.wall.bricks.01 "$T/a.raw" > /dev/null 2>&1; "$B/wz" drawgraph "$T/bricks.stg" "$T/b.raw" > /dev/null 2>&1
 step "the packed graph draws the picture the project draws" 0 cmp "$T/a.raw" "$T/b.raw"
 step "packed graphs of earlier builds read by their generation, or refused with a sentence (row 1012)" 0 sh "$HERE/stg-generations/check.sh" "$B/wz" "$T/stg-generations"
+step "how wz and swz-mcp say they are used: every command and option named, ten languages, the manual pages (row 1012)" 0 sh "$HERE/help-check.sh" "$B" "$T/help"
 
 # 6. refusals: each is a sentence, none is silent
 printf 'not a project' > "$T/bad.k"

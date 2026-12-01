@@ -46,6 +46,7 @@
 const std = @import("std");
 const partners = @import("partners.zig");
 const note_locale = @import("note_locale.zig");
+const help = @import("help.zig");
 const c = partners.c;
 const Out = partners.Out;
 const Ctx = partners.Ctx;
@@ -886,8 +887,9 @@ fn handleLine(a: Alloc, line: []const u8) void {
 
 // ---- main -------------------------------------------------------------------------------------------------------------------------
 
+/// A call this server does not take: its two forms on standard error (from src/help.zig, in the person's language).
 fn usage() u8 {
-    logLine("usage: swz-mcp --project FILE.k [--settings FILE] [--person-socket PATH] [--memory-mb N] [--seconds S] [--ask-seconds S] [--calls-per-10s N]\n       swz-mcp --attach SOCKET [--calls-per-10s N]", .{});
+    _ = writeAll(2, help.mcpOverview(std.heap.c_allocator, false) catch "swz-mcp: (the usage could not be said)\n");
     return 2;
 }
 
@@ -918,6 +920,11 @@ pub fn main(init: std.process.Init.Minimal) u8 {
         const has_value = i + 1 < argv.len;
         const value: [:0]const u8 = if (has_value) std.mem.sliceTo(argv[i + 1], 0) else "";
         const eq = std.mem.eql;
+        if (eq(u8, arg, "--help") or eq(u8, arg, "-h")) {
+            // how it is used, on standard output: no protocol session runs
+            _ = writeAll(1, help.mcpOverview(std.heap.c_allocator, true) catch return 1);
+            return 0;
+        }
         if (!has_value) {
             logLine("{s} needs a value, or is not an option", .{arg});
             return usage();

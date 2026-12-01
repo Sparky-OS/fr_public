@@ -76,6 +76,7 @@ const table = @import("table.zig");
 const fit = @import("fit.zig");
 const fonts = @import("fonts.zig");
 const capi = @import("capi.zig");
+const help = @import("help.zig");
 
 const alloc = std.heap.c_allocator;
 
@@ -392,7 +393,7 @@ fn options(args: []const []const u8) ?Opts {
         } else if (std.mem.eql(u8, a, "--control")) {
             o.control = true;
         } else if (std.mem.startsWith(u8, a, "--")) {
-            err("{s} is not an option of wz", .{a});
+            put(stderr, help.notOption(alloc, a, "wz") catch "wz: (an option it does not have)\n");
             return null;
         } else {
             if (o.n == o.rest.len) {
@@ -977,8 +978,17 @@ fn fontCommand(cmd: []const u8, a: []const []const u8, o: *const Opts) u8 {
     return 0;
 }
 
+/// The command being run, so that a call it does not take shows its own usage.
+var current: ?help.Command = null;
+
+fn put(f: *anyopaque, s: []const u8) void {
+    _ = fwrite(s.ptr, 1, s.len, f);
+}
+
+/// A call the command does not take (or no command at all): its usage on standard error, exit status 2.
 fn usage() u8 {
-    err("usage: wz info|roundtrip|text|pack|textures|graph|draw|drawall|drawgraph|stereo|stereograph|material|place|pnscheck|convert|script|portable|manifest|verify|fontindex|fonts|font|glyphs|seed|classes|messages|edits|partners ... (see the head of src/wz.zig)", .{});
+    const shown = if (current) |c| help.wzWrongCall(alloc, c) else help.wzNotCommand(alloc, "");
+    put(stderr, shown catch "wz: (the usage could not be said)\n");
     return 2;
 }
 
@@ -995,8 +1005,50 @@ pub fn main(init: std.process.Init.Minimal) u8 {
 }
 
 fn run(args: []const []const u8) u8 {
-    if (args.len < 2) return usage();
+    if (args.len < 2) {
+        // no command: how wz is used, and the status of a call wz does not take
+        put(stdout, help.wzOverview(alloc) catch return 1);
+        return 2;
+    }
     const cmd = args[1];
+    if (std.mem.eql(u8, cmd, "--help") or std.mem.eql(u8, cmd, "-h") or (std.mem.eql(u8, cmd, "help") and args.len == 2)) {
+        put(stdout, help.wzOverview(alloc) catch return 1);
+        return 0;
+    }
+    if (std.mem.eql(u8, cmd, "help")) {
+        if (std.mem.eql(u8, args[2], "--manual") and args.len != 4) {
+            current = .help;
+            return usage();
+        }
+        if (std.mem.eql(u8, args[2], "--manual")) {
+            const program = std.meta.stringToEnum(help.Program, args[3]) orelse {
+                err("--manual names wz, swz-mcp or stereowerkkzeug, not {s}", .{args[3]});
+                return 2;
+            };
+            put(stdout, help.manual(alloc, program) catch return 1);
+            return 0;
+        }
+        const asked = std.meta.stringToEnum(help.Command, args[2]) orelse {
+            put(stderr, help.wzNotCommand(alloc, args[2]) catch return 1);
+            return 2;
+        };
+        if (args.len != 3) {
+            current = .help;
+            return usage();
+        }
+        put(stdout, help.wzCommand(alloc, asked) catch return 1);
+        return 0;
+    }
+    current = std.meta.stringToEnum(help.Command, cmd) orelse {
+        put(stderr, help.wzNotCommand(alloc, cmd) catch return 1);
+        return 2;
+    };
+    for (args[2..]) |a| {
+        if (std.mem.eql(u8, a, "--help") or std.mem.eql(u8, a, "-h")) {
+            put(stdout, help.wzCommand(alloc, current.?) catch return 1);
+            return 0;
+        }
+    }
     const is = struct {
         fn f(x: []const u8, y: []const u8) bool {
             return std.mem.eql(u8, x, y);
@@ -1006,7 +1058,7 @@ fn run(args: []const []const u8) u8 {
     if (is(cmd, "partners")) return partnersCommand(args[2..]);
     if (is(cmd, "fontindex")) return fontIndexCommand(args[2..]);
     if (is(cmd, "fonts") or is(cmd, "glyphs") or is(cmd, "seed") or is(cmd, "font")) {
-        const o = options(args[2..]) orelse return 2;
+        const o = options(args[2..]) orelse return usage();
         return fontCommand(cmd, o.rest[0..o.n], &o);
     }
     if (is(cmd, "roundtrip")) {
@@ -1083,7 +1135,7 @@ fn run(args: []const []const u8) u8 {
         return 0;
     }
 
-    const o = options(args[2..]) orelse return 2;
+    const o = options(args[2..]) orelse return usage();
     const a = o.rest[0..o.n];
 
     if (is(cmd, "info")) {

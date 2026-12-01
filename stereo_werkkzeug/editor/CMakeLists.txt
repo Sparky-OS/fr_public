@@ -142,6 +142,17 @@ if(SWZ_FITTER)
 endif()
 # the partners' server an assistant starts, and the core's command
 install(PROGRAMS "${SWZ_CORE_DIR}/swz-mcp" "${SWZ_CORE_DIR}/wz" DESTINATION ${KDE_INSTALL_BINDIR})
+# the three programs' manual pages, in English: wz writes them from the table that also says their help in the
+# person's language (src/help.zig)
+set(SWZ_MANPAGES "")
+foreach(page wz swz-mcp stereowerkkzeug)
+    add_custom_command(OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/${page}.1
+        COMMAND sh -c "\"$0\" help --manual \"$1\" > \"$2\"" ${SWZ_CORE_DIR}/wz ${page} ${CMAKE_CURRENT_BINARY_DIR}/${page}.1
+        DEPENDS ${SWZ_CORE_DIR}/wz VERBATIM)
+    list(APPEND SWZ_MANPAGES ${CMAKE_CURRENT_BINARY_DIR}/${page}.1)
+endforeach()
+add_custom_target(manpages ALL DEPENDS ${SWZ_MANPAGES})
+install(FILES ${SWZ_MANPAGES} DESTINATION ${KDE_INSTALL_MANDIR}/man1)
 install(FILES ../LICENSE.txt ../maths/musl/COPYRIGHT DESTINATION ${KDE_INSTALL_DATADIR}/stereowerkkzeug/licences)
 # the licences of the libraries the Text operator draws through, compiled into the core: FreeType (the FreeType
 # License), HarfBuzz, SheenBidi, plutovg, plutosvg, libpng, zlib and Brotli; the core's build put them there

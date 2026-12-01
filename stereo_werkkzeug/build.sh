@@ -71,9 +71,9 @@ case "$TARGET" in
   *) echo "build.sh: $TARGET is not a target this build knows (x86_64-linux-gnu, x86_64-linux-musl, wasm32-wasi)" >&2; exit 1 ;;
 esac
 
-case "$TARGET" in
-  x86_64-*) python3 "$HERE/editor/tools/gen-note-translations.py" "$HERE/editor/po" > "$OUT/gen/note-translations.zig" ;;
-esac
+# the core's sentences in the ten languages, from the editor's catalogues: the partners' server says a drawing's notes
+# with them, and wz and the server say how they are used (src/help.zig). The generator stops when a language lacks one.
+python3 "$HERE/editor/tools/gen-note-translations.py" "$HERE/editor/po" > "$OUT/gen/note-translations.zig"
 
 # 2b. the font libraries, once for this target, as one archive every program links: FreeType with every font
 #     driver, HarfBuzz with its raster library, SheenBidi, plutovg and plutosvg, libpng, zlib and Brotli, and the
@@ -130,7 +130,8 @@ case "$TARGET" in wasm32-*) WZ=$OUT/wz.wasm ;; *) WZ=$OUT/wz ;; esac
 # shellcheck disable=SC2086
 "$ZIG" build-exe -target "$TARGET" $CPU -O "$MODE" -lc -lc++ -cflags $CXX -- "$HERE/src/bridge.cpp" "$HERE/extra/pr108/wz4frlib/wz4_extra_bitmap.cpp" -cflags $KTG -- "$HERE/src/ktg_bridge.cpp" "$FR/ktg/gentexture.cpp" -cflags $MATHS -- "$HERE"/maths/musl/*.c \
   "$FONTS" $WLINK \
-  --dep optable --dep modernops -Mroot="$HERE/src/wz.zig" -Moptable="$OUT/gen/optable.zig" -Mmodernops="$HERE/fitter/pixels/modern.zig" -femit-bin="$WZ"
+  --dep optable --dep modernops --dep note_translations -Mroot="$HERE/src/wz.zig" -Moptable="$OUT/gen/optable.zig" -Mmodernops="$HERE/fitter/pixels/modern.zig" \
+  -Mnote_translations="$OUT/gen/note-translations.zig" -femit-bin="$WZ"
 case "$TARGET" in wasm32-*)
   echo "build.sh: built $WZ; the library, the C test and the partners' server are not built for WebAssembly"
   exit 0 ;;
