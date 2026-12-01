@@ -520,6 +520,18 @@ pub fn octDistAll(a: [NBAND_ALL]f32, b: [NBAND_ALL]f32) f32 {
     return s;
 }
 
+/// row 1022, continuation 4: as octDistAll without the `coarse` coarsest bands the picture has (a tile whose tone at
+/// its own size and above is the join's)
+pub fn octDistBelow(a: [NBAND_ALL]f32, b: [NBAND_ALL]f32, coarse: usize) f32 {
+    var top: usize = 0;
+    for (b, 0..) |y, k| {
+        if (y != 0) top = k + 1;
+    }
+    var s: f32 = 0;
+    for (0..top -| coarse) |k| s += (a[k] - b[k]) * (a[k] - b[k]);
+    return s;
+}
+
 pub fn octDist(a: [NBAND]f32, b: [NBAND]f32) f32 {
     var s: f32 = 0;
     for (a, b) |x, y| s += (x - y) * (x - y);

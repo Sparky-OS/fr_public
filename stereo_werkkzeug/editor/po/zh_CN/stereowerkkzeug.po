@@ -2044,6 +2044,16 @@ msgid "Sixteen procedures"
 msgstr "十六个过程"
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "Thirty-two, eight across"
+msgstr "三十二个，横向八个"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Thirty-two, four across"
+msgstr "三十二个，横向四个"
+
+#, kde-format
 msgctxt "@action"
 msgid "Smaller"
 msgstr "缩小"
@@ -3117,15 +3127,8 @@ msgstr "拟合器读取的内容"
 
 #, kde-format
 msgctxt "@info"
-msgid ""
-"Where a picture's detail is too fine for one procedure, give it four: each "
-"quarter gets a simple procedure of its own. Where four are not enough, "
-"eight, then sixteen. Results can also be laid over each other. Every choice "
-"starts as the fitter itself starts."
-msgstr ""
-"当图像的细节对一个过程来说太细时，给它四个：每个四分之一得到一个自己的简单过"
-"程。四个不够时用八个，然后十六个。结果也可以相互叠放。每个选项都从拟合器自身"
-"的初始状态开始。"
+msgid "Where a picture's detail is too fine for one procedure, give it four: each quarter gets a simple procedure of its own. Where four are not enough, eight, then sixteen, then thirty-two. Results can also be laid over each other. Every choice starts as the fitter itself starts."
+msgstr "当图像的细节对一个过程来说太细时，给它四个：每个四分之一得到一个自己的简单过程。四个不够时用八个，然后十六个，再到三十二个。结果也可以相互叠放。每个选项都从拟合器自身的初始状态开始。"
 
 #, kde-format
 msgctxt "@item:inlistbox"
@@ -4332,6 +4335,16 @@ msgid "sixteen procedures, four across and four down"
 msgstr "十六个过程，横向四个、纵向四个"
 
 #, kde-format
+msgctxt "@info"
+msgid "thirty-two procedures, eight across and four down"
+msgstr "三十二个过程，横向八个、纵向四个"
+
+#, kde-format
+msgctxt "@info"
+msgid "thirty-two procedures, four across and eight down"
+msgstr "三十二个过程，横向四个、纵向八个"
+
+#, kde-format
 msgid "size exponents %1 and %2 are outside 0..13 (a side of 1 to 8192 pixels)"
 msgstr "尺寸指数 %1 和 %2 超出 0..13（边长 1 到 8192 像素）"
 
@@ -5375,8 +5388,8 @@ msgstr "--mask %1：请使用 alpha、height、dark 或 light 叠加图层"
 msgid "--procedures and --layers are two ways to say the same thing; name the counts in --layers"
 msgstr "--procedures 和 --layers 指定的是同一设置。请在 --layers 中指定过程数量"
 
-msgid "--procedures %1: a picture gets 1, 4, 4x2, 2x4 or 16 procedures"
-msgstr "--procedures %1：请为图像指定 1、4、4x2、2x4 或 16 个过程"
+msgid "--procedures %1: a picture gets 1, 4, 4x2, 2x4, 16, 8x4, 4x8 or 32 procedures"
+msgstr "--procedures %1：请为图像指定 1、4、4x2、2x4、16、8x4、4x8 或 32 个过程"
 
 msgid "--seam %1: the tiles meet by cut, mix, keep or smooth"
 msgstr "--seam %1：请使用 cut、mix、keep 或 smooth 拼接图块"
@@ -6380,11 +6393,11 @@ msgstr "%1：未知选项 %2（%3）"
 msgid "grid: %1 is a whole number"
 msgstr "grid：%1 必须是整数"
 
-msgid "grid: 1 to 4 columns and rows"
-msgstr "grid：行数和列数均为 1 至 4"
+msgid "grid: 1 to 8 columns and rows, at most %1 tiles"
+msgstr "grid：行数和列数均为 1 至 8，最多 %1 块瓷砖"
 
-msgid "grid: more than 16 procedures"
-msgstr "grid：超过 16 个程序"
+msgid "grid: more than %1 procedures"
+msgstr "grid：超过 %1 个程序"
 
 msgid "stack: mask=%1 is not known (alpha, height, dark, light)"
 msgstr "stack：未知遮罩 mask=%1（alpha、height、dark、light）"
@@ -6910,6 +6923,46 @@ msgid "Neighbours' margin (part of a tile):"
 msgstr "相邻边距（占瓷砖的比例）："
 
 #, kde-format
+msgctxt "@item:inlistbox who draws a tile's tone"
+msgid "Its own procedure, at every size"
+msgstr "其自身的过程，所有尺度"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "The join, at the tile's size and above"
+msgstr "拼接，瓷砖大小及以上"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Each tile's procedure draws the picture's tone at every size, or leaves the tone at the tile's size and above to the join, which lays it as one field across the borders where tiles meet smoothly. The second takes away patches half a tile wide that meet nothing at a border; the detail inside a tile is drawn as before."
+msgstr "每块瓷砖的过程在所有尺度上绘制图像的色调，或把瓷砖大小及以上的色调留给拼接；在瓷砖平滑相接处，拼接把它作为跨越边界的一个场铺上。后者去掉半块瓷砖宽、在边界处无所衔接的斑块；瓷砖内部的细节照旧绘制。"
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "A tile's tone is drawn by:"
+msgstr "瓷砖的色调由谁绘制："
+
+#, kde-format
+msgctxt "@item:inlistbox which mean colour the join lays for each tile"
+msgid "The tiles' own procedures"
+msgstr "瓷砖自身的过程"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "The photograph"
+msgstr "照片"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "The mean colour the join lays for each tile: the one the tile's procedure draws, or the mean of the tile's own pixels in the photograph. With the photograph, each tile's colour is moved to where the photograph has it, so a tile whose procedure drew its colour off no longer stands out; the detail inside a tile is drawn as before."
+msgstr "拼接为每块瓷砖铺上的平均色：瓷砖的过程所绘制的颜色，或照片中该瓷砖自身像素的平均色。选择照片时，每块瓷砖的颜色被移到照片中的位置，因此过程把颜色画偏的瓷砖不再突出；瓷砖内部的细节照旧绘制。"
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Each tile's mean colour comes from:"
+msgstr "每块瓷砖的平均色来自："
+
+#, kde-format
 msgctxt "@item:inlistbox what the picture shows, said by the person"
 msgid "Not said: the procedure's own relief"
 msgstr "未说明：过程自身的浮雕"
@@ -6979,3 +7032,21 @@ msgstr "过程的浮雕是一个独立的运算符，以过程名加 .relief 的
 
 msgid "layers laid by dark or light weigh the colour, so their relief cannot be drawn apart: the procedure has no relief operator to name"
 msgstr "按暗部或亮部叠放的图层以颜色加权，因此其浮雕无法单独绘制：该过程没有可指定的浮雕运算符"
+
+msgid "%1: photo= gives %2 colours; the procedures are %3"
+msgstr "%1：photo= 给出 %2 种颜色；过程有 %3 个"
+
+msgid "tile %1: the join lays the photograph's mean #%2 (its procedure draws #%3)"
+msgstr "瓷砖 %1：拼接铺上照片的平均色 #%2（其过程绘制的是 #%3）"
+
+msgid "noise: the tone at the tile's size and above is left to the join; the first octave has 4 cells or more and the two coarsest bands are not read"
+msgstr "噪声：瓷砖大小及以上的色调留给拼接；第一个八度有 4 个或更多单元，且不读取最粗的两个频带"
+
+msgid "--tile-tone %1: own (each tile's procedure draws its whole tone) or join (the join lays the tone at a tile's size and above)"
+msgstr "--tile-tone %1：own（每块瓷砖的过程绘制其全部色调）或 join（由拼接铺上瓷砖大小及以上的色调）"
+
+msgid "--join-tone %1: tiles (the join lays the means the tiles' procedures draw) or photograph (the photograph's own tile means)"
+msgstr "--join-tone %1：tiles（拼接铺上各瓷砖过程所绘制的平均色）或 photograph（照片本身每块瓷砖的平均色）"
+
+msgid "--tile-tone and --join-tone choose the tone between tiles: one procedure for the whole picture has no tiles (--procedures 4 or more)"
+msgstr "--tile-tone 和 --join-tone 选择瓷砖之间的色调：整幅图像只有一个过程时没有瓷砖（--procedures 4 或更多）"

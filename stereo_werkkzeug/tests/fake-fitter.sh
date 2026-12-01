@@ -17,11 +17,12 @@ case "${1:-}" in quad|grid|stack)
   KIND=$1; OUT=$2; shift 2
   COLS=2; ROWS=2
   if [ "$KIND" = grid ]; then COLS=$1; ROWS=$2; shift 2; fi
-  SEAM=3; MASKS=""; k=0; ROOTS=""
+  SEAM=3; MASKS=""; k=0; ROOTS=""; PHOTO=""
   : > "$OUT.tmp"
   for a in "$@"; do
     case "$a" in
       seam=cut) SEAM=0 ;; seam=mix) SEAM=1 ;; seam=keep) SEAM=2 ;; seam=smooth) SEAM=3 ;;
+      photo=*) PHOTO=$(echo "${a#photo=}" | tr ',' ' ') ;;
       mask=alpha) MASKS="$MASKS 0" ;; mask=height) MASKS="$MASKS 1" ;; mask=dark) MASKS="$MASKS 2" ;; mask=light) MASKS="$MASKS 3" ;;
       *=*) ;;
       *)
@@ -34,9 +35,26 @@ case "${1:-}" in quad|grid|stack)
   GREY="ff808080"
   case "$KIND" in
     quad) [ "$k" = 4 ] || { echo "quad: four procedures, $k given" >&2; exit 1; }
-          echo "j Quad $ROOTS 1 $SEAM 3cf5c28f $GREY $GREY $GREY $GREY" >> "$OUT.tmp" ;;
+          if [ -n "$PHOTO" ]; then
+            # version 3 (row 1022, continuation 4): the tone 1 and the photograph's four means given
+            W="3 $SEAM 3cf5c28f $GREY $GREY $GREY $GREY 0 1"; for m in $PHOTO; do W="$W ff$m"; done
+            echo "j Quad $ROOTS $W" >> "$OUT.tmp"
+          else
+            echo "j Quad $ROOTS 1 $SEAM 3cf5c28f $GREY $GREY $GREY $GREY" >> "$OUT.tmp"
+          fi ;;
     grid) [ "$k" = $((COLS*ROWS)) ] || { echo "grid: $COLS by $ROWS tiles take $((COLS*ROWS)) procedures, $k given" >&2; exit 1; }
-          echo "j Grid $ROOTS 1 $COLS $ROWS $SEAM 3cf5c28f $GREY $GREY $GREY $GREY $GREY $GREY $GREY $GREY $GREY $GREY $GREY $GREY $GREY $GREY $GREY $GREY" >> "$OUT.tmp" ;;
+          if [ "$COLS" -gt 4 ] || [ "$ROWS" -gt 4 ] || [ -n "$PHOTO" ]; then
+            # version 3 (row 1022, continuation 4): 16 means, the overlap and the tone, 16 more means, 32 photograph means
+            W="3 $COLS $ROWS $SEAM 3cf5c28f"; i=0
+            while [ $i -lt 16 ]; do W="$W $GREY"; i=$((i+1)); done
+            W="$W 00000000 $([ -n "$PHOTO" ] && echo 1 || echo 0)"; i=0
+            while [ $i -lt 16 ]; do W="$W $GREY"; i=$((i+1)); done
+            for m in $PHOTO; do W="$W ff$m"; i=$((i+1)); done
+            while [ $i -lt 48 ]; do W="$W $GREY"; i=$((i+1)); done
+            echo "j Grid $ROOTS $W" >> "$OUT.tmp"
+          else
+            echo "j Grid $ROOTS 1 $COLS $ROWS $SEAM 3cf5c28f $GREY $GREY $GREY $GREY $GREY $GREY $GREY $GREY $GREY $GREY $GREY $GREY $GREY $GREY $GREY $GREY" >> "$OUT.tmp"
+          fi ;;
     stack) [ "$k" -ge 2 ] && [ "$k" -le 4 ] || { echo "stack: two to four procedures, $k given" >&2; exit 1; }
           set -- $MASKS
           echo "j Stack $ROOTS 1 ${1:-0} 3f000000 3ecccccd 3f19999a ${2:-0} 3f000000 3ecccccd 3f19999a ${3:-0} 3f000000 3ecccccd 3f19999a" >> "$OUT.tmp" ;;

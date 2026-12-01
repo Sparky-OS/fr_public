@@ -1,6 +1,6 @@
 // Stereo Werkkzeug, the KDE editor: what the person asks of a fit. How many procedures the picture gets (one, or
-// one for each of four, eight or sixteen tiles), a result laid underneath, how the tiles meet and how much of its
-// neighbours' pixels each tile is fitted with, what the picture shows (its relief by its kind), and the choices
+// one for each of four, eight, sixteen or thirty-two tiles), a result laid underneath, how the tiles meet and how much
+// of its neighbours' pixels each tile is fitted with, the tone between tiles, what the picture shows (its relief by its kind), and the choices
 // the fitter itself has. Each starts as the fitter starts it; this file only turns the choices into the
 // arguments of the fitter's adapter (swz-fit) and into one sentence that says them.
 // Licence: BSD 2-clause, see ../../LICENSE.txt.
@@ -15,7 +15,7 @@ class QComboBox;
 class QDoubleSpinBox;
 
 struct FitOptions {
-    QString procedures = QStringLiteral("1"); // 1, 4, 4x2, 2x4, 16
+    QString procedures = QStringLiteral("1"); // 1, 4, 4x2, 2x4, 16, 8x4, 4x8
     QString under;                            // empty: nothing; else a count laid underneath
     QString laidBy = QStringLiteral("alpha"); // alpha, height, dark, light
     double amount = 0.5;
@@ -26,6 +26,13 @@ struct FitOptions {
     bool glyphSeeds = false;                  // the fitter may place glyph seeds by itself (off: the fit as it was)
     double overlap = 0.125;                   // row 1022: each tile fitted with this part of its neighbours' pixels (swz-fit --overlap)
     QString kind = QStringLiteral("none");    // row 1022: what the picture shows, said by the person: none, bark, brick (swz-fit --kind)
+    // row 1022, continuation 4, the tone between tiles (swz-fit --tile-tone and --join-tone; each starts as swz-fit does)
+    QString tileTone = tileToneDefault();     // own: a tile's procedure draws its whole tone; join: the join lays it
+    QString joinTone = joinToneDefault();     // photograph: the photograph's own means; tiles: the means the procedures draw
+    static QString tileToneDefault() { return QStringLiteral("own"); }
+    static QString joinToneDefault() { return QStringLiteral("photograph"); }
+    /// The picture is cut into tiles: more than one procedure, or a tiled result laid underneath.
+    bool tiled() const;
 
     /// The arguments for swz-fit; none for a fit as the adapter starts it.
     QStringList arguments() const;
@@ -52,6 +59,8 @@ public:
     QComboBox *glyphSeedsBox() const { return m_glyphSeeds; }
     QDoubleSpinBox *overlapBox() const { return m_overlap; }
     QComboBox *kindBox() const { return m_kind; }
+    QComboBox *tileToneBox() const { return m_tileTone; }
+    QComboBox *joinToneBox() const { return m_joinTone; }
     QList<QCheckBox *> askBoxes() const { return m_asks; }
 
 private:
@@ -67,5 +76,7 @@ private:
     QComboBox *m_glyphSeeds;
     QDoubleSpinBox *m_overlap;
     QComboBox *m_kind;
+    QComboBox *m_tileTone;
+    QComboBox *m_joinTone;
     QList<QCheckBox *> m_asks;
 };

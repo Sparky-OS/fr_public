@@ -446,7 +446,7 @@ fn drawWindow(c: *Ctx, top: usize, side: usize, win: Win) Refused!Drawn {
             rows = node.words[2];
         }
         const nt = cols * rows;
-        if (cols < 1 or rows < 1 or cols > 4 or rows > 4 or inputs.len != nt)
+        if (cols < 1 or rows < 1 or cols > 8 or rows > 8 or nt > modern.ops.grid.MAXT or inputs.len != nt)
             return msg.refuse("operator {d} ({s}): {d} by {d} tiles take {d} procedures, the graph gives {d}", .{ top + 1, className(node.class), cols, rows, nt, inputs.len });
         const sc: f32 = if (quad) 2.0 else modern.ops.grid.scaleOf(cols, rows);
         // row 508 milestone 4: version 2 draws each tile's procedure with its overlap, through the operator's own rule

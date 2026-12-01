@@ -9,7 +9,10 @@ pub const layer_count = "--layers {s}: a Stack lays two to four results";
 pub const layer_kind = "--layers {s}: each layer is 1, 1@STEP, 4, 4x2, 2x4 or 16";
 pub const mask = "--mask {s}: a layer is laid by alpha, height, dark or light";
 pub const two_counts = "--procedures and --layers are two ways to say the same thing; name the counts in --layers";
-pub const procedures = "--procedures {s}: a picture gets 1, 4, 4x2, 2x4 or 16 procedures";
+pub const procedures = "--procedures {s}: a picture gets 1, 4, 4x2, 2x4, 16, 8x4, 4x8 or 32 procedures";
+pub const tile_tone = "--tile-tone {s}: own (each tile's procedure draws its whole tone) or join (the join lays the tone at a tile's size and above)";
+pub const join_tone = "--join-tone {s}: tiles (the join lays the means the tiles' procedures draw) or photograph (the photograph's own tile means)";
+pub const tone_one_procedure = "--tile-tone and --join-tone choose the tone between tiles: one procedure for the whole picture has no tiles (--procedures 4 or more)";
 pub const seam = "--seam {s}: the tiles meet by cut, mix, keep or smooth";
 pub const option_count = "more than {d} options";
 pub const memory = "out of memory";
@@ -397,8 +400,12 @@ pub const seedlike_bounds = "seedlike=L: how well a glyph must lie over the ink 
 pub const structure_syntax = "struct=WHOLE.script,COLS,ROWS,COL,ROW";
 pub const fitter_unknown_option = "{s}: {s} is not known ({s})";
 pub const grid_integer = "grid: {s} is a whole number";
-pub const grid_size_bounds = "grid: 1 to 4 columns and rows";
-pub const grid_too_many = "grid: more than 16 procedures";
+pub const grid_size_bounds = "grid: 1 to 8 columns and rows, at most {d} tiles";
+pub const grid_too_many = "grid: more than {d} procedures";
+/// row 1022, continuation 4: the tone between tiles
+pub const photo_means_count = "{s}: photo= gives {d} colours; the procedures are {d}";
+pub const join_photo_mean = "tile {d}: the join lays the photograph's mean #{x:0>6} (its procedure draws #{x:0>6})";
+pub const noise_tile_tone_join = "noise: the tone at the tile's size and above is left to the join; the first octave has 4 cells or more and the two coarsest bands are not read";
 pub const stack_unknown_mask = "stack: mask={s} is not known (alpha, height, dark, light)";
 pub const stack_too_many = "stack: more than four procedures";
 pub const stack_bottom_mask = "stack: the bottom procedure is laid on nothing; give a layer's mask and amount before the layer's own script";
@@ -907,6 +914,12 @@ pub const templates = [_][]const u8{
     grid_integer,
     grid_size_bounds,
     grid_too_many,
+    photo_means_count,
+    tile_tone,
+    join_tone,
+    tone_one_procedure,
+    join_photo_mean,
+    noise_tile_tone_join,
     stack_unknown_mask,
     stack_too_many,
     stack_bottom_mask,

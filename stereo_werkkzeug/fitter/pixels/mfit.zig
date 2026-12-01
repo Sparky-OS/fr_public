@@ -60,6 +60,10 @@ fn logEnglish(line: []const u8) void {
 pub var seed_base: i32 = 0;
 /// milestone 2e: the noise's frequency read on every band (bands=7: the seven finest, as milestones 2b to 2d)
 pub var bands_all: bool = true;
+/// row 1022, continuation 4 (tiletone=join): a tile's noise leaves the tone at the tile's size and above to the join,
+/// which lays it as one field across the borders: its first octave has 4 cells or more, and the two coarsest bands
+/// (half the canvas and the whole) are not read
+pub var tile_tone_join: bool = false;
 /// milestone 2e: a thin joint's warp no wider than a quarter of it (jointwarp=keep: as before)
 pub var joint_wobble: bool = true;
 /// milestone 2e (on=darkjoint): a joint's colour is its darkest line
@@ -287,10 +291,14 @@ fn readNoise(g: *P.Graph, pic: *const Pic, rd: *const P.Reading) Built {
     const op = R.octaves(pic.t, n);
     const opa = R.octavesAll(pic.t, n);
     if (bands_all) note(fit_messages.noise_bands ++ "\n", .{});
+    if (tile_tone_join) note(fit_messages.noise_tile_tone_join ++ "\n", .{});
     var bd: f32 = 1e9;
-    for ([_]i32{ 1, 2, 4, 8, 16 }) |f| {
+    const firsts: []const i32 = if (tile_tone_join) &[_]i32{ 4, 8, 16 } else &[_]i32{ 1, 2, 4, 8, 16 };
+    for (firsts) |f| {
         for ([_]f32{ 0.4, 0.5, 0.6, 0.7, 0.8, 0.9 }) |gv| {
-            const d = if (bands_all) R.octDistAll(readNoiseOctAll(g, pic, kind, rev, f, f, octFor(n, f), gv), opa) else R.octDist(readNoiseOct(g, pic, kind, rev, f, f, octFor(n, f), gv), op);
+            const d = if (bands_all and tile_tone_join)
+                R.octDistBelow(readNoiseOctAll(g, pic, kind, rev, f, f, octFor(n, f), gv), opa, 2)
+            else if (bands_all) R.octDistAll(readNoiseOctAll(g, pic, kind, rev, f, f, octFor(n, f), gv), opa) else R.octDist(readNoiseOct(g, pic, kind, rev, f, f, octFor(n, f), gv), op);
             note(fit_messages.noise_octave_detail ++ "\n", .{ f, gv, d });
             if (d < bd) {
                 bd = d;
@@ -736,6 +744,7 @@ pub const MOpt = struct {
     on: []const u8 = "", // on=NAME,...: close-up layers the eye asked for below their readings' thresholds (spots); their values still read
     marks_soft: bool = true, // marks=fixed: the second material's and the spots' edges as milestone 2c drew them; else their softness read
     grain_cap: bool = true, // grainfit=closest: a piece's grain chosen closest to the picture's bands (milestone 2c); else the closest that exceeds none of them
+    tile_tone_join: bool = false, // tiletone=join: the tone at the tile's size and above left to the join (row 1022, continuation 4)
     bands_all: bool = true, // bands=7: the noise's frequency read on the seven finest bands (milestones 2b to 2d); else every band down to two by two
     struct_from: ?[*:0]const u8 = null, // struct=WHOLE.script: a tile's structure is the whole picture's (milestone 2e, the floor's four internal tiles)
     struct_cols: usize = 2,
@@ -752,6 +761,7 @@ pub fn run(path: [*:0]const u8, prefix: []const u8, opt: MOpt) void {
     P.say_refusals = true;
     seed_base = opt.seed;
     bands_all = opt.bands_all;
+    tile_tone_join = opt.tile_tone_join;
     if (opt.seed != 0) note(fit_messages.seed_offset ++ "\n", .{ opt.seed, opt.seed });
     const img = P.readPpm(path);
     const n = img.w;

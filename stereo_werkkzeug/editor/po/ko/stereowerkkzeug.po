@@ -2103,6 +2103,16 @@ msgid "Sixteen procedures"
 msgstr "프로시저 열여섯 개"
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "Thirty-two, eight across"
+msgstr "서른두 개, 가로 여덟 개"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Thirty-two, four across"
+msgstr "서른두 개, 가로 네 개"
+
+#, kde-format
 msgctxt "@action"
 msgid "Smaller"
 msgstr "작게"
@@ -3236,16 +3246,8 @@ msgstr "피터가 읽는 것"
 
 #, kde-format
 msgctxt "@info"
-msgid ""
-"Where a picture's detail is too fine for one procedure, give it four: each "
-"quarter gets a simple procedure of its own. Where four are not enough, "
-"eight, then sixteen. Results can also be laid over each other. Every choice "
-"starts as the fitter itself starts."
-msgstr ""
-"그림의 세부가 프로시저 하나로는 너무 고우면 네 개를 주십시오. 4분의 1마다 간"
-"단한 프로시저가 하나씩 생깁니다. 네 개로 모자라면 여덟 개, 그다음 열여섯 개. "
-"결과를 서로 겹쳐 놓을 수도 있습니다. 모든 선택은 피터 자신의 처음 상태에서 시"
-"작합니다."
+msgid "Where a picture's detail is too fine for one procedure, give it four: each quarter gets a simple procedure of its own. Where four are not enough, eight, then sixteen, then thirty-two. Results can also be laid over each other. Every choice starts as the fitter itself starts."
+msgstr "그림의 세부가 프로시저 하나로는 너무 고우면 네 개를 주십시오. 4분의 1마다 간단한 프로시저가 하나씩 생깁니다. 네 개로 모자라면 여덟 개, 그다음 열여섯, 그다음 서른둘 개. 결과를 서로 겹쳐 놓을 수도 있습니다. 모든 선택은 피터 자신의 처음 상태에서 시작합니다."
 
 #, kde-format
 msgctxt "@item:inlistbox"
@@ -4495,6 +4497,16 @@ msgid "sixteen procedures, four across and four down"
 msgstr "프로시저 열여섯 개, 가로 네 개와 세로 네 개"
 
 #, kde-format
+msgctxt "@info"
+msgid "thirty-two procedures, eight across and four down"
+msgstr "프로시저 서른두 개, 가로 여덟 개와 세로 네 개"
+
+#, kde-format
+msgctxt "@info"
+msgid "thirty-two procedures, four across and eight down"
+msgstr "프로시저 서른두 개, 가로 네 개와 세로 여덟 개"
+
+#, kde-format
 msgid "size exponents %1 and %2 are outside 0..13 (a side of 1 to 8192 pixels)"
 msgstr ""
 "크기 지수 %1와(과) %2이(가) 0..13 범위를 벗어났습니다(한 변 1에서 8192픽셀)"
@@ -5635,8 +5647,8 @@ msgstr "--mask %1: 레이어 합성 방식으로 alpha, height, dark 또는 ligh
 msgid "--procedures and --layers are two ways to say the same thing; name the counts in --layers"
 msgstr "--procedures와 --layers는 같은 설정을 지정합니다. 절차 수는 --layers에 입력하세요"
 
-msgid "--procedures %1: a picture gets 1, 4, 4x2, 2x4 or 16 procedures"
-msgstr "--procedures %1: 그림의 절차 수로 1, 4, 4x2, 2x4 또는 16을 지정하세요"
+msgid "--procedures %1: a picture gets 1, 4, 4x2, 2x4, 16, 8x4, 4x8 or 32 procedures"
+msgstr "--procedures %1: 그림의 절차 수로 1, 4, 4x2, 2x4, 16, 8x4, 4x8 또는 32를 지정하세요"
 
 msgid "--seam %1: the tiles meet by cut, mix, keep or smooth"
 msgstr "--seam %1: 타일 연결 방식으로 cut, mix, keep 또는 smooth를 지정하세요"
@@ -6640,11 +6652,11 @@ msgstr "%1: 알 수 없는 옵션 %2(%3)"
 msgid "grid: %1 is a whole number"
 msgstr "grid: %1은 정수여야 합니다"
 
-msgid "grid: 1 to 4 columns and rows"
-msgstr "grid: 열과 행은 각각 1~4"
+msgid "grid: 1 to 8 columns and rows, at most %1 tiles"
+msgstr "grid: 열과 행은 각각 1~8, 타일은 최대 %1개"
 
-msgid "grid: more than 16 procedures"
-msgstr "grid: 절차가 16개를 초과합니다"
+msgid "grid: more than %1 procedures"
+msgstr "grid: 절차가 %1개를 초과합니다"
 
 msgid "stack: mask=%1 is not known (alpha, height, dark, light)"
 msgstr "stack: 알 수 없는 마스크 mask=%1(alpha, height, dark, light)"
@@ -7170,6 +7182,46 @@ msgid "Neighbours' margin (part of a tile):"
 msgstr "이웃 여백 (타일에 대한 비율):"
 
 #, kde-format
+msgctxt "@item:inlistbox who draws a tile's tone"
+msgid "Its own procedure, at every size"
+msgstr "타일 자신의 프로시저, 모든 크기에서"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "The join, at the tile's size and above"
+msgstr "이음새, 타일 크기 이상에서"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Each tile's procedure draws the picture's tone at every size, or leaves the tone at the tile's size and above to the join, which lays it as one field across the borders where tiles meet smoothly. The second takes away patches half a tile wide that meet nothing at a border; the detail inside a tile is drawn as before."
+msgstr "각 타일의 프로시저가 그림의 색조를 모든 크기에서 그리거나, 타일 크기 이상의 색조를 이음새에 맡깁니다. 이음새는 타일이 부드럽게 만나는 곳에서 경계를 가로지르는 하나의 장으로 색조를 놓습니다. 후자는 경계에서 아무것과도 이어지지 않는 반 타일 너비의 얼룩을 없앱니다. 타일 안의 세부는 전처럼 그려집니다."
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "A tile's tone is drawn by:"
+msgstr "타일의 색조를 그리는 것:"
+
+#, kde-format
+msgctxt "@item:inlistbox which mean colour the join lays for each tile"
+msgid "The tiles' own procedures"
+msgstr "타일 자신의 프로시저"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "The photograph"
+msgstr "사진"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "The mean colour the join lays for each tile: the one the tile's procedure draws, or the mean of the tile's own pixels in the photograph. With the photograph, each tile's colour is moved to where the photograph has it, so a tile whose procedure drew its colour off no longer stands out; the detail inside a tile is drawn as before."
+msgstr "이음새가 각 타일에 놓는 평균 색입니다. 타일의 프로시저가 그리는 색이거나, 사진에서 그 타일 자신의 픽셀의 평균입니다. 사진을 고르면 각 타일의 색이 사진의 색 쪽으로 옮겨지므로, 프로시저가 색을 어긋나게 그린 타일이 더 이상 튀지 않습니다. 타일 안의 세부는 전처럼 그려집니다."
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Each tile's mean colour comes from:"
+msgstr "각 타일의 평균 색은 다음에서 옵니다:"
+
+#, kde-format
 msgctxt "@item:inlistbox what the picture shows, said by the person"
 msgid "Not said: the procedure's own relief"
 msgstr "지정 안 함: 프로시저 자체의 릴리프"
@@ -7239,3 +7291,21 @@ msgstr "프로시저의 릴리프는 그 자체의 연산자이며, 프로시저
 
 msgid "layers laid by dark or light weigh the colour, so their relief cannot be drawn apart: the procedure has no relief operator to name"
 msgstr "어둠이나 밝음으로 겹친 레이어는 색으로 가중하므로 그 릴리프를 따로 그릴 수 없습니다. 프로시저에는 가리킬 릴리프 연산자가 없습니다"
+
+msgid "%1: photo= gives %2 colours; the procedures are %3"
+msgstr "%1: photo=의 색은 %2개이지만 프로시저는 %3개입니다"
+
+msgid "tile %1: the join lays the photograph's mean #%2 (its procedure draws #%3)"
+msgstr "타일 %1: 이음새가 사진의 평균 #%2를 놓습니다(그 프로시저가 그리는 것은 #%3)"
+
+msgid "noise: the tone at the tile's size and above is left to the join; the first octave has 4 cells or more and the two coarsest bands are not read"
+msgstr "노이즈: 타일 크기 이상의 색조는 이음새에 맡깁니다. 첫 옥타브는 셀 4개 이상이며 가장 굵은 두 대역은 읽지 않습니다"
+
+msgid "--tile-tone %1: own (each tile's procedure draws its whole tone) or join (the join lays the tone at a tile's size and above)"
+msgstr "--tile-tone %1: own(각 타일의 프로시저가 색조 전체를 그림) 또는 join(타일 크기 이상의 색조를 이음새가 놓음)"
+
+msgid "--join-tone %1: tiles (the join lays the means the tiles' procedures draw) or photograph (the photograph's own tile means)"
+msgstr "--join-tone %1: tiles(타일 프로시저가 그리는 평균을 이음새가 놓음) 또는 photograph(사진 자체의 타일별 평균)"
+
+msgid "--tile-tone and --join-tone choose the tone between tiles: one procedure for the whole picture has no tiles (--procedures 4 or more)"
+msgstr "--tile-tone과 --join-tone은 타일 사이의 색조를 고릅니다. 그림 전체에 프로시저 하나면 타일이 없습니다(--procedures 4 이상)"

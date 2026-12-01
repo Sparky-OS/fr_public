@@ -9,7 +9,8 @@ struct U {
     w: u32, h: u32, m: u32, maxoct: u32,      // the canvas: its side with the margin, the margin, the level of detail
     wx: f32, wy: f32, ws: f32, nin: u32,      // the window of the whole picture its inner pixels show; inputs given
     sw: u32, sh: u32, pas: u32, nw: u32,      // a Scatter's stamp size; which pass of a two-pass operator; words
-    words: array<vec4<u32>, 8>,               // the operator's parameter words, as the script stores them
+    words: array<vec4<u32>, 18>,              // the operator's parameter words, as the script stores them (a Grid of
+                                              // version 3 stores 71: row 1022, continuation 4)
     // row 508 milestone 4, a tile's procedure of a Quad or Grid of version 2 (common.zig's Canvas): the window is then
     // the picture's, a pixel at the picture's place X is at (X ts + tbx) / tk, wrapped by wp around (wcx, wcy);
     // 1, 0, 0, 1 and wp 0 on every other canvas

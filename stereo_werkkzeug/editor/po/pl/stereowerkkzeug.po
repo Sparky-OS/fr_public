@@ -2150,6 +2150,16 @@ msgid "Sixteen procedures"
 msgstr "Szesnaście procedur"
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "Thirty-two, eight across"
+msgstr "Trzydzieści dwie, osiem w poprzek"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Thirty-two, four across"
+msgstr "Trzydzieści dwie, cztery w poprzek"
+
+#, kde-format
 msgctxt "@action"
 msgid "Smaller"
 msgstr "Mniejszy"
@@ -3343,16 +3353,8 @@ msgstr "Co czyta program dopasowujący"
 
 #, kde-format
 msgctxt "@info"
-msgid ""
-"Where a picture's detail is too fine for one procedure, give it four: each "
-"quarter gets a simple procedure of its own. Where four are not enough, "
-"eight, then sixteen. Results can also be laid over each other. Every choice "
-"starts as the fitter itself starts."
-msgstr ""
-"Gdzie szczegół obrazu jest zbyt drobny dla jednej procedury, daj mu cztery: "
-"każda ćwiartka dostaje własną prostą procedurę. Gdzie cztery nie wystarczą, "
-"osiem, potem szesnaście. Wyniki można też kłaść jeden na drugim. Każdy wybór "
-"zaczyna tak, jak zaczyna sam program dopasowujący."
+msgid "Where a picture's detail is too fine for one procedure, give it four: each quarter gets a simple procedure of its own. Where four are not enough, eight, then sixteen, then thirty-two. Results can also be laid over each other. Every choice starts as the fitter itself starts."
+msgstr "Gdzie szczegół obrazu jest zbyt drobny dla jednej procedury, daj mu cztery: każda ćwiartka dostaje własną prostą procedurę. Gdzie cztery nie wystarczą, osiem, potem szesnaście, potem trzydzieści dwie. Wyniki można też kłaść jeden na drugim. Każdy wybór zaczyna tak, jak zaczyna sam program dopasowujący."
 
 #, kde-format
 msgctxt "@item:inlistbox"
@@ -4604,6 +4606,16 @@ msgid "sixteen procedures, four across and four down"
 msgstr "szesnaście procedur, cztery w poprzek i cztery w dół"
 
 #, kde-format
+msgctxt "@info"
+msgid "thirty-two procedures, eight across and four down"
+msgstr "trzydzieści dwie procedury, osiem w poprzek i cztery w dół"
+
+#, kde-format
+msgctxt "@info"
+msgid "thirty-two procedures, four across and eight down"
+msgstr "trzydzieści dwie procedury, cztery w poprzek i osiem w dół"
+
+#, kde-format
 msgid "size exponents %1 and %2 are outside 0..13 (a side of 1 to 8192 pixels)"
 msgstr ""
 "wykładniki rozmiaru %1 i %2 są poza zakresem 0..13 (bok od 1 do 8192 pikseli)"
@@ -5796,8 +5808,8 @@ msgstr "--mask %1: warstwę można nałożyć w trybie alpha, height, dark lub l
 msgid "--procedures and --layers are two ways to say the same thing; name the counts in --layers"
 msgstr "--procedures i --layers określają to samo. Podaj liczby procedur w --layers"
 
-msgid "--procedures %1: a picture gets 1, 4, 4x2, 2x4 or 16 procedures"
-msgstr "--procedures %1: obraz otrzymuje 1, 4, 4x2, 2x4 lub 16 procedur"
+msgid "--procedures %1: a picture gets 1, 4, 4x2, 2x4, 16, 8x4, 4x8 or 32 procedures"
+msgstr "--procedures %1: obraz otrzymuje 1, 4, 4x2, 2x4, 16, 8x4, 4x8 lub 32 procedury"
 
 msgid "--seam %1: the tiles meet by cut, mix, keep or smooth"
 msgstr "--seam %1: do łączenia kafelków wybierz cut, mix, keep lub smooth"
@@ -6801,11 +6813,11 @@ msgstr "%1: nieznana opcja %2 (%3)"
 msgid "grid: %1 is a whole number"
 msgstr "grid: %1 musi być liczbą całkowitą"
 
-msgid "grid: 1 to 4 columns and rows"
-msgstr "grid: od 1 do 4 kolumn i wierszy"
+msgid "grid: 1 to 8 columns and rows, at most %1 tiles"
+msgstr "grid: od 1 do 8 kolumn i wierszy, najwyżej %1 kafli"
 
-msgid "grid: more than 16 procedures"
-msgstr "grid: więcej niż 16 procedur"
+msgid "grid: more than %1 procedures"
+msgstr "grid: więcej niż %1 procedur"
 
 msgid "stack: mask=%1 is not known (alpha, height, dark, light)"
 msgstr "stack: nieznana maska mask=%1 (alpha, height, dark, light)"
@@ -7331,6 +7343,46 @@ msgid "Neighbours' margin (part of a tile):"
 msgstr "Margines sąsiadów (część kafla):"
 
 #, kde-format
+msgctxt "@item:inlistbox who draws a tile's tone"
+msgid "Its own procedure, at every size"
+msgstr "Jego własna procedura, w każdym rozmiarze"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "The join, at the tile's size and above"
+msgstr "Połączenie, w rozmiarze kafla i większym"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Each tile's procedure draws the picture's tone at every size, or leaves the tone at the tile's size and above to the join, which lays it as one field across the borders where tiles meet smoothly. The second takes away patches half a tile wide that meet nothing at a border; the detail inside a tile is drawn as before."
+msgstr "Procedura każdego kafla rysuje ton obrazu w każdym rozmiarze albo zostawia ton w rozmiarze kafla i większym połączeniu, które kładzie go jako jedno pole ponad granicami tam, gdzie kafle łączą się gładko. Drugi sposób usuwa plamy szerokie na pół kafla, które na granicy nie trafiają na nic; szczegół wewnątrz kafla jest rysowany jak wcześniej."
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "A tile's tone is drawn by:"
+msgstr "Ton kafla rysuje:"
+
+#, kde-format
+msgctxt "@item:inlistbox which mean colour the join lays for each tile"
+msgid "The tiles' own procedures"
+msgstr "Własne procedury kafli"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "The photograph"
+msgstr "Zdjęcie"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "The mean colour the join lays for each tile: the one the tile's procedure draws, or the mean of the tile's own pixels in the photograph. With the photograph, each tile's colour is moved to where the photograph has it, so a tile whose procedure drew its colour off no longer stands out; the detail inside a tile is drawn as before."
+msgstr "Średni kolor, który połączenie kładzie dla każdego kafla: ten, który rysuje procedura kafla, albo średnia własnych pikseli kafla na zdjęciu. Ze zdjęciem kolor każdego kafla jest przesuwany tam, gdzie ma go zdjęcie, więc kafel, którego procedura narysowała kolor obok, przestaje się wyróżniać; szczegół wewnątrz kafla jest rysowany jak wcześniej."
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Each tile's mean colour comes from:"
+msgstr "Średni kolor każdego kafla pochodzi z:"
+
+#, kde-format
 msgctxt "@item:inlistbox what the picture shows, said by the person"
 msgid "Not said: the procedure's own relief"
 msgstr "Nie podano: własny relief procedury"
@@ -7400,3 +7452,21 @@ msgstr "relief procedury jest osobnym operatorem, umieszczonym obok niej pod naz
 
 msgid "layers laid by dark or light weigh the colour, so their relief cannot be drawn apart: the procedure has no relief operator to name"
 msgstr "warstwy kładzione według ciemnych lub jasnych miejsc ważą kolor, więc ich reliefu nie da się narysować osobno: procedura nie ma operatora reliefu do wskazania"
+
+msgid "%1: photo= gives %2 colours; the procedures are %3"
+msgstr "%1: photo= podaje %2 kolorów; procedur jest %3"
+
+msgid "tile %1: the join lays the photograph's mean #%2 (its procedure draws #%3)"
+msgstr "kafel %1: połączenie kładzie średnią zdjęcia #%2 (jego procedura rysuje #%3)"
+
+msgid "noise: the tone at the tile's size and above is left to the join; the first octave has 4 cells or more and the two coarsest bands are not read"
+msgstr "szum: ton w rozmiarze kafla i większym zostaje dla połączenia; pierwsza oktawa ma 4 komórki lub więcej, a dwa najgrubsze pasma nie są czytane"
+
+msgid "--tile-tone %1: own (each tile's procedure draws its whole tone) or join (the join lays the tone at a tile's size and above)"
+msgstr "--tile-tone %1: own (procedura każdego kafla rysuje cały jego ton) lub join (połączenie kładzie ton w rozmiarze kafla i większym)"
+
+msgid "--join-tone %1: tiles (the join lays the means the tiles' procedures draw) or photograph (the photograph's own tile means)"
+msgstr "--join-tone %1: tiles (połączenie kładzie średnie rysowane przez procedury kafli) lub photograph (własne średnie kafli ze zdjęcia)"
+
+msgid "--tile-tone and --join-tone choose the tone between tiles: one procedure for the whole picture has no tiles (--procedures 4 or more)"
+msgstr "--tile-tone i --join-tone wybierają ton między kaflami: jedna procedura dla całego obrazu nie ma kafli (--procedures 4 lub więcej)"

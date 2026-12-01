@@ -53,8 +53,8 @@ pub fn isModern(class: u32) bool {
     return class >= base and class < base + count;
 }
 
-/// The most inputs any modern operator takes (a Grid of four by four tiles).
-pub const most_inputs = 16;
+/// The most inputs any modern operator takes (a Grid of eight by four tiles, row 1022 continuation 4).
+pub const most_inputs = 32;
 
 fn maxInputs(comptime k: usize) u16 {
     const name = nameAt(k);

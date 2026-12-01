@@ -264,7 +264,7 @@ int fitOptions(MainWindow *w, const QString &)
     check(QStringLiteral("the dialog fits the screen, and every choice stands as the fitter starts: one procedure, nothing underneath, the seam smooth, every size of noise, straight thin joints, nothing asked for"),
           dialog->height() <= 800 && dialog->width() <= 1280 && dialog->proceduresBox()->currentData().toString() == QLatin1String("1") && dialog->underBox()->currentData().toString().isEmpty()
               && dialog->seamBox()->currentData().toString() == QLatin1String("smooth") && !dialog->bandsBox()->currentData().toBool() && !dialog->jointsBox()->currentData().toBool() && dialog->askBoxes().size() == 8
-              && std::none_of(dialog->askBoxes().cbegin(), dialog->askBoxes().cend(), [](QCheckBox *b) { return b->isChecked(); }) && dialog->proceduresBox()->count() == 5,
+              && std::none_of(dialog->askBoxes().cbegin(), dialog->askBoxes().cend(), [](QCheckBox *b) { return b->isChecked(); }) && dialog->proceduresBox()->count() == 7,
           QStringLiteral("%1x%2").arg(dialog->width()).arg(dialog->height()));
     check(QStringLiteral("picture: the dialog in this language"), capture(QStringLiteral("f01-how-to-fit")));
     dialog->proceduresBox()->setCurrentIndex(dialog->proceduresBox()->findData(QStringLiteral("4")));
@@ -372,5 +372,50 @@ int fitOptions(MainWindow *w, const QString &)
     const bool fittedBare = clickWidget(fit->startButton()) && waitFor([&] { return !fit->busy() && fit->lastAsk().contains(QStringLiteral("--overlap")) && fit->lastAsk().contains(QStringLiteral("--kind")) && fit->placedFirst() != 0; }, 60000);
     check(QStringLiteral("Fit the Picture with a margin of 0: the adapter is asked for it and the procedure is placed"), fittedBare,
           fit->lastAsk().join(QLatin1Char(' ')) + QStringLiteral(" | ") + fit->stateLabel()->text());
+    // row 1022, continuation 4: the tone between tiles, two choices of the person (swz-fit --tile-tone and --join-tone),
+    // and thirty-two procedures, in the same window, by real input
+    const bool idleAgain = waitFor([&] { return !fit->busy() && !fit->comparing() && fit->optionsButton()->isEnabled() && shownDialog() == nullptr; }, 120000);
+    check(QStringLiteral("How to Fit for the tone between tiles, by a click"), idleAgain && clickWidget(fit->optionsButton()) && waitFor([&] { return shownDialog() != nullptr; }, 5000));
+    dialog = shownDialog();
+    if (!dialog) {
+        return 1;
+    }
+    QTest::qWait(400);
+    check(QStringLiteral("a tile's tone and each tile's mean colour start as the fitter starts (its own procedure, the photograph), two choices each, open for four procedures; the dialog still fits the screen"),
+          dialog->tileToneBox()->count() == 2 && dialog->joinToneBox()->count() == 2 && dialog->tileToneBox()->currentData().toString() == QLatin1String("own")
+              && dialog->joinToneBox()->currentData().toString() == QLatin1String("photograph") && dialog->tileToneBox()->isEnabled() && dialog->joinToneBox()->isEnabled() && dialog->height() <= 800 && dialog->width() <= 1280,
+          QStringLiteral("%1x%2").arg(dialog->width()).arg(dialog->height()));
+    dialog->proceduresBox()->setCurrentIndex(dialog->proceduresBox()->findData(QStringLiteral("1")));
+    check(QStringLiteral("one procedure: both tone choices wait for tiles"), !dialog->tileToneBox()->isEnabled() && !dialog->joinToneBox()->isEnabled());
+    dialog->proceduresBox()->setCurrentIndex(dialog->proceduresBox()->findData(QStringLiteral("8x4")));
+    dialog->tileToneBox()->setCurrentIndex(dialog->tileToneBox()->findData(QStringLiteral("join")));
+    dialog->joinToneBox()->setCurrentIndex(dialog->joinToneBox()->findData(QStringLiteral("tiles")));
+    check(QStringLiteral("thirty-two procedures, eight across: both tone choices open; the other of each chosen (the join's tone, the tiles' own means)"),
+          dialog->tileToneBox()->isEnabled() && dialog->joinToneBox()->isEnabled());
+    check(QStringLiteral("picture: How to Fit with the tone between tiles"), capture(QStringLiteral("f05-how-to-fit-tone")));
+    dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Ok)->setFocus();
+    runInput([&](RealInput &in) {
+        in.key({RealInput::Enter});
+        in.wait(300);
+    });
+    const bool toneSaid = waitFor([&] { return fit->options().procedures == QLatin1String("8x4") && fit->options().joinTone == QLatin1String("tiles"); }, 5000);
+    const QStringList toneWanted = {QStringLiteral("--procedures"), QStringLiteral("8x4"), QStringLiteral("--overlap"), QStringLiteral("0.000"), QStringLiteral("--tile-tone"), QStringLiteral("join"),
+                                    QStringLiteral("--join-tone"), QStringLiteral("tiles"), QStringLiteral("--kind"), QStringLiteral("bark")};
+    check(QStringLiteral("OK by the Enter key: the fit will be asked for thirty-two procedures with the join's tone and the tiles' own means, and the tool says thirty-two"),
+          toneSaid && fit->options().arguments() == toneWanted && fit->optionsLabel()->text().contains(i18nc("@info", "thirty-two procedures, eight across and four down")),
+          fit->options().arguments().join(QLatin1Char(' ')) + QStringLiteral(" | ") + fit->optionsLabel()->text());
+    const bool fittedTone = clickWidget(fit->startButton()) && waitFor([&] { return !fit->busy() && fit->lastAsk().contains(QStringLiteral("--join-tone")) && fit->placedFirst() != 0; }, 120000);
+    // (the tone as the fit starts, each tile's own and the photograph's means, is asked by sending nothing: swz-fit's own steps
+    // in tests/run-all.sh show what it then gives the fitter)
+    OpView toneTop;
+    check(QStringLiteral("Fit the Picture with them: the adapter is asked for them and a Grid of eight by four stands on the page"),
+          fittedTone && fit->lastAsk() == toneWanted && doc->op(fit->placedFirst(), &toneTop) && toneTop.className == QLatin1String("Grid"),
+          fit->lastAsk().join(QLatin1Char(' ')) + QStringLiteral(" | ") + toneTop.className + QStringLiteral(" | ") + fit->stateLabel()->text());
+    // with one procedure the choices are kept in the window but never sent (swz-fit refuses them there)
+    FitOptions one;
+    one.tileTone = QStringLiteral("join");
+    one.joinTone = QStringLiteral("tiles");
+    check(QStringLiteral("one procedure with both tone choices made: nothing is sent for them, and the sentence is the plain one"),
+          one.arguments().isEmpty() && one.said() == FitOptions().said(), one.arguments().join(QLatin1Char(' ')));
     return 0;
 }

@@ -19,18 +19,24 @@
 //! shows the places (s * (x - col / cols) + o) / (1 + 2 o) of its procedure (tileWindow below; p2p.zig's drawGrid,
 //! the core's render.zig and the page draw through it). Where tiles meet, a band no wider than the overlap mixes two
 //! procedures that were both fitted to those pixels. Version 1 is the same with o = 0, drawn byte for byte as before.
+//! Version 3 (row 1022, continuation 4): up to 8 tiles across and down, 32 in all (the next doubling of milestone 2e's
+//! bet), and the tone the join lays: the tiles' own drawn means (as before) or the photograph's own tile means
+//! (tone 1: each tile's colour is moved by its photograph mean less its drawn mean, and the smooth seam's field
+//! passes through the photograph's means). The means of tiles 17 to 32 and the photograph's means follow the
+//! overlap, so versions 1 and 2 keep their words where they were and are drawn byte for byte as before.
 //! Pure function of the place, no maths library: only + - * /, sqrt and floor.
+const std = @import("std");
 const c = @import("common.zig");
 
 pub const name = "Grid";
-pub const version: u32 = 2;
+pub const version: u32 = 3;
 /// the least inputs: a grid of one tile (the inputs are cols * rows, checked when it draws)
 pub const inputs: u8 = 1;
-pub const MAXT = 16;
+pub const MAXT = 32;
 pub const params = [_]c.Param{
-    .{ .kind = .int, .label = "version", .offset = 0, .def = 2, .min = 1, .max = 2 },
-    .{ .kind = .int, .label = "columns", .offset = 1, .def = 4, .min = 1, .max = 4 },
-    .{ .kind = .int, .label = "rows", .offset = 2, .def = 2, .min = 1, .max = 4 },
+    .{ .kind = .int, .label = "version", .offset = 0, .def = 2, .min = 1, .max = 3 },
+    .{ .kind = .int, .label = "columns", .offset = 1, .def = 4, .min = 1, .max = 8 },
+    .{ .kind = .int, .label = "rows", .offset = 2, .def = 2, .min = 1, .max = 8 },
     .{ .kind = .cycle, .label = "seam", .offset = 3, .def = 3, .min = 0, .max = 3, .choices = "cut|mix|keep|smooth" },
     .{ .kind = .float, .label = "band", .offset = 4, .def = 0.03, .min = 0, .max = 0.25, .step = 0.005 },
     .{ .kind = .rgba, .label = "mean 1", .offset = 5, .def = 0xff808080, .min = 0, .max = 0xffffffff },
@@ -50,11 +56,31 @@ pub const params = [_]c.Param{
     .{ .kind = .rgba, .label = "mean 15", .offset = 19, .def = 0xff808080, .min = 0, .max = 0xffffffff },
     .{ .kind = .rgba, .label = "mean 16", .offset = 20, .def = 0xff808080, .min = 0, .max = 0xffffffff },
     .{ .kind = .float, .label = "overlap", .offset = 21, .def = 0.125, .min = 0, .max = 0.5, .step = 0.005 },
-};
+    // version 3
+    .{ .kind = .cycle, .label = "tone", .offset = 22, .def = 0, .min = 0, .max = 1, .choices = "the tiles' own|the photograph's" },
+} ++ moreMeans();
 
-/// the words stored: the five and one mean per tile; version 2 adds the overlap
+/// version 3's words after the tone: the means of tiles 17 to 32, then the photograph's means of tiles 1 to 32
+fn moreMeans() [48]c.Param {
+    @setEvalBranchQuota(20000);
+    var a: [48]c.Param = undefined;
+    for (0..16) |k| a[k] = .{ .kind = .rgba, .label = std.fmt.comptimePrint("mean {d}", .{17 + k}), .offset = 23 + k, .def = 0xff808080, .min = 0, .max = 0xffffffff };
+    for (0..32) |k| a[16 + k] = .{ .kind = .rgba, .label = std.fmt.comptimePrint("photograph's mean {d}", .{1 + k}), .offset = 39 + k, .def = 0xff808080, .min = 0, .max = 0xffffffff };
+    return a;
+}
+
+/// the word of tile q's drawn mean, and of its photograph's mean (version 3)
+pub fn meanAt(q: usize) usize {
+    return if (q < 16) 5 + q else 23 + (q - 16);
+}
+pub fn targetAt(q: usize) usize {
+    return 39 + q;
+}
+
+/// the words stored: the five and one mean per tile; version 2 adds the overlap; version 3 the tone, 16 more means and
+/// the photograph's 32
 pub fn wordCount(ver: u32) usize {
-    return if (ver <= 1) params.len - 1 else params.len;
+    return if (ver <= 1) 21 else if (ver == 2) 22 else params.len;
 }
 
 /// the overlap a Grid's words hold: 0 for version 1 (a tile's procedure saw its own pixels only)
@@ -109,7 +135,7 @@ pub fn scaleOf(cols: usize, rows: usize) f32 {
 
 /// along one direction of n tiles: t is the place in tiles (n x); the weights of the tile t lies in and of the
 /// neighbour across the nearer border (Quad's own(), the neighbour named), the picture repeating
-pub fn weights(t: f32, b: f32, seam: i32, n: usize, wv: *[4]f32) void {
+pub fn weights(t: f32, b: f32, seam: i32, n: usize, wv: *[8]f32) void {
     for (wv) |*x| x.* = 0;
     const k: i32 = @intFromFloat(@floor(t));
     const ni: i32 = @intCast(n);
@@ -131,7 +157,7 @@ pub fn weights(t: f32, b: f32, seam: i32, n: usize, wv: *[4]f32) void {
 }
 
 /// the smooth seam's field along one direction: a smoothstep between the centres of neighbouring tiles
-pub fn centres(t: f32, n: usize, wv: *[4]f32) void {
+pub fn centres(t: f32, n: usize, wv: *[8]f32) void {
     for (wv) |*x| x.* = 0;
     const s = t - 0.5;
     const a = c.smoothstep(0, 1, s - @floor(s));
@@ -143,6 +169,10 @@ pub fn centres(t: f32, n: usize, wv: *[4]f32) void {
     wv[c1] += a;
 }
 
+inline fn moved(p: [4]f32, d: [3]f32) [4]f32 {
+    return .{ p[0] + d[0], p[1] + d[1], p[2] + d[2], p[3] };
+}
+
 pub fn draw(out: c.Pix, ins: []const c.Pix, w: []const u32) error{Refused}!void {
     const ver = try c.versionUpTo(name, w, version);
     if (w.len < wordCount(ver)) return c.refuse("{s} version {d} holds {d} words, the graph gives {d}", .{ "Grid", ver, wordCount(ver), w.len });
@@ -152,17 +182,29 @@ pub fn draw(out: c.Pix, ins: []const c.Pix, w: []const u32) error{Refused}!void 
     const seam = try c.int(&params, w, 3);
     const band = try c.flt(&params, w, 4);
     const nt = cols * rows;
+    if (ver < 3 and (cols > 4 or rows > 4)) return c.refuse("Grid: {d} by {d} tiles need version 3 (version {d} lays up to 4 by 4)", .{ cols, rows, ver });
+    if (nt > MAXT) return c.refuse("Grid: {d} by {d} tiles are {d}; a Grid lays up to {d}", .{ cols, rows, nt, MAXT });
     if (ins.len != nt) return c.refuse("Grid: {d} by {d} tiles take {d} procedures, the graph gives {d}", .{ cols, rows, nt, ins.len });
     var mean: [MAXT][3]f32 = undefined;
-    for (0..nt) |q| mean[q] = c.rgb(w[5 + q]);
+    // the tone the join lays (version 3): each tile's colour moved by its photograph mean less its drawn mean
+    var shift = [_][3]f32{.{ 0, 0, 0 }} ** MAXT;
+    const tone = if (ver >= 3) try c.int(&params, w, 22) else 0;
+    for (0..nt) |q| {
+        mean[q] = c.rgb(w[meanAt(q)]);
+        if (tone == 1) {
+            const t = c.rgb(w[targetAt(q)]);
+            inline for (0..3) |ch| shift[q][ch] = t[ch] - mean[q][ch];
+            mean[q] = t;
+        }
+    }
     const fc: f32 = @floatFromInt(cols);
     const fr: f32 = @floatFromInt(rows);
     const bx = fc * band;
     const by = fr * band;
-    var wy: [4]f32 = undefined;
-    var wx: [4]f32 = undefined;
-    var my: [4]f32 = undefined;
-    var mx: [4]f32 = undefined;
+    var wy: [8]f32 = undefined;
+    var wx: [8]f32 = undefined;
+    var my: [8]f32 = undefined;
+    var mx: [8]f32 = undefined;
     for (0..out.h) |j| {
         const ty = fr * c.cv.v(j);
         weights(ty, by, seam, rows, &wy);
@@ -183,7 +225,7 @@ pub fn draw(out: c.Pix, ins: []const c.Pix, w: []const u32) error{Refused}!void 
                 for (0..nt) |q| {
                     const wq = wy[q / cols] * wx[q % cols];
                     if (wq == 0) continue;
-                    const p = c.getc(ins[q], k);
+                    const p = moved(c.getc(ins[q], k), shift[q]);
                     inline for (0..3) |ch| o[ch] += wq * (p[ch] - mean[q][ch]);
                     o[3] += wq * p[3];
                 }
@@ -199,7 +241,7 @@ pub fn draw(out: c.Pix, ins: []const c.Pix, w: []const u32) error{Refused}!void 
                 for (0..nt) |q| {
                     const wq = wy[q / cols] * wx[q % cols];
                     if (wq == 0) continue;
-                    const p = c.getc(ins[q], k);
+                    const p = moved(c.getc(ins[q], k), shift[q]);
                     inline for (0..3) |ch| {
                         mu[ch] += wq * mean[q][ch];
                         o[ch] += wq * (p[ch] - mean[q][ch]);
@@ -211,7 +253,7 @@ pub fn draw(out: c.Pix, ins: []const c.Pix, w: []const u32) error{Refused}!void 
                 for (0..nt) |q| {
                     const wq = wy[q / cols] * wx[q % cols];
                     if (wq == 0) continue;
-                    const p = c.getc(ins[q], k);
+                    const p = moved(c.getc(ins[q], k), shift[q]);
                     inline for (0..4) |ch| o[ch] += wq * p[ch];
                 }
             }

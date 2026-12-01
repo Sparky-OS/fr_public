@@ -1,5 +1,6 @@
-// Grid (versions 1 and 2; 2 adds the overlap word, which only the tile windows read): the WGSL twin of grid.zig. WebGPU lets a shader stage bind eight storage buffers by default, and
-// a Grid has up to sixteen procedures, so the page runs one pass per tile (u.pas = the tile), each adding that tile's
+// Grid (versions 1 to 3; 2 adds the overlap word, which only the tile windows read; 3 up to 8 tiles across and
+// down, 32 in all, and the tone the join lays, its means of tiles 17 to 32 after the overlap): the WGSL twin of grid.zig. WebGPU lets a shader stage bind eight storage buffers by default, and
+// a Grid has up to thirty-two procedures, so the page runs one pass per tile (u.pas = the tile), each adding that tile's
 // share into a picture of 32-bit sums (binding 3), in the native loop's order; a last pass (u.pas = the tile count)
 // adds the means' field (smooth) or scales (keep) and quantises to the output (binding 1). Binding 2 is the tile's
 // procedure, drawn on its own canvas of the output's side and margin.
@@ -19,6 +20,23 @@ fn ownG(t: f32, b: f32, seam: i32, n: i32) -> vec4<f32> {
     }
     return vec4<f32>(f32(wrapi(k, n)), own, f32(nb), 1.0 - own);
 }
+// version 3 (row 1022, continuation 4): the word of tile q's drawn mean (grid.zig's meanAt), and with tone 1 (word 22)
+// the photograph's own tile means (words 39 to 70) as the means the join lays, each tile's colour moved by its
+// photograph mean less its drawn mean
+fn meanWord(q: i32) -> u32 {
+    if (q < 16) { return 5u + u32(q); }
+    return 23u + u32(q - 16);
+}
+fn photoG() -> bool { return word(0u) >= 3u && word(22u) == 1u; }
+fn meanG(q: i32) -> vec3<f32> {
+    if (photoG()) { return rgbOf(word(39u + u32(q))); }
+    return rgbOf(word(meanWord(q)));
+}
+fn movedG(p: vec4<f32>, q: i32) -> vec4<f32> {
+    if (photoG()) { return vec4<f32>(p.xyz + (rgbOf(word(39u + u32(q))) - rgbOf(word(meanWord(q)))), p.w); }
+    return p;
+}
+
 // the weight of tile index c along one direction
 fn wOf(g: vec4<f32>, c: i32) -> f32 {
     var w = 0.0;
@@ -53,9 +71,9 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
         if (q == 0) { a = vec4<f32>(0.0, 0.0, 0.0, 0.0); }
         let wq = wOf(gy, q / cols) * wOf(gx, q % cols);
         if (wq != 0.0) {
-            let p = unpack(tile[k]);
+            let p = movedG(unpack(tile[k]), q);
             if (seam == 3 || seam == 2) {
-                let mq = rgbOf(word(5u + u32(q)));
+                let mq = meanG(q);
                 a = vec4<f32>(a.xyz + wq * (p.xyz - mq), a.w + wq * p.w);
             } else {
                 a = a + wq * p;
@@ -72,7 +90,7 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
         for (var t = 0; t < nt; t++) {
             let mw = wOf(my, t / cols) * wOf(mx, t % cols);
             if (mw == 0.0) { continue; }
-            mu += mw * rgbOf(word(5u + u32(t)));
+            mu += mw * meanG(t);
         }
         o = vec4<f32>(o.xyz + mu, o.w);
     } else if (seam == 2) {
@@ -82,7 +100,7 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
             let wq = wOf(gy, t / cols) * wOf(gx, t % cols);
             s2 += wq * wq;
             if (wq == 0.0) { continue; }
-            mu += wq * rgbOf(word(5u + u32(t)));
+            mu += wq * meanG(t);
         }
         o = vec4<f32>(mu + o.xyz * (1.0 / sqrt(s2)), o.w);
     }

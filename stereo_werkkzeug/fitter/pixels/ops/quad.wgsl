@@ -1,4 +1,4 @@
-// Quad (versions 1 and 2; 2 adds the overlap word, which only the tile windows read): the WGSL twin of quad.zig. Bindings: 1 the output, 2 to 5 the four procedures (top left, top
+// Quad (versions 1 to 3; 2 adds the overlap word, which only the tile windows read; 3 the tone the join lays): the WGSL twin of quad.zig. Bindings: 1 the output, 2 to 5 the four procedures (top left, top
 // right, bottom left, bottom right), each already drawn on its own canvas of the output's side and margin.
 @group(0) @binding(1) var<storage, read_write> outp: array<vec2<u32>>;
 @group(0) @binding(2) var<storage, read> in0: array<vec2<u32>>;
@@ -14,6 +14,18 @@ fn ownQ(t: f32, b: f32, seam: i32) -> f32 {
     return 1.0;
 }
 fn sideQ(t: f32) -> u32 { return u32(wrapi(i32(floor(t)), 2)); }
+
+// version 3 (row 1022, continuation 4): with tone 1 the join lays the photograph's own quarter means (words 9 to 12),
+// each quarter's colour moved by its photograph mean less the mean its procedure draws
+fn photoQ() -> bool { return word(0u) >= 3u && word(8u) == 1u; }
+fn meanQ(q: u32) -> vec3<f32> {
+    if (photoQ()) { return rgbOf(word(9u + q)); }
+    return rgbOf(word(3u + q));
+}
+fn movedQ(p: vec4<f32>, q: u32) -> vec4<f32> {
+    if (photoQ()) { return vec4<f32>(p.xyz + (rgbOf(word(9u + q)) - rgbOf(word(3u + q))), p.w); }
+    return p;
+}
 
 fn px(q: u32, k: u32) -> vec4<f32> {
     if (q == 0u) { return unpack(in0[k]); }
@@ -48,14 +60,14 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
         for (var q = 0u; q < 4u; q++) {
             let fxw = select(ax, 1.0 - ax, q % 2u == cx0);
             let fyw = select(ay, 1.0 - ay, q / 2u == cy0);
-            mu += (fxw * fyw) * rgbOf(word(3u + q));
+            mu += (fxw * fyw) * meanQ(q);
         }
         var d = vec3<f32>(0.0, 0.0, 0.0);
         for (var q = 0u; q < 4u; q++) {
             let wq = wy[q / 2u] * wx[q % 2u];
             if (wq == 0.0) { continue; }
-            let p = px(q, k);
-            d += wq * (p.xyz - rgbOf(word(3u + q)));
+            let p = movedQ(px(q, k), q);
+            d += wq * (p.xyz - meanQ(q));
             o.w += wq * p.w;
         }
         o = vec4<f32>(d + mu, o.w);
@@ -68,8 +80,8 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
         for (var q = 0u; q < 4u; q++) {
             let wq = wy[q / 2u] * wx[q % 2u];
             if (wq == 0.0) { continue; }
-            let p = px(q, k);
-            let mq = rgbOf(word(3u + q));
+            let p = movedQ(px(q, k), q);
+            let mq = meanQ(q);
             mu += wq * mq;
             d += wq * (p.xyz - mq);
             o.w += wq * p.w;
@@ -79,7 +91,7 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
         for (var q = 0u; q < 4u; q++) {
             let wq = wy[q / 2u] * wx[q % 2u];
             if (wq == 0.0) { continue; }
-            o += wq * px(q, k);
+            o += wq * movedQ(px(q, k), q);
         }
     }
     outp[k] = pack(o);

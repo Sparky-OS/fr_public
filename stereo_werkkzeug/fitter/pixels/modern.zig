@@ -106,7 +106,8 @@ fn failed(err: []u8, comptime fmt: []const u8, args: anytype) c_int {
 
 /// Draw modern operator k on the canvas c.cv. 0 and the new bitmap in out, or 1 and a sentence in err.
 pub fn apply(k: usize, w: []const u32, inp: []const ?*anyopaque, out: *?*anyopaque, err: []u8) c_int {
-    var pins: [16]c.Pix = undefined;
+    var pins: [grid.MAXT]c.Pix = undefined; // a Grid's 32 tiles take the most (row 1022, continuation 4)
+    if (inp.len > pins.len) return failed(err, "{s}: {d} inputs, at most {d}", .{ nameOf(k), inp.len, pins.len });
     for (inp, 0..) |p, i| {
         pins[i] = pixOf(p);
         // every input is drawn on the canvas, except a Scatter's seed (its second input), which is a small picture

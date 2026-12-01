@@ -25,6 +25,13 @@ QStringList FitOptions::arguments() const
     if (qAbs(overlap - 0.125) > 1e-9) {
         a << QStringLiteral("--overlap") << QString::number(overlap, 'f', 3);
     }
+    // the tone between tiles is sent only when the picture is cut into tiles (swz-fit refuses it for one procedure)
+    if (tiled() && tileTone != tileToneDefault()) {
+        a << QStringLiteral("--tile-tone") << tileTone;
+    }
+    if (tiled() && joinTone != joinToneDefault()) {
+        a << QStringLiteral("--join-tone") << joinTone;
+    }
     if (kind != QLatin1String("none")) {
         a << QStringLiteral("--kind") << kind;
     }
@@ -44,6 +51,11 @@ QStringList FitOptions::arguments() const
     return a;
 }
 
+bool FitOptions::tiled() const
+{
+    return procedures != QLatin1String("1") || (!under.isEmpty() && under != QLatin1String("1"));
+}
+
 static QString countSaid(const QString &count)
 {
     if (count == QLatin1String("4")) {
@@ -58,6 +70,12 @@ static QString countSaid(const QString &count)
     if (count == QLatin1String("16")) {
         return i18nc("@info", "sixteen procedures, four across and four down");
     }
+    if (count == QLatin1String("8x4")) {
+        return i18nc("@info", "thirty-two procedures, eight across and four down");
+    }
+    if (count == QLatin1String("4x8")) {
+        return i18nc("@info", "thirty-two procedures, four across and eight down");
+    }
     return i18nc("@info", "one procedure for the whole picture");
 }
 
@@ -65,7 +83,8 @@ QString FitOptions::said() const
 {
     QString text = under.isEmpty() ? i18nc("@info %1 is a count such as 'four procedures, one for each quarter'", "The picture gets %1.", countSaid(procedures))
                                    : i18nc("@info %1 and %2 are counts such as 'one procedure for the whole picture'", "The picture gets %1, laid over %2.", countSaid(procedures), countSaid(under));
-    const int more = (seam != QLatin1String("smooth")) + (qAbs(overlap - 0.125) > 1e-9) + sevenBands + jointsAsRead + int(asks.size());
+    const int more = (seam != QLatin1String("smooth")) + (qAbs(overlap - 0.125) > 1e-9) + sevenBands + jointsAsRead + int(asks.size())
+        + (tiled() && tileTone != tileToneDefault()) + (tiled() && joinTone != joinToneDefault());
     if (more > 0) {
         text += QLatin1Char(' ') + i18nc("@info %1 is a number", "Choices that are not as the fitter starts: %1.", more);
     }
@@ -102,6 +121,8 @@ static void addCounts(QComboBox *box, bool withNone)
     box->addItem(i18nc("@item:inlistbox", "Eight, four across"), QStringLiteral("4x2"));
     box->addItem(i18nc("@item:inlistbox", "Eight, two across"), QStringLiteral("2x4"));
     box->addItem(i18nc("@item:inlistbox", "Sixteen procedures"), QStringLiteral("16"));
+    box->addItem(i18nc("@item:inlistbox", "Thirty-two, eight across"), QStringLiteral("8x4"));
+    box->addItem(i18nc("@item:inlistbox", "Thirty-two, four across"), QStringLiteral("4x8"));
 }
 
 FitOptionsDialog::FitOptionsDialog(const FitOptions &o, QWidget *parent)
@@ -110,7 +131,7 @@ FitOptionsDialog::FitOptionsDialog(const FitOptions &o, QWidget *parent)
     setObjectName(QStringLiteral("fitOptionsDialog"));
     setWindowTitle(i18nc("@title:window", "How to Fit the Picture"));
     auto *layout = new QVBoxLayout(this);
-    auto *lead = new QLabel(i18nc("@info", "Where a picture's detail is too fine for one procedure, give it four: each quarter gets a simple procedure of its own. Where four are not enough, eight, then sixteen. Results can also be laid over each other. Every choice starts as the fitter itself starts."), this);
+    auto *lead = new QLabel(i18nc("@info", "Where a picture's detail is too fine for one procedure, give it four: each quarter gets a simple procedure of its own. Where four are not enough, eight, then sixteen, then thirty-two. Results can also be laid over each other. Every choice starts as the fitter itself starts."), this);
     lead->setWordWrap(true);
     layout->addWidget(lead);
     auto *form = new QFormLayout;
@@ -133,6 +154,19 @@ FitOptionsDialog::FitOptionsDialog(const FitOptions &o, QWidget *parent)
     m_overlap->setDecimals(3);
     m_overlap->setToolTip(i18nc("@info:tooltip", "Each tile is fitted together with this much of its neighbours' own pixels on every side, a part of the tile, so that where two tiles meet, both procedures were fitted to the same pixels. 0 fits each tile on its own pixels alone, as before. The fitter starts at 0.125."));
     form->addRow(i18nc("@label:spinbox a part of a tile, 0 to 0.5", "Neighbours' margin (part of a tile):"), m_overlap);
+    // row 1022, continuation 4: the tone between tiles, two choices that can be taken alone or together
+    m_tileTone = new QComboBox(this);
+    m_tileTone->setObjectName(QStringLiteral("fitTileTone"));
+    m_tileTone->addItem(i18nc("@item:inlistbox who draws a tile's tone", "Its own procedure, at every size"), QStringLiteral("own"));
+    m_tileTone->addItem(i18nc("@item:inlistbox", "The join, at the tile's size and above"), QStringLiteral("join"));
+    m_tileTone->setToolTip(i18nc("@info:tooltip", "Each tile's procedure draws the picture's tone at every size, or leaves the tone at the tile's size and above to the join, which lays it as one field across the borders where tiles meet smoothly. The second takes away patches half a tile wide that meet nothing at a border; the detail inside a tile is drawn as before."));
+    form->addRow(i18nc("@label:listbox", "A tile's tone is drawn by:"), m_tileTone);
+    m_joinTone = new QComboBox(this);
+    m_joinTone->setObjectName(QStringLiteral("fitJoinTone"));
+    m_joinTone->addItem(i18nc("@item:inlistbox", "The photograph"), QStringLiteral("photograph"));
+    m_joinTone->addItem(i18nc("@item:inlistbox which mean colour the join lays for each tile", "The tiles' own procedures"), QStringLiteral("tiles"));
+    m_joinTone->setToolTip(i18nc("@info:tooltip", "The mean colour the join lays for each tile: the one the tile's procedure draws, or the mean of the tile's own pixels in the photograph. With the photograph, each tile's colour is moved to where the photograph has it, so a tile whose procedure drew its colour off no longer stands out; the detail inside a tile is drawn as before."));
+    form->addRow(i18nc("@label:listbox", "Each tile's mean colour comes from:"), m_joinTone);
     m_under = new QComboBox(this);
     m_under->setObjectName(QStringLiteral("fitUnder"));
     addCounts(m_under, true);
@@ -213,6 +247,8 @@ FitOptionsDialog::FitOptionsDialog(const FitOptions &o, QWidget *parent)
     m_glyphSeeds->setCurrentIndex(o.glyphSeeds ? 1 : 0);
     m_overlap->setValue(o.overlap);
     m_kind->setCurrentIndex(qMax(0, m_kind->findData(o.kind)));
+    m_tileTone->setCurrentIndex(qMax(0, m_tileTone->findData(o.tileTone)));
+    m_joinTone->setCurrentIndex(qMax(0, m_joinTone->findData(o.joinTone)));
     connect(m_procedures, &QComboBox::currentIndexChanged, this, &FitOptionsDialog::refresh);
     connect(m_under, &QComboBox::currentIndexChanged, this, &FitOptionsDialog::refresh);
     refresh();
@@ -232,6 +268,8 @@ void FitOptionsDialog::refresh()
     const bool tiled = count != QLatin1String("1") || (layered && m_under->currentData().toString() != QLatin1String("1"));
     m_seam->setEnabled(tiled);
     m_overlap->setEnabled(tiled);
+    m_tileTone->setEnabled(tiled);
+    m_joinTone->setEnabled(tiled);
     // a relief by its kind is drawn for every procedure, in tiles and in layers too (row 1022); what swz-fit cannot
     // draw (a brick wall in tiles that are not square, or with a margin) it refuses with its sentence, and the tool
     // shows that sentence
@@ -250,6 +288,8 @@ FitOptions FitOptionsDialog::options() const
     o.glyphSeeds = m_glyphSeeds->currentData().toBool();
     o.overlap = m_overlap->value();
     o.kind = m_kind->currentData().toString();
+    o.tileTone = m_tileTone->currentData().toString();
+    o.joinTone = m_joinTone->currentData().toString();
     for (QCheckBox *box : m_asks) {
         if (box->isChecked()) {
             o.asks << box->property("fitAsk").toString();

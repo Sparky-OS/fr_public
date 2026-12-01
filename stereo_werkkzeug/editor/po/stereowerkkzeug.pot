@@ -1967,6 +1967,16 @@ msgid "Sixteen procedures"
 msgstr ""
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "Thirty-two, eight across"
+msgstr ""
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Thirty-two, four across"
+msgstr ""
+
+#, kde-format
 msgctxt "@action"
 msgid "Smaller"
 msgstr ""
@@ -2976,11 +2986,7 @@ msgstr ""
 
 #, kde-format
 msgctxt "@info"
-msgid ""
-"Where a picture's detail is too fine for one procedure, give it four: each "
-"quarter gets a simple procedure of its own. Where four are not enough, "
-"eight, then sixteen. Results can also be laid over each other. Every choice "
-"starts as the fitter itself starts."
+msgid "Where a picture's detail is too fine for one procedure, give it four: each quarter gets a simple procedure of its own. Where four are not enough, eight, then sixteen, then thirty-two. Results can also be laid over each other. Every choice starts as the fitter itself starts."
 msgstr ""
 
 #, kde-format
@@ -4159,6 +4165,16 @@ msgid "sixteen procedures, four across and four down"
 msgstr ""
 
 #, kde-format
+msgctxt "@info"
+msgid "thirty-two procedures, eight across and four down"
+msgstr ""
+
+#, kde-format
+msgctxt "@info"
+msgid "thirty-two procedures, four across and eight down"
+msgstr ""
+
+#, kde-format
 msgid "size exponents %1 and %2 are outside 0..13 (a side of 1 to 8192 pixels)"
 msgstr ""
 
@@ -5052,7 +5068,7 @@ msgstr ""
 msgid "--procedures and --layers are two ways to say the same thing; name the counts in --layers"
 msgstr ""
 
-msgid "--procedures %1: a picture gets 1, 4, 4x2, 2x4 or 16 procedures"
+msgid "--procedures %1: a picture gets 1, 4, 4x2, 2x4, 16, 8x4, 4x8 or 32 procedures"
 msgstr ""
 
 msgid "--seam %1: the tiles meet by cut, mix, keep or smooth"
@@ -6057,10 +6073,10 @@ msgstr ""
 msgid "grid: %1 is a whole number"
 msgstr ""
 
-msgid "grid: 1 to 4 columns and rows"
+msgid "grid: 1 to 8 columns and rows, at most %1 tiles"
 msgstr ""
 
-msgid "grid: more than 16 procedures"
+msgid "grid: more than %1 procedures"
 msgstr ""
 
 msgid "stack: mask=%1 is not known (alpha, height, dark, light)"
@@ -6587,6 +6603,46 @@ msgid "Neighbours' margin (part of a tile):"
 msgstr ""
 
 #, kde-format
+msgctxt "@item:inlistbox who draws a tile's tone"
+msgid "Its own procedure, at every size"
+msgstr ""
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "The join, at the tile's size and above"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Each tile's procedure draws the picture's tone at every size, or leaves the tone at the tile's size and above to the join, which lays it as one field across the borders where tiles meet smoothly. The second takes away patches half a tile wide that meet nothing at a border; the detail inside a tile is drawn as before."
+msgstr ""
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "A tile's tone is drawn by:"
+msgstr ""
+
+#, kde-format
+msgctxt "@item:inlistbox which mean colour the join lays for each tile"
+msgid "The tiles' own procedures"
+msgstr ""
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "The photograph"
+msgstr ""
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "The mean colour the join lays for each tile: the one the tile's procedure draws, or the mean of the tile's own pixels in the photograph. With the photograph, each tile's colour is moved to where the photograph has it, so a tile whose procedure drew its colour off no longer stands out; the detail inside a tile is drawn as before."
+msgstr ""
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Each tile's mean colour comes from:"
+msgstr ""
+
+#, kde-format
 msgctxt "@item:inlistbox what the picture shows, said by the person"
 msgid "Not said: the procedure's own relief"
 msgstr ""
@@ -6655,4 +6711,22 @@ msgid "the procedure's relief is an operator of its own, placed beside it under 
 msgstr ""
 
 msgid "layers laid by dark or light weigh the colour, so their relief cannot be drawn apart: the procedure has no relief operator to name"
+msgstr ""
+
+msgid "%1: photo= gives %2 colours; the procedures are %3"
+msgstr ""
+
+msgid "tile %1: the join lays the photograph's mean #%2 (its procedure draws #%3)"
+msgstr ""
+
+msgid "noise: the tone at the tile's size and above is left to the join; the first octave has 4 cells or more and the two coarsest bands are not read"
+msgstr ""
+
+msgid "--tile-tone %1: own (each tile's procedure draws its whole tone) or join (the join lays the tone at a tile's size and above)"
+msgstr ""
+
+msgid "--join-tone %1: tiles (the join lays the means the tiles' procedures draw) or photograph (the photograph's own tile means)"
+msgstr ""
+
+msgid "--tile-tone and --join-tone choose the tone between tiles: one procedure for the whole picture has no tiles (--procedures 4 or more)"
 msgstr ""

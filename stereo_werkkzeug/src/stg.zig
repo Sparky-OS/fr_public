@@ -27,7 +27,7 @@ const Flat = graph.Flat;
 pub const magic = "STG2";
 const header_len = 19;
 pub const max_ops = 250;
-pub const max_inputs = 16;
+pub const max_inputs = 32; // a Grid of 32 tiles (row 1022, continuation 4); a byte holds the count
 pub const name_len = 24;
 pub const height_none: u8 = 0xff;
 pub const height_luma: u8 = 0xfe;
@@ -38,6 +38,12 @@ const Entry = struct { name: []const u8, pack: []const u8, inputs: u8, class: u3
 /// The stereo texture module's table, then the modern operators (src/modern.zig) and the ones of pull request
 /// #108 (src/extra.zig) with numbers after it: a graph without them packs to the bytes that module packs.
 pub const entries = module_entries ++ modernEntries() ++ extraEntries() ++ [_]Entry{text2_entry};
+/// the most values one operator packs (a Grid of version 3: 71, row 1022 continuation 4)
+const max_values = blk: {
+    var m: usize = 0;
+    for (entries) |e| m = @max(m, e.pack.len);
+    break :blk m;
+};
 /// Text version 2 (the edition's extension, ORDER 508): werkkzeug3's nine words, then the version (2), the font's
 /// colour palette and the glyph form. It has the last number, after every other operator's.
 const text2_entry: Entry = .{ .name = "Text", .pack = "ffffciiffiii", .inputs = 1, .class = 0x31 };
@@ -271,7 +277,7 @@ pub fn unpack(a: Alloc, b: []const u8) Refused!Flat {
     if (!std.math.isFinite(f.depth[0]) or !std.math.isFinite(f.depth[1])) return msg.refuse("the packed graph's depth is not a number", .{});
     try checkDepth(f.depth, 0);
     var p: usize = header_len;
-    var words: [32]u32 = undefined;
+    var words: [max_values]u32 = undefined;
     var ins: [max_inputs]u32 = undefined;
     for (0..count) |i| {
         if (p + 2 > b.len) return msg.refuse("the packed graph ends inside operator #{d}", .{i});
@@ -488,7 +494,7 @@ pub fn parseText(a: Alloc, text: []const u8) Refused!Flat {
         if (t.len == 0 or t[0] == '#') continue;
         // words between blanks; a string in quotes is one word and may hold blanks; "#!" outside a string
         // starts a remark
-        var tok: [48][]const u8 = undefined;
+        var tok: [max_values + 16][]const u8 = undefined; // a name, an operator, its inputs and every value, room for strings
         var strs: [graph.max_strings][]const u8 = undefined;
         var nt: usize = 0;
         var ns: usize = 0;
@@ -562,7 +568,7 @@ pub fn parseText(a: Alloc, text: []const u8) Refused!Flat {
         }
         if (info.inputs != any_inputs and nin != info.inputs) return msg.refuse("line {d}: {s} {s}: takes {d} input(s), the graph gives {d}", .{ line_no, tok[0], tok[1], info.inputs, nin });
         if (info.inputs == any_inputs and nin < 1) return msg.refuse("line {d}: {s} {s}: takes at least one input", .{ line_no, tok[0], tok[1] });
-        var words: [32]u32 = undefined;
+        var words: [max_values]u32 = undefined;
         for (vals, 0..) |v, k| words[k] = try parseValue(info.pack[k], v, line_no, tok[1]);
         try addNode(&f, info.class, words[0..vals.len], ins[0..nin]);
         if (info.class == table.class_text) {

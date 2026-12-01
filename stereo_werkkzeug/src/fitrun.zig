@@ -1,7 +1,7 @@
 //! swz-fit: the fitter as one component with a narrow interface.
 //!
 //!   swz-fit [--fitter PROGRAM] [--full FULL.ppm] [--procedures COUNT] [--layers COUNT,COUNT...]
-//!           [--seam cut|mix|keep|smooth] [--band PARTS] [--overlap PARTS] [--mask alpha|height|dark|light] [--amount A] [--lo L] [--hi H]
+//!           [--seam cut|mix|keep|smooth] [--band PARTS] [--overlap PARTS] [--tile-tone own|join] [--join-tone tiles|photograph] [--mask alpha|height|dark|light] [--amount A] [--lo L] [--hi H]
 //!           [--jobs N] [--glyphs none|fitter] [--font-index FILE] [--glyph-index FILE] [--kind none|bark|brick] [--option NAME=VALUE]...
 //!           PICTURE.ppm OUTDIR
 //!
@@ -10,7 +10,8 @@
 //!
 //! COUNT is how many procedures the picture gets: 1 (one procedure for the whole picture, the default), 4 (one for
 //! each quarter, laid together by a Quad), 4x2 and 2x4 (eight: four across and two down, or two across and four
-//! down), 16 or 4x4 (laid together by a Grid). A tile that is not square is fitted with its own mirror image
+//! down), 16 or 4x4, and 32, 8x4 or 4x8 (eight across and four down, or four across and eight down; row 1022,
+//! continuation 4), laid together by a Grid. A tile that is not square is fitted with its own mirror image
 //! beside or below it, as the fitter's own recipe does (fitter/pixels/m2e_tiles.py's rule), so the procedure sees
 //! only the tile's pixels. --seam and --band are the Quad's and the Grid's (smooth and 0.03 when not given).
 //! --overlap (row 508, milestone 4; 0.125 when not given): each tile is fitted together with a margin of its
@@ -22,6 +23,17 @@
 //! kept step K of the one-procedure fit (--layers 1,4 lays the four procedures over the one). --mask, --amount,
 //! --lo and --hi say how every upper layer is laid (alpha, 0.5, 0.4 and 0.6 when not given).
 //! --option hands NAME=VALUE to the fitter itself (bands=7, jointwarp=keep, on=bevel,shadow ...).
+//! The tone between tiles (row 1022, continuation 4), two choices of the person that can be taken alone or together:
+//! --tile-tone join: each tile's procedure leaves the tone at the tile's size and above to the join (its
+//! noise's first octave has 4 cells or more, and the fitter does not read the two coarsest bands), and the join lays
+//! that tone as one field across the borders (the smooth seam's field through the tiles' means); own, the default, is
+//! the fit as it was (the join's tone evens plaster and rusted metal, and turns bark's long furrows into even pits).
+//! --join-tone photograph (the default): the join lays the photograph's own tile means (the mean of each tile's
+//! own pixels of the picture): each tile's colour is moved by its photograph mean less the mean its procedure draws,
+//! and the smooth seam's field passes through the photograph's means (a Quad or Grid of version 3); tiles lays the
+//! means the procedures draw, as before. Both defaults were chosen by eye from the tone sheets; --join-tone tiles is
+//! the fit as it was. One procedure for the whole picture has no tiles: either option given there
+//! is refused.
 //! --kind (row 1022) says what the picture shows, so its procedure's height is that kind's relief: bark (fissures
 //! sunk as deep as they are dark, knots popped, ordinary bark at the surface) or brick (the brick popped, its edge
 //! rounded over into the mortar, the mortar a u whose bottom alone is sunk). none, the default, is the fit as it was.
@@ -249,7 +261,7 @@ fn rungOf(line: []const u8) ?struct { k: u32, r: Rung } {
     return .{ .k = k, .r = .{ .ops = n, .bytes = b, .label = std.mem.trim(u8, line[colon + 1 .. last], " ") } };
 }
 
-const usage = "swz-fit [--fitter PROGRAM] [--full FULL.ppm] [--procedures 1|4|4x2|2x4|16] [--layers COUNT,COUNT...] [--seam cut|mix|keep|smooth] [--band PARTS] [--overlap PARTS] [--mask alpha|height|dark|light] [--amount A] [--lo L] [--hi H] [--jobs N] [--glyphs none|fitter] [--font-index FILE] [--glyph-index FILE] [--kind none|bark|brick] [--option NAME=VALUE]... PICTURE.ppm OUTDIR";
+const usage = "swz-fit [--fitter PROGRAM] [--full FULL.ppm] [--procedures 1|4|4x2|2x4|16|8x4|4x8|32] [--layers COUNT,COUNT...] [--seam cut|mix|keep|smooth] [--band PARTS] [--overlap PARTS] [--tile-tone own|join] [--join-tone tiles|photograph] [--mask alpha|height|dark|light] [--amount A] [--lo L] [--hi H] [--jobs N] [--glyphs none|fitter] [--font-index FILE] [--glyph-index FILE] [--kind none|bark|brick] [--option NAME=VALUE]... PICTURE.ppm OUTDIR";
 
 /// How many procedures a result holds: cols by rows tiles, and for one procedure the kept step taken (null: the last).
 const Count = struct {
@@ -264,6 +276,9 @@ const Count = struct {
         if (std.mem.eql(u8, t, "8") or std.mem.eql(u8, t, "4x2")) return .{ .cols = 4, .rows = 2 };
         if (std.mem.eql(u8, t, "2x4")) return .{ .cols = 2, .rows = 4 };
         if (std.mem.eql(u8, t, "16") or std.mem.eql(u8, t, "4x4")) return .{ .cols = 4, .rows = 4 };
+        // row 1022, continuation 4: the next doubling, 32 tiles, as 8 is (eight across and four down by default)
+        if (std.mem.eql(u8, t, "32") or std.mem.eql(u8, t, "8x4")) return .{ .cols = 8, .rows = 4 };
+        if (std.mem.eql(u8, t, "4x8")) return .{ .cols = 4, .rows = 8 };
         return null;
     }
     fn one(c: Count) bool {
@@ -447,7 +462,8 @@ fn powerOfTwo(n: usize) bool {
 
 /// One run of the fitter program: its command, its output read line by line.
 const Job = struct {
-    args: [40]?[*:0]const u8 = [_]?[*:0]const u8{null} ** 40,
+    // a Grid of 32 tiles is joined by one command of 42 words (row 1022, continuation 4)
+    args: [48]?[*:0]const u8 = [_]?[*:0]const u8{null} ** 48,
     na: usize = 0,
     tag: []const u8 = "", // put in front of its notes
     quiet: bool = false, // its lines are not handed on as notes
@@ -642,6 +658,12 @@ const Setup = struct {
     glyphs: bool = false,
     /// --kind brick in tiles: the whole picture's procedure, whose layout of bricks every tile keeps (struct=)
     struct_whole: ?[]const u8 = null,
+    /// --tile-tone join (row 1022, continuation 4): each tile's procedure leaves the tone at the tile's size and above
+    /// to the join (the fitter's tiletone=join), which lays it as one field across the borders
+    tile_tone_join: bool = tile_tone_join_default,
+    /// --join-tone photograph (row 1022, continuation 4): the join lays the photograph's own tile means, each tile's
+    /// colour moved by its photograph mean less the mean its procedure draws (a Quad or Grid of version 3)
+    join_tone_photo: bool = join_tone_photo_default,
 };
 
 /// A tile's own part of the square the fitter reads, in shares of its side: from its top left corner (a tile laid
@@ -749,6 +771,39 @@ fn fitWhole(su: *const Setup, job: *Job) ?Sentence {
 /// the prefix of the one-procedure fit's files that was kept ("DIR/fit", or "DIR/fitg" with glyph seeds)
 var whole_prefix: []const u8 = "";
 
+/// The tone between tiles as a fit starts (row 1022, continuation 4), chosen by eye from the tone sheets of plaster in 4
+/// tiles, rusted metal in 16 and 32, a photographed brick wall in 16 and bark in 4 (the lane's record): each tile's mean
+/// colour is the photograph's (every sheet looked better for it, and no relief changes: the join moves the colour after
+/// each tile's relief is read); a tile's tone is drawn by its own procedure, since the join's tone, which evens plaster
+/// and rusted metal, turns bark's long furrows into even pits. --join-tone tiles is the fit as it was before.
+const tile_tone_join_default = false;
+const join_tone_photo_default = true;
+
+/// photo=RRGGBB,...: the mean colour of each tile's own pixels of the picture, row by row from the top left, rounded
+/// to whole levels as the fitter rounds the means its procedures draw (row 1022, continuation 4)
+fn photoMeans(src: Ppm, cols: usize, rows: usize) ?[]const u8 {
+    var list: std.ArrayList(u8) = .empty;
+    list.appendSlice(gpa, "photo=") catch return null;
+    const tw = src.w / cols;
+    const th = src.h / rows;
+    for (0..rows) |r| {
+        for (0..cols) |c| {
+            var sum = [3]u64{ 0, 0, 0 };
+            for (r * th..(r + 1) * th) |y| {
+                for (c * tw..(c + 1) * tw) |x| {
+                    inline for (0..3) |ch| sum[ch] += src.px[3 * (y * src.w + x) + ch];
+                }
+            }
+            const n: f64 = @floatFromInt(tw * th);
+            var v = [3]u32{ 0, 0, 0 };
+            inline for (0..3) |ch| v[ch] = @min(255, @as(u32, @intFromFloat(@floor(@as(f64, @floatFromInt(sum[ch])) / n + 0.5))));
+            const sep: []const u8 = if (r == 0 and c == 0) "" else ",";
+            list.print(gpa, "{s}{x:0>2}{x:0>2}{x:0>2}", .{ sep, v[0], v[1], v[2] }) catch return null;
+        }
+    }
+    return list.items;
+}
+
 /// Fits the picture as cols by rows procedures and joins them: the script's path, or null with the sentence in `why`.
 fn fitTiles(su: *const Setup, c: Count, why: *Sentence) ?[]const u8 {
     const cols: usize = c.cols;
@@ -841,6 +896,7 @@ fn fitTiles(su: *const Setup, c: Count, why: *Sentence) ?[]const u8 {
             if (su.struct_whole) |w| {
                 ok = ok and j.add(std.fmt.allocPrint(gpa, "struct={s},{d},{d},{d},{d}", .{ w, cols, rows, col, r }) catch "");
             } else if (!quad or mpx > 0) ok = ok and j.add("struct=none");
+            if (su.tile_tone_join) ok = ok and j.add("tiletone=join");
             for (su.options) |o| ok = ok and j.add(o);
             if (!ok) {
                 why.* = Sentence.make(fit_messages.child_options, .{});
@@ -859,6 +915,7 @@ fn fitTiles(su: *const Setup, c: Count, why: *Sentence) ?[]const u8 {
                 if (su.struct_whole) |w| {
                     gok = gok and gj.add(std.fmt.allocPrint(gpa, "struct={s},{d},{d},{d},{d}", .{ w, cols, rows, col, r }) catch "");
                 } else if (!quad or mpx > 0) gok = gok and gj.add("struct=none");
+                if (su.tile_tone_join) gok = gok and gj.add("tiletone=join");
                 for (su.options) |o| gok = gok and gj.add(o);
                 if (!gok) {
                     why.* = Sentence.make(fit_messages.child_options, .{});
@@ -898,6 +955,7 @@ fn fitTiles(su: *const Setup, c: Count, why: *Sentence) ?[]const u8 {
     }
     ok = ok and jj.add(std.fmt.allocPrint(gpa, "seam={s}", .{su.seam}) catch "") and jj.add(std.fmt.allocPrint(gpa, "band={s}", .{su.band}) catch "");
     if (mpx > 0) ok = ok and jj.add(std.fmt.allocPrint(gpa, "overlap={d}", .{overlap}) catch "");
+    if (su.join_tone_photo) ok = ok and jj.add(photoMeans(src, cols, rows) orelse "");
     if (!ok) {
         why.* = Sentence.make(fit_messages.tile_options, .{});
         return null;
@@ -1049,7 +1107,10 @@ pub fn main(init: std.process.Init.Minimal) u8 {
     var glyph_index: ?[]const u8 = null;
     var kind: []const u8 = "none";
     var overlap_given = false;
-    const valued = [_][]const u8{ "--fitter", "--full", "--option", "--procedures", "--layers", "--seam", "--band", "--mask", "--amount", "--lo", "--hi", "--jobs", "--glyphs", "--font-index", "--glyph-index", "--overlap", "--kind" };
+    var tile_tone_join = tile_tone_join_default;
+    var join_tone_photo = join_tone_photo_default;
+    var tone_given = false;
+    const valued = [_][]const u8{ "--fitter", "--full", "--option", "--procedures", "--layers", "--seam", "--band", "--mask", "--amount", "--lo", "--hi", "--jobs", "--glyphs", "--font-index", "--glyph-index", "--overlap", "--kind", "--tile-tone", "--join-tone" };
     while (i < argv.len) : (i += 1) {
         const a = std.mem.sliceTo(argv[i], 0);
         var which: ?usize = null;
@@ -1109,6 +1170,14 @@ pub fn main(init: std.process.Init.Minimal) u8 {
                         return refusedWithRecord(fit_messages.kind, .{v});
                     kind = v;
                 },
+                17 => {
+                    if (std.mem.eql(u8, v, "join")) tile_tone_join = true else if (std.mem.eql(u8, v, "own")) tile_tone_join = false else return refusedWithRecord(fit_messages.tile_tone, .{v});
+                    tone_given = true;
+                },
+                18 => {
+                    if (std.mem.eql(u8, v, "photograph")) join_tone_photo = true else if (std.mem.eql(u8, v, "tiles")) join_tone_photo = false else return refusedWithRecord(fit_messages.join_tone, .{v});
+                    tone_given = true;
+                },
                 else => {
                     const o = std.fmt.parseFloat(f32, v) catch return refusedWithRecord(fit_messages.overlap, .{v});
                     if (!(o >= 0 and o <= 0.5)) return refusedWithRecord(fit_messages.overlap, .{v});
@@ -1125,6 +1194,8 @@ pub fn main(init: std.process.Init.Minimal) u8 {
     }
     if (nrest != 2) return refusedWithRecord(fit_messages.usage, .{usage});
     if (nlayers != 0 and !count.one()) return refusedWithRecord(fit_messages.two_counts, .{});
+    // the tone between tiles is a choice about tiles: one procedure for the whole picture has none
+    if (tone_given and nlayers == 0 and count.one()) return refusedWithRecord(fit_messages.tone_one_procedure, .{});
     const has_kind = !std.mem.eql(u8, kind, "none");
     // a kind in tiles (row 1022): every tile's relief from its own pixels by the same readings, joined as its colour
     // is; a brick wall's tiles keep the whole picture's layout of bricks, which takes square tiles and no margin
@@ -1175,7 +1246,7 @@ pub fn main(init: std.process.Init.Minimal) u8 {
     _ = signal(15, onSignal);
     _ = signal(2, onSignal);
     const t0 = now();
-    const su: Setup = .{ .program = program, .program_z = program_z, .picture = rest[0], .full = full, .dir = rest[1], .options = options[0..nopt], .seam = seam, .band = band, .overlap = overlap, .par = par, .glyphs = glyphs };
+    const su: Setup = .{ .program = program, .program_z = program_z, .picture = rest[0], .full = full, .dir = rest[1], .options = options[0..nopt], .seam = seam, .band = band, .overlap = overlap, .par = par, .glyphs = glyphs, .tile_tone_join = tile_tone_join, .join_tone_photo = join_tone_photo };
     var prefix: []const u8 = std.fmt.allocPrint(gpa, "{s}/fit", .{rest[1]}) catch return refusedWithRecord(fit_messages.memory, .{});
     whole_prefix = prefix;
     if (glyphs) {
@@ -1467,6 +1538,10 @@ fn addRelief(path: []const u8) bool {
                 // the seam: a cut stays a cut, every other seam mixes the height, so the grey is mixed the same way
                 const seam: usize = if (std.mem.eql(u8, l.op, "Quad")) 1 else 3;
                 if (seam < words.items.len and !std.mem.eql(u8, words.items[seam], "0")) words.items[seam] = "1";
+                // the tone the colour's join lays (version 3, row 1022 continuation 4) moves colours by colour means:
+                // the heights are laid as their procedures draw them
+                const tone: usize = if (std.mem.eql(u8, l.op, "Quad")) 8 else 22;
+                if (words.items.len > tone and std.mem.eql(u8, words.items[0], "3")) words.items[tone] = "0";
             }
             var ins: std.ArrayList(u8) = .empty;
             var ii = std.mem.tokenizeScalar(u8, l.ins, ',');

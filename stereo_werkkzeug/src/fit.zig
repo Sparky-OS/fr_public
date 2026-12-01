@@ -24,13 +24,13 @@ const journal = @import("journal.zig");
 const Alloc = std.mem.Allocator;
 const Refused = msg.Refused;
 
-pub const max_nodes = 250;
+pub const max_nodes = 600; // a 32-tile join and its relief (row 1022, continuation 4)
 /// The heights that are the deepest point, the surface and the highest point of a fitted relief (fitter/pixels/kind.zig:
 /// "Both kinds put the surface (the screen level) at height 0.5, the deepest point at 0 and the highest at 1").
 pub const relief_levels = [3]f32{ 0, 128, 255 };
 /// The suffix of a placed relief's name: the procedure NAME's relief is NAME.relief.
 pub const relief_suffix = ".relief";
-const max_in = 16; // a Grid of four by four tiles
+const max_in = 32; // a Grid of eight by four tiles
 const op_width = 4; // columns of an operator with no or one input, as wide as a name of a few letters
 const columns = 192; // a page's grid, as werkkzeug3's editor has it
 const rows = 96;
@@ -38,7 +38,7 @@ const rows = 96;
 const Node = struct {
     name: []const u8,
     class: u32 = 0,
-    words: [64]u32 = undefined,
+    words: [80]u32 = undefined, // a Grid of version 3 stores 71
     nw: usize = 0,
     in: [max_in]u16 = undefined,
     nin: usize = 0,

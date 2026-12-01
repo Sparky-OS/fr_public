@@ -603,7 +603,7 @@ check("depth: the step undone, the project's bytes are the original's", s.data("
 # what a partner may ask of a fit is checked before anything runs
 time.sleep(10.5)
 say = s.refusal("fit_picture", {"picture": "chosen", "procedures": "5"})
-check("fit_picture: a count of procedures it does not have is said with the counts it has", "\"4x2\"" in say and "\"16\"" in say, say)
+check("fit_picture: a count of procedures it does not have is said with the counts it has", "\"4x2\"" in say and "\"16\"" in say and "\"32\"" in say, say)
 say = s.refusal("fit_picture", {"picture": "chosen", "procedures": "4", "under": "4"})
 check("fit_picture: a result is not laid over itself", "another count" in say, say)
 say = s.refusal("fit_picture", {"picture": "chosen", "laid_by": "height"})
@@ -612,6 +612,13 @@ say = s.refusal("fit_picture", {"picture": "chosen", "ask_for": ["bevel", "rm -r
 check("fit_picture: what is asked of the fitter is one of its own words, nothing else", "\"bevel\"" in say and "rm" not in say, say)
 say = s.refusal("fit_picture", {"picture": "chosen", "procedures": "16", "under": "1", "laid_by": "height", "seam": "keep", "bands": "7", "ask_for": ["bevel"]})
 check("fit_picture: a whole and valid request still needs the person's window", "works in the person's editor" in say, say)
+# row 1022, continuation 4: the tone between tiles, the person's two choices, may be asked by a partner too
+say = s.refusal("fit_picture", {"picture": "chosen", "procedures": "4", "tile_tone": "sideways"})
+check("fit_picture: a tile tone it does not have is said with the two it has", "\"own\"" in say and "\"join\"" in say, say)
+say = s.refusal("fit_picture", {"picture": "chosen", "join_tone": "photograph"})
+check("fit_picture: the tone between tiles asked of one procedure is refused: it has no tiles", "has no tiles" in say, say)
+say = s.refusal("fit_picture", {"picture": "chosen", "procedures": "32", "tile_tone": "join", "join_tone": "photograph"})
+check("fit_picture: thirty-two procedures with both tone choices is a whole and valid request (it still needs the person's window)", "works in the person's editor" in say, say)
 s.close()
 
 # ---- 6. suggest only ------------------------------------------------------------------------------------------------

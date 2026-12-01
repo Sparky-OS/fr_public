@@ -2146,6 +2146,16 @@ msgid "Sixteen procedures"
 msgstr "Dieciséis procedimientos"
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "Thirty-two, eight across"
+msgstr "Treinta y dos, ocho a lo ancho"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Thirty-two, four across"
+msgstr "Treinta y dos, cuatro a lo ancho"
+
+#, kde-format
 msgctxt "@action"
 msgid "Smaller"
 msgstr "Más pequeña"
@@ -3335,16 +3345,8 @@ msgstr "Lo que lee el ajustador"
 
 #, kde-format
 msgctxt "@info"
-msgid ""
-"Where a picture's detail is too fine for one procedure, give it four: each "
-"quarter gets a simple procedure of its own. Where four are not enough, "
-"eight, then sixteen. Results can also be laid over each other. Every choice "
-"starts as the fitter itself starts."
-msgstr ""
-"Donde el detalle de una imagen es demasiado fino para un procedimiento, dele "
-"cuatro: cada cuarto recibe un procedimiento sencillo propio. Donde cuatro no "
-"bastan, ocho, luego dieciséis. Los resultados también pueden ponerse unos "
-"sobre otros. Cada opción empieza como empieza el propio ajustador."
+msgid "Where a picture's detail is too fine for one procedure, give it four: each quarter gets a simple procedure of its own. Where four are not enough, eight, then sixteen, then thirty-two. Results can also be laid over each other. Every choice starts as the fitter itself starts."
+msgstr "Donde el detalle de una imagen es demasiado fino para un procedimiento, dele cuatro: cada cuarto recibe un procedimiento sencillo propio. Donde cuatro no bastan, ocho, luego dieciséis, luego treinta y dos. Los resultados también pueden ponerse unos sobre otros. Cada opción empieza como empieza el propio ajustador."
 
 #, kde-format
 msgctxt "@item:inlistbox"
@@ -4625,6 +4627,16 @@ msgid "sixteen procedures, four across and four down"
 msgstr "dieciséis procedimientos, cuatro a lo ancho y cuatro a lo alto"
 
 #, kde-format
+msgctxt "@info"
+msgid "thirty-two procedures, eight across and four down"
+msgstr "treinta y dos procedimientos, ocho a lo ancho y cuatro a lo alto"
+
+#, kde-format
+msgctxt "@info"
+msgid "thirty-two procedures, four across and eight down"
+msgstr "treinta y dos procedimientos, cuatro a lo ancho y ocho a lo alto"
+
+#, kde-format
 msgid "size exponents %1 and %2 are outside 0..13 (a side of 1 to 8192 pixels)"
 msgstr ""
 "los exponentes de tamaño %1 y %2 están fuera de 0..13 (un lado de 1 a 8192 "
@@ -5852,8 +5864,8 @@ msgstr "--mask %1: aplique la capa con alpha, height, dark o light"
 msgid "--procedures and --layers are two ways to say the same thing; name the counts in --layers"
 msgstr "--procedures y --layers definen lo mismo. Indique las cantidades de procedimientos en --layers"
 
-msgid "--procedures %1: a picture gets 1, 4, 4x2, 2x4 or 16 procedures"
-msgstr "--procedures %1: elija 1, 4, 4x2, 2x4 o 16 procedimientos para la imagen"
+msgid "--procedures %1: a picture gets 1, 4, 4x2, 2x4, 16, 8x4, 4x8 or 32 procedures"
+msgstr "--procedures %1: elija 1, 4, 4x2, 2x4, 16, 8x4, 4x8 o 32 procedimientos para la imagen"
 
 msgid "--seam %1: the tiles meet by cut, mix, keep or smooth"
 msgstr "--seam %1: una los mosaicos con cut, mix, keep o smooth"
@@ -6857,11 +6869,11 @@ msgstr "%1: opción desconocida %2 (%3)"
 msgid "grid: %1 is a whole number"
 msgstr "grid: %1 debe ser un número entero"
 
-msgid "grid: 1 to 4 columns and rows"
-msgstr "grid: de 1 a 4 columnas y filas"
+msgid "grid: 1 to 8 columns and rows, at most %1 tiles"
+msgstr "grid: de 1 a 8 columnas y filas, como mucho %1 baldosas"
 
-msgid "grid: more than 16 procedures"
-msgstr "grid: más de 16 procedimientos"
+msgid "grid: more than %1 procedures"
+msgstr "grid: más de %1 procedimientos"
 
 msgid "stack: mask=%1 is not known (alpha, height, dark, light)"
 msgstr "stack: máscara desconocida mask=%1 (alpha, height, dark, light)"
@@ -7387,6 +7399,46 @@ msgid "Neighbours' margin (part of a tile):"
 msgstr "Margen de las vecinas (parte de la baldosa):"
 
 #, kde-format
+msgctxt "@item:inlistbox who draws a tile's tone"
+msgid "Its own procedure, at every size"
+msgstr "Su propio procedimiento, a todos los tamaños"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "The join, at the tile's size and above"
+msgstr "La unión, al tamaño de la baldosa y por encima"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Each tile's procedure draws the picture's tone at every size, or leaves the tone at the tile's size and above to the join, which lays it as one field across the borders where tiles meet smoothly. The second takes away patches half a tile wide that meet nothing at a border; the detail inside a tile is drawn as before."
+msgstr "El procedimiento de cada baldosa dibuja el tono de la imagen a todos los tamaños, o deja el tono al tamaño de la baldosa y por encima a la unión, que lo pone como un solo campo a través de los bordes donde las baldosas se unen suavemente. Lo segundo quita las manchas de media baldosa de ancho que no encuentran nada en el borde; el detalle dentro de una baldosa se dibuja como antes."
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "A tile's tone is drawn by:"
+msgstr "El tono de una baldosa lo dibuja:"
+
+#, kde-format
+msgctxt "@item:inlistbox which mean colour the join lays for each tile"
+msgid "The tiles' own procedures"
+msgstr "Los propios procedimientos de las baldosas"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "The photograph"
+msgstr "La fotografía"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "The mean colour the join lays for each tile: the one the tile's procedure draws, or the mean of the tile's own pixels in the photograph. With the photograph, each tile's colour is moved to where the photograph has it, so a tile whose procedure drew its colour off no longer stands out; the detail inside a tile is drawn as before."
+msgstr "El color medio que la unión pone para cada baldosa: el que dibuja el procedimiento de la baldosa, o la media de los píxeles propios de la baldosa en la fotografía. Con la fotografía, el color de cada baldosa se lleva a donde lo tiene la fotografía, así que una baldosa cuyo procedimiento dibujó su color desviado deja de destacar; el detalle dentro de una baldosa se dibuja como antes."
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Each tile's mean colour comes from:"
+msgstr "El color medio de cada baldosa viene de:"
+
+#, kde-format
 msgctxt "@item:inlistbox what the picture shows, said by the person"
 msgid "Not said: the procedure's own relief"
 msgstr "Sin indicar: el relieve propio del procedimiento"
@@ -7456,3 +7508,21 @@ msgstr "el relieve del procedimiento es un operador propio, colocado a su lado c
 
 msgid "layers laid by dark or light weigh the colour, so their relief cannot be drawn apart: the procedure has no relief operator to name"
 msgstr "las capas puestas según lo oscuro o lo claro ponderan el color, así que su relieve no se puede dibujar aparte: el procedimiento no tiene operador de relieve que nombrar"
+
+msgid "%1: photo= gives %2 colours; the procedures are %3"
+msgstr "%1: photo= da %2 colores; los procedimientos son %3"
+
+msgid "tile %1: the join lays the photograph's mean #%2 (its procedure draws #%3)"
+msgstr "baldosa %1: la unión pone la media de la fotografía #%2 (su procedimiento dibuja #%3)"
+
+msgid "noise: the tone at the tile's size and above is left to the join; the first octave has 4 cells or more and the two coarsest bands are not read"
+msgstr "ruido: el tono al tamaño de la baldosa y por encima queda para la unión; la primera octava tiene 4 celdas o más y las dos bandas más gruesas no se leen"
+
+msgid "--tile-tone %1: own (each tile's procedure draws its whole tone) or join (the join lays the tone at a tile's size and above)"
+msgstr "--tile-tone %1: own (el procedimiento de cada baldosa dibuja todo su tono) o join (la unión pone el tono al tamaño de una baldosa y por encima)"
+
+msgid "--join-tone %1: tiles (the join lays the means the tiles' procedures draw) or photograph (the photograph's own tile means)"
+msgstr "--join-tone %1: tiles (la unión pone las medias que dibujan los procedimientos de las baldosas) o photograph (las medias propias de la fotografía en cada baldosa)"
+
+msgid "--tile-tone and --join-tone choose the tone between tiles: one procedure for the whole picture has no tiles (--procedures 4 or more)"
+msgstr "--tile-tone y --join-tone eligen el tono entre baldosas: un procedimiento para toda la imagen no tiene baldosas (--procedures 4 o más)"

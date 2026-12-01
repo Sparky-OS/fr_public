@@ -2123,6 +2123,16 @@ msgid "Sixteen procedures"
 msgstr "十六のプロシージャ"
 
 #, kde-format
+msgctxt "@item:inlistbox"
+msgid "Thirty-two, eight across"
+msgstr "三十二 (横に八つ)"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Thirty-two, four across"
+msgstr "三十二 (横に四つ)"
+
+#, kde-format
 msgctxt "@action"
 msgid "Smaller"
 msgstr "縮小"
@@ -3286,16 +3296,8 @@ msgstr "フィッターが読んだもの"
 
 #, kde-format
 msgctxt "@info"
-msgid ""
-"Where a picture's detail is too fine for one procedure, give it four: each "
-"quarter gets a simple procedure of its own. Where four are not enough, "
-"eight, then sixteen. Results can also be laid over each other. Every choice "
-"starts as the fitter itself starts."
-msgstr ""
-"画像の細部が一つのプロシージャには細かすぎるときは、四つ与えます。四分の一ご"
-"とに簡単なプロシージャが一つずつ付きます。四つで足りなければ八つ、次に十六。"
-"結果を重ねることもできます。どの選択も、フィッター自身の初期状態から始まりま"
-"す。"
+msgid "Where a picture's detail is too fine for one procedure, give it four: each quarter gets a simple procedure of its own. Where four are not enough, eight, then sixteen, then thirty-two. Results can also be laid over each other. Every choice starts as the fitter itself starts."
+msgstr "画像の細部が一つのプロシージャには細かすぎるときは、四つ与えます。四分の一ごとに簡単なプロシージャが一つずつ付きます。四つで足りなければ八つ、次に十六、さらに三十二。結果を重ねることもできます。どの選択も、フィッター自身の初期状態から始まります。"
 
 #, kde-format
 msgctxt "@item:inlistbox"
@@ -4585,6 +4587,16 @@ msgid "sixteen procedures, four across and four down"
 msgstr "十六のプロシージャ (横に四つ、縦に四つ)"
 
 #, kde-format
+msgctxt "@info"
+msgid "thirty-two procedures, eight across and four down"
+msgstr "三十二のプロシージャ (横に八つ、縦に四つ)"
+
+#, kde-format
+msgctxt "@info"
+msgid "thirty-two procedures, four across and eight down"
+msgstr "三十二のプロシージャ (横に四つ、縦に八つ)"
+
+#, kde-format
 msgid "size exponents %1 and %2 are outside 0..13 (a side of 1 to 8192 pixels)"
 msgstr ""
 "サイズの指数 %1 と %2 は 0..13 の範囲外です (一辺 1 から 8192 ピクセル)"
@@ -5780,8 +5792,8 @@ msgstr "--mask %1: レイヤーの合成には alpha、height、dark、light の
 msgid "--procedures and --layers are two ways to say the same thing; name the counts in --layers"
 msgstr "--procedures と --layers は同じ設定を指定します。数は --layers で指定してください"
 
-msgid "--procedures %1: a picture gets 1, 4, 4x2, 2x4 or 16 procedures"
-msgstr "--procedures %1: 画像のプロシージャ数に 1、4、4x2、2x4、16 のいずれかを指定してください"
+msgid "--procedures %1: a picture gets 1, 4, 4x2, 2x4, 16, 8x4, 4x8 or 32 procedures"
+msgstr "--procedures %1: 画像のプロシージャ数に 1、4、4x2、2x4、16、8x4、4x8、32 のいずれかを指定してください"
 
 msgid "--seam %1: the tiles meet by cut, mix, keep or smooth"
 msgstr "--seam %1: タイルの接合方法に cut、mix、keep、smooth のいずれかを指定してください"
@@ -6785,11 +6797,11 @@ msgstr "%1: 不明なオプション %2（%3）"
 msgid "grid: %1 is a whole number"
 msgstr "grid: %1 は整数で指定してください"
 
-msgid "grid: 1 to 4 columns and rows"
-msgstr "grid: 列と行はそれぞれ 1～4"
+msgid "grid: 1 to 8 columns and rows, at most %1 tiles"
+msgstr "grid: 列と行はそれぞれ 1～8、タイルは最大 %1 枚"
 
-msgid "grid: more than 16 procedures"
-msgstr "grid: 手順が 16 個を超えています"
+msgid "grid: more than %1 procedures"
+msgstr "grid: 手順が %1 個を超えています"
 
 msgid "stack: mask=%1 is not known (alpha, height, dark, light)"
 msgstr "stack: 不明なマスク mask=%1（alpha、height、dark、light）"
@@ -7315,6 +7327,46 @@ msgid "Neighbours' margin (part of a tile):"
 msgstr "隣の余白（タイルに対する割合）:"
 
 #, kde-format
+msgctxt "@item:inlistbox who draws a tile's tone"
+msgid "Its own procedure, at every size"
+msgstr "タイル自身のプロシージャ (すべての大きさ)"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "The join, at the tile's size and above"
+msgstr "つなぎ目 (タイルの大きさ以上)"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Each tile's procedure draws the picture's tone at every size, or leaves the tone at the tile's size and above to the join, which lays it as one field across the borders where tiles meet smoothly. The second takes away patches half a tile wide that meet nothing at a border; the detail inside a tile is drawn as before."
+msgstr "各タイルのプロシージャが画像の色調をすべての大きさで描くか、タイルの大きさ以上の色調をつなぎ目に任せます。つなぎ目は、タイルがなめらかに接する所で、境界をまたぐ一つの場として色調を置きます。後者は、境界で何ともつながらない半タイル幅の斑を取り除きます。タイル内部の細部はこれまでどおり描かれます。"
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "A tile's tone is drawn by:"
+msgstr "タイルの色調を描くもの:"
+
+#, kde-format
+msgctxt "@item:inlistbox which mean colour the join lays for each tile"
+msgid "The tiles' own procedures"
+msgstr "タイル自身のプロシージャ"
+
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "The photograph"
+msgstr "写真"
+
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "The mean colour the join lays for each tile: the one the tile's procedure draws, or the mean of the tile's own pixels in the photograph. With the photograph, each tile's colour is moved to where the photograph has it, so a tile whose procedure drew its colour off no longer stands out; the detail inside a tile is drawn as before."
+msgstr "つなぎ目が各タイルに置く平均色です。タイルのプロシージャが描く色か、写真の中のそのタイル自身の画素の平均です。写真を選ぶと、各タイルの色は写真の色の位置へ移されるので、プロシージャが色をずらして描いたタイルが目立たなくなります。タイル内部の細部はこれまでどおり描かれます。"
+
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Each tile's mean colour comes from:"
+msgstr "各タイルの平均色の出どころ:"
+
+#, kde-format
 msgctxt "@item:inlistbox what the picture shows, said by the person"
 msgid "Not said: the procedure's own relief"
 msgstr "指定なし: プロシージャ自身のレリーフ"
@@ -7384,3 +7436,21 @@ msgstr "プロシージャのレリーフはそれ自体のオペレーターで
 
 msgid "layers laid by dark or light weigh the colour, so their relief cannot be drawn apart: the procedure has no relief operator to name"
 msgstr "暗さや明るさで重ねたレイヤーは色で重み付けするため、そのレリーフは別に描けません。プロシージャには指すべきレリーフのオペレーターがありません"
+
+msgid "%1: photo= gives %2 colours; the procedures are %3"
+msgstr "%1: photo= の色は %2 個ですが、プロシージャは %3 個です"
+
+msgid "tile %1: the join lays the photograph's mean #%2 (its procedure draws #%3)"
+msgstr "タイル %1: つなぎ目は写真の平均 #%2 を置きます（そのプロシージャが描くのは #%3）"
+
+msgid "noise: the tone at the tile's size and above is left to the join; the first octave has 4 cells or more and the two coarsest bands are not read"
+msgstr "ノイズ: タイルの大きさ以上の色調はつなぎ目に任せます。最初のオクターブは 4 セル以上で、最も粗い二つの帯域は読みません"
+
+msgid "--tile-tone %1: own (each tile's procedure draws its whole tone) or join (the join lays the tone at a tile's size and above)"
+msgstr "--tile-tone %1: own（各タイルのプロシージャが色調をすべて描く）または join（タイルの大きさ以上の色調をつなぎ目が置く）"
+
+msgid "--join-tone %1: tiles (the join lays the means the tiles' procedures draw) or photograph (the photograph's own tile means)"
+msgstr "--join-tone %1: tiles（タイルのプロシージャが描く平均をつなぎ目が置く）または photograph（写真そのもののタイルごとの平均）"
+
+msgid "--tile-tone and --join-tone choose the tone between tiles: one procedure for the whole picture has no tiles (--procedures 4 or more)"
+msgstr "--tile-tone と --join-tone はタイル間の色調を選びます。画像全体で一つのプロシージャにはタイルがありません（--procedures 4 以上）"

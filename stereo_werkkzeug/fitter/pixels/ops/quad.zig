@@ -20,14 +20,17 @@
 //! Version 2 (row 508, milestone 4) adds the overlap, as Grid's version 2 does (its comment says why): each quarter's
 //! procedure was fitted to its quarter and a margin of its neighbours' pixels, and is drawn through grid.tileWindow
 //! with s = 2. Version 1 is the same with no overlap, drawn byte for byte as before.
+//! Version 3 (row 1022, continuation 4) adds the tone the join lays, as Grid's version 3: the quarters' own drawn means
+//! (as before) or the photograph's own quarter means (tone 1: each quarter's colour moved by its photograph mean less
+//! its drawn mean, the smooth seam's field through the photograph's means). Versions 1 and 2 are drawn as before.
 //! Pure function of the place, no maths library: only + - * /, sqrt and floor.
 const c = @import("common.zig");
 
 pub const name = "Quad";
-pub const version: u32 = 2;
+pub const version: u32 = 3;
 pub const inputs: u8 = 4;
 pub const params = [_]c.Param{
-    .{ .kind = .int, .label = "version", .offset = 0, .def = 2, .min = 1, .max = 2 },
+    .{ .kind = .int, .label = "version", .offset = 0, .def = 2, .min = 1, .max = 3 },
     .{ .kind = .cycle, .label = "seam", .offset = 1, .def = 3, .min = 0, .max = 3, .choices = "cut|mix|keep|smooth" },
     .{ .kind = .float, .label = "band", .offset = 2, .def = 0.03, .min = 0, .max = 0.25, .step = 0.005 },
     .{ .kind = .rgba, .label = "mean 1", .offset = 3, .def = 0xff808080, .min = 0, .max = 0xffffffff },
@@ -35,11 +38,17 @@ pub const params = [_]c.Param{
     .{ .kind = .rgba, .label = "mean 3", .offset = 5, .def = 0xff808080, .min = 0, .max = 0xffffffff },
     .{ .kind = .rgba, .label = "mean 4", .offset = 6, .def = 0xff808080, .min = 0, .max = 0xffffffff },
     .{ .kind = .float, .label = "overlap", .offset = 7, .def = 0.125, .min = 0, .max = 0.5, .step = 0.005 },
+    // version 3
+    .{ .kind = .cycle, .label = "tone", .offset = 8, .def = 0, .min = 0, .max = 1, .choices = "the quarters' own|the photograph's" },
+    .{ .kind = .rgba, .label = "photograph's mean 1", .offset = 9, .def = 0xff808080, .min = 0, .max = 0xffffffff },
+    .{ .kind = .rgba, .label = "photograph's mean 2", .offset = 10, .def = 0xff808080, .min = 0, .max = 0xffffffff },
+    .{ .kind = .rgba, .label = "photograph's mean 3", .offset = 11, .def = 0xff808080, .min = 0, .max = 0xffffffff },
+    .{ .kind = .rgba, .label = "photograph's mean 4", .offset = 12, .def = 0xff808080, .min = 0, .max = 0xffffffff },
 };
 
-/// the words stored: version 1 has no overlap
+/// the words stored: version 1 has no overlap; version 3 adds the tone and the photograph's four means
 pub fn wordCount(ver: u32) usize {
-    return if (ver <= 1) params.len - 1 else params.len;
+    return if (ver <= 1) 7 else if (ver == 2) 8 else params.len;
 }
 
 /// the overlap a Quad's words hold: 0 for version 1
@@ -69,13 +78,26 @@ pub fn side(t: f32) usize {
     return @intCast(@mod(k, 2));
 }
 
+inline fn moved(p: [4]f32, d: [3]f32) [4]f32 {
+    return .{ p[0] + d[0], p[1] + d[1], p[2] + d[2], p[3] };
+}
+
 pub fn draw(out: c.Pix, ins: []const c.Pix, w: []const u32) error{Refused}!void {
     const ver = try c.versionUpTo(name, w, version);
     if (w.len < wordCount(ver)) return c.refuse("{s} version {d} holds {d} words, the graph gives {d}", .{ "Quad", ver, wordCount(ver), w.len });
     if (ver >= 2) _ = try c.flt(&params, w, 7);
     const seam = try c.int(&params, w, 1);
     const band = try c.flt(&params, w, 2);
-    const mean = [4][3]f32{ c.rgb(w[3]), c.rgb(w[4]), c.rgb(w[5]), c.rgb(w[6]) };
+    var mean = [4][3]f32{ c.rgb(w[3]), c.rgb(w[4]), c.rgb(w[5]), c.rgb(w[6]) };
+    // the tone the join lays (version 3): each quarter's colour moved by its photograph mean less its drawn mean
+    var shift = [_][3]f32{.{ 0, 0, 0 }} ** 4;
+    if (ver >= 3 and (try c.int(&params, w, 8)) == 1) {
+        for (0..4) |q| {
+            const t = c.rgb(w[9 + q]);
+            inline for (0..3) |ch| shift[q][ch] = t[ch] - mean[q][ch];
+            mean[q] = t;
+        }
+    }
     const b = 2.0 * band;
     for (0..out.h) |j| {
         const ty = 2.0 * c.cv.v(j);
@@ -111,7 +133,7 @@ pub fn draw(out: c.Pix, ins: []const c.Pix, w: []const u32) error{Refused}!void 
                 }
                 for (0..4) |q| {
                     if (wq[q] == 0) continue;
-                    const p = c.getc(ins[q], k);
+                    const p = moved(c.getc(ins[q], k), shift[q]);
                     inline for (0..3) |ch| o[ch] += wq[q] * (p[ch] - mean[q][ch]);
                     o[3] += wq[q] * p[3];
                 }
@@ -123,7 +145,7 @@ pub fn draw(out: c.Pix, ins: []const c.Pix, w: []const u32) error{Refused}!void 
                 var mu = [3]f32{ 0, 0, 0 };
                 for (0..4) |q| {
                     if (wq[q] == 0) continue;
-                    const p = c.getc(ins[q], k);
+                    const p = moved(c.getc(ins[q], k), shift[q]);
                     inline for (0..3) |ch| {
                         mu[ch] += wq[q] * mean[q][ch];
                         o[ch] += wq[q] * (p[ch] - mean[q][ch]);
@@ -134,7 +156,7 @@ pub fn draw(out: c.Pix, ins: []const c.Pix, w: []const u32) error{Refused}!void 
             } else {
                 for (0..4) |q| {
                     if (wq[q] == 0) continue;
-                    const p = c.getc(ins[q], k);
+                    const p = moved(c.getc(ins[q], k), shift[q]);
                     inline for (0..4) |ch| o[ch] += wq[q] * p[ch];
                 }
             }
