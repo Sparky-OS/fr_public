@@ -4496,6 +4496,27 @@ msgctxt "@info"
 msgid "sixteen procedures, four across and four down"
 msgstr "프로시저 열여섯 개, 가로 네 개와 세로 네 개"
 
+msgid "the packed graph ends before the generation of its table"
+msgstr "압축된 그래프가 표의 세대 앞에서 끝납니다"
+
+#, kde-format
+msgid ""
+"the packed graph was written before packed graphs said the generation of "
+"their table, and generations %1 and %2 read it as two different graphs: open "
+"it with the program that wrote it and save its typed text, which names every "
+"operator"
+msgstr ""
+"압축된 그래프는 압축된 그래프가 표의 세대를 밝히기 전에 작성되었으며, 세대 %1 및 %2가 이를 서로 다른 두 그래프로 읽습니다. "
+"작성한 프로그램으로 열고 모든 연산자의 이름을 담은 형식 있는 텍스트로 저장하십시오"
+
+#, kde-format
+msgid ""
+"the packed graph was written with the table of generation %1, and this "
+"program reads generations 1 to %2: open it with a newer Stereo Werkkzeug"
+msgstr ""
+"압축된 그래프는 세대 %1의 표로 작성되었으며, 이 프로그램은 세대 1부터 %2까지 읽습니다. 더 새로운 Stereo Werkkzeug로 "
+"여십시오"
+
 #, kde-format
 msgctxt "@info"
 msgid "thirty-two procedures, eight across and four down"

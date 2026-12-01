@@ -1,0 +1,5 @@
+# A noise whose own brightness is its relief, in the stereo texture module's typed form: bright is the surface,
+# dark lies up to 60 pixels of parallax behind it for an eye 1920 wide.
+v0 Perlin - 8 8 5 6 1 11 0 1.5 1 #ff101010 #fff0f0f0
+height luma
+depth 60 0 0 255 255

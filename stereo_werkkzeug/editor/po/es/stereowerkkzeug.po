@@ -4626,6 +4626,30 @@ msgctxt "@info"
 msgid "sixteen procedures, four across and four down"
 msgstr "dieciséis procedimientos, cuatro a lo ancho y cuatro a lo alto"
 
+msgid "the packed graph ends before the generation of its table"
+msgstr "el grafo empaquetado termina antes de la generación de su tabla"
+
+#, kde-format
+msgid ""
+"the packed graph was written before packed graphs said the generation of "
+"their table, and generations %1 and %2 read it as two different graphs: open "
+"it with the program that wrote it and save its typed text, which names every "
+"operator"
+msgstr ""
+"el grafo empaquetado se escribió antes de que los grafos empaquetados "
+"dijeran la generación de su tabla, y las generaciones %1 y %2 lo leen como "
+"dos grafos distintos: ábralo con el programa que lo escribió y guarde su "
+"texto tipado, que nombra cada operador"
+
+#, kde-format
+msgid ""
+"the packed graph was written with the table of generation %1, and this "
+"program reads generations 1 to %2: open it with a newer Stereo Werkkzeug"
+msgstr ""
+"el grafo empaquetado se escribió con la tabla de la generación %1, y este "
+"programa lee las generaciones 1 a %2: ábralo con un Stereo Werkkzeug más "
+"reciente"
+
 #, kde-format
 msgctxt "@info"
 msgid "thirty-two procedures, eight across and four down"

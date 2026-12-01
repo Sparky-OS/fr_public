@@ -4586,6 +4586,27 @@ msgctxt "@info"
 msgid "sixteen procedures, four across and four down"
 msgstr "十六のプロシージャ (横に四つ、縦に四つ)"
 
+msgid "the packed graph ends before the generation of its table"
+msgstr "パックされたグラフが、そのテーブルの世代の前で終わっています"
+
+#, kde-format
+msgid ""
+"the packed graph was written before packed graphs said the generation of "
+"their table, and generations %1 and %2 read it as two different graphs: open "
+"it with the program that wrote it and save its typed text, which names every "
+"operator"
+msgstr ""
+"このパックされたグラフは、パックされたグラフがテーブルの世代を記すようになる前に書かれたもので、世代 %1 と %2 "
+"では別々の二つのグラフとして読まれます。書いたプログラムで開き、すべてのオペレーターを名前で記す型付きテキストとして保存してください"
+
+#, kde-format
+msgid ""
+"the packed graph was written with the table of generation %1, and this "
+"program reads generations 1 to %2: open it with a newer Stereo Werkkzeug"
+msgstr ""
+"このパックされたグラフは世代 %1 のテーブルで書かれていますが、このプログラムが読めるのは世代 1 から %2 までです。新しい Stereo "
+"Werkkzeug で開いてください"
+
 #, kde-format
 msgctxt "@info"
 msgid "thirty-two procedures, eight across and four down"

@@ -13,6 +13,14 @@
 //! strings (each character of the typed string is one byte); version 2 holds UTF-8. In the packed form a graph
 //! with a Text sets a flag of the header and carries, after its operators, every Text's three strings and what
 //! the document keeps about its fonts; a graph without a Text packs to the bytes it always did.
+//!
+//! The operators after the module's table (the modern ones, those of pull request #108 and Text version 2) are
+//! numbered and packed by a table that has changed: an operator was added (Carve and Swirl) and versions added
+//! words (Quad, Grid, Tiles). Each table is a generation (`gens`). Since row 1012 a graph that holds such an
+//! operator says its generation in the header (a flag and one byte), and is read by that generation's table; a
+//! graph written before that says none, and is read by every generation that reads it: when they all read the same
+//! graph it is that graph, when two read different graphs, or none reads it, it is refused with a sentence. A graph
+//! of the module's operators only packs to the bytes it always did, which every generation reads alike.
 const std = @import("std");
 const msg = @import("msg.zig");
 const graph = @import("graph.zig");
@@ -49,6 +57,74 @@ const max_values = blk: {
 const text2_entry: Entry = .{ .name = "Text", .pack = "ffffciiffiii", .inputs = 1, .class = 0x31 };
 const text2_index: u8 = entries.len - 1;
 const flag_strings: u8 = 4;
+/// the graph says the generation of its table in the byte after the header (row 1012)
+const flag_generation: u8 = 8;
+
+/// One table of the operators after the module's: how many modern operators it numbered (17 before Carve and Swirl,
+/// which came after the core's own and moved the operators of pull request #108 and Text version 2 two numbers up),
+/// and how many values Tiles, Quad and Grid packed. Every other operator packs as today, and an older packing is
+/// the start of today's (a version adds its words at the end), as the older programs' own `wz classes` show.
+const Gen = struct { modern: u8, tiles: u8, quad: u8, grid: u8, since: []const u8 };
+const gens = [_]Gen{
+    .{ .modern = 17, .tiles = 28, .quad = 7, .grid = 21, .since = "row 514, 18d2502 and before" },
+    .{ .modern = 17, .tiles = 28, .quad = 8, .grid = 22, .since = "a tile's margin, 38c6fa9 (29 November 2026)" },
+    .{ .modern = 19, .tiles = 28, .quad = 8, .grid = 22, .since = "Carve and Swirl, 451d3ae (30 November 2026)" },
+    .{ .modern = 19, .tiles = 32, .quad = 8, .grid = 22, .since = "Tiles version 5, d7b01b3 (30 November 2026)" },
+    .{ .modern = 19, .tiles = 32, .quad = 13, .grid = 71, .since = "Quad and Grid version 3, 0ceb0ca (1 December 2026)" },
+};
+/// The generation this program writes: the last one, which is today's table.
+pub const generation: u8 = gens.len;
+const class_tiles = modern.base + 2;
+const class_quad = modern.base + 9;
+const class_grid = modern.base + 10;
+/// Today's table of the operators after the module's, as one number. A change to it (an operator added, a version
+/// that adds words) needs a new generation in `gens`, or a packed graph written before it would be misread: the
+/// build stops until one is added and this number follows it.
+const table_hash: u32 = 0x95ac3673;
+comptime {
+    @setEvalBranchQuota(200000);
+    var h = std.hash.Fnv1a_32.init();
+    for (entries[module_entries.len..]) |e| {
+        h.update(e.name);
+        h.update(&.{0});
+        h.update(e.pack);
+        h.update(&.{ 0, e.inputs });
+    }
+    const now = gens[gens.len - 1];
+    if (h.final() != table_hash or modern.count != now.modern or entries[byClassAt(class_tiles)].pack.len != now.tiles or
+        entries[byClassAt(class_quad)].pack.len != now.quad or entries[byClassAt(class_grid)].pack.len != now.grid)
+        @compileError(std.fmt.comptimePrint("the packed graph's table of the edition's operators changed (it is 0x{x:0>8} now, 0x{x:0>8} in stg.zig): add a generation to stg.gens for it, then set table_hash", .{ h.final(), table_hash }));
+}
+
+fn byClassAt(comptime class: u32) usize {
+    for (entries, 0..) |e, i| if (e.class == class) return i;
+    unreachable;
+}
+
+/// Whether an earlier generation's table gave this operator this many values.
+fn olderCount(class: u32, count: usize) bool {
+    for (gens[0 .. gens.len - 1]) |t| {
+        const c: usize = if (class == class_tiles) t.tiles else if (class == class_quad) t.quad else if (class == class_grid) t.grid else continue;
+        if (c == count) return true;
+    }
+    return false;
+}
+
+/// An operator's number in a graph of generation g, as today's number and how many values it packs there; null for
+/// a number that generation does not have.
+fn entryAt(g: u8, e: u8) ?struct { index: u8, values: u8 } {
+    const t = gens[g - 1];
+    var i: usize = e;
+    if (e >= module_entries.len + t.modern) {
+        // after the modern operators: pull request #108's, then Text version 2, moved by the ones added since
+        i = @as(usize, e) + (modern.count - t.modern);
+        if (e >= module_entries.len + t.modern + table.extra.count + 1) return null;
+    }
+    if (i >= entries.len) return null;
+    const c = entries[i].class;
+    const values: usize = if (c == class_tiles) t.tiles else if (c == class_quad) t.quad else if (c == class_grid) t.grid else entries[i].pack.len;
+    return .{ .index = @intCast(i), .values = @intCast(values) };
+}
 
 fn extraEntries() [table.extra.count]Entry {
     comptime {
@@ -165,16 +241,20 @@ pub fn pack(f: *const Flat) Refused![]u8 {
     h[5] = @intCast(f.top);
     h[6] = f.height;
     var has_text = false;
+    var edition_ops = false;
     for (f.nodes.items) |n| {
         if (n.class == table.class_text) has_text = true;
+        if (entryOf(n).? >= module_entries.len) edition_ops = true;
     }
-    h[7] = @as(u8, @intFromBool(f.edge_cut)) | (@as(u8, @intFromBool(f.depth_set)) << 1) | (if (has_text) flag_strings else 0);
+    h[7] = @as(u8, @intFromBool(f.edge_cut)) | (@as(u8, @intFromBool(f.depth_set)) << 1) | (if (has_text) flag_strings else 0) |
+        (if (edition_ops) flag_generation else 0);
     std.mem.writeInt(u32, h[8..12], @bitCast(f.depth[0]), .little);
     std.mem.writeInt(u32, h[12..16], @bitCast(f.depth[1]), .little);
     h[16] = @intFromFloat(f.depth[2]);
     h[17] = @intFromFloat(f.depth[3]);
     h[18] = @intFromFloat(f.depth[4]);
     out.appendSlice(f.a, &h) catch return oom();
+    if (edition_ops) out.append(f.a, generation) catch return oom();
     for (f.nodes.items, 0..) |n, i| {
         const e = entryOf(n).?;
         out.append(f.a, e) catch return oom();
@@ -264,6 +344,97 @@ pub fn unpack(a: Alloc, b: []const u8) Refused!Flat {
     if (b.len >= 3 and std.mem.eql(u8, b[0..3], "STG") and (b.len < 4 or b[3] != '2'))
         return msg.refuse("these bytes are a packed graph of another version ({s}); this reads STG2", .{b[0..@min(b.len, 4)]});
     if (b.len < header_len or !std.mem.eql(u8, b[0..4], magic)) return msg.refuse("the bytes are not a packed graph (STG2)", .{});
+    if (b[7] & 0xf0 != 0) return msg.refuse("the packed graph has flags this version does not know (0x{x})", .{b[7]});
+    if (b[7] & flag_generation != 0) {
+        if (b.len < header_len + 1) return msg.refuse("the packed graph ends before the generation of its table", .{});
+        const g = b[header_len];
+        if (g == 0 or g > generation)
+            return msg.refuse("the packed graph was written with the table of generation {d}, and this program reads generations 1 to {d}: open it with a newer Stereo Werkkzeug", .{ g, generation });
+        return unpackAs(a, b, g, header_len + 1);
+    }
+    // Written before graphs said their generation (or holding the module's operators only, which every generation
+    // reads alike): every generation that reads the bytes must read the same graph. Where they read different
+    // graphs, a reading that holds a decimal which is not a number is set aside (no typed text can say one, and an
+    // operator read with another generation's numbers takes such values from the wrong bytes); the rest must agree.
+    var readings: [gens.len]Flat = undefined;
+    var from: [gens.len]u8 = undefined;
+    var n: usize = 0;
+    defer for (readings[0..n]) |*r| r.deinit();
+    var k: usize = gens.len;
+    while (k > 0) : (k -= 1) {
+        const g: u8 = @intCast(k);
+        readings[n] = unpackAs(a, b, g, header_len) catch continue;
+        from[n] = g;
+        n += 1;
+    }
+    // no generation reads it: today's reading says why
+    if (n == 0) return unpackAs(a, b, generation, header_len);
+    var pick: ?usize = null;
+    for (0..2) |pass| {
+        var first: ?usize = null;
+        var other: ?usize = null;
+        for (0..n) |i| {
+            if (pass == 1 and !decimalsAreNumbers(&readings[i])) continue;
+            if (first) |j| {
+                if (other == null and !sameGraph(&readings[j], &readings[i])) other = i;
+            } else first = i;
+        }
+        if (first != null and other == null) {
+            pick = first;
+            break;
+        }
+        if (pass == 1) {
+            const i = first orelse 0;
+            const j = other orelse @min(1, n - 1);
+            return msg.refuse("the packed graph was written before packed graphs said the generation of their table, and generations {d} and {d} read it as two different graphs: open it with the program that wrote it and save its typed text, which names every operator", .{ from[j], from[i] });
+        }
+    }
+    // hand the chosen reading to the caller and free the others
+    const keep = readings[pick.?];
+    readings[pick.?] = readings[n - 1];
+    n -= 1;
+    return keep;
+}
+
+/// Whether every decimal of a reading is a number. Typed text cannot say one that is not, so a reading that holds one
+/// is set aside when generations read the same bytes as different graphs.
+fn decimalsAreNumbers(f: *const Flat) bool {
+    for (f.nodes.items) |nd| {
+        const e = entries[entryOf(nd) orelse return false];
+        for (e.pack, 0..) |kind, j| {
+            if (kind == 'f' and j < nd.words.len and !std.math.isFinite(@as(f32, @bitCast(nd.words[j])))) return false;
+        }
+    }
+    return true;
+}
+
+/// How many of an operator's words its version uses (a modern operator's first word is its version); the rest are
+/// the zeros of a table that grew after it.
+fn usedWords(n: graph.Node) usize {
+    if (modern.isModern(n.class) and n.words.len > 0) {
+        const w = modern.wordsAt(n.class, n.words[0]);
+        if (w != 0 and w < n.words.len) return w;
+    }
+    return n.words.len;
+}
+
+/// Whether two readings of the same bytes are the same graph: the same operators, inputs, used values, strings,
+/// fonts and stereo fields.
+fn sameGraph(x: *const Flat, y: *const Flat) bool {
+    if (x.nodes.items.len != y.nodes.items.len or x.top != y.top or x.height != y.height or x.edge_cut != y.edge_cut or
+        x.depth_set != y.depth_set or x.fonts.len != y.fonts.len) return false;
+    for (x.depth, y.depth) |p, q| if (@as(u32, @bitCast(p)) != @as(u32, @bitCast(q))) return false;
+    for (x.nodes.items, y.nodes.items, 0..) |m, n, i| {
+        if (m.class != n.class or m.input_count != n.input_count or !std.mem.eql(u32, x.inputsOf(i), y.inputsOf(i))) return false;
+        for (0..@max(usedWords(m), usedWords(n))) |j| if (word(m, j) != word(n, j)) return false;
+        for (m.strings, n.strings) |s, t| if (!std.mem.eql(u8, s, t)) return false;
+    }
+    for (x.fonts, y.fonts) |r, s| for (r.f, s.f) |p, q| if (!std.mem.eql(u8, p, q)) return false;
+    return true;
+}
+
+/// The packed graph read with the table of generation g, its operators from byte `start` on.
+fn unpackAs(a: Alloc, b: []const u8, g: u8, start: usize) Refused!Flat {
     var f: Flat = .{ .a = a, .owns_words = true };
     errdefer f.deinit();
     const count = b[4];
@@ -271,12 +442,11 @@ pub fn unpack(a: Alloc, b: []const u8) Refused!Flat {
     if (count > max_ops) return msg.refuse("the packed graph counts {d} operators; the form holds {d}", .{ count, max_ops });
     f.edge_cut = b[7] & 1 != 0;
     f.depth_set = b[7] & 2 != 0;
-    if (b[7] & 0xf8 != 0) return msg.refuse("the packed graph has flags this version does not know (0x{x})", .{b[7]});
     const has_strings = b[7] & flag_strings != 0;
     f.depth = .{ @bitCast(std.mem.readInt(u32, b[8..12], .little)), @bitCast(std.mem.readInt(u32, b[12..16], .little)), @floatFromInt(b[16]), @floatFromInt(b[17]), @floatFromInt(b[18]) };
     if (!std.math.isFinite(f.depth[0]) or !std.math.isFinite(f.depth[1])) return msg.refuse("the packed graph's depth is not a number", .{});
     try checkDepth(f.depth, 0);
-    var p: usize = header_len;
+    var p: usize = start;
     var words: [max_values]u32 = undefined;
     var ins: [max_inputs]u32 = undefined;
     for (0..count) |i| {
@@ -284,8 +454,9 @@ pub fn unpack(a: Alloc, b: []const u8) Refused!Flat {
         const e = b[p];
         const nin = b[p + 1];
         p += 2;
-        if (e >= entries.len) return msg.refuse("operator #{d}: the number {d} is not an operator", .{ i, e });
-        const info = entries[e];
+        const at = entryAt(g, e) orelse return msg.refuse("operator #{d}: the number {d} is not an operator", .{ i, e });
+        const full = entries[at.index];
+        const info: Entry = .{ .name = full.name, .pack = full.pack[0..at.values], .inputs = full.inputs, .class = full.class };
         if (nin > max_inputs or p + nin > b.len) return msg.refuse("operator #{d} ({s}): bad input list", .{ i, info.name });
         if ((info.inputs != any_inputs and nin != info.inputs) or (info.inputs == any_inputs and nin < 1))
             return msg.refuse("operator #{d} ({s}): takes {d} input(s), the graph gives {d}", .{ i, info.name, info.inputs, nin });
@@ -549,9 +720,10 @@ pub fn parseText(a: Alloc, text: []const u8) Refused!Flat {
         if (entries[e].class == table.class_text and vals.len == text2_entry.pack.len) e = text2_index;
         const info = entries[e];
         if (ns != 0 and info.class != table.class_text) return msg.refuse("line {d}: {s} {s}: only a Text has strings in quotes", .{ line_no, tok[0], tok[1] });
-        // an earlier version of a modern operator holds fewer words than its table has today
-        const earlier = modern.isModern(info.class) and vals.len >= 1 and vals.len < info.pack.len and
-            vals.len == modern.wordsAt(info.class, std.fmt.parseInt(u32, vals[0], 10) catch 0);
+        // an earlier version of a modern operator holds fewer words than its table has today; an earlier program
+        // wrote its own table's count of values (row 1012), which is read when it holds every word the version uses
+        const used = if (modern.isModern(info.class) and vals.len >= 1) modern.wordsAt(info.class, std.fmt.parseInt(u32, vals[0], 10) catch 0) else 0;
+        const earlier = used != 0 and vals.len < info.pack.len and (vals.len == used or (vals.len > used and olderCount(info.class, vals.len)));
         if (vals.len != info.pack.len and !earlier) return msg.refuse("line {d}: {s} {s}: {d} values, the operator takes {d}", .{ line_no, tok[0], tok[1], vals.len, info.pack.len });
         if (tok[0].len >= name_len) return msg.refuse("line {d}: the name {s} is longer than {d} letters", .{ line_no, tok[0], name_len - 1 });
         if (find(names[0..n], tok[0]) != null) return msg.refuse("line {d}: the name {s} is used twice", .{ line_no, tok[0] });

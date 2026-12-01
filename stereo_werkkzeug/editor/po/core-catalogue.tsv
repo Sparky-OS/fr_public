@@ -247,6 +247,7 @@
 1096526432	refused: a Stack's procedure %1 is another Stack
 1104775526	a Text is drawn with a font of this machine, and no font index was named: make one with "wz fontindex" and name it with --fonts or SWZ_FONTINDEX (the editor makes its own)
 1106638443	the font map %1 cannot be read
+1108779555	the packed graph was written before packed graphs said the generation of their table, and generations %1 and %2 read it as two different graphs: open it with the program that wrote it and save its typed text, which names every operator
 1110637783	+ furrows (Cells, Ramp, Layer)
 1113436993	%1: bad PPM header
 1115569542	the fitter's answer, line %1: %2 does not make a picture
@@ -670,6 +671,8 @@
 2756182061	a step needs its author's name
 2763846043	  spots softness %1, laid %2: edges %3, contrast %4 (the picture's %5, %6)
 2765978983	a step of the procedure does not draw
+2766151595	the packed graph ends before the generation of its table
+2778849993	the packed graph was written with the table of generation %1, and this program reads generations 1 to %2: open it with a newer Stereo Werkkzeug
 2791458786	more than %1 different strings
 2800765973	the axis value "%1" is not tag=number
 2807132934	  tile %1,%2: brightness %3, saturation %4: the whole's procedure as it is

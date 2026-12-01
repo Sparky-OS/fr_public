@@ -4336,6 +4336,25 @@ msgctxt "@info"
 msgid "sixteen procedures, four across and four down"
 msgstr "十六個程序，橫向四個、縱向四個"
 
+msgid "the packed graph ends before the generation of its table"
+msgstr "封裝圖在其表的世代之前結束"
+
+#, kde-format
+msgid ""
+"the packed graph was written before packed graphs said the generation of "
+"their table, and generations %1 and %2 read it as two different graphs: open "
+"it with the program that wrote it and save its typed text, which names every "
+"operator"
+msgstr ""
+"此封裝圖寫於封裝圖標明其表的世代之前，而第 %1 代與第 %2 "
+"代將它讀成兩個不同的圖：請以寫出它的程式開啟，並儲存其具型別文字，該文字會寫出每個運算子的名稱"
+
+#, kde-format
+msgid ""
+"the packed graph was written with the table of generation %1, and this "
+"program reads generations 1 to %2: open it with a newer Stereo Werkkzeug"
+msgstr "此封裝圖是以第 %1 代的表寫成，而本程式讀取第 1 至第 %2 代：請以較新的 Stereo Werkkzeug 開啟"
+
 #, kde-format
 msgctxt "@info"
 msgid "thirty-two procedures, eight across and four down"

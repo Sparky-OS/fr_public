@@ -4602,6 +4602,29 @@ msgctxt "@info"
 msgid "sixteen procedures, four across and four down"
 msgstr "dezesseis procedimentos, quatro na largura e quatro na altura"
 
+msgid "the packed graph ends before the generation of its table"
+msgstr "o grafo compactado termina antes da geração da sua tabela"
+
+#, kde-format
+msgid ""
+"the packed graph was written before packed graphs said the generation of "
+"their table, and generations %1 and %2 read it as two different graphs: open "
+"it with the program that wrote it and save its typed text, which names every "
+"operator"
+msgstr ""
+"o grafo compactado foi escrito antes de os grafos compactados dizerem a "
+"geração da sua tabela, e as gerações %1 e %2 o leem como dois grafos "
+"diferentes: abra-o com o programa que o escreveu e salve o seu texto tipado, "
+"que nomeia cada operador"
+
+#, kde-format
+msgid ""
+"the packed graph was written with the table of generation %1, and this "
+"program reads generations 1 to %2: open it with a newer Stereo Werkkzeug"
+msgstr ""
+"o grafo compactado foi escrito com a tabela da geração %1, e este programa "
+"lê as gerações 1 a %2: abra-o com um Stereo Werkkzeug mais novo"
+
 #, kde-format
 msgctxt "@info"
 msgid "thirty-two procedures, eight across and four down"

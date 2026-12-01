@@ -1,0 +1,8 @@
+checker	7f4035c1992627238f297c2b66b693682970d6a96e4de7277e7f47c99a365cba
+grid-v1	40f1d6a9678b4c77d677715a0cdc8b28b059d7da9d0e5051b1fa394bd70d9d4e
+grid-v2	476f4afa5ba7ee7a5be646e9b0d9c3a542ec9d15699774ee1dae29c69f117afb
+julia-and-checker	12b62fd52ada5055f8406f1542b409ad7dc84253e70baf34a5c43cdf752986b9
+module-only	7e438359c02a451bd0fb8b7232413f3b2b4a2a2acfeb438de2e28bd4365487e1
+quad-v1	3963f4981d61218a11727bae3d47022cd303bdf96329c50f259109ce2d8a169e
+text-v2	refused: wz: operator 4 of 5 (Text): a Text is drawn with a font of this machine, and no font index was named: make one with "wz fontindex" and name it with --fonts or SWZ_FONTINDEX (the editor makes its own) 
+tiles-v4	2366229d7c96b02f9c6a4f7c8ee64027a56fe7d304983b50501c791409064dff

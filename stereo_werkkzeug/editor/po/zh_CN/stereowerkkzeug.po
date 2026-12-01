@@ -4334,6 +4334,25 @@ msgctxt "@info"
 msgid "sixteen procedures, four across and four down"
 msgstr "十六个过程，横向四个、纵向四个"
 
+msgid "the packed graph ends before the generation of its table"
+msgstr "打包图在其表的世代之前结束"
+
+#, kde-format
+msgid ""
+"the packed graph was written before packed graphs said the generation of "
+"their table, and generations %1 and %2 read it as two different graphs: open "
+"it with the program that wrote it and save its typed text, which names every "
+"operator"
+msgstr ""
+"该打包图写于打包图标明其表的世代之前，而第 %1 代和第 %2 "
+"代把它读成两个不同的图：请用写出它的程序打开它，并保存其类型化文本，该文本会写出每个操作符的名称"
+
+#, kde-format
+msgid ""
+"the packed graph was written with the table of generation %1, and this "
+"program reads generations 1 to %2: open it with a newer Stereo Werkkzeug"
+msgstr "该打包图是用第 %1 代的表写成的，而本程序读取第 1 至第 %2 代：请用较新的 Stereo Werkkzeug 打开它"
+
 #, kde-format
 msgctxt "@info"
 msgid "thirty-two procedures, eight across and four down"

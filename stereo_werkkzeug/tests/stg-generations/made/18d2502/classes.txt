@@ -1,0 +1,2 @@
+17 modern operators of the edition, classes 0x5300 to 0x5310 (fitter/pixels/ops, then src/ops)
+30 operators of fr_public pull request #108 by wangxin, classes 0x5400 to 0x541d (extra/pr108)
