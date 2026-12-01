@@ -7475,3 +7475,352 @@ msgstr "--join-tone %1: tiles（タイルのプロシージャが描く平均を
 
 msgid "--tile-tone and --join-tone choose the tone between tiles: one procedure for the whole picture has no tiles (--procedures 4 or more)"
 msgstr "--tile-tone と --join-tone はタイル間の色調を選びます。画像全体で一つのプロシージャにはタイルがありません（--procedures 4 以上）"
+
+#, kde-format
+msgid "%1 does not take these arguments."
+msgstr "%1 はこれらの引数を受け付けません。"
+
+#, kde-format
+msgid "%1 is not a command of wz."
+msgstr "%1 は wz のコマンドではありません。"
+
+#, kde-format
+msgid "%1 is not an option of %2."
+msgstr "%1 は %2 のオプションではありません。"
+
+#, kde-format
+msgid "%1 says more."
+msgstr "詳しくは %1 で表示します。"
+
+msgid "0: the richest form the font holds; 1: its outline (1)."
+msgstr "0: フォントが持つ最も豊かな形、1: その輪郭 (1)。"
+
+msgid "1 draws faster; 2 draws finer edges."
+msgstr "1 は速く描き、2 は縁を細かく描きます。"
+
+msgid "8 or 16 bits a channel in the picture written (8)."
+msgstr "書き出す画像のチャンネルあたりのビット数、8 または 16 (8)。"
+
+msgid "A Text operator hands its input on undrawn; the output says so."
+msgstr "Text オペレーターは入力を描かずにそのまま渡します。出力にもそう表示されます。"
+
+msgid "A control: one wrong change is made first, so that the check must fail."
+msgstr "対照: 先に誤った変更を 1 つ加え、確認が必ず失敗するようにします。"
+
+msgid "Also lists the operators that are not drawn, and why."
+msgstr "描画されないオペレーターとその理由も一覧します。"
+
+msgid "Commands:"
+msgstr "コマンド:"
+
+msgid ""
+"Draws a texture given as typed text or as a packed graph (GRAPH) into the "
+"picture file OUT."
+msgstr "型付きテキストまたはパックされたグラフ (GRAPH) で与えられたテクスチャを画像ファイル OUT に描きます。"
+
+msgid ""
+"Draws every named texture of the project FILE.k into the folder DIR, and "
+"lists them in DIR/index.tsv."
+msgstr "プロジェクト FILE.k の名前付きテクスチャをすべてフォルダー DIR に描き、DIR/index.tsv に一覧します。"
+
+msgid ""
+"Draws every texture the manifest MANIFEST names and compares each picture's "
+"SHA-256 with it."
+msgstr "マニフェスト MANIFEST が挙げる各テクスチャを描き、各画像の SHA-256 をマニフェストと比べます。"
+
+msgid "Draws in a process of its own."
+msgstr "専用のプロセスで描画します。"
+
+msgid ""
+"Draws the texture GRAPH on a lit sphere, plane or cube with its relief, with "
+"two cameras, one for each eye, into OUT, side by side, the left eye first."
+msgstr "テクスチャ GRAPH を、照明された球、平面、立方体にレリーフ付きで、目ごとに 1 台、計 2 台のカメラで描き、左目を先にして左右に並べて OUT に書き出します。"
+
+msgid "Draws the texture NAME of the project FILE.k into the picture file OUT."
+msgstr "プロジェクト FILE.k のテクスチャ NAME を画像ファイル OUT に描きます。"
+
+msgid ""
+"Draws the two eyes of a graph that carries the stereo texture lines (lit, "
+"height, depth, edge) into OUT, side by side, the left eye first."
+msgstr "ステレオテクスチャの行 (lit、height、depth、edge) を持つグラフの両目を、左目を先にして左右に並べて OUT に描きます。"
+
+msgid ""
+"Draws the two eyes of a stereo project into OUT, side by side, the left eye "
+"first."
+msgstr "ステレオプロジェクトの両目を、左目を先にして左右に並べて OUT に描きます。"
+
+msgid "Each eye's picture is N by N pixels (512), or WIDTHxHEIGHT."
+msgstr "各目の画像は N × N ピクセル (512)、または WIDTHxHEIGHT。"
+
+msgid "How deep the relief goes, in parts of the object's radius (0.06)."
+msgstr "レリーフの深さ、物体の半径に対する割合 (0.06)。"
+
+msgid ""
+"How long a partner's call waits for the person's answer when they are asked "
+"each time, in seconds (120)."
+msgstr "毎回確認する方法のとき、パートナーの呼び出しがその人の返答を待つ時間、秒単位 (120)。"
+
+msgid "How many tool calls a partner may make in ten seconds, 1 to 512 (120)."
+msgstr "パートナーが 10 秒間に呼び出せるツールの回数、1 から 512 (120)。"
+
+msgid "How often the texture repeats across a face, 1 to 16 (1)."
+msgstr "1 つの面でテクスチャを繰り返す回数、1 から 16 (1)。"
+
+msgid ""
+"Lays procedures that the fitter found on pages of their own, one step each, "
+"each page named like its procedure, and writes the project OUT.k. With new "
+"instead of FILE.k it starts from an empty project."
+msgstr "フィッターが見つけたプロシージャをそれぞれ専用のページに 1 ステップずつ置き、各ページにそのプロシージャの名前を付けて、プロジェクト OUT.k を書き出します。FILE.k の代わりに new を指定すると、空のプロジェクトから始めます。"
+
+msgid "Lists at most N characters."
+msgstr "最大 N 文字を一覧します。"
+
+msgid ""
+"Lists the characters the font KEY maps, with the names the font gives their "
+"glyphs."
+msgstr "フォント KEY が対応づけている文字を、フォントがそのグリフに付けた名前とともに一覧します。"
+
+msgid ""
+"Lists the fonts of the font index in use: their key, their licence class as "
+"the font states it, and how much of the font is drawings."
+msgstr "使用中のフォント索引のフォントを一覧します: キー、フォント自身が示すライセンスの種類、フォントのうち絵が占める割合。"
+
+msgid ""
+"Lists the named textures of the project FILE.k: their operators, name and "
+"page."
+msgstr "プロジェクト FILE.k の名前付きテクスチャを一覧します: オペレーター、名前、ページ。"
+
+msgid ""
+"Lists the operator table: every operator class, what it makes, its inputs "
+"and its parameters."
+msgstr "オペレーター表を一覧します: 各オペレータークラス、それが作るもの、入力、パラメーター。"
+
+msgid ""
+"Makes COUNT random steps by a person and a partner on the project, from the "
+"number SEED: each written, undone and redone, and the project checked after "
+"each."
+msgstr "数値 SEED から始めて、人とパートナーによるランダムなステップを COUNT 回プロジェクトに加えます。各ステップは書き込み、取り消し、やり直しされ、そのたびにプロジェクトを確認します。"
+
+msgid ""
+"Makes a glyph of the font KEY into a seed: the typed graph of a Text "
+"operator that draws it centred, white on black, and what it costs in bytes. "
+"CHARACTER is U+2744, a number, or the character itself."
+msgstr "フォント KEY のグリフをシードにします: それを黒地に白で中央に描く Text オペレーターの型付きグラフと、そのバイト数を出力します。CHARACTER は U+2744、数値、または文字そのものです。"
+
+msgid ""
+"Makes the project a picture and its relief: the procedure NAME and the "
+"relief its fit laid beside it (NAME.relief)."
+msgstr "プロジェクトを画像とそのレリーフにします: プロシージャ NAME と、そのフィットが横に置いたレリーフ (NAME.relief)。"
+
+msgid "Names two of the procedures as the left and the right eye's."
+msgstr "プロシージャのうち 2 つを左目用と右目用として指定します。"
+
+msgid ""
+"OUT is a PNG. Without it OUT holds the width and the height as two 32-bit "
+"numbers, then the RGB bytes."
+msgstr "OUT は PNG です。指定しなければ、OUT には幅と高さが 32 ビットの数 2 つで入り、続いて RGB のバイトが入ります。"
+
+msgid "OUT is a stereo PNG with the sTER mark."
+msgstr "OUT は sTER マーク付きのステレオ PNG です。"
+
+msgid ""
+"OUT is a stereo PNG with the sTER mark. Without it OUT holds the eye's width "
+"and the height as two 32-bit numbers, then the RGBA bytes."
+msgstr "OUT は sTER マーク付きのステレオ PNG です。指定しなければ、OUT には目の幅と高さが 32 ビットの数 2 つで入り、続いて RGBA のバイトが入ります。"
+
+msgid "One camera in the middle: one picture, the same for both eyes."
+msgstr "中央に 1 台のカメラ: 両目に同じ 1 枚の画像。"
+
+msgid "Only the characters whose glyphs are drawings."
+msgstr "グリフが絵である文字のみ。"
+
+msgid "Only the fonts whose glyphs are drawings."
+msgstr "グリフが絵であるフォントのみ。"
+
+msgid "Options of the commands that draw:"
+msgstr "描画するコマンドのオプション:"
+
+msgid "Options:"
+msgstr "オプション:"
+
+msgid ""
+"Prints every sentence this program can say: its number, a tab, and its "
+"template with a numbered place for each value. Translations are made from "
+"this list."
+msgstr "このプログラムが表示しうるすべての文を出力します: 番号、タブ、値ごとに番号付きの位置を持つテンプレート。翻訳はこの一覧から作られます。"
+
+msgid ""
+"Prints the checksum of every named texture of the project as this build "
+"draws it, on standard output."
+msgstr "このビルドで描いたときの、プロジェクトの名前付きテクスチャそれぞれのチェックサムを標準出力に出力します。"
+
+msgid ""
+"Prints the font index: one line for every face of every font file under the "
+"folders. Without a folder it reads this machine's font folders."
+msgstr "フォント索引を出力します: フォルダー以下の各フォントファイルの各書体につき 1 行。フォルダーを指定しなければ、このマシンのフォントフォルダーを読みます。"
+
+msgid ""
+"Prints the operators of the texture NAME as typed text; with OUT.stg it also "
+"writes them there as a packed graph. In a stereo project it prints the "
+"picture with its relief and the stereo lines."
+msgstr "テクスチャ NAME のオペレーターを型付きテキストとして出力します。OUT.stg を指定すると、パックされたグラフとしてそこにも書き出します。ステレオプロジェクトでは、画像とそのレリーフ、ステレオの行を出力します。"
+
+msgid "Prints the whole project FILE.k as text on standard output."
+msgstr "プロジェクト FILE.k 全体をテキストとして標準出力に出力します。"
+
+msgid ""
+"Reads each project and writes it again, also through its text form, and says "
+"IDENTICAL or DIFFERENT for each."
+msgstr "各プロジェクトを読み込んで書き直し、テキスト形式も経由させて、それぞれに IDENTICAL か DIFFERENT と表示します。"
+
+msgid ""
+"Reads the chunks of a stereo PNG back: their checksums, the sTER mark in its "
+"place, and each eye's size."
+msgstr "ステレオ PNG のチャンクを読み戻します: チェックサム、所定の位置の sTER マーク、各目の大きさ。"
+
+msgid "Says how swz-mcp is used."
+msgstr "swz-mcp の使い方を表示します。"
+
+msgid ""
+"Says how wz is used, or how the command COMMAND is used. wz COMMAND --help "
+"says the same."
+msgstr "wz の使い方、またはコマンド COMMAND の使い方を表示します。wz COMMAND --help でも同じです。"
+
+msgid ""
+"Says or sets how AI partners work on the person's projects. Without CHOICE "
+"it says the kept choice and the three ways offered. CHOICE is apply-and-"
+"show, suggest-only, ask-each-time or forget. Only the person runs this; no "
+"partner tool does."
+msgstr "AI パートナーがその人のプロジェクトでどう作業するかを表示または設定します。CHOICE がなければ、記録された選択と提示される 3 つの方法を表示します。CHOICE は apply-and-show、suggest-only、ask-each-time、forget のいずれかです。これを実行するのはその人だけで、パートナーのツールは実行しません。"
+
+msgid ""
+"Says what a project keeps about the font KEY: its PostScript name, its "
+"file's SHA-256, its licence class and whose work it is."
+msgstr "プロジェクトがフォント KEY について保持する内容を表示します: PostScript 名、ファイルの SHA-256、ライセンスの種類、誰の作品か。"
+
+msgid ""
+"Says what the werkkzeug3 project FILE.k holds, and how it differs from what "
+"werkkzeug3 writes today."
+msgstr "werkkzeug3 プロジェクト FILE.k の内容と、現在の werkkzeug3 が書き出すものとの違いを表示します。"
+
+msgid "Starts at the character with the number N."
+msgstr "番号 N の文字から始めます。"
+
+msgid ""
+"Stereo Werkkzeug's core on the command line: it reads, writes, draws and "
+"checks werkkzeug3 projects (.k files) and their textures. A refusal is a "
+"sentence on standard error with exit status 1; a call a command does not "
+"take shows that command's usage, with exit status 2."
+msgstr "コマンドラインで使う Stereo Werkkzeug のコア: werkkzeug3 プロジェクト (.k ファイル) とそのテクスチャを読み、書き、描き、確認します。拒否は標準エラー出力の 1 文で、終了ステータスは 1 です。コマンドが受け付けない呼び出しでは、そのコマンドの使い方を表示し、終了ステータスは 2 です。"
+
+msgid ""
+"Takes every named texture of the project through both portable forms and "
+"back, and says whether each comes back the same."
+msgstr "プロジェクトの名前付きテクスチャをすべて 2 つの可搬形式に通して戻し、それぞれが同じに戻るかを表示します。"
+
+msgid ""
+"The font index a Text operator draws with; SWZ_FONTINDEX in the environment "
+"says the same."
+msgstr "Text オペレーターが描画に使うフォント索引。環境変数 SWZ_FONTINDEX でも同じ指定になります。"
+
+msgid "The ink's share of the picture's side (0.75)."
+msgstr "画像の一辺に対するインクの割合 (0.75)。"
+
+msgid "The memory a drawing may take, in megabytes (256)."
+msgstr "1 回の描画が使ってよいメモリー、メガバイト単位 (256)。"
+
+msgid "The memory a drawing may take, in megabytes, 1 to 65536 (256)."
+msgstr "1 回の描画が使ってよいメモリー、メガバイト単位、1 から 65536 (256)。"
+
+msgid "The object the texture is shown on; a sphere unless named."
+msgstr "テクスチャを表示する物体。指定がなければ球。"
+
+msgid ""
+"The partners' server: an AI partner reaches one werkkzeug3 project through "
+"the Model Context Protocol, one message a line on standard input and output. "
+"It reads and draws the project and changes it only by journalled steps "
+"signed with the partner's name, under the way of working the person chose."
+msgstr "パートナー用サーバー: AI パートナーは Model Context Protocol で 1 つの werkkzeug3 プロジェクトにアクセスします。標準入出力で 1 行に 1 メッセージです。プロジェクトを読み、描画し、変更はジャーナルに記録されパートナーの名前で署名されたステップでのみ、その人が選んだ作業方法に従って行います。"
+
+msgid ""
+"The person's editor holds the project: each tool call goes to the editor "
+"through its socket SOCKET, and the editor shows the change in its window."
+msgstr "その人のエディターがプロジェクトを保持します: 各ツール呼び出しはソケット SOCKET を通ってエディターに届き、エディターはその変更をウィンドウに表示します。"
+
+msgid "The picture's side in pixels (512)."
+msgstr "画像の一辺のピクセル数 (512)。"
+
+msgid "The relief's levels in pixels for an eye 1920 wide (10,0)."
+msgstr "幅 1920 の目に対するレリーフの段階、ピクセル単位 (10,0)。"
+
+msgid "The server holds the project FILE.k itself, with no window."
+msgstr "サーバー自身がプロジェクト FILE.k を保持します。ウィンドウはありません。"
+
+msgid ""
+"The settings file that keeps how partners work; the person's own unless "
+"named."
+msgstr "パートナーの作業方法を記録する設定ファイル。指定がなければその人自身のもの。"
+
+msgid "The settings file to read and write, instead of the person's own."
+msgstr "その人自身のものの代わりに読み書きする設定ファイル。"
+
+msgid ""
+"The side, in pixels, at which operators without a size of their own are "
+"drawn (512)."
+msgstr "固有の大きさを持たないオペレーターを描く一辺のピクセル数 (512)。"
+
+msgid ""
+"The socket where the person's editor takes or drops a suggestion, undoes and "
+"saves."
+msgstr "その人のエディターが提案を受け入れたり却下したり、元に戻したり保存したりするためのソケット。"
+
+msgid "The stereo photograph the procedures were fitted from."
+msgstr "プロシージャのフィットに使ったステレオ写真。"
+
+msgid "The time a drawing may take, in seconds (30)."
+msgstr "1 回の描画にかけてよい時間、秒単位 (30)。"
+
+msgid "The time a drawing may take, in seconds, at most a day (30)."
+msgstr "1 回の描画にかけてよい時間、秒単位、最大 1 日 (30)。"
+
+msgid ""
+"The width, in pixels, of the eye the picture is shown in: a relief's depth "
+"is drawn for it."
+msgstr "画像を表示する目の幅 (ピクセル): レリーフの奥行きはこの幅に合わせて描かれます。"
+
+msgid ""
+"Turns a project's text, as wz text prints it, back into the project file "
+"OUT.k."
+msgstr "wz text が出力するプロジェクトのテキストを、プロジェクトファイル OUT.k に戻します。"
+
+msgid "Turns the object about its upright axis by T turns (0.08)."
+msgstr "物体を縦の軸のまわりに T 回転だけ回します (0.08)。"
+
+msgid "Turns the object about the axis across by T turns (0.06)."
+msgstr "物体を左右の軸のまわりに T 回転だけ回します (0.06)。"
+
+msgid ""
+"Turns typed text into a packed graph, or a packed graph into typed text."
+msgstr "型付きテキストをパックされたグラフに、またはパックされたグラフを型付きテキストに変換します。"
+
+msgid "Usage:"
+msgstr "使い方:"
+
+msgid "What the relief does at the picture's edges (wrap)."
+msgstr "画像の端でのレリーフの扱い (wrap)。"
+
+msgid ""
+"Where the relief is read when the graph has no height line: the picture's "
+"alpha, or its brightness."
+msgstr "グラフに高さの行がないときにレリーフを読む元: 画像のアルファか明るさ。"
+
+msgid "Writes each parameter's name beside its value."
+msgstr "各パラメーターの名前を値の横に書きます。"
+
+msgid ""
+"Writes typed text or a packed graph as the fitter's script, in hexadecimal "
+"words."
+msgstr "型付きテキストまたはパックされたグラフを、フィッターのスクリプトとして 16 進数の語で書き出します。"
+
+msgid "wz help COMMAND says more about one command."
+msgstr "wz help COMMAND で 1 つのコマンドの詳しい説明を表示します。"

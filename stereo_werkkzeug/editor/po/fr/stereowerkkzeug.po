@@ -7594,3 +7594,352 @@ msgstr "--join-tone %1 : tiles (la jonction pose les moyennes que dessinent les 
 
 msgid "--tile-tone and --join-tone choose the tone between tiles: one procedure for the whole picture has no tiles (--procedures 4 or more)"
 msgstr "--tile-tone et --join-tone choisissent le ton entre les tuiles : une procédure pour toute l’image n’a pas de tuiles (--procedures 4 ou plus)"
+
+#, kde-format
+msgid "%1 does not take these arguments."
+msgstr "%1 ne prend pas ces arguments."
+
+#, kde-format
+msgid "%1 is not a command of wz."
+msgstr "%1 n’est pas une commande de wz."
+
+#, kde-format
+msgid "%1 is not an option of %2."
+msgstr "%1 n’est pas une option de %2."
+
+#, kde-format
+msgid "%1 says more."
+msgstr "%1 en dit plus."
+
+msgid "0: the richest form the font holds; 1: its outline (1)."
+msgstr "0 : la forme la plus riche que contient la police ; 1 : son contour (1)."
+
+msgid "1 draws faster; 2 draws finer edges."
+msgstr "1 dessine plus vite ; 2 dessine des bords plus fins."
+
+msgid "8 or 16 bits a channel in the picture written (8)."
+msgstr "8 ou 16 bits par canal dans l’image écrite (8)."
+
+msgid "A Text operator hands its input on undrawn; the output says so."
+msgstr "Un opérateur Text transmet son entrée sans la dessiner ; la sortie le dit."
+
+msgid "A control: one wrong change is made first, so that the check must fail."
+msgstr "Un témoin : une modification fausse est faite d’abord, pour que la vérification doive échouer."
+
+msgid "Also lists the operators that are not drawn, and why."
+msgstr "Liste aussi les opérateurs qui ne sont pas dessinés, et pourquoi."
+
+msgid "Commands:"
+msgstr "Commandes :"
+
+msgid ""
+"Draws a texture given as typed text or as a packed graph (GRAPH) into the "
+"picture file OUT."
+msgstr "Dessine une texture donnée en texte typé ou en graphe compacté (GRAPH) dans le fichier image OUT."
+
+msgid ""
+"Draws every named texture of the project FILE.k into the folder DIR, and "
+"lists them in DIR/index.tsv."
+msgstr "Dessine chaque texture nommée du projet FILE.k dans le dossier DIR, et les liste dans DIR/index.tsv."
+
+msgid ""
+"Draws every texture the manifest MANIFEST names and compares each picture's "
+"SHA-256 with it."
+msgstr "Dessine chaque texture que le manifeste MANIFEST nomme et compare avec lui le SHA-256 de chaque image."
+
+msgid "Draws in a process of its own."
+msgstr "Dessine dans un processus à part."
+
+msgid ""
+"Draws the texture GRAPH on a lit sphere, plane or cube with its relief, with "
+"two cameras, one for each eye, into OUT, side by side, the left eye first."
+msgstr "Dessine la texture GRAPH sur une sphère, un plan ou un cube éclairé avec son relief, avec deux caméras, une pour chaque œil, dans OUT, côte à côte, l’œil gauche d’abord."
+
+msgid "Draws the texture NAME of the project FILE.k into the picture file OUT."
+msgstr "Dessine la texture NAME du projet FILE.k dans le fichier image OUT."
+
+msgid ""
+"Draws the two eyes of a graph that carries the stereo texture lines (lit, "
+"height, depth, edge) into OUT, side by side, the left eye first."
+msgstr "Dessine dans OUT les deux yeux d’un graphe qui porte les lignes de texture stéréo (lit, height, depth, edge), côte à côte, l’œil gauche d’abord."
+
+msgid ""
+"Draws the two eyes of a stereo project into OUT, side by side, the left eye "
+"first."
+msgstr "Dessine dans OUT les deux yeux d’un projet stéréo, côte à côte, l’œil gauche d’abord."
+
+msgid "Each eye's picture is N by N pixels (512), or WIDTHxHEIGHT."
+msgstr "L’image de chaque œil fait N sur N pixels (512), ou WIDTHxHEIGHT."
+
+msgid "How deep the relief goes, in parts of the object's radius (0.06)."
+msgstr "La profondeur du relief, en parties du rayon de l’objet (0.06)."
+
+msgid ""
+"How long a partner's call waits for the person's answer when they are asked "
+"each time, in seconds (120)."
+msgstr "Combien de temps l’appel d’un partenaire attend la réponse de la personne quand elle est interrogée à chaque fois, en secondes (120)."
+
+msgid "How many tool calls a partner may make in ten seconds, 1 to 512 (120)."
+msgstr "Combien d’appels d’outils un partenaire peut faire en dix secondes, de 1 à 512 (120)."
+
+msgid "How often the texture repeats across a face, 1 to 16 (1)."
+msgstr "Combien de fois la texture se répète sur une face, de 1 à 16 (1)."
+
+msgid ""
+"Lays procedures that the fitter found on pages of their own, one step each, "
+"each page named like its procedure, and writes the project OUT.k. With new "
+"instead of FILE.k it starts from an empty project."
+msgstr "Pose les procédures que le programme d’ajustement a trouvées sur des pages à elles, une étape chacune, chaque page nommée comme sa procédure, et écrit le projet OUT.k. Avec new au lieu de FILE.k, part d’un projet vide."
+
+msgid "Lists at most N characters."
+msgstr "Liste au plus N caractères."
+
+msgid ""
+"Lists the characters the font KEY maps, with the names the font gives their "
+"glyphs."
+msgstr "Liste les caractères que la police KEY associe, avec les noms que la police donne à leurs glyphes."
+
+msgid ""
+"Lists the fonts of the font index in use: their key, their licence class as "
+"the font states it, and how much of the font is drawings."
+msgstr "Liste les polices de l’index des polices utilisé : leur clé, leur classe de licence telle que la police l’indique, et la part de la police qui est des dessins."
+
+msgid ""
+"Lists the named textures of the project FILE.k: their operators, name and "
+"page."
+msgstr "Liste les textures nommées du projet FILE.k : leurs opérateurs, leur nom et leur page."
+
+msgid ""
+"Lists the operator table: every operator class, what it makes, its inputs "
+"and its parameters."
+msgstr "Liste la table des opérateurs : chaque classe d’opérateur, ce qu’elle produit, ses entrées et ses paramètres."
+
+msgid ""
+"Makes COUNT random steps by a person and a partner on the project, from the "
+"number SEED: each written, undone and redone, and the project checked after "
+"each."
+msgstr "Fait COUNT étapes aléatoires d’une personne et d’un partenaire sur le projet, à partir du nombre SEED : chacune écrite, annulée et refaite, et le projet vérifié après chacune."
+
+msgid ""
+"Makes a glyph of the font KEY into a seed: the typed graph of a Text "
+"operator that draws it centred, white on black, and what it costs in bytes. "
+"CHARACTER is U+2744, a number, or the character itself."
+msgstr "Fait d’un glyphe de la police KEY un germe : le graphe typé d’un opérateur Text qui le dessine centré, blanc sur noir, et ce qu’il coûte en octets. CHARACTER est U+2744, un nombre, ou le caractère lui-même."
+
+msgid ""
+"Makes the project a picture and its relief: the procedure NAME and the "
+"relief its fit laid beside it (NAME.relief)."
+msgstr "Fait du projet une image avec son relief : la procédure NAME et le relief que son ajustement a posé à côté (NAME.relief)."
+
+msgid "Names two of the procedures as the left and the right eye's."
+msgstr "Désigne deux des procédures comme celles de l’œil gauche et de l’œil droit."
+
+msgid ""
+"OUT is a PNG. Without it OUT holds the width and the height as two 32-bit "
+"numbers, then the RGB bytes."
+msgstr "OUT est un PNG. Sans cette option, OUT contient la largeur et la hauteur en deux nombres de 32 bits, puis les octets RGB."
+
+msgid "OUT is a stereo PNG with the sTER mark."
+msgstr "OUT est un PNG stéréo avec la marque sTER."
+
+msgid ""
+"OUT is a stereo PNG with the sTER mark. Without it OUT holds the eye's width "
+"and the height as two 32-bit numbers, then the RGBA bytes."
+msgstr "OUT est un PNG stéréo avec la marque sTER. Sans cette option, OUT contient la largeur de l’œil et la hauteur en deux nombres de 32 bits, puis les octets RGBA."
+
+msgid "One camera in the middle: one picture, the same for both eyes."
+msgstr "Une caméra au milieu : une image, la même pour les deux yeux."
+
+msgid "Only the characters whose glyphs are drawings."
+msgstr "Seulement les caractères dont les glyphes sont des dessins."
+
+msgid "Only the fonts whose glyphs are drawings."
+msgstr "Seulement les polices dont les glyphes sont des dessins."
+
+msgid "Options of the commands that draw:"
+msgstr "Options des commandes qui dessinent :"
+
+msgid "Options:"
+msgstr "Options :"
+
+msgid ""
+"Prints every sentence this program can say: its number, a tab, and its "
+"template with a numbered place for each value. Translations are made from "
+"this list."
+msgstr "Affiche chaque phrase que ce programme peut dire : son numéro, une tabulation, et son modèle avec une place numérotée pour chaque valeur. Les traductions sont faites à partir de cette liste."
+
+msgid ""
+"Prints the checksum of every named texture of the project as this build "
+"draws it, on standard output."
+msgstr "Affiche sur la sortie standard la somme de contrôle de chaque texture nommée du projet, telle que cette version la dessine."
+
+msgid ""
+"Prints the font index: one line for every face of every font file under the "
+"folders. Without a folder it reads this machine's font folders."
+msgstr "Affiche l’index des polices : une ligne pour chaque style de chaque fichier de police sous les dossiers. Sans dossier, lit les dossiers de polices de cette machine."
+
+msgid ""
+"Prints the operators of the texture NAME as typed text; with OUT.stg it also "
+"writes them there as a packed graph. In a stereo project it prints the "
+"picture with its relief and the stereo lines."
+msgstr "Affiche les opérateurs de la texture NAME en texte typé ; avec OUT.stg, les y écrit aussi en graphe compacté. Dans un projet stéréo, affiche l’image avec son relief et les lignes stéréo."
+
+msgid "Prints the whole project FILE.k as text on standard output."
+msgstr "Affiche tout le projet FILE.k en texte sur la sortie standard."
+
+msgid ""
+"Reads each project and writes it again, also through its text form, and says "
+"IDENTICAL or DIFFERENT for each."
+msgstr "Lit chaque projet et l’écrit de nouveau, aussi par sa forme texte, et dit IDENTICAL ou DIFFERENT pour chacun."
+
+msgid ""
+"Reads the chunks of a stereo PNG back: their checksums, the sTER mark in its "
+"place, and each eye's size."
+msgstr "Relit les blocs d’un PNG stéréo : leurs sommes de contrôle, la marque sTER à sa place, et la taille de chaque œil."
+
+msgid "Says how swz-mcp is used."
+msgstr "Dit comment utiliser swz-mcp."
+
+msgid ""
+"Says how wz is used, or how the command COMMAND is used. wz COMMAND --help "
+"says the same."
+msgstr "Dit comment utiliser wz, ou comment utiliser la commande COMMAND. wz COMMAND --help dit la même chose."
+
+msgid ""
+"Says or sets how AI partners work on the person's projects. Without CHOICE "
+"it says the kept choice and the three ways offered. CHOICE is apply-and-"
+"show, suggest-only, ask-each-time or forget. Only the person runs this; no "
+"partner tool does."
+msgstr "Dit ou règle la façon dont les partenaires IA travaillent sur les projets de la personne. Sans CHOICE, dit le choix gardé et les trois façons proposées. CHOICE est apply-and-show, suggest-only, ask-each-time ou forget. Seule la personne lance ceci ; aucun outil de partenaire ne le fait."
+
+msgid ""
+"Says what a project keeps about the font KEY: its PostScript name, its "
+"file's SHA-256, its licence class and whose work it is."
+msgstr "Dit ce qu’un projet garde de la police KEY : son nom PostScript, le SHA-256 de son fichier, sa classe de licence et de qui elle est l’œuvre."
+
+msgid ""
+"Says what the werkkzeug3 project FILE.k holds, and how it differs from what "
+"werkkzeug3 writes today."
+msgstr "Dit ce que contient le projet werkkzeug3 FILE.k, et en quoi il diffère de ce que werkkzeug3 écrit aujourd’hui."
+
+msgid "Starts at the character with the number N."
+msgstr "Commence au caractère de numéro N."
+
+msgid ""
+"Stereo Werkkzeug's core on the command line: it reads, writes, draws and "
+"checks werkkzeug3 projects (.k files) and their textures. A refusal is a "
+"sentence on standard error with exit status 1; a call a command does not "
+"take shows that command's usage, with exit status 2."
+msgstr "Le cœur de Stereo Werkkzeug en ligne de commande : il lit, écrit, dessine et vérifie les projets werkkzeug3 (fichiers .k) et leurs textures. Un refus est une phrase sur la sortie d’erreur standard avec le code de sortie 1 ; un appel qu’une commande ne prend pas montre l’utilisation de cette commande, avec le code de sortie 2."
+
+msgid ""
+"Takes every named texture of the project through both portable forms and "
+"back, and says whether each comes back the same."
+msgstr "Fait passer chaque texture nommée du projet par les deux formes portables et retour, et dit si chacune revient identique."
+
+msgid ""
+"The font index a Text operator draws with; SWZ_FONTINDEX in the environment "
+"says the same."
+msgstr "L’index des polices avec lequel un opérateur Text dessine ; SWZ_FONTINDEX dans l’environnement dit la même chose."
+
+msgid "The ink's share of the picture's side (0.75)."
+msgstr "La part de l’encre dans le côté de l’image (0.75)."
+
+msgid "The memory a drawing may take, in megabytes (256)."
+msgstr "La mémoire qu’un dessin peut prendre, en mégaoctets (256)."
+
+msgid "The memory a drawing may take, in megabytes, 1 to 65536 (256)."
+msgstr "La mémoire qu’un dessin peut prendre, en mégaoctets, de 1 à 65536 (256)."
+
+msgid "The object the texture is shown on; a sphere unless named."
+msgstr "L’objet sur lequel la texture est montrée ; une sphère, sauf s’il est nommé."
+
+msgid ""
+"The partners' server: an AI partner reaches one werkkzeug3 project through "
+"the Model Context Protocol, one message a line on standard input and output. "
+"It reads and draws the project and changes it only by journalled steps "
+"signed with the partner's name, under the way of working the person chose."
+msgstr "Le serveur des partenaires : un partenaire IA atteint un projet werkkzeug3 par le Model Context Protocol, un message par ligne sur l’entrée et la sortie standard. Il lit et dessine le projet et ne le modifie que par des étapes inscrites au journal et signées du nom du partenaire, selon la façon de travailler que la personne a choisie."
+
+msgid ""
+"The person's editor holds the project: each tool call goes to the editor "
+"through its socket SOCKET, and the editor shows the change in its window."
+msgstr "L’éditeur de la personne tient le projet : chaque appel d’outil va à l’éditeur par sa socket SOCKET, et l’éditeur montre la modification dans sa fenêtre."
+
+msgid "The picture's side in pixels (512)."
+msgstr "Le côté de l’image en pixels (512)."
+
+msgid "The relief's levels in pixels for an eye 1920 wide (10,0)."
+msgstr "Les niveaux du relief en pixels pour un œil de 1920 de large (10,0)."
+
+msgid "The server holds the project FILE.k itself, with no window."
+msgstr "Le serveur tient lui-même le projet FILE.k, sans fenêtre."
+
+msgid ""
+"The settings file that keeps how partners work; the person's own unless "
+"named."
+msgstr "Le fichier de réglages qui garde la façon dont les partenaires travaillent ; celui de la personne, sauf s’il est nommé."
+
+msgid "The settings file to read and write, instead of the person's own."
+msgstr "Le fichier de réglages à lire et à écrire, au lieu de celui de la personne."
+
+msgid ""
+"The side, in pixels, at which operators without a size of their own are "
+"drawn (512)."
+msgstr "Le côté, en pixels, auquel sont dessinés les opérateurs sans taille propre (512)."
+
+msgid ""
+"The socket where the person's editor takes or drops a suggestion, undoes and "
+"saves."
+msgstr "La socket par laquelle l’éditeur de la personne accepte ou rejette une suggestion, annule et enregistre."
+
+msgid "The stereo photograph the procedures were fitted from."
+msgstr "La photographie stéréo à partir de laquelle les procédures ont été ajustées."
+
+msgid "The time a drawing may take, in seconds (30)."
+msgstr "Le temps qu’un dessin peut prendre, en secondes (30)."
+
+msgid "The time a drawing may take, in seconds, at most a day (30)."
+msgstr "Le temps qu’un dessin peut prendre, en secondes, au plus un jour (30)."
+
+msgid ""
+"The width, in pixels, of the eye the picture is shown in: a relief's depth "
+"is drawn for it."
+msgstr "La largeur, en pixels, de l’œil dans lequel l’image est montrée : la profondeur d’un relief est dessinée pour elle."
+
+msgid ""
+"Turns a project's text, as wz text prints it, back into the project file "
+"OUT.k."
+msgstr "Retransforme le texte d’un projet, tel que wz text l’affiche, en fichier de projet OUT.k."
+
+msgid "Turns the object about its upright axis by T turns (0.08)."
+msgstr "Fait tourner l’objet autour de son axe vertical de T tours (0.08)."
+
+msgid "Turns the object about the axis across by T turns (0.06)."
+msgstr "Fait tourner l’objet autour de l’axe transversal de T tours (0.06)."
+
+msgid ""
+"Turns typed text into a packed graph, or a packed graph into typed text."
+msgstr "Transforme du texte typé en graphe compacté, ou un graphe compacté en texte typé."
+
+msgid "Usage:"
+msgstr "Utilisation :"
+
+msgid "What the relief does at the picture's edges (wrap)."
+msgstr "Ce que fait le relief aux bords de l’image (wrap)."
+
+msgid ""
+"Where the relief is read when the graph has no height line: the picture's "
+"alpha, or its brightness."
+msgstr "Où le relief est lu quand le graphe n’a pas de ligne de hauteur : l’alpha de l’image, ou sa luminosité."
+
+msgid "Writes each parameter's name beside its value."
+msgstr "Écrit le nom de chaque paramètre à côté de sa valeur."
+
+msgid ""
+"Writes typed text or a packed graph as the fitter's script, in hexadecimal "
+"words."
+msgstr "Écrit du texte typé ou un graphe compacté comme script du programme d’ajustement, en mots hexadécimaux."
+
+msgid "wz help COMMAND says more about one command."
+msgstr "wz help COMMAND en dit plus sur une commande."

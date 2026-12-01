@@ -7072,3 +7072,352 @@ msgstr "--join-tone %1：tiles（拼接鋪上各磁磚程序所繪製的平均�
 
 msgid "--tile-tone and --join-tone choose the tone between tiles: one procedure for the whole picture has no tiles (--procedures 4 or more)"
 msgstr "--tile-tone 和 --join-tone 選擇磁磚之間的色調：整張影像只有一個程序時沒有磁磚（--procedures 4 或更多）"
+
+#, kde-format
+msgid "%1 does not take these arguments."
+msgstr "%1 不接受這些引數。"
+
+#, kde-format
+msgid "%1 is not a command of wz."
+msgstr "%1 不是 wz 的指令。"
+
+#, kde-format
+msgid "%1 is not an option of %2."
+msgstr "%1 不是 %2 的選項。"
+
+#, kde-format
+msgid "%1 says more."
+msgstr "%1 會詳細說明。"
+
+msgid "0: the richest form the font holds; 1: its outline (1)."
+msgstr "0：字型所含最豐富的形式；1：其輪廓（1）。"
+
+msgid "1 draws faster; 2 draws finer edges."
+msgstr "1 繪製較快；2 繪製較精細的邊緣。"
+
+msgid "8 or 16 bits a channel in the picture written (8)."
+msgstr "寫出的影像每個通道的位元數，8 或 16（8）。"
+
+msgid "A Text operator hands its input on undrawn; the output says so."
+msgstr "Text 運算子不繪製而直接傳遞其輸入；輸出會說明這一點。"
+
+msgid "A control: one wrong change is made first, so that the check must fail."
+msgstr "對照：先做一處錯誤的變更，使檢查必然失敗。"
+
+msgid "Also lists the operators that are not drawn, and why."
+msgstr "同時列出未繪製的運算子及其原因。"
+
+msgid "Commands:"
+msgstr "指令："
+
+msgid ""
+"Draws a texture given as typed text or as a packed graph (GRAPH) into the "
+"picture file OUT."
+msgstr "將以具型別文字或封裝圖（GRAPH）給出的紋理繪製到影像檔 OUT。"
+
+msgid ""
+"Draws every named texture of the project FILE.k into the folder DIR, and "
+"lists them in DIR/index.tsv."
+msgstr "將專案 FILE.k 中每個已命名的紋理繪製到資料夾 DIR，並在 DIR/index.tsv 中列出。"
+
+msgid ""
+"Draws every texture the manifest MANIFEST names and compares each picture's "
+"SHA-256 with it."
+msgstr "繪製清單 MANIFEST 列出的每個紋理，並將每張影像的 SHA-256 與清單比較。"
+
+msgid "Draws in a process of its own."
+msgstr "在獨立的行程中繪製。"
+
+msgid ""
+"Draws the texture GRAPH on a lit sphere, plane or cube with its relief, with "
+"two cameras, one for each eye, into OUT, side by side, the left eye first."
+msgstr "將紋理 GRAPH 連同浮雕繪製在受光照的球體、平面或立方體上，用兩台相機，每隻眼一台，並排寫到 OUT，左眼在前。"
+
+msgid "Draws the texture NAME of the project FILE.k into the picture file OUT."
+msgstr "將專案 FILE.k 的紋理 NAME 繪製到影像檔 OUT。"
+
+msgid ""
+"Draws the two eyes of a graph that carries the stereo texture lines (lit, "
+"height, depth, edge) into OUT, side by side, the left eye first."
+msgstr "將帶有立體紋理行（lit、height、depth、edge）的圖的兩隻眼並排繪製到 OUT，左眼在前。"
+
+msgid ""
+"Draws the two eyes of a stereo project into OUT, side by side, the left eye "
+"first."
+msgstr "將立體專案的兩隻眼並排繪製到 OUT，左眼在前。"
+
+msgid "Each eye's picture is N by N pixels (512), or WIDTHxHEIGHT."
+msgstr "每隻眼的影像為 N × N 像素（512），或 WIDTHxHEIGHT。"
+
+msgid "How deep the relief goes, in parts of the object's radius (0.06)."
+msgstr "浮雕的深度，以物體半徑的比例計（0.06）。"
+
+msgid ""
+"How long a partner's call waits for the person's answer when they are asked "
+"each time, in seconds (120)."
+msgstr "每次詢問時，夥伴的呼叫等待本人回答的時間，以秒計（120）。"
+
+msgid "How many tool calls a partner may make in ten seconds, 1 to 512 (120)."
+msgstr "夥伴在十秒內可進行的工具呼叫次數，1 到 512（120）。"
+
+msgid "How often the texture repeats across a face, 1 to 16 (1)."
+msgstr "紋理在一個面上重複的次數，1 到 16（1）。"
+
+msgid ""
+"Lays procedures that the fitter found on pages of their own, one step each, "
+"each page named like its procedure, and writes the project OUT.k. With new "
+"instead of FILE.k it starts from an empty project."
+msgstr "把擬合程式找到的程序分別放到各自的頁面上，每個一步，每個頁面以其程序命名，並寫出專案 OUT.k。用 new 代替 FILE.k 時，從空專案開始。"
+
+msgid "Lists at most N characters."
+msgstr "最多列出 N 個字元。"
+
+msgid ""
+"Lists the characters the font KEY maps, with the names the font gives their "
+"glyphs."
+msgstr "列出字型 KEY 對應的字元，以及字型為其字形取的名稱。"
+
+msgid ""
+"Lists the fonts of the font index in use: their key, their licence class as "
+"the font states it, and how much of the font is drawings."
+msgstr "列出使用中的字型索引中的字型：其鍵、字型自身聲明的授權類別，以及字型中圖畫所佔的比例。"
+
+msgid ""
+"Lists the named textures of the project FILE.k: their operators, name and "
+"page."
+msgstr "列出專案 FILE.k 中已命名的紋理：其運算子、名稱和頁面。"
+
+msgid ""
+"Lists the operator table: every operator class, what it makes, its inputs "
+"and its parameters."
+msgstr "列出運算子表：每個運算子類別、它產生什麼、它的輸入和參數。"
+
+msgid ""
+"Makes COUNT random steps by a person and a partner on the project, from the "
+"number SEED: each written, undone and redone, and the project checked after "
+"each."
+msgstr "從數字 SEED 開始，對專案執行 COUNT 個由本人和夥伴進行的隨機步驟：每一步都寫入、復原並重做，每一步之後檢查專案。"
+
+msgid ""
+"Makes a glyph of the font KEY into a seed: the typed graph of a Text "
+"operator that draws it centred, white on black, and what it costs in bytes. "
+"CHARACTER is U+2744, a number, or the character itself."
+msgstr "把字型 KEY 的一個字形做成種子：輸出把它以黑底白字置中繪製的 Text 運算子的具型別圖，以及它佔用的位元組數。CHARACTER 為 U+2744、一個數字或字元本身。"
+
+msgid ""
+"Makes the project a picture and its relief: the procedure NAME and the "
+"relief its fit laid beside it (NAME.relief)."
+msgstr "使專案成為影像及其浮雕：程序 NAME，以及其擬合放在旁邊的浮雕（NAME.relief）。"
+
+msgid "Names two of the procedures as the left and the right eye's."
+msgstr "指定其中兩個程序分別為左眼和右眼的程序。"
+
+msgid ""
+"OUT is a PNG. Without it OUT holds the width and the height as two 32-bit "
+"numbers, then the RGB bytes."
+msgstr "OUT 是 PNG。不加此選項時，OUT 先存放寬度和高度兩個 32 位元數，然後是 RGB 位元組。"
+
+msgid "OUT is a stereo PNG with the sTER mark."
+msgstr "OUT 是帶 sTER 標記的立體 PNG。"
+
+msgid ""
+"OUT is a stereo PNG with the sTER mark. Without it OUT holds the eye's width "
+"and the height as two 32-bit numbers, then the RGBA bytes."
+msgstr "OUT 是帶 sTER 標記的立體 PNG。不加此選項時，OUT 先存放眼的寬度和高度兩個 32 位元數，然後是 RGBA 位元組。"
+
+msgid "One camera in the middle: one picture, the same for both eyes."
+msgstr "中間一台相機：一張影像，兩隻眼相同。"
+
+msgid "Only the characters whose glyphs are drawings."
+msgstr "僅限字形為圖畫的字元。"
+
+msgid "Only the fonts whose glyphs are drawings."
+msgstr "僅限字形為圖畫的字型。"
+
+msgid "Options of the commands that draw:"
+msgstr "繪製類指令的選項："
+
+msgid "Options:"
+msgstr "選項："
+
+msgid ""
+"Prints every sentence this program can say: its number, a tab, and its "
+"template with a numbered place for each value. Translations are made from "
+"this list."
+msgstr "輸出本程式可能說出的每個句子：其編號、一個定位字元，以及為每個值留有編號位置的範本。翻譯依此列表製作。"
+
+msgid ""
+"Prints the checksum of every named texture of the project as this build "
+"draws it, on standard output."
+msgstr "在標準輸出上輸出專案中每個已命名紋理依此版本繪製時的校驗碼。"
+
+msgid ""
+"Prints the font index: one line for every face of every font file under the "
+"folders. Without a folder it reads this machine's font folders."
+msgstr "輸出字型索引：資料夾下每個字型檔的每個字型樣式各佔一行。未指定資料夾時，讀取本機的字型資料夾。"
+
+msgid ""
+"Prints the operators of the texture NAME as typed text; with OUT.stg it also "
+"writes them there as a packed graph. In a stereo project it prints the "
+"picture with its relief and the stereo lines."
+msgstr "將紋理 NAME 的運算子輸出為具型別文字；指定 OUT.stg 時，也會把它們作為封裝圖寫到那裡。在立體專案中，輸出影像及其浮雕和立體行。"
+
+msgid "Prints the whole project FILE.k as text on standard output."
+msgstr "將整個專案 FILE.k 以文字形式輸出到標準輸出。"
+
+msgid ""
+"Reads each project and writes it again, also through its text form, and says "
+"IDENTICAL or DIFFERENT for each."
+msgstr "讀取每個專案並重新寫出，也經過其文字形式，並對每個專案顯示 IDENTICAL 或 DIFFERENT。"
+
+msgid ""
+"Reads the chunks of a stereo PNG back: their checksums, the sTER mark in its "
+"place, and each eye's size."
+msgstr "讀回立體 PNG 的資料區塊：其校驗碼、位於正確位置的 sTER 標記，以及每隻眼的尺寸。"
+
+msgid "Says how swz-mcp is used."
+msgstr "顯示 swz-mcp 的用法。"
+
+msgid ""
+"Says how wz is used, or how the command COMMAND is used. wz COMMAND --help "
+"says the same."
+msgstr "顯示 wz 的用法，或指令 COMMAND 的用法。wz COMMAND --help 顯示的內容相同。"
+
+msgid ""
+"Says or sets how AI partners work on the person's projects. Without CHOICE "
+"it says the kept choice and the three ways offered. CHOICE is apply-and-"
+"show, suggest-only, ask-each-time or forget. Only the person runs this; no "
+"partner tool does."
+msgstr "顯示或設定 AI 夥伴如何處理本人的專案。沒有 CHOICE 時，顯示已儲存的選擇和提供的三種方式。CHOICE 為 apply-and-show、suggest-only、ask-each-time 或 forget。只有本人執行此指令，夥伴的工具不會執行它。"
+
+msgid ""
+"Says what a project keeps about the font KEY: its PostScript name, its "
+"file's SHA-256, its licence class and whose work it is."
+msgstr "顯示專案為字型 KEY 保存的內容：其 PostScript 名稱、檔案的 SHA-256、授權類別以及作者。"
+
+msgid ""
+"Says what the werkkzeug3 project FILE.k holds, and how it differs from what "
+"werkkzeug3 writes today."
+msgstr "顯示 werkkzeug3 專案 FILE.k 包含的內容，以及它與現今 werkkzeug3 寫出的內容有何不同。"
+
+msgid "Starts at the character with the number N."
+msgstr "從編號為 N 的字元開始。"
+
+msgid ""
+"Stereo Werkkzeug's core on the command line: it reads, writes, draws and "
+"checks werkkzeug3 projects (.k files) and their textures. A refusal is a "
+"sentence on standard error with exit status 1; a call a command does not "
+"take shows that command's usage, with exit status 2."
+msgstr "命令列上的 Stereo Werkkzeug 核心：讀取、寫出、繪製並檢查 werkkzeug3 專案（.k 檔）及其紋理。拒絕是標準錯誤輸出上的一句話，結束狀態為 1；指令不接受的呼叫會顯示該指令的用法，結束狀態為 2。"
+
+msgid ""
+"Takes every named texture of the project through both portable forms and "
+"back, and says whether each comes back the same."
+msgstr "讓專案中每個已命名的紋理經過兩種可攜形式再轉回，並顯示每個是否原樣返回。"
+
+msgid ""
+"The font index a Text operator draws with; SWZ_FONTINDEX in the environment "
+"says the same."
+msgstr "Text 運算子繪製時使用的字型索引；環境變數 SWZ_FONTINDEX 的作用相同。"
+
+msgid "The ink's share of the picture's side (0.75)."
+msgstr "墨跡佔影像邊長的比例（0.75）。"
+
+msgid "The memory a drawing may take, in megabytes (256)."
+msgstr "一次繪製可用的記憶體，以百萬位元組計（256）。"
+
+msgid "The memory a drawing may take, in megabytes, 1 to 65536 (256)."
+msgstr "一次繪製可用的記憶體，以百萬位元組計，1 到 65536（256）。"
+
+msgid "The object the texture is shown on; a sphere unless named."
+msgstr "顯示紋理的物體；未指定時為球體。"
+
+msgid ""
+"The partners' server: an AI partner reaches one werkkzeug3 project through "
+"the Model Context Protocol, one message a line on standard input and output. "
+"It reads and draws the project and changes it only by journalled steps "
+"signed with the partner's name, under the way of working the person chose."
+msgstr "夥伴伺服器：AI 夥伴透過 Model Context Protocol 存取一個 werkkzeug3 專案，在標準輸入與輸出上每行一則訊息。它讀取並繪製專案，只透過記入日誌並以夥伴名字簽署的步驟修改專案，並依循本人選擇的工作方式。"
+
+msgid ""
+"The person's editor holds the project: each tool call goes to the editor "
+"through its socket SOCKET, and the editor shows the change in its window."
+msgstr "本人的編輯器持有專案：每次工具呼叫都經由其通訊端 SOCKET 送到編輯器，編輯器在視窗中顯示該變更。"
+
+msgid "The picture's side in pixels (512)."
+msgstr "影像的邊長，以像素計（512）。"
+
+msgid "The relief's levels in pixels for an eye 1920 wide (10,0)."
+msgstr "浮雕的層級，以像素計，依寬 1920 的眼計算（10,0）。"
+
+msgid "The server holds the project FILE.k itself, with no window."
+msgstr "伺服器自己持有專案 FILE.k，沒有視窗。"
+
+msgid ""
+"The settings file that keeps how partners work; the person's own unless "
+"named."
+msgstr "記錄夥伴工作方式的設定檔；未指定時為本人自己的檔案。"
+
+msgid "The settings file to read and write, instead of the person's own."
+msgstr "用來讀寫的設定檔，代替本人自己的檔案。"
+
+msgid ""
+"The side, in pixels, at which operators without a size of their own are "
+"drawn (512)."
+msgstr "繪製沒有自身尺寸的運算子時所用的邊長，以像素計（512）。"
+
+msgid ""
+"The socket where the person's editor takes or drops a suggestion, undoes and "
+"saves."
+msgstr "本人的編輯器用來接受或捨棄建議、復原和儲存的通訊端。"
+
+msgid "The stereo photograph the procedures were fitted from."
+msgstr "擬合這些程序所用的立體照片。"
+
+msgid "The time a drawing may take, in seconds (30)."
+msgstr "一次繪製可用的時間，以秒計（30）。"
+
+msgid "The time a drawing may take, in seconds, at most a day (30)."
+msgstr "一次繪製可用的時間，以秒計，最多一天（30）。"
+
+msgid ""
+"The width, in pixels, of the eye the picture is shown in: a relief's depth "
+"is drawn for it."
+msgstr "顯示影像的那隻眼的寬度（像素）：浮雕的深度依此寬度繪製。"
+
+msgid ""
+"Turns a project's text, as wz text prints it, back into the project file "
+"OUT.k."
+msgstr "把 wz text 輸出的專案文字轉換回專案檔 OUT.k。"
+
+msgid "Turns the object about its upright axis by T turns (0.08)."
+msgstr "使物體繞縱軸轉動 T 圈（0.08）。"
+
+msgid "Turns the object about the axis across by T turns (0.06)."
+msgstr "使物體繞橫軸轉動 T 圈（0.06）。"
+
+msgid ""
+"Turns typed text into a packed graph, or a packed graph into typed text."
+msgstr "把具型別文字轉換為封裝圖，或把封裝圖轉換為具型別文字。"
+
+msgid "Usage:"
+msgstr "用法："
+
+msgid "What the relief does at the picture's edges (wrap)."
+msgstr "浮雕在影像邊緣的處理方式（wrap）。"
+
+msgid ""
+"Where the relief is read when the graph has no height line: the picture's "
+"alpha, or its brightness."
+msgstr "圖中沒有高度行時浮雕的來源：影像的 alpha，或其亮度。"
+
+msgid "Writes each parameter's name beside its value."
+msgstr "在每個參數的值旁寫出其名稱。"
+
+msgid ""
+"Writes typed text or a packed graph as the fitter's script, in hexadecimal "
+"words."
+msgstr "將具型別文字或封裝圖寫成擬合程式的指令碼，使用十六進位字。"
+
+msgid "wz help COMMAND says more about one command."
+msgstr "wz help COMMAND 會詳細說明一個指令。"

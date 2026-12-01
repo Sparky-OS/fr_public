@@ -6747,3 +6747,352 @@ msgstr ""
 
 msgid "--tile-tone and --join-tone choose the tone between tiles: one procedure for the whole picture has no tiles (--procedures 4 or more)"
 msgstr ""
+
+#, kde-format
+msgid "%1 does not take these arguments."
+msgstr ""
+
+#, kde-format
+msgid "%1 is not a command of wz."
+msgstr ""
+
+#, kde-format
+msgid "%1 is not an option of %2."
+msgstr ""
+
+#, kde-format
+msgid "%1 says more."
+msgstr ""
+
+msgid "0: the richest form the font holds; 1: its outline (1)."
+msgstr ""
+
+msgid "1 draws faster; 2 draws finer edges."
+msgstr ""
+
+msgid "8 or 16 bits a channel in the picture written (8)."
+msgstr ""
+
+msgid "A Text operator hands its input on undrawn; the output says so."
+msgstr ""
+
+msgid "A control: one wrong change is made first, so that the check must fail."
+msgstr ""
+
+msgid "Also lists the operators that are not drawn, and why."
+msgstr ""
+
+msgid "Commands:"
+msgstr ""
+
+msgid ""
+"Draws a texture given as typed text or as a packed graph (GRAPH) into the "
+"picture file OUT."
+msgstr ""
+
+msgid ""
+"Draws every named texture of the project FILE.k into the folder DIR, and "
+"lists them in DIR/index.tsv."
+msgstr ""
+
+msgid ""
+"Draws every texture the manifest MANIFEST names and compares each picture's "
+"SHA-256 with it."
+msgstr ""
+
+msgid "Draws in a process of its own."
+msgstr ""
+
+msgid ""
+"Draws the texture GRAPH on a lit sphere, plane or cube with its relief, with "
+"two cameras, one for each eye, into OUT, side by side, the left eye first."
+msgstr ""
+
+msgid "Draws the texture NAME of the project FILE.k into the picture file OUT."
+msgstr ""
+
+msgid ""
+"Draws the two eyes of a graph that carries the stereo texture lines (lit, "
+"height, depth, edge) into OUT, side by side, the left eye first."
+msgstr ""
+
+msgid ""
+"Draws the two eyes of a stereo project into OUT, side by side, the left eye "
+"first."
+msgstr ""
+
+msgid "Each eye's picture is N by N pixels (512), or WIDTHxHEIGHT."
+msgstr ""
+
+msgid "How deep the relief goes, in parts of the object's radius (0.06)."
+msgstr ""
+
+msgid ""
+"How long a partner's call waits for the person's answer when they are asked "
+"each time, in seconds (120)."
+msgstr ""
+
+msgid "How many tool calls a partner may make in ten seconds, 1 to 512 (120)."
+msgstr ""
+
+msgid "How often the texture repeats across a face, 1 to 16 (1)."
+msgstr ""
+
+msgid ""
+"Lays procedures that the fitter found on pages of their own, one step each, "
+"each page named like its procedure, and writes the project OUT.k. With new "
+"instead of FILE.k it starts from an empty project."
+msgstr ""
+
+msgid "Lists at most N characters."
+msgstr ""
+
+msgid ""
+"Lists the characters the font KEY maps, with the names the font gives their "
+"glyphs."
+msgstr ""
+
+msgid ""
+"Lists the fonts of the font index in use: their key, their licence class as "
+"the font states it, and how much of the font is drawings."
+msgstr ""
+
+msgid ""
+"Lists the named textures of the project FILE.k: their operators, name and "
+"page."
+msgstr ""
+
+msgid ""
+"Lists the operator table: every operator class, what it makes, its inputs "
+"and its parameters."
+msgstr ""
+
+msgid ""
+"Makes COUNT random steps by a person and a partner on the project, from the "
+"number SEED: each written, undone and redone, and the project checked after "
+"each."
+msgstr ""
+
+msgid ""
+"Makes a glyph of the font KEY into a seed: the typed graph of a Text "
+"operator that draws it centred, white on black, and what it costs in bytes. "
+"CHARACTER is U+2744, a number, or the character itself."
+msgstr ""
+
+msgid ""
+"Makes the project a picture and its relief: the procedure NAME and the "
+"relief its fit laid beside it (NAME.relief)."
+msgstr ""
+
+msgid "Names two of the procedures as the left and the right eye's."
+msgstr ""
+
+msgid ""
+"OUT is a PNG. Without it OUT holds the width and the height as two 32-bit "
+"numbers, then the RGB bytes."
+msgstr ""
+
+msgid "OUT is a stereo PNG with the sTER mark."
+msgstr ""
+
+msgid ""
+"OUT is a stereo PNG with the sTER mark. Without it OUT holds the eye's width "
+"and the height as two 32-bit numbers, then the RGBA bytes."
+msgstr ""
+
+msgid "One camera in the middle: one picture, the same for both eyes."
+msgstr ""
+
+msgid "Only the characters whose glyphs are drawings."
+msgstr ""
+
+msgid "Only the fonts whose glyphs are drawings."
+msgstr ""
+
+msgid "Options of the commands that draw:"
+msgstr ""
+
+msgid "Options:"
+msgstr ""
+
+msgid ""
+"Prints every sentence this program can say: its number, a tab, and its "
+"template with a numbered place for each value. Translations are made from "
+"this list."
+msgstr ""
+
+msgid ""
+"Prints the checksum of every named texture of the project as this build "
+"draws it, on standard output."
+msgstr ""
+
+msgid ""
+"Prints the font index: one line for every face of every font file under the "
+"folders. Without a folder it reads this machine's font folders."
+msgstr ""
+
+msgid ""
+"Prints the operators of the texture NAME as typed text; with OUT.stg it also "
+"writes them there as a packed graph. In a stereo project it prints the "
+"picture with its relief and the stereo lines."
+msgstr ""
+
+msgid "Prints the whole project FILE.k as text on standard output."
+msgstr ""
+
+msgid ""
+"Reads each project and writes it again, also through its text form, and says "
+"IDENTICAL or DIFFERENT for each."
+msgstr ""
+
+msgid ""
+"Reads the chunks of a stereo PNG back: their checksums, the sTER mark in its "
+"place, and each eye's size."
+msgstr ""
+
+msgid "Says how swz-mcp is used."
+msgstr ""
+
+msgid ""
+"Says how wz is used, or how the command COMMAND is used. wz COMMAND --help "
+"says the same."
+msgstr ""
+
+msgid ""
+"Says or sets how AI partners work on the person's projects. Without CHOICE "
+"it says the kept choice and the three ways offered. CHOICE is apply-and-"
+"show, suggest-only, ask-each-time or forget. Only the person runs this; no "
+"partner tool does."
+msgstr ""
+
+msgid ""
+"Says what a project keeps about the font KEY: its PostScript name, its "
+"file's SHA-256, its licence class and whose work it is."
+msgstr ""
+
+msgid ""
+"Says what the werkkzeug3 project FILE.k holds, and how it differs from what "
+"werkkzeug3 writes today."
+msgstr ""
+
+msgid "Starts at the character with the number N."
+msgstr ""
+
+msgid ""
+"Stereo Werkkzeug's core on the command line: it reads, writes, draws and "
+"checks werkkzeug3 projects (.k files) and their textures. A refusal is a "
+"sentence on standard error with exit status 1; a call a command does not "
+"take shows that command's usage, with exit status 2."
+msgstr ""
+
+msgid ""
+"Takes every named texture of the project through both portable forms and "
+"back, and says whether each comes back the same."
+msgstr ""
+
+msgid ""
+"The font index a Text operator draws with; SWZ_FONTINDEX in the environment "
+"says the same."
+msgstr ""
+
+msgid "The ink's share of the picture's side (0.75)."
+msgstr ""
+
+msgid "The memory a drawing may take, in megabytes (256)."
+msgstr ""
+
+msgid "The memory a drawing may take, in megabytes, 1 to 65536 (256)."
+msgstr ""
+
+msgid "The object the texture is shown on; a sphere unless named."
+msgstr ""
+
+msgid ""
+"The partners' server: an AI partner reaches one werkkzeug3 project through "
+"the Model Context Protocol, one message a line on standard input and output. "
+"It reads and draws the project and changes it only by journalled steps "
+"signed with the partner's name, under the way of working the person chose."
+msgstr ""
+
+msgid ""
+"The person's editor holds the project: each tool call goes to the editor "
+"through its socket SOCKET, and the editor shows the change in its window."
+msgstr ""
+
+msgid "The picture's side in pixels (512)."
+msgstr ""
+
+msgid "The relief's levels in pixels for an eye 1920 wide (10,0)."
+msgstr ""
+
+msgid "The server holds the project FILE.k itself, with no window."
+msgstr ""
+
+msgid ""
+"The settings file that keeps how partners work; the person's own unless "
+"named."
+msgstr ""
+
+msgid "The settings file to read and write, instead of the person's own."
+msgstr ""
+
+msgid ""
+"The side, in pixels, at which operators without a size of their own are "
+"drawn (512)."
+msgstr ""
+
+msgid ""
+"The socket where the person's editor takes or drops a suggestion, undoes and "
+"saves."
+msgstr ""
+
+msgid "The stereo photograph the procedures were fitted from."
+msgstr ""
+
+msgid "The time a drawing may take, in seconds (30)."
+msgstr ""
+
+msgid "The time a drawing may take, in seconds, at most a day (30)."
+msgstr ""
+
+msgid ""
+"The width, in pixels, of the eye the picture is shown in: a relief's depth "
+"is drawn for it."
+msgstr ""
+
+msgid ""
+"Turns a project's text, as wz text prints it, back into the project file "
+"OUT.k."
+msgstr ""
+
+msgid "Turns the object about its upright axis by T turns (0.08)."
+msgstr ""
+
+msgid "Turns the object about the axis across by T turns (0.06)."
+msgstr ""
+
+msgid ""
+"Turns typed text into a packed graph, or a packed graph into typed text."
+msgstr ""
+
+msgid "Usage:"
+msgstr ""
+
+msgid "What the relief does at the picture's edges (wrap)."
+msgstr ""
+
+msgid ""
+"Where the relief is read when the graph has no height line: the picture's "
+"alpha, or its brightness."
+msgstr ""
+
+msgid "Writes each parameter's name beside its value."
+msgstr ""
+
+msgid ""
+"Writes typed text or a packed graph as the fitter's script, in hexadecimal "
+"words."
+msgstr ""
+
+msgid "wz help COMMAND says more about one command."
+msgstr ""

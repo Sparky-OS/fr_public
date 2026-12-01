@@ -7330,3 +7330,352 @@ msgstr "--join-tone %1: tiles(타일 프로시저가 그리는 평균을 이음�
 
 msgid "--tile-tone and --join-tone choose the tone between tiles: one procedure for the whole picture has no tiles (--procedures 4 or more)"
 msgstr "--tile-tone과 --join-tone은 타일 사이의 색조를 고릅니다. 그림 전체에 프로시저 하나면 타일이 없습니다(--procedures 4 이상)"
+
+#, kde-format
+msgid "%1 does not take these arguments."
+msgstr "%1은(는) 이 인수를 받지 않습니다."
+
+#, kde-format
+msgid "%1 is not a command of wz."
+msgstr "%1은(는) wz의 명령이 아닙니다."
+
+#, kde-format
+msgid "%1 is not an option of %2."
+msgstr "%1은(는) %2의 옵션이 아닙니다."
+
+#, kde-format
+msgid "%1 says more."
+msgstr "%1에서 더 자세히 설명합니다."
+
+msgid "0: the richest form the font holds; 1: its outline (1)."
+msgstr "0: 글꼴이 가진 가장 풍부한 형태, 1: 그 윤곽 (1)."
+
+msgid "1 draws faster; 2 draws finer edges."
+msgstr "1은 더 빠르게, 2는 가장자리를 더 곱게 그립니다."
+
+msgid "8 or 16 bits a channel in the picture written (8)."
+msgstr "기록하는 그림의 채널당 비트 수, 8 또는 16 (8)."
+
+msgid "A Text operator hands its input on undrawn; the output says so."
+msgstr "Text 연산자는 입력을 그리지 않고 그대로 넘기며, 출력에도 그렇게 표시됩니다."
+
+msgid "A control: one wrong change is made first, so that the check must fail."
+msgstr "대조 시험: 먼저 잘못된 변경을 하나 해서 확인이 반드시 실패하게 합니다."
+
+msgid "Also lists the operators that are not drawn, and why."
+msgstr "그려지지 않는 연산자와 그 이유도 나열합니다."
+
+msgid "Commands:"
+msgstr "명령:"
+
+msgid ""
+"Draws a texture given as typed text or as a packed graph (GRAPH) into the "
+"picture file OUT."
+msgstr "형식 있는 텍스트나 압축된 그래프(GRAPH)로 주어진 텍스처를 그림 파일 OUT에 그립니다."
+
+msgid ""
+"Draws every named texture of the project FILE.k into the folder DIR, and "
+"lists them in DIR/index.tsv."
+msgstr "프로젝트 FILE.k의 이름 있는 텍스처를 모두 폴더 DIR에 그리고, DIR/index.tsv에 나열합니다."
+
+msgid ""
+"Draws every texture the manifest MANIFEST names and compares each picture's "
+"SHA-256 with it."
+msgstr "매니페스트 MANIFEST가 지정한 모든 텍스처를 그리고, 각 그림의 SHA-256을 매니페스트와 비교합니다."
+
+msgid "Draws in a process of its own."
+msgstr "별도의 프로세스에서 그립니다."
+
+msgid ""
+"Draws the texture GRAPH on a lit sphere, plane or cube with its relief, with "
+"two cameras, one for each eye, into OUT, side by side, the left eye first."
+msgstr "텍스처 GRAPH를 조명된 구, 평면, 정육면체 위에 릴리프와 함께, 눈마다 하나씩 두 대의 카메라로 그려, 왼쪽 눈부터 나란히 OUT에 기록합니다."
+
+msgid "Draws the texture NAME of the project FILE.k into the picture file OUT."
+msgstr "프로젝트 FILE.k의 텍스처 NAME을 그림 파일 OUT에 그립니다."
+
+msgid ""
+"Draws the two eyes of a graph that carries the stereo texture lines (lit, "
+"height, depth, edge) into OUT, side by side, the left eye first."
+msgstr "스테레오 텍스처 줄(lit, height, depth, edge)을 지닌 그래프의 두 눈을 왼쪽 눈부터 나란히 OUT에 그립니다."
+
+msgid ""
+"Draws the two eyes of a stereo project into OUT, side by side, the left eye "
+"first."
+msgstr "스테레오 프로젝트의 두 눈을 왼쪽 눈부터 나란히 OUT에 그립니다."
+
+msgid "Each eye's picture is N by N pixels (512), or WIDTHxHEIGHT."
+msgstr "각 눈의 그림은 N × N 픽셀 (512) 또는 WIDTHxHEIGHT입니다."
+
+msgid "How deep the relief goes, in parts of the object's radius (0.06)."
+msgstr "릴리프의 깊이, 물체 반지름에 대한 비율 (0.06)."
+
+msgid ""
+"How long a partner's call waits for the person's answer when they are asked "
+"each time, in seconds (120)."
+msgstr "매번 묻는 방식일 때 파트너의 호출이 그 사람의 대답을 기다리는 시간, 초 단위 (120)."
+
+msgid "How many tool calls a partner may make in ten seconds, 1 to 512 (120)."
+msgstr "파트너가 10초 동안 할 수 있는 도구 호출 수, 1에서 512 (120)."
+
+msgid "How often the texture repeats across a face, 1 to 16 (1)."
+msgstr "한 면에서 텍스처가 반복되는 횟수, 1에서 16 (1)."
+
+msgid ""
+"Lays procedures that the fitter found on pages of their own, one step each, "
+"each page named like its procedure, and writes the project OUT.k. With new "
+"instead of FILE.k it starts from an empty project."
+msgstr "맞춤 프로그램이 찾은 절차를 각각 자기 페이지에 한 단계씩 놓고, 각 페이지에 그 절차의 이름을 붙여 프로젝트 OUT.k를 기록합니다. FILE.k 대신 new를 주면 빈 프로젝트에서 시작합니다."
+
+msgid "Lists at most N characters."
+msgstr "최대 N개의 문자를 나열합니다."
+
+msgid ""
+"Lists the characters the font KEY maps, with the names the font gives their "
+"glyphs."
+msgstr "글꼴 KEY가 대응시키는 문자를, 글꼴이 그 글리프에 붙인 이름과 함께 나열합니다."
+
+msgid ""
+"Lists the fonts of the font index in use: their key, their licence class as "
+"the font states it, and how much of the font is drawings."
+msgstr "사용 중인 글꼴 색인의 글꼴을 나열합니다: 키, 글꼴이 스스로 밝힌 라이선스 종류, 글꼴 가운데 그림이 차지하는 정도."
+
+msgid ""
+"Lists the named textures of the project FILE.k: their operators, name and "
+"page."
+msgstr "프로젝트 FILE.k의 이름 있는 텍스처를 나열합니다: 연산자, 이름, 페이지."
+
+msgid ""
+"Lists the operator table: every operator class, what it makes, its inputs "
+"and its parameters."
+msgstr "연산자 표를 나열합니다: 각 연산자 클래스, 그것이 만드는 것, 입력과 매개변수."
+
+msgid ""
+"Makes COUNT random steps by a person and a partner on the project, from the "
+"number SEED: each written, undone and redone, and the project checked after "
+"each."
+msgstr "숫자 SEED에서 시작해, 사람과 파트너의 무작위 단계를 프로젝트에 COUNT번 합니다. 각 단계는 기록되고 실행 취소되고 다시 실행되며, 단계마다 프로젝트를 확인합니다."
+
+msgid ""
+"Makes a glyph of the font KEY into a seed: the typed graph of a Text "
+"operator that draws it centred, white on black, and what it costs in bytes. "
+"CHARACTER is U+2744, a number, or the character itself."
+msgstr "글꼴 KEY의 글리프를 시드로 만듭니다: 그 글리프를 검은 바탕에 흰색으로 가운데에 그리는 Text 연산자의 형식 있는 그래프와, 그 바이트 수를 출력합니다. CHARACTER는 U+2744, 숫자, 또는 문자 자체입니다."
+
+msgid ""
+"Makes the project a picture and its relief: the procedure NAME and the "
+"relief its fit laid beside it (NAME.relief)."
+msgstr "프로젝트를 그림과 그 릴리프로 만듭니다: 절차 NAME과, 그 맞춤이 옆에 둔 릴리프(NAME.relief)."
+
+msgid "Names two of the procedures as the left and the right eye's."
+msgstr "절차 가운데 두 개를 왼쪽 눈과 오른쪽 눈의 것으로 지정합니다."
+
+msgid ""
+"OUT is a PNG. Without it OUT holds the width and the height as two 32-bit "
+"numbers, then the RGB bytes."
+msgstr "OUT은 PNG입니다. 이 옵션이 없으면 OUT에는 너비와 높이가 32비트 숫자 두 개로 들어가고, 이어서 RGB 바이트가 들어갑니다."
+
+msgid "OUT is a stereo PNG with the sTER mark."
+msgstr "OUT은 sTER 표시가 있는 스테레오 PNG입니다."
+
+msgid ""
+"OUT is a stereo PNG with the sTER mark. Without it OUT holds the eye's width "
+"and the height as two 32-bit numbers, then the RGBA bytes."
+msgstr "OUT은 sTER 표시가 있는 스테레오 PNG입니다. 이 옵션이 없으면 OUT에는 눈의 너비와 높이가 32비트 숫자 두 개로 들어가고, 이어서 RGBA 바이트가 들어갑니다."
+
+msgid "One camera in the middle: one picture, the same for both eyes."
+msgstr "가운데에 카메라 하나: 두 눈에 같은 그림 하나."
+
+msgid "Only the characters whose glyphs are drawings."
+msgstr "글리프가 그림인 문자만."
+
+msgid "Only the fonts whose glyphs are drawings."
+msgstr "글리프가 그림인 글꼴만."
+
+msgid "Options of the commands that draw:"
+msgstr "그리는 명령의 옵션:"
+
+msgid "Options:"
+msgstr "옵션:"
+
+msgid ""
+"Prints every sentence this program can say: its number, a tab, and its "
+"template with a numbered place for each value. Translations are made from "
+"this list."
+msgstr "이 프로그램이 말할 수 있는 모든 문장을 출력합니다: 번호, 탭, 값마다 번호가 붙은 자리가 있는 템플릿. 번역은 이 목록으로 만듭니다."
+
+msgid ""
+"Prints the checksum of every named texture of the project as this build "
+"draws it, on standard output."
+msgstr "이 빌드로 그렸을 때의 프로젝트의 이름 있는 텍스처마다 체크섬을 표준 출력에 출력합니다."
+
+msgid ""
+"Prints the font index: one line for every face of every font file under the "
+"folders. Without a folder it reads this machine's font folders."
+msgstr "글꼴 색인을 출력합니다: 폴더 아래 모든 글꼴 파일의 모든 글꼴 스타일마다 한 줄. 폴더를 지정하지 않으면 이 컴퓨터의 글꼴 폴더를 읽습니다."
+
+msgid ""
+"Prints the operators of the texture NAME as typed text; with OUT.stg it also "
+"writes them there as a packed graph. In a stereo project it prints the "
+"picture with its relief and the stereo lines."
+msgstr "텍스처 NAME의 연산자를 형식 있는 텍스트로 출력합니다. OUT.stg를 주면 압축된 그래프로 그곳에도 기록합니다. 스테레오 프로젝트에서는 그림과 그 릴리프, 스테레오 줄을 출력합니다."
+
+msgid "Prints the whole project FILE.k as text on standard output."
+msgstr "프로젝트 FILE.k 전체를 텍스트로 표준 출력에 출력합니다."
+
+msgid ""
+"Reads each project and writes it again, also through its text form, and says "
+"IDENTICAL or DIFFERENT for each."
+msgstr "각 프로젝트를 읽고 텍스트 형식도 거쳐 다시 기록한 뒤, 각각에 대해 IDENTICAL 또는 DIFFERENT라고 표시합니다."
+
+msgid ""
+"Reads the chunks of a stereo PNG back: their checksums, the sTER mark in its "
+"place, and each eye's size."
+msgstr "스테레오 PNG의 청크를 다시 읽습니다: 체크섬, 제자리에 있는 sTER 표시, 각 눈의 크기."
+
+msgid "Says how swz-mcp is used."
+msgstr "swz-mcp 사용법을 보여 줍니다."
+
+msgid ""
+"Says how wz is used, or how the command COMMAND is used. wz COMMAND --help "
+"says the same."
+msgstr "wz 사용법이나 명령 COMMAND의 사용법을 보여 줍니다. wz COMMAND --help도 같은 것을 보여 줍니다."
+
+msgid ""
+"Says or sets how AI partners work on the person's projects. Without CHOICE "
+"it says the kept choice and the three ways offered. CHOICE is apply-and-"
+"show, suggest-only, ask-each-time or forget. Only the person runs this; no "
+"partner tool does."
+msgstr "AI 파트너가 그 사람의 프로젝트에서 어떻게 작업할지 보여 주거나 정합니다. CHOICE가 없으면 기록된 선택과 제시되는 세 가지 방식을 보여 줍니다. CHOICE는 apply-and-show, suggest-only, ask-each-time, forget 중 하나입니다. 이것은 그 사람만 실행하며, 파트너의 도구는 실행하지 않습니다."
+
+msgid ""
+"Says what a project keeps about the font KEY: its PostScript name, its "
+"file's SHA-256, its licence class and whose work it is."
+msgstr "프로젝트가 글꼴 KEY에 대해 보관하는 내용을 보여 줍니다: PostScript 이름, 파일의 SHA-256, 라이선스 종류, 누구의 작품인지."
+
+msgid ""
+"Says what the werkkzeug3 project FILE.k holds, and how it differs from what "
+"werkkzeug3 writes today."
+msgstr "werkkzeug3 프로젝트 FILE.k에 무엇이 들어 있는지, 그리고 지금의 werkkzeug3가 쓰는 것과 어떻게 다른지 보여 줍니다."
+
+msgid "Starts at the character with the number N."
+msgstr "번호 N인 문자부터 시작합니다."
+
+msgid ""
+"Stereo Werkkzeug's core on the command line: it reads, writes, draws and "
+"checks werkkzeug3 projects (.k files) and their textures. A refusal is a "
+"sentence on standard error with exit status 1; a call a command does not "
+"take shows that command's usage, with exit status 2."
+msgstr "명령줄에서 쓰는 Stereo Werkkzeug의 핵심: werkkzeug3 프로젝트(.k 파일)와 그 텍스처를 읽고, 쓰고, 그리고, 확인합니다. 거부는 표준 오류에 나오는 한 문장이며 종료 상태는 1입니다. 명령이 받지 않는 호출은 그 명령의 사용법을 보여 주며 종료 상태는 2입니다."
+
+msgid ""
+"Takes every named texture of the project through both portable forms and "
+"back, and says whether each comes back the same."
+msgstr "프로젝트의 이름 있는 텍스처를 모두 두 가지 이식 형식에 거쳤다가 되돌리고, 각각이 그대로 돌아오는지 보여 줍니다."
+
+msgid ""
+"The font index a Text operator draws with; SWZ_FONTINDEX in the environment "
+"says the same."
+msgstr "Text 연산자가 그릴 때 쓰는 글꼴 색인. 환경 변수 SWZ_FONTINDEX도 같은 것을 지정합니다."
+
+msgid "The ink's share of the picture's side (0.75)."
+msgstr "그림 한 변에서 잉크가 차지하는 비율 (0.75)."
+
+msgid "The memory a drawing may take, in megabytes (256)."
+msgstr "한 번의 그리기가 써도 되는 메모리, 메가바이트 단위 (256)."
+
+msgid "The memory a drawing may take, in megabytes, 1 to 65536 (256)."
+msgstr "한 번의 그리기가 써도 되는 메모리, 메가바이트 단위, 1에서 65536 (256)."
+
+msgid "The object the texture is shown on; a sphere unless named."
+msgstr "텍스처를 보여 줄 물체. 지정하지 않으면 구입니다."
+
+msgid ""
+"The partners' server: an AI partner reaches one werkkzeug3 project through "
+"the Model Context Protocol, one message a line on standard input and output. "
+"It reads and draws the project and changes it only by journalled steps "
+"signed with the partner's name, under the way of working the person chose."
+msgstr "파트너 서버: AI 파트너는 Model Context Protocol로 werkkzeug3 프로젝트 하나에 접근하며, 표준 입력과 출력에 한 줄에 메시지 하나씩 주고받습니다. 프로젝트를 읽고 그리며, 그 사람이 고른 작업 방식에 따라 저널에 기록되고 파트너의 이름으로 서명된 단계로만 프로젝트를 바꿉니다."
+
+msgid ""
+"The person's editor holds the project: each tool call goes to the editor "
+"through its socket SOCKET, and the editor shows the change in its window."
+msgstr "그 사람의 편집기가 프로젝트를 가지고 있습니다: 각 도구 호출은 소켓 SOCKET을 통해 편집기로 가고, 편집기는 그 변경을 창에 보여 줍니다."
+
+msgid "The picture's side in pixels (512)."
+msgstr "그림 한 변의 픽셀 수 (512)."
+
+msgid "The relief's levels in pixels for an eye 1920 wide (10,0)."
+msgstr "너비 1920인 눈을 기준으로 한 릴리프의 단계, 픽셀 단위 (10,0)."
+
+msgid "The server holds the project FILE.k itself, with no window."
+msgstr "서버가 프로젝트 FILE.k를 직접 가지고 있으며, 창은 없습니다."
+
+msgid ""
+"The settings file that keeps how partners work; the person's own unless "
+"named."
+msgstr "파트너의 작업 방식을 기록하는 설정 파일. 지정하지 않으면 그 사람 자신의 파일입니다."
+
+msgid "The settings file to read and write, instead of the person's own."
+msgstr "그 사람 자신의 파일 대신 읽고 쓸 설정 파일."
+
+msgid ""
+"The side, in pixels, at which operators without a size of their own are "
+"drawn (512)."
+msgstr "고유한 크기가 없는 연산자를 그리는 한 변의 픽셀 수 (512)."
+
+msgid ""
+"The socket where the person's editor takes or drops a suggestion, undoes and "
+"saves."
+msgstr "그 사람의 편집기가 제안을 받아들이거나 버리고, 실행 취소하고, 저장하는 소켓."
+
+msgid "The stereo photograph the procedures were fitted from."
+msgstr "절차를 맞추는 데 쓴 스테레오 사진."
+
+msgid "The time a drawing may take, in seconds (30)."
+msgstr "한 번의 그리기에 걸려도 되는 시간, 초 단위 (30)."
+
+msgid "The time a drawing may take, in seconds, at most a day (30)."
+msgstr "한 번의 그리기에 걸려도 되는 시간, 초 단위, 최대 하루 (30)."
+
+msgid ""
+"The width, in pixels, of the eye the picture is shown in: a relief's depth "
+"is drawn for it."
+msgstr "그림이 표시되는 눈의 너비(픽셀): 릴리프의 깊이는 이 너비에 맞춰 그려집니다."
+
+msgid ""
+"Turns a project's text, as wz text prints it, back into the project file "
+"OUT.k."
+msgstr "wz text가 출력하는 프로젝트의 텍스트를 다시 프로젝트 파일 OUT.k로 바꿉니다."
+
+msgid "Turns the object about its upright axis by T turns (0.08)."
+msgstr "물체를 세로축을 중심으로 T바퀴 돌립니다 (0.08)."
+
+msgid "Turns the object about the axis across by T turns (0.06)."
+msgstr "물체를 가로축을 중심으로 T바퀴 돌립니다 (0.06)."
+
+msgid ""
+"Turns typed text into a packed graph, or a packed graph into typed text."
+msgstr "형식 있는 텍스트를 압축된 그래프로, 또는 압축된 그래프를 형식 있는 텍스트로 바꿉니다."
+
+msgid "Usage:"
+msgstr "사용법:"
+
+msgid "What the relief does at the picture's edges (wrap)."
+msgstr "그림 가장자리에서 릴리프가 하는 일 (wrap)."
+
+msgid ""
+"Where the relief is read when the graph has no height line: the picture's "
+"alpha, or its brightness."
+msgstr "그래프에 높이 줄이 없을 때 릴리프를 읽는 곳: 그림의 알파 또는 밝기."
+
+msgid "Writes each parameter's name beside its value."
+msgstr "각 매개변수의 이름을 값 옆에 적습니다."
+
+msgid ""
+"Writes typed text or a packed graph as the fitter's script, in hexadecimal "
+"words."
+msgstr "형식 있는 텍스트나 압축된 그래프를 맞춤 프로그램의 스크립트로, 16진수 단어로 기록합니다."
+
+msgid "wz help COMMAND says more about one command."
+msgstr "wz help COMMAND는 명령 하나를 더 자세히 설명합니다."
