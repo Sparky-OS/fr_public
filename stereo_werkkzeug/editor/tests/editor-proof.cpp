@@ -30,6 +30,9 @@
 //   partner-draws    a partner draws every texture of the largest page while the person works: the window's
 //                    longest standstill is measured
 //   desktop          the program's icon and the type of werkkzeug3's project files, from the installed files
+//   preview-room     the preview's picture stays inside the room its layout gives it and never covers the line of
+//                    facts under it: the texture itself and each "Show the Picture On" choice, 3D on and off, at the
+//                    session's scale and screen size, measured in the window and in the compositor's picture
 //   capture          only take a picture of the screen (OUT_DIR/capture.png, or OUT_DIR/NAME.png with a fourth word)
 // PARTNER_COMMAND is the program that plays the partner (tests/sdk-partner.py under the official MCP SDK).
 //
@@ -1876,6 +1879,7 @@ int partner(MainWindow *w, const QString &fr, const QString &scenario, const QSt
 #include "m8-scenarios.inc"
 #include "m9-scenarios.inc"
 #include "m10-scenarios.inc"
+#include "room-scenarios.inc"
 }
 
 int main(int argc, char **argv)
@@ -1971,7 +1975,9 @@ int main(int argc, char **argv)
     }
     QApplication::setWindowIcon(MainWindow::programIcon());
     auto *window = new MainWindow;
-    if (fills) {
+    // the preview's room is measured at the size of whatever screen the session gives: the window fills it too
+    const bool room = scenario == QLatin1String("preview-room");
+    if (fills || room) {
         // the scenarios that send real input: the window fills the private screen, so that a place in the
         // window is the same place on the screen the compositor's pointer moves over
         window->showFullScreen();
@@ -1985,6 +1991,9 @@ int main(int argc, char **argv)
     }
     if (fills) {
         QTest::qWaitFor([&] { return window->isFullScreen() && window->size() == QSize(1280, 800); }, 5000);
+    }
+    if (room) {
+        QTest::qWaitFor([&] { return window->isFullScreen() && window->size() == window->screen()->geometry().size(); }, 5000);
     }
     if (scenario == QLatin1String("fit-tool")) {
         fitTool(window, fr);
@@ -2012,6 +2021,8 @@ int main(int argc, char **argv)
         stereoPhoto(window, fr);
     } else if (scenario == QLatin1String("stereo-examples")) {
         stereoExamples(window, fr);
+    } else if (scenario == QLatin1String("preview-room")) {
+        previewRoom(window, fr);
     } else if (scenario == QLatin1String("material")) {
         materialView(window, fr);
     } else if (scenario == QLatin1String("depth16")) {
