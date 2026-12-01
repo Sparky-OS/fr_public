@@ -1014,7 +1014,7 @@ fn scriptOps(path: []const u8) u32 {
         if (r == 0) break;
         for (buf[0..r]) |ch| {
             if (at_start) {
-                skip = (ch == '#' or ch == '\n' or ch == 'o'); // "out NAME" (operator names start with v)
+                skip = (ch == '#' or ch == '\n' or ch == 'o' or ch == 'r'); // "out NAME", "relief NAME" (operator names start with v)
                 if (!skip) n += 1;
                 at_start = false;
             }
@@ -1219,6 +1219,22 @@ pub fn main(init: std.process.Init.Minimal) u8 {
         var job: Job = .{};
         if (fitWhole(&su, &job)) |bad| return bad.emitRefusal();
         prefix = whole_prefix;
+        // the procedure (the last step) carries its relief as an operator of its own, when the kind drew one: added
+        // before the steps are said, since a front end reads each step's script as its line comes (continuation 3)
+        if (has_kind) {
+            var final: ?usize = null;
+            for (job.rungs, 0..) |r, k| {
+                if (r == null) break;
+                final = k;
+            }
+            const lv = std.fmt.allocPrintSentinel(gpa, "{s}.relief", .{prefix}, 0) catch return refusedWithRecord(fit_messages.memory, .{});
+            if (final) |k| {
+                if (access(lv, 4) == 0) {
+                    const file = std.fmt.allocPrint(gpa, "{s}.r{d:0>2}.script", .{ prefix, k }) catch return refusedWithRecord(fit_messages.memory, .{});
+                    _ = addRelief(file);
+                }
+            }
+        }
         var last: ?usize = null;
         for (job.rungs, 0..) |r, k| {
             const rung = r orelse break;
@@ -1317,6 +1333,8 @@ pub fn main(init: std.process.Init.Minimal) u8 {
         }
     }
     var result = scripts[0];
+    // the joined relief, before the step that says the whole procedure (continuation 3)
+    const joined_levels: ?[]const u8 = if (has_kind) joinedRelief(rest[1], whole_prefix, layers[0..nlayers]) else null;
     if (nlayers > 1) {
         result = std.fmt.allocPrint(gpa, "{s}/laid.script", .{rest[1]}) catch return refusedWithRecord(fit_messages.memory, .{});
         var sj: Job = .{};
@@ -1331,6 +1349,7 @@ pub fn main(init: std.process.Init.Minimal) u8 {
         var one = [1]Job{sj};
         if (runAll(&one, 1, program)) |bad| return bad.emitRefusal();
         if (!exists(result)) return refusedWithRecord(fit_messages.no_stack_procedure, .{});
+        if (joined_levels != null) _ = addRelief(result);
         // each layer alone is a kept step, then the whole
         const labels = [_][]const u8{ fit_messages.step_bottom_alone, fit_messages.step_second_alone, fit_messages.step_third_alone, fit_messages.step_fourth_alone };
         inline for (labels, 0..) |label, l| {
@@ -1341,6 +1360,7 @@ pub fn main(init: std.process.Init.Minimal) u8 {
         emitStep(nlayers, if (t.ops != 0) t.ops else scriptOps(result), t.bytes, result, label);
     } else {
         const c = layers[0];
+        if (joined_levels != null) _ = addRelief(result);
         const label = Sentence.make(fit_messages.step_tile_results, .{ @as(u32, c.cols) * c.rows, c.cols, c.rows });
         emitStep(0, if (last_join.ops != 0) last_join.ops else scriptOps(result), last_join.bytes, result, label);
     }
@@ -1349,15 +1369,148 @@ pub fn main(init: std.process.Init.Minimal) u8 {
         out("glyphs placed {d} {d}", .{ seeded_tiles, fitted_tiles });
     }
     out("procedure 0 0 0 1 {s}", .{result});
-    if (has_kind) {
-        // every procedure joined here wrote its kind's levels beside it; they are said when each one did
-        if (joinedRelief(rest[1], whole_prefix, layers[0..nlayers])) |lv| out("relief {s}", .{lv});
-    }
+    if (joined_levels) |lv| out("relief {s}", .{lv});
     out("done {d:.1}", .{now() - t0});
     return 0;
 }
 
 /// the pieces across and down of the first Tiles in a fitter's script (its words 2 and 3, written in hex)
+/// Row 1022, continuation 3: the procedure's relief as an operator of its own, so the Stereo page (and `wz place
+/// --relief`) can name it beside the procedure and the pair comes from the fit alone. The modern operators carry the
+/// height in alpha; a Swizzle gives it as a grey picture (every channel the alpha). A Quad, a Grid or a Stack must
+/// stay its procedure's last operator, so a joined procedure's relief is a second one of the same words over its
+/// parts' reliefs: its seam a mix, as the colour's join mixes the height linearly across the band for mix, keep and
+/// smooth (quad.zig, grid.zig), or a cut where the colour's is a cut; a Stack keeps its masks, which weigh by alpha or
+/// height alike, and a Stack laid by dark or light (which weigh the colour) has no relief apart, said in a note.
+/// The lines go before the script's `out` line, and `relief NAME` after it.
+fn addRelief(path: []const u8) bool {
+    const z = gpa.dupeZ(u8, path) catch return false;
+    const f = fopen(z, "rb") orelse return false;
+    const buf = gpa.alloc(u8, 1 << 22) catch {
+        _ = fclose(f);
+        return false;
+    };
+    const n = fread(buf.ptr, 1, buf.len, f);
+    _ = fclose(f);
+    const text = buf[0..n];
+    const Line = struct { name: []const u8, op: []const u8, ins: []const u8, words: []const u8 };
+    var lines: std.ArrayList(Line) = .empty;
+    var root: ?[]const u8 = null;
+    var it = std.mem.splitScalar(u8, text, '\n');
+    while (it.next()) |raw| {
+        const l = std.mem.trim(u8, raw, " \t\r");
+        if (l.len == 0 or l[0] == '#') continue;
+        var t = std.mem.tokenizeAny(u8, l, " \t");
+        const a = t.next().?;
+        const b = t.next() orelse continue;
+        if (std.mem.eql(u8, a, "out")) {
+            root = b;
+            continue;
+        }
+        if (std.mem.eql(u8, a, "relief") and t.peek() == null) return true; // the script says its relief already
+        const c = t.next() orelse continue;
+        lines.append(gpa, .{ .name = a, .op = b, .ins = c, .words = t.rest() }) catch return false;
+    }
+    const top = root orelse return false;
+    const Ctx = struct {
+        lines: []const Line,
+        out: std.ArrayList(u8) = .empty,
+        made: std.StringHashMapUnmanaged([]const u8) = .empty,
+        swz: std.StringHashMapUnmanaged([]const u8) = .empty,
+        next: usize = 0,
+        masked: bool = false,
+
+        fn find(cx: *@This(), name: []const u8) ?usize {
+            for (cx.lines, 0..) |l, i| if (std.mem.eql(u8, l.name, name)) return i;
+            return null;
+        }
+        fn fresh(cx: *@This()) ?[]const u8 {
+            while (true) {
+                const nm = std.fmt.allocPrint(gpa, "vh{d}", .{cx.next}) catch return null;
+                cx.next += 1;
+                if (cx.find(nm) == null) return nm;
+            }
+        }
+        fn joins(op: []const u8) bool {
+            return std.mem.eql(u8, op, "Quad") or std.mem.eql(u8, op, "Grid") or std.mem.eql(u8, op, "Stack");
+        }
+        fn swizzle(cx: *@This(), name: []const u8) ?[]const u8 {
+            if (cx.swz.get(name)) |h| return h;
+            const h = cx.fresh() orelse return null;
+            const line = std.fmt.allocPrint(gpa, "{s} Swizzle {s},{s},{s},{s} 4 4 4 4 0 0 0 3f800000\n", .{ h, name, name, name, name }) catch return null;
+            cx.out.appendSlice(gpa, line) catch return null;
+            cx.swz.put(gpa, name, h) catch return null;
+            return h;
+        }
+        fn height(cx: *@This(), name: []const u8) ?[]const u8 {
+            if (cx.made.get(name)) |h| return h;
+            const i = cx.find(name) orelse return null;
+            const l = cx.lines[i];
+            if (!joins(l.op)) return cx.swizzle(name);
+            var words: std.ArrayList([]const u8) = .empty;
+            var wt = std.mem.tokenizeAny(u8, l.words, " \t");
+            while (wt.next()) |w| words.append(gpa, w) catch return null;
+            var nin: usize = 0;
+            var ic = std.mem.tokenizeScalar(u8, l.ins, ',');
+            while (ic.next() != null) nin += 1;
+            if (std.mem.eql(u8, l.op, "Stack")) {
+                // the masks of the layers above the bottom one: words 1, 5 and 9 (alpha 0, height 1, dark 2, light 3)
+                for (1..nin) |k| {
+                    const at = 1 + 4 * (k - 1);
+                    const mode = if (at < words.items.len) std.fmt.parseInt(u32, words.items[at], 16) catch 0 else 0;
+                    if (mode == 2 or mode == 3) {
+                        cx.masked = true;
+                        return null;
+                    }
+                }
+            } else {
+                // the seam: a cut stays a cut, every other seam mixes the height, so the grey is mixed the same way
+                const seam: usize = if (std.mem.eql(u8, l.op, "Quad")) 1 else 3;
+                if (seam < words.items.len and !std.mem.eql(u8, words.items[seam], "0")) words.items[seam] = "1";
+            }
+            var ins: std.ArrayList(u8) = .empty;
+            var ii = std.mem.tokenizeScalar(u8, l.ins, ',');
+            while (ii.next()) |in| {
+                const j = cx.find(in) orelse return null;
+                const h = (if (joins(cx.lines[j].op)) cx.height(in) else cx.swizzle(in)) orelse return null;
+                if (ins.items.len != 0) ins.append(gpa, ',') catch return null;
+                ins.appendSlice(gpa, h) catch return null;
+            }
+            const h = cx.fresh() orelse return null;
+            const head = std.fmt.allocPrint(gpa, "{s} {s} {s}", .{ h, l.op, ins.items }) catch return null;
+            cx.out.appendSlice(gpa, head) catch return null;
+            for (words.items) |w| {
+                cx.out.append(gpa, ' ') catch return null;
+                cx.out.appendSlice(gpa, w) catch return null;
+            }
+            cx.out.append(gpa, '\n') catch return null;
+            cx.made.put(gpa, name, h) catch return null;
+            return h;
+        }
+    };
+    var cx: Ctx = .{ .lines = lines.items };
+    const h = cx.height(top) orelse {
+        if (cx.masked) noteWithRecord(fit_messages.relief_stack_mask, .{});
+        return false;
+    };
+    // the script as it was, without its out line, then the relief's operators, then out and relief
+    var all: std.ArrayList(u8) = .empty;
+    var it2 = std.mem.splitScalar(u8, text, '\n');
+    while (it2.next()) |raw| {
+        const l = std.mem.trim(u8, raw, " \t\r");
+        if (l.len == 0) continue;
+        if (std.mem.startsWith(u8, l, "out ") or std.mem.startsWith(u8, l, "out\t")) continue;
+        all.appendSlice(gpa, l) catch return false;
+        all.append(gpa, '\n') catch return false;
+    }
+    all.appendSlice(gpa, cx.out.items) catch return false;
+    const tail = std.fmt.allocPrint(gpa, "out {s}\nrelief {s}\n", .{ top, h }) catch return false;
+    all.appendSlice(gpa, tail) catch return false;
+    if (!writeText(path, all.items)) return false;
+    noteWithRecord(fit_messages.relief_operator, .{});
+    return true;
+}
+
 fn bricksOf(path: []const u8) ?[2]u32 {
     const z = gpa.dupeZ(u8, path) catch return null;
     const f = fopen(z, "rb") orelse return null;

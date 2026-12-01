@@ -64,6 +64,11 @@ cp "$HERE/reference/fit/brick-step0.script" "$PREFIX.r00.script"
 cp "$HERE/reference/fit/brick.script" "$PREFIX.r01.script"
 cp "$HERE/reference/fit/brick.script" "$PREFIX.whole.script"
 cp "$HERE/reference/fit/brick.script" "$PREFIX.script"
+# a kind asked: the levels the real fitter writes beside a procedure with its kind's relief (here the reference
+# answer's own height stands for it)
+for a in "$@"; do case "$a" in kind=*)
+  echo "0 128 255" > "$PREFIX.relief"
+  echo "the relief's three levels: the deepest point at 0, the surface at 128, the highest point at 255 (a stand-in: the reference answer's own height)" >&2 ;; esac; done
 echo "rung 0: Tiles, Noise in the faces, Ramp: 4 operators, 212 bytes" >&2
 echo "rung 1: + pits (Scatter, Shade): 10 operators, 542 bytes" >&2
 echo "done: the whole picture's procedure 10 operators, 542 bytes; 0.0 s" >&2

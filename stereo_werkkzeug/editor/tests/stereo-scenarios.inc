@@ -109,6 +109,19 @@ quint32 opNamed(Document *doc, const QString &name)
     return 0;
 }
 
+/// An operator by its name on any page (`wz place` lays a procedure on a page of its own).
+quint32 opNamedAnywhere(Document *doc, const QString &name)
+{
+    for (int pg = 0; pg < doc->pageCount(); ++pg) {
+        for (const OpView &op : doc->pageOps(pg)) {
+            if (op.name == name) {
+                return op.id;
+            }
+        }
+    }
+    return 0;
+}
+
 /// The 3D area on the screen, as the view says where it put it.
 QRect areaOnScreen(MainWindow *w)
 {
@@ -297,6 +310,57 @@ int stereoRelief(MainWindow *w, const QString &)
     check(QStringLiteral("3D menu, Show in 3D again: off"), clickOp(w, opNamed(doc, QStringLiteral("picture"))) && menuClick(w, QStringLiteral("stereo_enable"), QStringLiteral("stereo_enable")) && !w->show3DAction()->isChecked() && stereoSettled(w, false));
     Eyes again = captureEyes(QStringLiteral("r07-3d-off-again"));
     check(QStringLiteral("3D off again: both eyes of the screen are the same picture"), again.taken && differing(again, again.left.rect()) == 0, QString::number(differing(again, again.left.rect())));
+
+    // row 1022, continuation 3: a tiled fit's pair from the fit alone. The fitter's answer for a bark photograph in
+    // four tiles with its kind (fixtures/fitted-bark4.script, as swz-fit wrote it) is laid on a page by `wz place`,
+    // as the Fit tool lays it; its relief stands beside it as an operator of its own, bark4.relief. Naming the
+    // procedure on the Stereo page names its relief with it, at the levels the fit drew it with.
+    const QString fittedK = outDir + QStringLiteral("/fitted-bark4.k");
+    const QString placed = wz({QStringLiteral("place"), QStringLiteral("new"), fittedK, QStringLiteral("bark4=") + QStringLiteral(SWZ_FIXTURES) + QStringLiteral("/fitted-bark4.script")});
+    check(QStringLiteral("a tiled fit with its kind, laid on a page by wz place and opened: not stereo yet"),
+          placed.contains(QStringLiteral("placed bark4")) && w->openUrl(QUrl::fromLocalFile(fittedK)) && doc->stereo().kind == SWZ_STEREO_NONE, placed);
+    const quint32 bark = opNamedAnywhere(doc, QStringLiteral("bark4")), barkRelief = opNamedAnywhere(doc, QStringLiteral("bark4.relief"));
+    check(QStringLiteral("the fit's relief stands beside the procedure as an operator of its own, bark4.relief"), bark != 0 && barkRelief != 0,
+          QStringLiteral("%1 %2").arg(bark).arg(barkRelief));
+    for (int pg = 0; pg < doc->pageCount(); ++pg) {
+        for (const OpView &op : doc->pageOps(pg)) {
+            if (op.id == bark) {
+                w->canvas()->setPage(pg); // the page the fit laid the procedure on
+            }
+        }
+    }
+    QTest::qWait(150);
+    StereoView fv;
+    fv.kind = SWZ_STEREO_RELIEF;
+    fv.behind = 10;
+    fv.front = 0; // with something in front the surface must lie below the highest height: the fitted levels come next
+    fv.edgeCut = true;
+    check(QStringLiteral("the project is made stereo, a picture and its relief, 10 pixels behind, the edges cut"), doc->setStereo(fv, QStringLiteral("Stereo: a picture and its relief")));
+    for (QDockWidget *d : w->findChildren<QDockWidget *>()) {
+        if (d->widget() && d->widget()->findChild<StereoPanel *>()) {
+            d->raise();
+        }
+    }
+    QTest::qWait(200);
+    check(QStringLiteral("Stereo panel, Use the Selected Operator on the fitted procedure: its relief is named with it, at the fitted levels (0, 128, 255), in one step"),
+          clickOp(w, bark) && waitFor([&] { return w->canvas()->selected() == bark; }, 3000) && clickWidget(w->stereoPanel()->firstButton())
+              && waitFor([&] { return doc->stereo().first == bark && doc->stereo().second == barkRelief; }, 3000) && doc->stereo().deepest == 0 && doc->stereo().surface == 128
+              && doc->stereo().highest == 255 && doc->journal().constLast().label.contains(QStringLiteral("the one its fit drew")),
+          doc->journal().isEmpty() ? QString() : doc->journal().constLast().label);
+    StereoView front = doc->stereo();
+    front.front = 3;
+    check(QStringLiteral("3 pixels in front, the bark's approved range (10 and 3), now that the surface lies at 128"), doc->setStereo(front, QStringLiteral("Stereo: 3 pixels in front")) && doc->stereo().front == 3);
+    check(QStringLiteral("3D menu, Show in 3D: on again, and the fitted procedure is shown in 3D"),
+          menuClick(w, QStringLiteral("stereo_enable"), QStringLiteral("stereo_enable")) && w->show3DAction()->isChecked() && clickOp(w, bark) && stereoSettled(w, true));
+    Eyes tiledFit = captureEyes(QStringLiteral("r08-tiled-fit-in-3d"));
+    area = areaOnScreen(w);
+    check(QStringLiteral("a tiled fit in 3D: two eyes, the same outside the 3D area, different inside it"),
+          tiledFit.two && differing(tiledFit, tiledFit.left.rect(), area) == 0 && differing(tiledFit, area) > 1000,
+          QStringLiteral("%1 differ outside, %2 inside").arg(differing(tiledFit, tiledFit.left.rect(), area)).arg(differing(tiledFit, area)));
+    const QImage fitLeft = pv->leftEye().convertToFormat(QImage::Format_RGB32), fitRight = pv->rightEye().convertToFormat(QImage::Format_RGB32);
+    check(QStringLiteral("left eye first: the screen's eyes are the core's eyes of the fitted procedure and its relief, pixel for pixel"),
+          !fitLeft.isNull() && fitLeft != fitRight && tiledFit.left.copy(area) == fitLeft.copy(0, view->verticalScrollBar()->value(), area.width(), area.height())
+              && tiledFit.right.copy(area) == fitRight.copy(0, view->verticalScrollBar()->value(), area.width(), area.height()));
     return 0;
 }
 

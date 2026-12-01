@@ -2268,6 +2268,11 @@ msgid "Stereo: the picture is %1"
 msgstr "Stéréo : l'image est %1"
 
 #, kde-format
+msgctxt "a step in the journal; %1 and %2 are operators"
+msgid "Stereo: the picture is %1, and its relief %2, the one its fit drew"
+msgstr "Stéréo : l'image est %1, et son relief %2, celui que son ajustement a dessiné"
+
+#, kde-format
 msgctxt "a step in the journal; %1 is an operator"
 msgid "Stereo: the relief is %1"
 msgstr "Stéréo : le relief est %1"
@@ -7477,3 +7482,21 @@ msgstr "la tuile %1 sur %2 n’a dessiné aucun relief de son genre, la procédu
 
 msgid "--kind brick in tiles keeps the whole picture's bricks in every tile, and its %1 by %2 bricks do not divide into %3 by %4 tiles: fit it as one procedure, or in tiles its bricks divide into"
 msgstr "--kind brick en tuiles garde dans chaque tuile les briques de l’image entière, et ses %1 sur %2 briques ne se divisent pas en %3 sur %4 tuiles : ajustez-la en une procédure, ou en tuiles entre lesquelles ses briques se divisent"
+
+msgid "the fitter's answer, line %1: relief names no operator"
+msgstr "la réponse de l'ajusteur, ligne %1 : relief ne nomme aucun opérateur"
+
+msgid "the fitter's answer, line %1: relief names %2, which no line before it makes"
+msgstr "la réponse de l'ajusteur, ligne %1 : relief nomme %2, qu'aucune ligne précédente ne crée"
+
+msgid "the fitter's answer names its picture as its own relief; a relief is a grey picture of its own"
+msgstr "la réponse de l'ajusteur nomme son image comme son propre relief ; un relief est une image grise à part"
+
+msgid "the picture and its relief hold %1 operators; a stereo texture's graph names its relief among the first 254"
+msgstr "l'image et son relief comptent %1 opérateurs ; le graphe d'une texture stéréo nomme son relief parmi les 254 premiers"
+
+msgid "the procedure's relief is an operator of its own, placed beside it under the procedure's name followed by .relief (a grey picture: the surface at 128 of 255); the Stereo page names it with the procedure"
+msgstr "le relief de la procédure est un opérateur à part, placé à côté d'elle sous le nom de la procédure suivi de .relief (une image grise : la surface à 128 sur 255) ; la page Stéréo le nomme avec la procédure"
+
+msgid "layers laid by dark or light weigh the colour, so their relief cannot be drawn apart: the procedure has no relief operator to name"
+msgstr "des couches posées selon le sombre ou le clair pèsent la couleur, leur relief ne peut donc pas être dessiné à part : la procédure n'a pas d'opérateur de relief à nommer"

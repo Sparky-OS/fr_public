@@ -356,6 +356,34 @@ fn resolve(d: *const Doc, net: *const Net, start: u32) Refused!u32 {
 
 /// The texture that the operator `root` (by its place in the file) stands for.
 pub fn collect(d: *const Doc, net: *const Net, root: u32) Refused!Flat {
+    var tops: [1]u32 = undefined;
+    return collectMany(d, net, &.{root}, &tops);
+}
+
+/// The texture `root` stands for; when the document is a picture and its relief and `root` is that picture
+/// (row 1022), its relief's operators too and the stereo texture module's lines (the relief as `height`, the
+/// depth, the edge), so the typed text and the packed graph of a stereo texture carry their relief.
+pub fn collectStereo(d: *const Doc, net: *const Net, root: u32) Refused!Flat {
+    const st = d.stereo;
+    if (st.kind != .relief or st.luma or st.first == 0 or st.second == 0) return collect(d, net, root);
+    const pi = d.indexOfId(st.first) orelse return collect(d, net, root);
+    const ri = d.indexOfId(st.second) orelse return collect(d, net, root);
+    if ((try resolve(d, net, @intCast(pi))) != (try resolve(d, net, root))) return collect(d, net, root);
+    var tops: [2]u32 = undefined;
+    var f = try collectMany(d, net, &.{ root, @intCast(ri) }, &tops);
+    errdefer f.deinit();
+    if (tops[1] >= 0xfe) return msg.refuse("the picture and its relief hold {d} operators; a stereo texture's graph names its relief among the first 254", .{f.nodes.items.len});
+    f.top = tops[0];
+    f.height = @intCast(tops[1]);
+    f.depth = st.depth;
+    f.depth_set = true;
+    f.edge_cut = st.edge_cut;
+    return f;
+}
+
+/// The textures the operators `roots` stand for, in one graph: an operator they share is collected once; tops[k] is
+/// the node of roots[k], and the graph's top the first.
+fn collectMany(d: *const Doc, net: *const Net, roots: []const u32, tops: []u32) Refused!Flat {
     const a = d.a;
     var f: Flat = .{ .a = a };
     errdefer f.deinit();
@@ -373,49 +401,56 @@ pub fn collect(d: *const Doc, net: *const Net, root: u32) Refused!Flat {
     @memset(on_stack, false);
     var b: [200]u8 = undefined;
 
-    const top_op = try resolve(d, net, root);
-    stack.append(a, .{ .op = top_op, .next = 0, .from = 0 }) catch return msg.oom("the graph");
-    on_stack[top_op] = true;
-    var result: u32 = 0;
-    while (stack.items.len != 0) {
-        const fr = &stack.items[stack.items.len - 1];
-        const op = d.ops.items[fr.op];
-        const cls = table.byId(op.class).?;
-        if (cls.output != table.kc_bitmap) return msg.refuse("{s} does not make a texture", .{describeOp(d, fr.op, &b)});
-        const ins = net.inputs(fr.op);
-        if (fr.next < ins.len) {
-            const want = try resolve(d, net, ins[fr.next]);
-            fr.next += 1;
-            if (seen[want] != 0xffffffff) {
-                done.append(a, seen[want]) catch return msg.oom("the graph");
-            } else {
-                if (on_stack[want]) return msg.refuse("{s} is its own input, through loads and stores", .{describeOp(d, want, &b)});
-                on_stack[want] = true;
-                stack.append(a, .{ .op = want, .next = 0, .from = @intCast(done.items.len) }) catch return msg.oom("the graph");
-            }
+    for (roots, 0..) |root, ri| {
+        const top_op = try resolve(d, net, root);
+        if (seen[top_op] != 0xffffffff) {
+            tops[ri] = seen[top_op];
             continue;
         }
-        const node: u32 = @intCast(f.nodes.items.len);
-        const from = fr.from;
-        var strs = [_][]const u8{""} ** max_strings;
-        if (op.class == table.class_text and op.old_string.len != 0)
-            return msg.refuse("{s} keeps its text in the form of files older than version 6, which this program does not draw", .{describeOp(d, fr.op, &b)});
-        if (op.class == table.class_text) {
-            for (op.strings, 0..) |t, k| {
-                if (k < max_strings) strs[k] = t.text();
+        stack.append(a, .{ .op = top_op, .next = 0, .from = 0 }) catch return msg.oom("the graph");
+        on_stack[top_op] = true;
+        var result: u32 = 0;
+        while (stack.items.len != 0) {
+            const fr = &stack.items[stack.items.len - 1];
+            const op = d.ops.items[fr.op];
+            const cls = table.byId(op.class).?;
+            if (cls.output != table.kc_bitmap) return msg.refuse("{s} does not make a texture", .{describeOp(d, fr.op, &b)});
+            const ins = net.inputs(fr.op);
+            if (fr.next < ins.len) {
+                const want = try resolve(d, net, ins[fr.next]);
+                fr.next += 1;
+                if (seen[want] != 0xffffffff) {
+                    done.append(a, seen[want]) catch return msg.oom("the graph");
+                } else {
+                    if (on_stack[want]) return msg.refuse("{s} is its own input, through loads and stores", .{describeOp(d, want, &b)});
+                    on_stack[want] = true;
+                    stack.append(a, .{ .op = want, .next = 0, .from = @intCast(done.items.len) }) catch return msg.oom("the graph");
+                }
+                continue;
             }
+            const node: u32 = @intCast(f.nodes.items.len);
+            const from = fr.from;
+            var strs = [_][]const u8{""} ** max_strings;
+            if (op.class == table.class_text and op.old_string.len != 0)
+                return msg.refuse("{s} keeps its text in the form of files older than version 6, which this program does not draw", .{describeOp(d, fr.op, &b)});
+            if (op.class == table.class_text) {
+                for (op.strings, 0..) |t, k| {
+                    if (k < max_strings) strs[k] = t.text();
+                }
+            }
+            f.nodes.append(a, .{ .class = op.class, .op = fr.op, .words = op.words, .first_input = @intCast(f.inputs.items.len), .input_count = @intCast(ins.len), .strings = strs }) catch return msg.oom("the graph");
+            f.inputs.appendSlice(a, done.items[from..]) catch return msg.oom("the graph");
+            done.shrinkRetainingCapacity(from);
+            seen[fr.op] = node;
+            on_stack[fr.op] = false;
+            _ = stack.pop();
+            if (stack.items.len != 0) {
+                done.append(a, node) catch return msg.oom("the graph");
+            } else result = node;
         }
-        f.nodes.append(a, .{ .class = op.class, .op = fr.op, .words = op.words, .first_input = @intCast(f.inputs.items.len), .input_count = @intCast(ins.len), .strings = strs }) catch return msg.oom("the graph");
-        f.inputs.appendSlice(a, done.items[from..]) catch return msg.oom("the graph");
-        done.shrinkRetainingCapacity(from);
-        seen[fr.op] = node;
-        on_stack[fr.op] = false;
-        _ = stack.pop();
-        if (stack.items.len != 0) {
-            done.append(a, node) catch return msg.oom("the graph");
-        } else result = node;
+        tops[ri] = result;
     }
-    f.top = result;
+    f.top = tops[0];
     f.fonts = d.fonts.items;
     return f;
 }

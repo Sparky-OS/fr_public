@@ -2150,6 +2150,11 @@ msgid "Stereo: the picture is %1"
 msgstr "立體：影像是 %1"
 
 #, kde-format
+msgctxt "a step in the journal; %1 and %2 are operators"
+msgid "Stereo: the picture is %1, and its relief %2, the one its fit drew"
+msgstr "立體：影像為 %1，其浮雕為 %2，即其擬合所繪製的浮雕"
+
+#, kde-format
 msgctxt "a step in the journal; %1 is an operator"
 msgid "Stereo: the relief is %1"
 msgstr "立體：浮雕是 %1"
@@ -6959,3 +6964,21 @@ msgstr "第 %1 塊磁磚（共 %2 塊）沒有畫出其類型的浮雕，因此�
 
 msgid "--kind brick in tiles keeps the whole picture's bricks in every tile, and its %1 by %2 bricks do not divide into %3 by %4 tiles: fit it as one procedure, or in tiles its bricks divide into"
 msgstr "--kind brick 用於磁磚時，每塊磁磚都沿用整張影像的磚塊，而它的 %1 × %2 塊磚不能均分到 %3 × %4 塊磁磚：請作為一個程序擬合，或使用磚塊能均分的磁磚數"
+
+msgid "the fitter's answer, line %1: relief names no operator"
+msgstr "擬合器的答案，第 %1 行：relief 沒有指向任何運算子"
+
+msgid "the fitter's answer, line %1: relief names %2, which no line before it makes"
+msgstr "擬合器的答案，第 %1 行：relief 指向 %2，但前面沒有任何一行建立它"
+
+msgid "the fitter's answer names its picture as its own relief; a relief is a grey picture of its own"
+msgstr "擬合器的答案把其影像本身指為浮雕；浮雕是一張獨立的灰色影像"
+
+msgid "the picture and its relief hold %1 operators; a stereo texture's graph names its relief among the first 254"
+msgstr "影像及其浮雕共有 %1 個運算子；立體紋理的圖須在前 254 個運算子中指出其浮雕"
+
+msgid "the procedure's relief is an operator of its own, placed beside it under the procedure's name followed by .relief (a grey picture: the surface at 128 of 255); the Stereo page names it with the procedure"
+msgstr "程序的浮雕是一個獨立的運算子，以程序名加 .relief 的名稱放在它旁邊（灰色影像：表面位於 255 中的 128）；立體頁面會把它與程序一起指定"
+
+msgid "layers laid by dark or light weigh the colour, so their relief cannot be drawn apart: the procedure has no relief operator to name"
+msgstr "按暗部或亮部疊放的圖層以顏色加權，因此其浮雕無法單獨繪製：該程序沒有可指定的浮雕運算子"

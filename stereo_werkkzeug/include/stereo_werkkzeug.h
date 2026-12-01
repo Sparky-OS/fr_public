@@ -180,8 +180,16 @@ int swz_remove_page(swz_doc *doc, uint32_t page);
  * INPUTS a comma list of earlier names or "-"), then "out NAME". The picture's operator is named `name`; an
  * operator that feeds several others is named NAME.ITSNAME and reached through Load operators. replace == 0 asks
  * for an empty page; replace != 0 removes the page's operators first (the fit's next answer takes the place of
- * its last). *root is the id of the picture's operator. */
+ * its last). *root is the id of the picture's operator. A script may also say "relief NAME" after its out line: that
+ * operator's picture is the procedure's relief (a grey picture, its brightness the height), laid beside the picture
+ * as a stack of its own named NAME.relief, where NAME is `name`. */
 int swz_place_procedure(swz_doc *doc, uint32_t page, const char *name, uint32_t name_len, const char *script, size_t len, int replace, uint32_t *root);
+
+/* The relief a fit laid beside the procedure whose picture is the operator `picture`: the operator of the same page
+ * named after the picture with ".relief" added. *relief is its id; levels[0..2] are the heights (0 to 255) of its
+ * deepest point, its surface and its highest point (a fitted relief has its surface at half the height). Returns 1
+ * when the picture has no such relief. */
+int swz_fitted_relief(swz_doc *doc, uint32_t picture, uint32_t *relief, float levels[3]);
 
 /* ---- a place, tried before it is taken ---------------------------------------------------------------------------- */
 

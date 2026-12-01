@@ -2210,6 +2210,11 @@ msgid "Stereo: the picture is %1"
 msgstr "스테레오: 그림은 %1"
 
 #, kde-format
+msgctxt "a step in the journal; %1 and %2 are operators"
+msgid "Stereo: the picture is %1, and its relief %2, the one its fit drew"
+msgstr "스테레오: 그림은 %1, 그 릴리프는 %2(맞춤이 그린 것)"
+
+#, kde-format
 msgctxt "a step in the journal; %1 is an operator"
 msgid "Stereo: the relief is %1"
 msgstr "스테레오: 릴리프는 %1"
@@ -7216,3 +7221,21 @@ msgstr "타일 %1/%2가 종류에 맞는 릴리프를 그리지 않아 프로시
 
 msgid "--kind brick in tiles keeps the whole picture's bricks in every tile, and its %1 by %2 bricks do not divide into %3 by %4 tiles: fit it as one procedure, or in tiles its bricks divide into"
 msgstr "--kind brick을 타일에 쓰면 모든 타일이 그림 전체의 벽돌을 유지하는데, %1 × %2개의 벽돌은 %3 × %4개의 타일로 나누어떨어지지 않습니다. 프로시저 하나로 맞추거나 벽돌이 나누어떨어지는 타일로 맞추세요"
+
+msgid "the fitter's answer, line %1: relief names no operator"
+msgstr "피터의 답, %1번째 줄: relief가 어떤 연산자도 가리키지 않습니다"
+
+msgid "the fitter's answer, line %1: relief names %2, which no line before it makes"
+msgstr "피터의 답, %1번째 줄: relief가 %2를 가리키지만 그 앞의 어떤 줄도 그것을 만들지 않습니다"
+
+msgid "the fitter's answer names its picture as its own relief; a relief is a grey picture of its own"
+msgstr "피터의 답이 그림 자체를 릴리프로 가리킵니다. 릴리프는 그 자체로 회색 그림입니다"
+
+msgid "the picture and its relief hold %1 operators; a stereo texture's graph names its relief among the first 254"
+msgstr "그림과 릴리프에 연산자가 %1개 있습니다. 스테레오 텍스처의 그래프는 릴리프를 처음 254개 안에서 가리킵니다"
+
+msgid "the procedure's relief is an operator of its own, placed beside it under the procedure's name followed by .relief (a grey picture: the surface at 128 of 255); the Stereo page names it with the procedure"
+msgstr "프로시저의 릴리프는 그 자체의 연산자이며, 프로시저 이름 뒤에 .relief를 붙인 이름으로 그 옆에 놓입니다(회색 그림: 표면은 255 중 128). 스테레오 페이지는 프로시저와 함께 그것을 가리킵니다"
+
+msgid "layers laid by dark or light weigh the colour, so their relief cannot be drawn apart: the procedure has no relief operator to name"
+msgstr "어둠이나 밝음으로 겹친 레이어는 색으로 가중하므로 그 릴리프를 따로 그릴 수 없습니다. 프로시저에는 가리킬 릴리프 연산자가 없습니다"

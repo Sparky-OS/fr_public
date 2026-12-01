@@ -195,6 +195,19 @@ StereoPanel::StereoPanel(Document *doc, QWidget *parent)
     connect(m_useFirst, &QPushButton::clicked, this, [this] {
         StereoView v = m_doc->stereo();
         v.first = m_selected;
+        // a procedure the fitter found with its kind's relief (row 1022): its relief, laid beside it by the fit, is
+        // named with it at the levels the fit drew it with, in the same step; the person can name another after
+        quint32 relief = 0;
+        int levels[3] = {0, 0, 0};
+        if (v.kind == SWZ_STEREO_RELIEF && m_doc->fittedRelief(m_selected, &relief, levels)) {
+            v.second = relief;
+            v.luma = false;
+            v.deepest = levels[0];
+            v.surface = levels[1];
+            v.highest = levels[2];
+            apply(v, i18nc("a step in the journal; %1 and %2 are operators", "Stereo: the picture is %1, and its relief %2, the one its fit drew", opTitle(m_selected), opTitle(relief)));
+            return;
+        }
         apply(v, v.kind == SWZ_STEREO_RELIEF ? i18nc("a step in the journal; %1 is an operator", "Stereo: the picture is %1", opTitle(m_selected))
                                               : i18nc("a step in the journal; %1 is an operator", "Stereo: the left eye is %1", opTitle(m_selected)));
     });

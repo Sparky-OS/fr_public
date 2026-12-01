@@ -129,6 +129,9 @@ public:
     QList<Touched> stepOps(int step) const;
 
     StereoView stereo() const;
+    /// The relief a fit laid beside the procedure whose picture is `picture` (row 1022): its operator and the heights
+    /// of its deepest point, its surface and its highest point. False when the picture has none.
+    bool fittedRelief(quint32 picture, quint32 *relief, int levels[3]) const;
     /// One step of the person's that sets the stereo values as a whole.
     bool setStereo(const StereoView &values, const QString &label);
     /// What the drawing process needs to draw the project's two eyes (side by side, the left eye first).

@@ -175,6 +175,7 @@
 792186440	patches: milestone 2b's second material is laid already
 792359239	the operator code stopped on a check (%1, line %2)
 793902615	line %1: %2 line without b=
+795360897	the procedure's relief is an operator of its own, placed beside it under the procedure's name followed by .relief (a grey picture: the surface at 128 of 255); the Stereo page names it with the procedure
 800025182	frequency: %1 cells across the picture for the first octave, each octave %2 of the last
 800860024	%1 names nothing to load
 802209128	line %1: a string in quotes is wanted, not %2
@@ -291,6 +292,7 @@
 1278961950	the mark before the operators' binary objects is missing (at byte %1)
 1283037555	  joints: %1 of the shapes' colour, %2 and %3 of the cell wide; laid in a bond: %4
 1283412256	input %1 is missing
+1292687505	the fitter's answer, line %1: relief names %2, which no line before it makes
 1300560681	the document's parts end at byte %1 and its header says byte %2
 1301694902	noise: the picture's lines run %1 clearly (ridged and billowed kinds are tried from 0.65)
 1309630370	out of memory for the typed text
@@ -431,6 +433,7 @@
 1828966428	the fitter's answer, line %1: %2 has more than %3 inputs
 1830979507	the packed graph ends inside operator #%1
 1834301620	glyph seeds: the fitter may place glyphs of the %1 fonts of %2 by itself, where one lies over the picture's ink
+1837165084	the picture and its relief hold %1 operators; a stereo texture's graph names its relief among the first 254
 1857720516	the file ends inside a spline: a string of %1 bytes starts at byte %2
 1858031255	the picture's mean in the joints' core at 1:1
 1863146637	the file ends inside an animation operator (at byte %1)
@@ -561,6 +564,7 @@
 2360741089	takes at least one input
 2361113836	quad: the %1 procedure (%2) does not draw
 2363620108	%1 by %2 procedures need a square picture whose side is a power of two and at least %3 pixels; this one is %4 by %5
+2364765163	layers laid by dark or light weigh the colour, so their relief cannot be drawn apart: the procedure has no relief operator to name
 2367100153	second material: asked for by eye (on=second) below the reading's threshold: %1 of the pixels off the axis, alike %2 (laid from 0.010 and 0.80)
 2369458387	FreeType did not start
 2373079476	--glyphs %1: glyph seeds are placed by none (no glyph is looked for) or by fitter (the fitter places them by itself)
@@ -687,6 +691,7 @@
 2888978414	the depth behind (%1) and in front (%2) are distances: each must be 0 or more, and a number
 2893415624	%1: right-to-left runs ordered by UAX #9
 2904887270	FreeType refused the axis values for %1
+2908838912	the fitter's answer, line %1: relief names no operator
 2923868415	the path to the fitter is too long
 2925665482	line %1: a second file line
 2934593278	the operator code reported no fatal error where one was expected: the operator file changed
@@ -722,6 +727,7 @@
 3042558956	brick: the whole picture's fit read no layout of bricks, so its tiles have none to keep
 3044290730	line %1: an odd number of hexadecimal digits
 3045223355	a change needs an open step, so that it has an author and can be undone
+3046139065	the fitter's answer names its picture as its own relief; a relief is a grey picture of its own
 3048657226	script too long
 3058013460	%1 has no version word (the first word must say the version)
 3061533407	out of memory for the rest of the file

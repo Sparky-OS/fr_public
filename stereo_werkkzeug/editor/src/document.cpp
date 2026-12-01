@@ -453,6 +453,20 @@ void Document::changedOutside()
     Q_EMIT changed();
 }
 
+bool Document::fittedRelief(quint32 picture, quint32 *relief, int levels[3]) const
+{
+    float lv[3] = {0, 0, 0};
+    quint32 r = 0;
+    if (!m_doc || picture == 0 || swz_fitted_relief(m_doc, picture, &r, lv) != 0) {
+        return false;
+    }
+    *relief = r;
+    for (int k = 0; k < 3; ++k) {
+        levels[k] = qRound(lv[k]);
+    }
+    return true;
+}
+
 StereoView Document::stereo() const
 {
     StereoView v;

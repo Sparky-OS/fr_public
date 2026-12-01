@@ -627,6 +627,15 @@ export fn swz_remove_page(h: *Handle, page: u32) c_int {
 }
 
 /// Inside a step: a procedure the fitter found, laid on a page as operators (src/fit.zig).
+/// The relief a fit placed beside the procedure whose picture is `picture` (row 1022): its operator's id, and the
+/// heights that are its deepest point, its surface and its highest point. 1 when the picture has none.
+export fn swz_fitted_relief(h: *Handle, picture: u32, relief_out: *u32, levels_out: *[3]f32) c_int {
+    const r = fit.fittedRelief(&h.s.doc, picture) orelse return 1;
+    relief_out.* = r;
+    levels_out.* = fit.relief_levels;
+    return 0;
+}
+
 export fn swz_place_procedure(h: *Handle, page: u32, name: [*]const u8, name_len: u32, script: [*]const u8, len: usize, replace: c_int, root_out: *u32) c_int {
     defer h.stale();
     root_out.* = fit.place(&h.s, page, name[0..name_len], script[0..len], replace != 0) catch return 1;

@@ -2255,6 +2255,11 @@ msgid "Stereo: the picture is %1"
 msgstr "Estéreo: la imagen es %1"
 
 #, kde-format
+msgctxt "a step in the journal; %1 and %2 are operators"
+msgid "Stereo: the picture is %1, and its relief %2, the one its fit drew"
+msgstr "Estéreo: la imagen es %1, y su relieve %2, el que dibujó su ajuste"
+
+#, kde-format
 msgctxt "a step in the journal; %1 is an operator"
 msgid "Stereo: the relief is %1"
 msgstr "Estéreo: el relieve es %1"
@@ -7433,3 +7438,21 @@ msgstr "la baldosa %1 de %2 no dibujó el relieve de su tipo, así que el proced
 
 msgid "--kind brick in tiles keeps the whole picture's bricks in every tile, and its %1 by %2 bricks do not divide into %3 by %4 tiles: fit it as one procedure, or in tiles its bricks divide into"
 msgstr "--kind brick en baldosas conserva en cada baldosa los ladrillos de toda la imagen, y sus %1 por %2 ladrillos no se dividen en %3 por %4 baldosas: ajústela como un procedimiento, o en baldosas en que sus ladrillos se dividan"
+
+msgid "the fitter's answer, line %1: relief names no operator"
+msgstr "la respuesta del ajustador, línea %1: relief no nombra ningún operador"
+
+msgid "the fitter's answer, line %1: relief names %2, which no line before it makes"
+msgstr "la respuesta del ajustador, línea %1: relief nombra %2, que ninguna línea anterior crea"
+
+msgid "the fitter's answer names its picture as its own relief; a relief is a grey picture of its own"
+msgstr "la respuesta del ajustador nombra su imagen como su propio relieve; un relieve es una imagen gris aparte"
+
+msgid "the picture and its relief hold %1 operators; a stereo texture's graph names its relief among the first 254"
+msgstr "la imagen y su relieve tienen %1 operadores; el grafo de una textura estéreo nombra su relieve entre los primeros 254"
+
+msgid "the procedure's relief is an operator of its own, placed beside it under the procedure's name followed by .relief (a grey picture: the surface at 128 of 255); the Stereo page names it with the procedure"
+msgstr "el relieve del procedimiento es un operador propio, colocado a su lado con el nombre del procedimiento seguido de .relief (una imagen gris: la superficie en 128 de 255); la página Estéreo lo nombra junto con el procedimiento"
+
+msgid "layers laid by dark or light weigh the colour, so their relief cannot be drawn apart: the procedure has no relief operator to name"
+msgstr "las capas puestas según lo oscuro o lo claro ponderan el color, así que su relieve no se puede dibujar aparte: el procedimiento no tiene operador de relieve que nombrar"

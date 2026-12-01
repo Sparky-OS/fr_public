@@ -5,7 +5,8 @@
 //!   wz text FILE.k [--labels]          the whole project as text (standard output)
 //!   wz pack FILE.txt OUT.k             text back to a project file
 //!   wz textures FILE.k [--all]         the named textures: operators, name, page (--all: also why others are not drawn)
-//!   wz graph FILE.k NAME [OUT.stg]     one texture's operators as typed text; with OUT.stg also as a packed graph
+//!   wz graph FILE.k NAME [OUT.stg]     one texture's operators as typed text; with OUT.stg also as a packed graph;
+//!                                      a stereo project's picture with its relief and the stereo lines
 //!   wz draw FILE.k NAME OUT [options]  draw one texture
 //!   wz drawall FILE.k DIR [options]    draw every named texture into DIR, with DIR/index.tsv
 //!   wz drawgraph GRAPH OUT [options]   draw typed text or a packed graph
@@ -18,10 +19,14 @@
 //!                                      --yaw T --pitch T (turns), --relief R (parts of the radius, 0.06), --repeats N,
 //!                                      --relief-from alpha|brightness (without a height line; a modern operator's is its alpha),
 //!                                      --quality 1|2, --flat (one camera), --png (a stereo PNG with sTER)
-//!   wz place FILE.k|new OUT.k NAME=SCRIPT... [--pair LEFT,RIGHT] [--photograph FILE]
+//!   wz place FILE.k|new OUT.k NAME=SCRIPT... [--pair LEFT,RIGHT] [--photograph FILE] [--relief NAME]
 //!                                      lay procedures the fitter found on pages of their own (one step each, the page
 //!                                      named like the procedure); --pair names two of them as the left and the right
-//!                                      eye's procedures, --photograph the stereo photograph they were fitted from
+//!                                      eye's procedures, --photograph the stereo photograph they were fitted from;
+//!                                      --relief makes the project a picture and its relief: the procedure NAME and the
+//!                                      relief its fit laid beside it (NAME.relief), at the fitted relief's levels, with
+//!                                      --depth SUNK,POP (pixels for an eye 1920 wide; 10,0 unless given) and
+//!                                      --edge cut|wrap (wrap unless given)
 //!   wz pnscheck FILE.pns               read a stereo PNG's chunks back: checksums, the mark in its place, each eye's size
 //!   wz convert GRAPH OUT               typed text to a packed graph, or a packed graph to typed text
 //!   wz script GRAPH OUT.script         typed text or a packed graph as the fitter's script (hexadecimal words)
@@ -204,6 +209,9 @@ const Opts = struct {
     relief_from: u32 = 0,
     pair: []const u8 = "",
     photograph: []const u8 = "",
+    relief: []const u8 = "",
+    depth: [2]f32 = .{ 10, 0 },
+    edge_cut: bool = false,
     drawings: bool = false,
     from: u32 = 0,
     count: u32 = 0,
@@ -254,6 +262,43 @@ fn options(args: []const []const u8) ?Opts {
                 err("--canvas {s}: not a whole number", .{args[i]});
                 return null;
             };
+        } else if (std.mem.eql(u8, a, "--relief")) {
+            if (i + 1 >= args.len) {
+                err("{s} needs the name of a placed procedure", .{a});
+                return null;
+            }
+            i += 1;
+            o.relief = args[i];
+        } else if (std.mem.eql(u8, a, "--depth")) {
+            if (i + 1 >= args.len) {
+                err("{s} needs SUNK,POP", .{a});
+                return null;
+            }
+            i += 1;
+            const comma = std.mem.indexOfScalar(u8, args[i], ',') orelse {
+                err("--depth {s}: write SUNK,POP (pixels behind and in front of the surface for an eye 1920 wide)", .{args[i]});
+                return null;
+            };
+            for ([2][]const u8{ args[i][0..comma], args[i][comma + 1 ..] }, 0..) |t, k| {
+                o.depth[k] = std.fmt.parseFloat(f32, t) catch {
+                    err("--depth {s}: {s} is not a number", .{ args[i], t });
+                    return null;
+                };
+                if (o.depth[k] < 0) {
+                    err("--depth {s}: pixels behind and in front are not negative", .{args[i]});
+                    return null;
+                }
+            }
+        } else if (std.mem.eql(u8, a, "--edge")) {
+            if (i + 1 >= args.len) {
+                err("{s} needs cut or wrap", .{a});
+                return null;
+            }
+            i += 1;
+            if (std.mem.eql(u8, args[i], "cut")) o.edge_cut = true else if (std.mem.eql(u8, args[i], "wrap")) o.edge_cut = false else {
+                err("--edge {s}: cut or wrap", .{args[i]});
+                return null;
+            }
         } else if (std.mem.eql(u8, a, "--pair") or std.mem.eql(u8, a, "--photograph")) {
             if (i + 1 >= args.len) {
                 err("{s} needs a value", .{a});
@@ -1114,7 +1159,8 @@ fn run(args: []const []const u8) u8 {
         var net = graph.connect(&d) catch return refused();
         defer net.deinit();
         const root = findTexture(&d, &net, a[1]) orelse return 1;
-        var f = graph.collect(&d, &net, root) catch return refused();
+        // a stereo project's picture carries its relief and the stereo lines (row 1022): `wz stereograph` draws it
+        var f = graph.collectStereo(&d, &net, root) catch return refused();
         defer f.deinit();
         const t = stg.printText(&f) catch return refused();
         _ = fwrite(t.ptr, 1, t.len, stdout);
@@ -1524,6 +1570,29 @@ fn run(args: []const []const u8) u8 {
             s.begin(.person, "wz place", "Stereo: the two eyes' procedures") catch return refused();
             s.setStereo(st) catch return refused();
             _ = s.commit() catch return refused();
+        }
+        if (o.relief.len != 0) {
+            if (o.pair.len != 0) {
+                err("--relief and --pair: a project is a picture and its relief, or a pair of eyes", .{});
+                return 2;
+            }
+            var root: ?u32 = null;
+            for (names[0..count], roots[0..count]) |nm, id| {
+                if (is(nm, o.relief)) root = id;
+            }
+            const pic = root orelse {
+                err("--relief {s}: the name must be a procedure placed by this command", .{o.relief});
+                return 2;
+            };
+            const rel = fit.fittedRelief(&s.doc, pic) orelse {
+                err("--relief {s}: the procedure has no relief beside it ({s}{s}): it was fitted without a kind (swz-fit --kind), or its script names no relief", .{ o.relief, o.relief, fit.relief_suffix });
+                return 1;
+            };
+            const st: kfile.Stereo = .{ .kind = .relief, .first = pic, .second = rel, .edge_cut = o.edge_cut, .depth = .{ o.depth[0], o.depth[1], fit.relief_levels[0], fit.relief_levels[1], fit.relief_levels[2] } };
+            s.begin(.person, "wz place", "Stereo: a picture and its relief") catch return refused();
+            s.setStereo(st) catch return refused();
+            _ = s.commit() catch return refused();
+            out("stereo: a picture and its relief: {s} (operator {d}) and {s}{s} (operator {d}); {d:.2} px behind, {d:.2} in front; levels {d} {d} {d}; edge {s}", .{ o.relief, pic, o.relief, fit.relief_suffix, rel, o.depth[0], o.depth[1], fit.relief_levels[0], fit.relief_levels[1], fit.relief_levels[2], if (o.edge_cut) "cut" else "wrap" });
         }
         // what the document keeps about the fonts its Text operators name
         fonts.syncRecords(&s.doc) catch return refused();

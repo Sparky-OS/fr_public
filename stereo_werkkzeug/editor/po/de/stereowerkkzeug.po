@@ -2269,6 +2269,11 @@ msgid "Stereo: the picture is %1"
 msgstr "Stereo: Das Bild ist %1"
 
 #, kde-format
+msgctxt "a step in the journal; %1 and %2 are operators"
+msgid "Stereo: the picture is %1, and its relief %2, the one its fit drew"
+msgstr "Stereo: das Bild ist %1, und sein Relief %2, das, das seine Anpassung gezeichnet hat"
+
+#, kde-format
 msgctxt "a step in the journal; %1 is an operator"
 msgid "Stereo: the relief is %1"
 msgstr "Stereo: Das Relief ist %1"
@@ -7453,3 +7458,21 @@ msgstr "Kachel %1 von %2 hat kein Relief ihrer Art gezeichnet, daher hat die Pro
 
 msgid "--kind brick in tiles keeps the whole picture's bricks in every tile, and its %1 by %2 bricks do not divide into %3 by %4 tiles: fit it as one procedure, or in tiles its bricks divide into"
 msgstr "--kind brick in Kacheln behält in jeder Kachel die Ziegel des ganzen Bildes, und seine %1 mal %2 Ziegel lassen sich nicht auf %3 mal %4 Kacheln aufteilen: passen Sie es als eine Prozedur an oder in Kacheln, auf die sich seine Ziegel aufteilen"
+
+msgid "the fitter's answer, line %1: relief names no operator"
+msgstr "die Antwort des Anpassers, Zeile %1: relief nennt keinen Operator"
+
+msgid "the fitter's answer, line %1: relief names %2, which no line before it makes"
+msgstr "die Antwort des Anpassers, Zeile %1: relief nennt %2, das keine Zeile davor erzeugt"
+
+msgid "the fitter's answer names its picture as its own relief; a relief is a grey picture of its own"
+msgstr "die Antwort des Anpassers nennt ihr Bild als ihr eigenes Relief; ein Relief ist ein eigenes graues Bild"
+
+msgid "the picture and its relief hold %1 operators; a stereo texture's graph names its relief among the first 254"
+msgstr "das Bild und sein Relief haben %1 Operatoren; der Graph einer Stereo-Textur nennt sein Relief unter den ersten 254"
+
+msgid "the procedure's relief is an operator of its own, placed beside it under the procedure's name followed by .relief (a grey picture: the surface at 128 of 255); the Stereo page names it with the procedure"
+msgstr "das Relief der Prozedur ist ein eigener Operator, neben ihr abgelegt unter dem Namen der Prozedur mit angehängtem .relief (ein graues Bild: die Oberfläche bei 128 von 255); die Seite Stereo nennt ihn zusammen mit der Prozedur"
+
+msgid "layers laid by dark or light weigh the colour, so their relief cannot be drawn apart: the procedure has no relief operator to name"
+msgstr "Ebenen, die nach Dunkel oder Hell gelegt sind, gewichten die Farbe, daher lässt sich ihr Relief nicht getrennt zeichnen: die Prozedur hat keinen Relief-Operator zu nennen"

@@ -165,6 +165,8 @@ pub const kind_brick_tiles = "brick: every tile keeps the whole picture's layout
 pub const kind_brick_no_layout = "brick: the whole picture's fit read no layout of bricks, so its tiles have none to keep";
 pub const kind_brick_divide = "--kind brick in tiles keeps the whole picture's bricks in every tile, and its {d} by {d} bricks do not divide into {d} by {d} tiles: fit it as one procedure, or in tiles its bricks divide into";
 pub const kind_tile_no_relief = "tile {d} of {d} drew no relief of its kind, so the procedure has no relief to give";
+pub const relief_operator = "the procedure's relief is an operator of its own, placed beside it under the procedure's name followed by .relief (a grey picture: the surface at 128 of 255); the Stereo page names it with the procedure";
+pub const relief_stack_mask = "layers laid by dark or light weigh the colour, so their relief cannot be drawn apart: the procedure has no relief operator to name";
 pub const kind_bark_fissures = "bark: fissures are the parts darker than their neighbourhood ({d:.3} of the picture each way): {d:.3} of the picture by Otsu's threshold on that darkness; the drawing's fissures are cut from darkness {d:.3} (nothing) to {d:.3} (the whole depth)";
 pub const kind_bark_surface = "bark: the relief's surface at height {d:.2}; a fissure sinks below it as far as it is dark, by {d:.2} at most, each of its walls with the slope of the shading on that side";
 pub const kind_bark_knot = "bark: a knot at {d:.3}, {d:.3} of the picture, {d:.3} across and {d:.3} down, where the picture's lines turn {d:.2} from their own direction (the picture's middle {d:.2})";
@@ -581,6 +583,8 @@ pub const templates = [_][]const u8{
     kind_brick_no_layout,
     kind_brick_divide,
     kind_tile_no_relief,
+    relief_operator,
+    relief_stack_mask,
     kind_bark_fissures,
     kind_bark_surface,
     kind_bark_knot,
