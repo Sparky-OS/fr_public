@@ -163,6 +163,7 @@ const mcp_about = t("The partners' server: an AI partner reaches one werkkzeug3 
 const editor_about = "Stereo Werkkzeug, the editor: procedural textures built by people and AI partners together, on the operators of Farbrausch's werkkzeug. It opens the werkkzeug3 project FILE.k, or an empty project when none is named. Its preview shows the texture itself or on a lit sphere, plane or cube; on a 3D screen the preview is one picture of two eyes, side by side, that the desktop shows in 3D.";
 const editor_options = [_][2][]const u8{
     .{ "-h, --help", "Shows the options." },
+    .{ "--help-all", "Shows the options, Qt's own included." },
     .{ "-v, --version", "Shows the version." },
     .{ "--author", "Shows the authors." },
     .{ "--license", "Shows the licence." },
