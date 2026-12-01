@@ -46,6 +46,9 @@
     <p xml:lang="zh-CN">纹理操作符是 Farbrausch 自己的代码，未作改动。Stereo Werkkzeug 是 Sparky Stereo OS 在 Farbrausch 的 werkkzeug 上所做的工作；它不是 Farbrausch 的发行版。</p>
     <p xml:lang="zh-TW">紋理運算子是 Farbrausch 自己的程式碼，未經更動。Stereo Werkkzeug 是 Sparky Stereo OS 在 Farbrausch 的 werkkzeug 上所做的工作；它不是 Farbrausch 的發行版本。</p>
   </description>
+  <categories>
+    <category>Graphics</category>
+  </categories>
   <launchable type="desktop-id">org.sparkylinux.sparkystereo.werkkzeug.desktop</launchable>
   <url type="homepage">https://github.com/Sparky-OS/sparky-stereo-os</url>
   <developer id="org.sparkylinux.sparkystereo">
