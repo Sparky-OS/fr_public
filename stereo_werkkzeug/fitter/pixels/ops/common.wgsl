@@ -72,7 +72,13 @@ fn hash3(a: i32, b: i32, s: u32) -> u32 {
     return hash((bitcast<u32>(a) * 0x8da6b343u) ^ hash((bitcast<u32>(b) * 0xd8163841u) ^ hash(s + 0x9e3779b9u)));
 }
 fn rnd01(h: u32) -> f32 { return f32(h >> 8u) * (1.0 / 16777216.0); }
-fn wrapi(i: i32, n: i32) -> i32 { return ((i % n) + n) % n; }
+// i wrapped into 0 .. n - 1 (common.zig's @mod) with no negative number on either side of %: the edition's browser on
+// the RTX (Firefox's WebGPU) gave a negative i32's remainder as that of its bits read unsigned (-1 % 40 = 15), so a
+// warped place left of or above the picture read the wrong lattice cell (row 1022, continuation 4)
+fn wrapi(i: i32, n: i32) -> i32 {
+    if (i >= 0) { return i % n; }
+    return n - 1 - (-1 - i) % n;
+}
 
 const GR = array<vec2<f32>, 16>(
     vec2<f32>(1.0, 0.0), vec2<f32>(0.92387953, 0.38268343), vec2<f32>(0.70710678, 0.70710678), vec2<f32>(0.38268343, 0.92387953),
