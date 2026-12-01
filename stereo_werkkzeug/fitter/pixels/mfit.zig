@@ -2019,6 +2019,8 @@ pub fn toV4(g: *P.Graph, ti: usize) void {
         const v3 = [_]f32{ 0, 0.5, 0.5, 0.33 };
         for (v3, 0..) |v, k| nd.w[24 + k] = @bitCast(v);
     }
+    // a version 5 node (a tile of a whole layout, row 1022) has version 4's edges already, and keeps its pieces' places
+    if (ver >= 5) return;
     nd.w[0] = 4;
     nd.nw = 28;
 }
@@ -2057,6 +2059,24 @@ fn structFrom(g: *P.Graph, path: [*:0]const u8, opt: MOpt) Struct {
     nd.w[3] = @bitCast(@divExact(ny, s));
     nd.w[15] = @bitCast(phx);
     nd.w[16] = @bitCast(phy);
+    // row 1022, continuation 3: every piece draws its own values (shade, jitter, grain, stain) by its place in the
+    // whole layout (Tiles version 5), so no tile repeats another's pieces (the tiled brick wall's bands). The phase
+    // was kept within one repeat by kx and ky repeats: the whole's column is the tile's, less kx repeats across, and
+    // in a running bond the rows taken off move it by the bond; for the layouts counted across and down.
+    if (nd.w[1] <= 2) {
+        const kx: i32 = @intFromFloat(@round(rawx / tx));
+        const ky: i32 = @intFromFloat(@round(rawy / ty));
+        const nxt: i32 = @divExact(nx, s);
+        const nyt: i32 = @divExact(ny, s);
+        const bond: f32 = if (nd.w[1] == 1) @bitCast(nd.w[4]) else 0;
+        const by: i32 = @intFromFloat(@round(bond * @as(f32, @floatFromInt(nyt * ky))));
+        nd.w[0] = 5;
+        nd.nw = 32;
+        nd.w[28] = @bitCast(by - nxt * kx);
+        nd.w[29] = @bitCast(-nyt * ky);
+        nd.w[30] = @bitCast(nx);
+        nd.w[31] = @bitCast(ny);
+    }
     const ix = add(g, nd);
     // the joints' colour: the whole's Ramp's first stop at 0 (its joints' own colour)
     var jc: ?[3]f32 = null;

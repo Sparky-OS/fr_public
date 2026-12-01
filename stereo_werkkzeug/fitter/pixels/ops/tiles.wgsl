@@ -1,4 +1,5 @@
-// Tiles (versions 1 to 3): the WGSL twin of tiles.zig. Bindings: 1 the output.
+// Tiles (versions 1 to 3, and 5): the WGSL twin of tiles.zig. Bindings: 1 the output. Version 5 (row 1022, continuation
+// 3): a piece is found by its place in the whole layout (the tile's first piece and the whole layout's counts).
 @group(0) @binding(1) var<storage, read_write> outp: array<vec2<u32>>;
 
 fn len2(x: f32, y: f32) -> f32 { return sqrt(x * x + y * y); }
@@ -17,6 +18,21 @@ fn rhombus(px: f32, py: f32, bx: f32, by: f32) -> f32 {
     return select(d, -d, s < 0.0);
 }
 fn ffloor(x: f32) -> f32 { return floor(x); }
+// a piece's own number from its place: in version 5 its place in the whole layout
+var<private> pgx: i32 = 0;
+var<private> pgy: i32 = 0;
+var<private> pax: i32 = 1;
+var<private> pay: i32 = 1;
+var<private> pshift: f32 = 0.0;
+fn pid(col: i32, row: i32, s: u32) -> u32 {
+    if (pshift == 0.0) { return hash3(wrapi(col + pgx, pax), wrapi(row + pgy, pay), s); }
+    let r = row + pgy;
+    let q = i32(floor(f32(r) / f32(pay)));
+    let m = pshift * f32(q * pay);
+    let moved = i32(sign(m) * floor(abs(m) + 0.5)); // Zig's @round: halves away from zero (WGSL's round takes them to even)
+    return hash3(wrapi(col + pgx + moved, pax), r - q * pay, s);
+}
+fn prow(r: i32) -> i32 { return wrapi(r + pgy, pay); }
 
 @compute @workgroup_size(8, 8)
 fn main(@builtin(global_invocation_id) id: vec3<u32>) {
@@ -44,6 +60,13 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
     }
     var hollow = 0.0; var sox = 0.5; var soy = 0.5; var inner = 0.33;
     if (ver >= 3u) { hollow = wf(24u); sox = wf(25u); soy = wf(26u); inner = wf(27u); }
+    pax = nx; pay = ny; pgx = 0; pgy = 0; pshift = 0.0;
+    if (ver >= 5u) {
+        pgx = wi(28u); pgy = wi(29u);
+        if (wi(30u) != 0) { pax = wi(30u); }
+        if (wi(31u) != 0) { pay = wi(31u); }
+        if (lay == 1) { pshift = bond; }
+    }
     let fnx = f32(nx);
     let fny = f32(ny);
     let cw = 1.0 / fnx;
@@ -66,7 +89,7 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
         let col = i32(floor(Xs));
         let fx = Xs - floor(Xs);
         let fy = Y - floor(Y);
-        cid = hash3(wrapi(col, nx), wrapi(row, ny), seed);
+        cid = pid(col, row, seed);
         parity = f32(((col + row) % 2 + 2) % 2);
         let jx = jit * m * (rnd01(hash(cid ^ 0x11u)) - 0.5);
         let jy = jit * m * (rnd01(hash(cid ^ 0x22u)) - 0.5);
@@ -85,14 +108,14 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
                 let ex = (f32(k) + off + 0.5 - X) * cw;
                 let ey = (f32(r) + 0.5 - Y) * ch;
                 let d = len2(ex, ey);
-                if (d < d1) { d2 = d1; d1 = d; cid = hash3(wrapi(k, nx), wrapi(r, ny), seed); } else if (d < d2) { d2 = d; }
+                if (d < d1) { d2 = d1; d1 = d; cid = pid(k, r, seed); } else if (d < d2) { d2 = d; }
             }
         }
         sd = -(0.5 * (d2 - d1)) + 0.5 * jw + jit * m * rnd01(hash(cid ^ 0x33u));
     } else if (lay == 4) {
         let col = i32(floor(X));
         let row = i32(floor(Y));
-        cid = hash3(wrapi(col, nx), wrapi(row, ny), seed);
+        cid = pid(col, row, seed);
         let lx = (X - floor(X) - 0.5) * cw;
         let ly = (Y - floor(Y) - 0.5) * ch;
         let s = select(-1.0, 1.0, ((col + row) % 2 + 2) % 2 == 0);
@@ -103,7 +126,7 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
     } else if (lay == 5) {
         let col = i32(floor(X));
         let row = i32(floor(Y));
-        cid = hash3(wrapi(col, nx), wrapi(row, ny), seed);
+        cid = pid(col, row, seed);
         let lx = (X - floor(X) - 0.5) * cw;
         let ly = (Y - floor(Y) - 0.5) * ch;
         sd = len2(lx, ly) - 0.5 * size * m * (1.0 - jit * rnd01(hash(cid ^ 0x33u)));
@@ -123,10 +146,10 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
         if (dins < tile_cut) {
             sd = dins;
             insert = true;
-            cid = hash3(wrapi(ccol, nx), wrapi(crow, ny), seed ^ 0x5151u);
+            cid = pid(ccol, crow, seed ^ 0x5151u);
         } else {
             sd = tile_cut;
-            cid = hash3(wrapi(col, nx), wrapi(row, ny), seed);
+            cid = pid(col, row, seed);
         }
     } else if (lay == 9) {
         let col = i32(floor(X));
@@ -144,7 +167,7 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
                     let ax = 0.70710678 * (lx + s * ly);
                     let ay = 0.70710678 * (ly - s * lx);
                     let d = rhombus(ax, ay, half, half * round_) + 0.5 * jw;
-                    if (d < best) { best = d; cid = hash3(wrapi(col + dk, nx), wrapi(row + dr, ny), seed ^ (sdi * 0x2b7eu)); }
+                    if (d < best) { best = d; cid = pid(col + dk, row + dr, seed ^ (sdi * 0x2b7eu)); }
                 }
             }
         }
@@ -177,26 +200,26 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
         if (dins < tile_cut) {
             sd = dins;
             insert = true;
-            cid = hash3(wrapi(ccol, nx), wrapi(crow, ny), seed ^ 0x5151u);
+            cid = pid(ccol, crow, seed ^ 0x5151u);
         } else {
             sd = tile_cut;
-            cid = hash3(wrapi(col, nx), wrapi(row, ny), seed ^ (part * 0x9e37u));
+            cid = pid(col, row, seed ^ (part * 0x9e37u));
         }
     } else {
         let row = i32(floor(Y));
-        let rh = hash3(0, wrapi(row, ny), seed ^ 0x4242u);
+        let rh = hash3(0, prow(row), seed ^ 0x4242u);
         let Xs = X - 8.0 * rnd01(rh);
         let k0 = i32(floor(Xs));
         var lo = k0;
         var hi = k0 + 1;
         var n = 0;
-        while (n < 8 && rnd01(hash3(wrapi(lo, nx), wrapi(row, ny), seed ^ 0x9191u)) >= size) { n++; lo -= 1; }
+        while (n < 8 && rnd01(pid(lo, row, seed ^ 0x9191u)) >= size) { n++; lo -= 1; }
         n = 0;
-        while (n < 8 && rnd01(hash3(wrapi(hi, nx), wrapi(row, ny), seed ^ 0x9191u)) >= size) { n++; hi += 1; }
+        while (n < 8 && rnd01(pid(hi, row, seed ^ 0x9191u)) >= size) { n++; hi += 1; }
         let span = f32(hi - lo);
         let fx = (Xs - f32(lo)) / span;
         let fy = Y - floor(Y);
-        cid = hash3(wrapi(lo, nx), wrapi(row, ny), seed);
+        cid = pid(lo, row, seed);
         let sh = jit * m * rnd01(hash(cid ^ 0x33u));
         sd = roundBox((fx - 0.5) * cw * span, (fy - 0.5) * ch, 0.5 * (cw * span - jw) - sh, 0.5 * (ch - jw) - sh, rr);
     }

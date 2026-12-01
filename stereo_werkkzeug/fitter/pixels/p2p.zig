@@ -184,7 +184,7 @@ pub fn seconds() f64 {
 
 // ---------------------------------------------------------------- operators
 
-const NW = 28; // werkkzeug3 stores at most 14 words; the modern Ramp 18, Tiles version 2 24
+const NW = 32; // werkkzeug3 stores at most 14 words; the modern Ramp 18, Tiles version 2 24, version 5 32
 const MAXIN = 16; // a Grid of 4 by 4 procedures (milestone 2e); werkkzeug3 takes at most 8
 pub const MAXN = 220;
 

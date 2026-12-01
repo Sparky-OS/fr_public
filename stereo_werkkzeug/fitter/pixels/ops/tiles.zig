@@ -25,6 +25,11 @@
 //! the one-pixel joint "stair-stepped and of uneven width"): the edge between a joint and a piece filtered over the
 //! pixel it falls in (the rise starts half a pixel outside the piece and takes at least one pixel), so a joint of one
 //! or two pixels is drawn as an even line at any angle; the words are version 3's.
+//! Version 5 (row 1022, continuation 3): a tile of a whole picture's layout (a brick wall fitted in tiles) draws each
+//! piece's own values (its shade, jitter, grain, stain) as the whole picture draws that piece: the piece is found by
+//! its place in the whole layout (the tile's first piece across and down, and the whole layout's pieces across and
+//! down, by which the places repeat), so neighbouring tiles never repeat one another's pieces (the bands of rows 1022's
+//! tiled brick wall: every tile drew the same pieces). Other versions are drawn byte for byte as before.
 //! Output: red, green and blue: 0 in the joints, the piece's shade (between the floor value and 0.85) inside, rising
 //! across the bevel; inserts (octagons and inserts layouts) at 1, above every piece, so a Layer can take them apart. Alpha: the height, 0 in the joint, 1 on
 //! a piece's face.
@@ -34,7 +39,7 @@ pub const name = "Tiles";
 pub const version: u32 = 1;
 pub const inputs: u8 = 0;
 pub const params = [_]c.Param{
-    .{ .kind = .int, .label = "version", .offset = 0, .def = 4, .min = 1, .max = 4 },
+    .{ .kind = .int, .label = "version", .offset = 0, .def = 4, .min = 1, .max = 5 },
     .{ .kind = .cycle, .label = "layout", .offset = 1, .def = 0, .min = 0, .max = 10, .choices = "grid|bond|checker|hexagons|lozenges|studs|octagons|planks|inserts|pairs|framed" },
     .{ .kind = .int, .label = "pieces across", .offset = 2, .def = 4, .min = 1, .max = 1024 },
     .{ .kind = .int, .label = "pieces down", .offset = 3, .def = 8, .min = 1, .max = 1024 },
@@ -64,11 +69,37 @@ pub const params = [_]c.Param{
     .{ .kind = .float, .label = "second across", .offset = 25, .def = 0.5, .min = -1, .max = 1, .step = 0.01 },
     .{ .kind = .float, .label = "second down", .offset = 26, .def = 0.5, .min = -1, .max = 1, .step = 0.01 },
     .{ .kind = .float, .label = "inner", .offset = 27, .def = 0.33, .min = 0.02, .max = 0.9, .step = 0.01 },
+    // version 5
+    .{ .kind = .int, .label = "first piece across", .offset = 28, .def = 0, .min = -65536, .max = 65536 },
+    .{ .kind = .int, .label = "first piece down", .offset = 29, .def = 0, .min = -65536, .max = 65536 },
+    .{ .kind = .int, .label = "pieces across in all", .offset = 30, .def = 0, .min = 0, .max = 65536 },
+    .{ .kind = .int, .label = "pieces down in all", .offset = 31, .def = 0, .min = 0, .max = 65536 },
 };
 
-/// the words a version stores: 17 in version 1, 24 in version 2, 28 in versions 3 and 4
+/// A piece's own number, from its place: in version 5 its place in the whole layout (row 1022, continuation 3).
+const Pieces = struct {
+    gx: i32 = 0,
+    gy: i32 = 0,
+    ax: i32,
+    ay: i32,
+    /// version 5, a running bond: how far a row moves, in pieces; a row found again by the picture's repeat (above its
+    /// top or below its bottom) is the same row moved by the bond times the rows repeated, so its pieces are the same
+    shift: f32 = 0,
+    fn id(p: Pieces, col: i32, row: i32, s: u32) u32 {
+        if (p.shift == 0) return c.hash3(c.wrap(col + p.gx, p.ax), c.wrap(row + p.gy, p.ay), s);
+        const r = row + p.gy;
+        const q = @divFloor(r, p.ay);
+        const moved: i32 = @intFromFloat(@round(p.shift * @as(f32, @floatFromInt(q * p.ay))));
+        return c.hash3(c.wrap(col + p.gx + moved, p.ax), r - q * p.ay, s);
+    }
+    fn rowOf(p: Pieces, r: i32) i32 {
+        return c.wrap(r + p.gy, p.ay);
+    }
+};
+
+/// the words a version stores: 17 in version 1, 24 in version 2, 28 in versions 3 and 4, 32 in version 5
 pub fn wordCount(ver: u32) usize {
-    return if (ver >= 3) 28 else if (ver >= 2) 24 else 17;
+    return if (ver >= 5) 32 else if (ver >= 3) 28 else if (ver >= 2) 24 else 17;
 }
 
 pub fn margin(w: []const u32) f32 {
@@ -100,7 +131,7 @@ fn rhombus(px: f32, py: f32, bx: f32, by: f32) f32 {
 
 pub fn draw(out: c.Pix, ins: []const c.Pix, w: []const u32) error{Refused}!void {
     _ = ins;
-    const ver = try c.versionUpTo(name, w, 4);
+    const ver = try c.versionUpTo(name, w, 5);
     const layout = try c.int(&params, w, 1);
     const nx = try c.int(&params, w, 2);
     const ny = try c.int(&params, w, 3);
@@ -144,6 +175,16 @@ pub fn draw(out: c.Pix, ins: []const c.Pix, w: []const u32) error{Refused}!void 
         inner = try c.flt(&params, w, 27);
     }
     if (ver < 3 and layout > 8) return c.refuse("Tiles: layout {d} needs version 3", .{layout});
+    var pz: Pieces = .{ .ax = nx, .ay = ny };
+    if (ver >= 5) {
+        pz.gx = try c.int(&params, w, 28);
+        pz.gy = try c.int(&params, w, 29);
+        const ax = try c.int(&params, w, 30);
+        const ay = try c.int(&params, w, 31);
+        if (ax != 0) pz.ax = ax;
+        if (ay != 0) pz.ay = ay;
+        if (layout == 1) pz.shift = bond;
+    }
     const fnx: f32 = @floatFromInt(nx);
     const fny: f32 = @floatFromInt(ny);
     const cw = 1.0 / fnx;
@@ -169,7 +210,7 @@ pub fn draw(out: c.Pix, ins: []const c.Pix, w: []const u32) error{Refused}!void 
                     const col: i32 = @intFromFloat(@floor(Xs));
                     const fx = Xs - @floor(Xs);
                     const fy = Y - @floor(Y);
-                    cid = c.hash3(c.wrap(col, nx), c.wrap(row, ny), seed);
+                    cid = pz.id(col, row, seed);
                     parity = @floatFromInt(@mod(col + row, 2));
                     const jx = jit * m * (c.rnd01(c.hash(cid ^ 0x11)) - 0.5);
                     const jy = jit * m * (c.rnd01(c.hash(cid ^ 0x22)) - 0.5);
@@ -196,7 +237,7 @@ pub fn draw(out: c.Pix, ins: []const c.Pix, w: []const u32) error{Refused}!void 
                             if (d < d1) {
                                 d2 = d1;
                                 d1 = d;
-                                cid = c.hash3(c.wrap(k, nx), c.wrap(r, ny), seed);
+                                cid = pz.id(k, r, seed);
                             } else if (d < d2) d2 = d;
                         }
                     }
@@ -206,7 +247,7 @@ pub fn draw(out: c.Pix, ins: []const c.Pix, w: []const u32) error{Refused}!void 
                     // lozenges, turned a quarter of a right angle one way on one cell and the other way on the next
                     const col: i32 = @intFromFloat(@floor(X));
                     const row: i32 = @intFromFloat(@floor(Y));
-                    cid = c.hash3(c.wrap(col, nx), c.wrap(row, ny), seed);
+                    cid = pz.id(col, row, seed);
                     const lx = (X - @floor(X) - 0.5) * cw;
                     const ly = (Y - @floor(Y) - 0.5) * ch;
                     const s: f32 = if (@mod(col + row, 2) == 0) 1.0 else -1.0;
@@ -218,7 +259,7 @@ pub fn draw(out: c.Pix, ins: []const c.Pix, w: []const u32) error{Refused}!void 
                 5 => {
                     const col: i32 = @intFromFloat(@floor(X));
                     const row: i32 = @intFromFloat(@floor(Y));
-                    cid = c.hash3(c.wrap(col, nx), c.wrap(row, ny), seed);
+                    cid = pz.id(col, row, seed);
                     const lx = (X - @floor(X) - 0.5) * cw;
                     const ly = (Y - @floor(Y) - 0.5) * ch;
                     sd = len2(lx, ly) - 0.5 * size * m * (1.0 - jit * c.rnd01(c.hash(cid ^ 0x33)));
@@ -243,10 +284,10 @@ pub fn draw(out: c.Pix, ins: []const c.Pix, w: []const u32) error{Refused}!void 
                     if (dins < tile_cut) {
                         sd = dins;
                         insert = true;
-                        cid = c.hash3(c.wrap(ccol, nx), c.wrap(crow, ny), seed ^ 0x5151);
+                        cid = pz.id(ccol, crow, seed ^ 0x5151);
                     } else {
                         sd = tile_cut;
-                        cid = c.hash3(c.wrap(col, nx), c.wrap(row, ny), seed);
+                        cid = pz.id(col, row, seed);
                     }
                 },
                 9 => {
@@ -272,7 +313,7 @@ pub fn draw(out: c.Pix, ins: []const c.Pix, w: []const u32) error{Refused}!void 
                                 const d = rhombus(ax, ay, half, half * round) + 0.5 * jw;
                                 if (d < best) {
                                     best = d;
-                                    cid = c.hash3(c.wrap(col + dk, nx), c.wrap(row + dr, ny), seed ^ @as(u32, @intCast(sdi * 0x2b7e)));
+                                    cid = pz.id(col + dk, row + dr, seed ^ @as(u32, @intCast(sdi * 0x2b7e)));
                                 }
                             }
                         }
@@ -310,29 +351,29 @@ pub fn draw(out: c.Pix, ins: []const c.Pix, w: []const u32) error{Refused}!void 
                     if (dins < tile_cut) {
                         sd = dins;
                         insert = true;
-                        cid = c.hash3(c.wrap(ccol, nx), c.wrap(crow, ny), seed ^ 0x5151);
+                        cid = pz.id(ccol, crow, seed ^ 0x5151);
                     } else {
                         sd = tile_cut;
-                        cid = c.hash3(c.wrap(col, nx), c.wrap(row, ny), seed ^ (part *% 0x9e37));
+                        cid = pz.id(col, row, seed ^ (part *% 0x9e37));
                     }
                 },
                 else => {
                     // planks of uneven length: each row is cut at some of its whole-number places (size: the share
                     // of places cut), the row moved by a length of its own; a plank spans at most eight places
                     const row: i32 = @intFromFloat(@floor(Y));
-                    const rh = c.hash3(0, c.wrap(row, ny), seed ^ 0x4242);
+                    const rh = c.hash3(0, pz.rowOf(row), seed ^ 0x4242);
                     const Xs = X - 8.0 * c.rnd01(rh);
                     const k0: i32 = @intFromFloat(@floor(Xs));
                     var lo = k0;
                     var hi = k0 + 1;
                     var n: i32 = 0;
-                    while (n < 8 and c.rnd01(c.hash3(c.wrap(lo, nx), c.wrap(row, ny), seed ^ 0x9191)) >= size) : (n += 1) lo -= 1;
+                    while (n < 8 and c.rnd01(pz.id(lo, row, seed ^ 0x9191)) >= size) : (n += 1) lo -= 1;
                     n = 0;
-                    while (n < 8 and c.rnd01(c.hash3(c.wrap(hi, nx), c.wrap(row, ny), seed ^ 0x9191)) >= size) : (n += 1) hi += 1;
+                    while (n < 8 and c.rnd01(pz.id(hi, row, seed ^ 0x9191)) >= size) : (n += 1) hi += 1;
                     const span: f32 = @floatFromInt(hi - lo);
                     const fx = (Xs - @as(f32, @floatFromInt(lo))) / span;
                     const fy = Y - @floor(Y);
-                    cid = c.hash3(c.wrap(lo, nx), c.wrap(row, ny), seed);
+                    cid = pz.id(lo, row, seed);
                     const sh = jit * m * c.rnd01(c.hash(cid ^ 0x33));
                     sd = roundBox((fx - 0.5) * cw * span, (fy - 0.5) * ch, 0.5 * (cw * span - jw) - sh, 0.5 * (ch - jw) - sh, rr);
                 },

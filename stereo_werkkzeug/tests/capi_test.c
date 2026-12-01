@@ -897,7 +897,7 @@ int main(int argc, char **argv)
     for (uint32_t i = 0; i < swz_class_count(); i++) {
       swz_class_info_t ci;
       CHECK(swz_class_at(i, &ci) == 0);
-      if (!strcmp(ci.name, "Tiles")) { seen++; CHECK(ci.id == 0x5302 && ci.output == 1 && ci.min_inputs == 0 && ci.max_inputs == 0 && ci.draws == 1 && (ci.conv & 0xff) == 28); }
+      if (!strcmp(ci.name, "Tiles")) { seen++; CHECK(ci.id == 0x5302 && ci.output == 1 && ci.min_inputs == 0 && ci.max_inputs == 0 && ci.draws == 1 && (ci.conv & 0xff) == 32); }
       if (!strcmp(ci.name, "Scatter")) { seen++; CHECK(ci.id == 0x5306 && ci.min_inputs == 1 && ci.max_inputs == 2 && ci.draws == 1); }
       if (!strcmp(ci.name, "Layer")) { seen++; CHECK(ci.min_inputs == 3 && ci.max_inputs == 3); }
     }
