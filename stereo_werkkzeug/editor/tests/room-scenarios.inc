@@ -128,6 +128,21 @@ int previewRoom(MainWindow *w, const QString &)
                     slot = QRect(pv->mapTo(w, layout->itemAt(i)->geometry().topLeft()), layout->itemAt(i)->geometry().size());
                 }
             }
+            // every part of the preview's column: the slot its layout gives it, and where the part itself is
+            for (int i = 0; i < layout->count(); ++i) {
+                QLayoutItem *item = layout->itemAt(i);
+                QWidget *part = item->widget();
+                if (!part && item->layout()) {
+                    continue; // the row of tool buttons
+                }
+                if (!part || !part->isVisible()) {
+                    continue;
+                }
+                const QRect given(pv->mapTo(w, item->geometry().topLeft()), item->geometry().size());
+                out << "room " << state << ": part " << (part->objectName().isEmpty() ? QString::fromLatin1(part->metaObject()->className()) : part->objectName()) << " given "
+                    << rectText(given) << ", is at " << rectText(inTop(part, w)) << (part->hasHeightForWidth() ? QStringLiteral(" (height for width %1)").arg(part->heightForWidth(part->width())) : QString())
+                    << ", least " << part->minimumSize().height() << ", least hint " << part->minimumSizeHint().height() << "\n";
+            }
             const QRect viewRect = inTop(view, w), viewportRect = inTop(view->viewport(), w);
             QRect picture;
             if (view->shownInStereo()) {
