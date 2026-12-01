@@ -7,7 +7,7 @@
 #
 # Licence: BSD 2-clause, see ../LICENSE.txt. The operators are Farbrausch's.
 cmake_minimum_required(VERSION 3.22)
-project(stereowerkkzeug VERSION 0.8 LANGUAGES CXX)
+project(stereowerkkzeug VERSION 0.9 LANGUAGES CXX)
 
 set(QT_MIN_VERSION "6.8.0")
 set(KF_MIN_VERSION "6.10.0")
